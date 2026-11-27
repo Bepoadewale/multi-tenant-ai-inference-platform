@@ -147,6 +147,8 @@ execution. A document that describes a proposed component is not proof that it r
 
 | `docs/gpu-lab/FINAL_PROJECT_REPORT.md` and `docs/tickets/ticket63.md` | 2026-11-28 | Final report preparation / PR #63 restacked on current `main` | 28 chapter headings, 78 relative links across five changed Markdown files, whitespace check | Draft clearly marks L4-dependent findings as pending. | It is not the final evidence-backed report and has no GPU measurements, settled billing, incident outcomes, clean-room AWS evidence, PDF, or Word export. Fresh CI is pending. |
 
+| `scripts/gpu-ec2-host-action.sh`, `scripts/gpu-ec2-redis-outage.sh`, `scripts/gpu_ec2_host_guard.py`, `scripts/gpu_ec2_smoke.py`, and `scripts/gpu_ec2_evidence.py` | 2026-11-28 | Host operations preparation / PR #64 restack | Local static validation pending fresh rerun | Adds explicit host identity and project guards, bounded actions, smoke checks, and sanitized evidence collection procedures. | No real EC2 host or L4 operation is demonstrated by these scripts; fresh validation and CI remain pending. |
+
 As of the 2026-11-28 read-only check, this goal has created no AWS resources, used
 zero GPU instance hours, and recorded `$0` goal-specific AWS spend. There are no genuine GPU console or
 terminal screenshots, CUDA outputs, PyTorch GPU results, vLLM responses, live GPU
