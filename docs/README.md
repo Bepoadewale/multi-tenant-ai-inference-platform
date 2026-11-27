@@ -12,6 +12,7 @@ has run locally, and what the AWS plan reviewed.
 | exactly what was tested and what remains only planned | [Governance](governance/) |
 | how to discuss the project in an interview | [Portfolio](portfolio/) |
 | how to prepare for AI infrastructure interviews using this project | [GPU lab interview preparation](gpu-lab/INTERVIEW_PREPARATION.md) · [ticket 61](tickets/ticket61.md) |
+| how to diagnose GPU-lab failures and report benchmark results | [incident response handbook](gpu-lab/INCIDENT_RESPONSE_HANDBOOK.md) · [benchmark report framework](gpu-lab/BENCHMARK_REPORT.md) · [ticket 62](tickets/ticket62.md) |
 | how the authenticated GPU gateway benchmark is prepared | [gateway benchmark ticket](tickets/ticket60.md) |
 | why a major technical choice was made | [ADRs](adr/) |
 | fundamental AI, GPU, inference, performance, and reliability concepts | [AI infrastructure handbook](gpu-lab/AI_INFRASTRUCTURE_HANDBOOK.md) |
