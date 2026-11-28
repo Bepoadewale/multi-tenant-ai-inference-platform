@@ -3099,3 +3099,794 @@ The PR #66 source now includes the project-state and evidence-manifest update ma
 - **AWS / GPU / cost:** no AWS calls or mutations, GPU, model download, or spend.
 - **Next:** publish PR #83 with an exact force-with-lease and monitor CI; only then
   restack the current final queued PR #84.
+
+## 2026-11-28 — Remove private quota request references from public records
+
+- **Phase:** Phase 2 evidence hygiene; no AWS or GPU operation.
+- **Branch/PR:** `codex/gpu-network-plan-review`, PR #84, starting at clean head
+  `b27423f`.
+- **Finding:** an inherited historical evidence row and journal entries included a
+  private AWS quota-request reference. The identifier was not required to explain the
+  decision or validate the current applied quota.
+- **Change:** replaced the identifier in six documentation locations with a clear
+  redaction marker; preserved the historical request status and evidence claims.
+- **Validation:** `git diff --check` passed before adding this entry; documentation
+  link validation and PR CI remain to run on the resulting commit.
+- **Cost/resources:** no AWS query or mutation, plan/apply, GPU operation, model
+  download, package installation, or spend.
+- **Next:** validate and publish this sanitization on PR #84; then continue with
+  independent PR conflict repair. Do not merge without owner review.
+
+## 2026-11-28 — Restack PR #61 interview guide
+
+- **Phase:** Pre-GPU documentation and implementation preparation; applied GPU quota
+  remains zero.
+- **Branch / PR:** PR #61 (`codex/gpu-interview-preparation`) rebased onto PR #60
+  head `9a8bd28` after PR #60 itself was restacked onto PR #58 head `59925fd`.
+- **Starting state:** PR #61 had one documentation commit based on the old PR #60
+  head `1012414`. Its earlier six-job CI run was valid only for that prior stack.
+- **Changes:** retained the interview guide, added current rebase and acceptance
+  history, and preserved PR #60's newer goal, status, and journal records rather than
+  replacing them with stale snapshots. Refreshed the backlog and evidence manifest.
+- **Validation:** confirmed the guide has 106 numbered questions across 18 topics;
+  checking changed-file relative links and whitespace before publication. Fresh PR CI
+  is required. No clean-room run is applicable to a documentation-only rebase.
+- **Cost / security:** no AWS call, infrastructure, GPU, model download, live request,
+  credentials, or spend.
+- **Next:** finish structural/link checks, publish the rebased PR #61, watch one CI
+  run, and proceed to PR #62.
+
+## 2026-11-28 — Restack PR #62 benchmark and incident handbooks
+
+- **Phase:** Phases 8 and 10 documentation preparation; GPU measurements and fault
+  drills remain dependent on approved L4 capacity and the $25 spending controls.
+- **Branch / PR:** PR #62 (`codex/gpu-operations-evidence-handbooks`) restacked onto
+  PR #61 head `bfd3449` after PR #61 moved onto PR #60 head `9a8bd28`.
+- **Starting state:** PR #62 contained one documentation commit based on PR #61's
+  former head `fda6433`; inherited goal, status, backlog, journal, and #61 ticket
+  updates were stale and conflicted during rebase.
+- **Changes:** retained the new benchmark report and incident response handbook,
+  preserved updated parent records, and refreshed the goal, backlog, evidence, status,
+  and #62 ticket for this stack.
+- **Validation:** the documents contain blank result slots and no invented GPU data.
+  A current check passed for 75 relative Markdown links across nine changed Markdown
+  files and `git diff --check`. PR #62's earlier 119-link check and CI run apply to
+  the previous base; fresh CI is required.
+- **Cost / security:** no AWS call, GPU, model request, credentials, or spend.
+- **Next:** rerun the relative-link check, publish PR #62, and watch its fresh CI.
+
+## 2026-11-28 — Restack PR #63 final project report draft
+
+- **Phase:** Educational report preparation; GPU execution remains quota and budget
+  gated.
+- **Branch / PR:** PR #63 (`codex/gpu-final-project-report-draft`) restacked onto PR
+  #62 head `90e4aca`.
+- **Starting state:** PR #63 contained a documentation commit based on the former PR
+  #62 head `bb7ff2f`. It adds a report draft and references prior #62 CI.
+- **Changes:** retained the report and ticket, preserved current parent goal/status,
+  backlog, and journal content, and updated the evidence record so old CI is clearly
+  labeled as historical.
+- **Validation:** on the updated files, 83 relative Markdown links resolve across
+  nine files, all 28 numbered report chapters are present, and `git diff --check`
+  passes. Old CI does not verify this head. The report remains a draft and must be
+  updated with real measurements, screenshots, and incident evidence after approved
+  GPU runs.
+- **Cost / security:** no AWS operation, GPU, model download, live request, or spend.
+- **Next:** validate the report links and chapter structure, publish PR #63, and
+  watch the current-head CI before continuing.
+
+## 2026-11-28 — Restack and repair PR #64 host-operation bootstrap
+
+- **Phase:** Phase 11 non-billable host command readiness; Phase 2 remains blocked by
+  zero applied L4 quota.
+- **Branch / PR:** PR #64 (`codex/gpu-host-operator-automation`) restacked onto PR #63
+  head `d25413f`.
+- **Review finding:** the `configure` wrapper used the same `nvidia-smi` guard as
+  inference. A standard Ubuntu instance has no working `nvidia-smi` before Ansible
+  installs the NVIDIA driver, so this would prevent the first configuration pass.
+- **Fix:** configure now validates only IMDSv2 account, instance ID, region, and
+  instance type before Ansible; deployment and GPU workload operations still require
+  exactly one visible L4. Added a regression test and clarified the manual guide and
+  batch runbook.
+- **Validation:** 20 focused host-operator tests pass; Ruff, Bash syntax, Make target
+  previews, `make gpu-ansible-validate`, `make gpu-ec2-validate`, Compose validation,
+  observability validation, and `git diff --check` pass. Full `make verify` first
+  failed during test collection because generated ONNX fixtures were absent in this
+  worktree. Created the two local ignored fixtures with `scripts/create_model.py`;
+  rerun passed Ruff, 181 tests (2 skipped), dependency audit with no known
+  vulnerabilities, Compose and monitoring validation, and all GPU benchmark,
+  evaluation, and CUDA dry-run plans. One existing Starlette/httpx deprecation
+  warning remains.
+- **Parent CI:** PRs #59–#63 passed all six checks on current heads; PR #64 head
+  `06f1a11` passed all six jobs in run `46114151883`. PR #65 needs fresh CI on the
+  updated stack.
+- **AWS / GPU / cost:** none; no AWS call, instance, model, GPU, live request, or spend.
+  No separate local clean-room run was performed.
+- **Next:** publish the updated PR #64 source and review docs, watch its single fresh
+  CI run, and then continue with PR #65.
+
+## 2026-11-28 — Restack and harden PR #65 Triton evidence output
+
+- **Phase:** Phase 4 non-billable GPU performance preparation; all L4 measurements
+  and profiling remain pending.
+- **Branch / PR:** PR #65 (`codex/gpu-profiling-preparation`) rebased locally onto
+  PR #64 head `06f1a11`.
+- **Rebase history:** older PR #65 snapshots repeatedly conflicted with the latest
+  goal/status/evidence records. Kept the newer parent records; package-specific detail
+  remains in ticket #65 and this journal. Source and tests were carried forward.
+- **Review finding:** Triton wrote every default run to one fixed JSON path using
+  truncating file creation, which could overwrite prior evidence.
+- **Fix:** the default path now includes a UTC microsecond timestamp. Explicit output
+  paths use exclusive creation and fail safely when the file exists. Added a test that
+  proves prior result contents remain unchanged; updated the manual guide.
+- **Validation:** 12 focused Triton tests, Ruff, Python CLI dry-run, shell syntax, and
+  whitespace checks pass. Full `make verify` passed Ruff, 193 tests (2 skipped), the
+  dependency audit with no known vulnerabilities, Compose/monitoring validation, and
+  all benchmark, evaluation, CUDA, and Triton dry-run plans. The first collection
+  attempt lacked ignored ONNX fixtures in this worktree; created them locally and
+  reran successfully. One existing Starlette/httpx deprecation warning remains.
+- **Parent state:** PRs #59–#64 passed their six-job runs, including PR #64 run
+  `46114151883`. PR #65 requires fresh CI after its updated base is published.
+- **Cost/security:** no AWS, GPU, model download, live request, or spend. No manual
+  clean-room run or project cleanup was performed.
+- **Next:** wait for PR #64's current-head CI, publish PR #65 with a fresh run, and
+  retain draft state until the required integrated clean-room review gate is met.
+
+- **Documentation recheck:** 114 relative Markdown links resolve across 13 changed
+  Markdown files; no unresolved rebase markers remain; `git diff --check` passes.
+- **Parent CI update:** PR #64 head `06f1a11` passed all six required jobs in run
+  `46114151883`, including the local CPU E2E job.
+
+## 2026-11-28 — Record the one integrated local clean-room cycle
+
+- **Phase:** non-GPU readiness / validation gate for the single-L4 project.
+- **Evidence:** PR #65 source head `49076a5bf2c24a8122b787f2c119480d705be2a8`,
+  GitHub Actions run `46114955314`, fresh Ubuntu 24.04 runner and Python 3.12.
+  The `local-e2e` job and all six required workflow jobs passed.
+- **Commands:** `make install`, `make bootstrap-local`, `make smoke`,
+  `make demo-flagship`, `make verify`, `make clean-local`, executed in that order.
+  The verification reported 193 passed, 2 skipped, one warning; the dependency audit
+  reported no known vulnerabilities. The final cleanup log confirmed that only
+  project Compose resources, local images, volumes, and generated artifacts were
+  removed.
+- **Decision:** record this as the single integrated local CPU clean-room acceptance
+  run for this GPU goal. It confirms the existing local CPU path and project cleanup;
+  it does not establish AWS or GPU behavior. Routine PR CI continues to exercise its
+  local-e2e job, but no second manual project clean-room run was started.
+- **Documentation:** exact commands, result, and limitations are now recorded in
+  `docs/governance/VALIDATION.md`, ticket #65, and the evidence manifest. Fresh CI is
+  required for this documentation follow-up before rechecking PR #65's P1 review gate.
+- **AWS/GPU/cost:** no AWS resource, GPU, model artifact download, or project spend.
+
+## 2026-11-28 — Restack PR #66 on the recorded clean-room evidence
+
+- **Phase:** evidence/research reconciliation; no GPU or AWS operation.
+- **PR #65:** source head `49076a5` passed six checks in `46114955314`. The
+  designated local CPU clean-room cycle is now in `docs/governance/VALIDATION.md`.
+  Documentation follow-up head `24ea5e8` was published and needs its own current CI.
+- **PR #66:** rebased locally onto PR #65 head `24ea5e8`; current local head is
+  `039619e`. Historical #66 checks do not validate the new base; it is not yet
+  published. Rebase conflicts were resolved in favor of the newer parent facts and
+  PR #66-specific ticket details were preserved.
+- **Next:** publish #66, update its PR description, and check current CI; then restack
+  PRs #67–#71 sequentially on their new immediate parents.
+- **Cost/security:** no AWS query or mutation, model download, GPU operation, or spend.
+
+## 2026-11-28 — Restack PR #67 on the clean-room evidence branch
+
+- **Phase:** current-state documentation; no AWS/GPU execution.
+- **Parent state:** PR #65 source `49076a5` has the designated local clean-room run
+  recorded in governance, and PR #65 follow-up head `24ea5e8` requires fresh CI. PR
+  #66 current head `2c5766e` is based on that follow-up and also requires fresh CI.
+- **PR #67:** rebased on current #66 head `2c5766e`; new local head `5f1b911` is not
+  yet published. Conflict resolution retained the newer parent goal/status and preserved
+  the package-specific PR #67 ticket and evidence.
+- **Next:** publish #67, start its normal required checks, and continue restacking #68–#71.
+- **Cost/security:** no AWS query/mutation, model download, GPU operation, manual
+  clean-room run, or spend.
+
+## 2026-11-28 — Restack PR #68 after clean-room record update
+
+- **Phase:** automation readiness documentation; no AWS/GPU execution.
+- **Parents:** PR #65 governance record is published at `24ea5e8` after source head
+  `49076a5` passed its designated local CPU clean-room CI in `46114955314`. PR #66
+  head `2c5766e` and PR #67 head `7b9fb9f` are now published on the updated stack.
+- **PR #68:** rebased on current #67 head `7b9fb9f`; local rebased head is `224b035`.
+  It is not yet published or CI-validated. Ticket #68 distinguishes manual AWS
+  workflow gating from paid operations and live host execution.
+- **Next:** publish #68 and run current required CI, then restack #69–#71 sequentially.
+- **Cost/security:** no AWS query or mutation, model download, GPU use, manual
+  clean-room run, or spend.
+
+## 2026-11-28 — Restack PR #69 on current automation-readiness parent
+
+- **Phase:** cost estimate documentation; no new AWS Price List or infrastructure
+  operation was performed in this restack.
+- **PR #69:** prior head `81c09df` passed all six jobs in `46115952390`. The branch
+  is now locally rebased on PR #68 head `6afa0ef`, with local head `bc0ea0e`; new CI
+  is needed after publication.
+- **Cost:** the corrected `$18.5193` 12-hour estimate and its limitations remain in
+  the cost report. It is planning arithmetic only, not an invoice or spending approval.
+- **Readiness:** the designated local CPU clean-room run is recorded at PR #65 source
+  `49076a5`, run `46114955314`. Real GPU and cloud acceptance remain outstanding.
+- **Next:** publish #69, update its PR body, verify its current CI, then restack #70 and
+  #71 sequentially.
+- **Cost/security:** no AWS mutation, GPU action, model download, manual clean-room
+  run, or spend.
+
+## 2026-11-28 — Restack PR #70 after cost refresh
+
+- **Phase:** pinned software architecture documentation; no L4 compatibility is claimed.
+- **PR #69:** prior head `81c09df` passed all six checks in run `46115952390`; current
+  head `f21d61a` is published and needs fresh CI.
+- **PR #70:** previous head `e5af488` passed all six checks in run `46116077981`.
+  Rebased onto current #69 head `f21d61a`; local head `56bd866` is not published and
+  needs its own checks.
+- **Readiness:** the designated local CPU clean-room run is documented at source
+  `49076a5`, run `46114955314`. Pinned candidate versions still need real L4
+  verification; no model/runtime success is inferred from metadata.
+- **Next:** publish #70, start current required CI, then rebase #71 on the new head.
+- **Cost/security:** no AWS action, model download, GPU work, manual clean-room run,
+  or spend.
+
+## 2026-11-28 — Restack PR #71 on current architecture parent
+
+- **Phase:** release-backlog documentation; no live host release or GPU behavior.
+- **Parent:** PR #70 prior head `e5af488` passed run `46116077981`; current head
+  `5f70852` is published on PR #69 head `f21d61a` and needs fresh CI.
+- **PR #71:** locally rebased on #70 head `5f70852`; current local head `7e2824d` is
+  not yet published. Prior #71 head `ee8d1ef` passed six checks in `46116269039`, but
+  does not validate this rebase.
+- **Clean-room record:** the single designated local CPU run remains PR #65 source
+  `49076a5`, run `46114955314`, documented in governance. It does not prove AWS/GPU
+  operation. No further manual local clean-room run occurred.
+- **Next:** publish #71 and check current CI, then review the full non-GPU checklist.
+- **Cost/security:** no AWS query/mutation, model download, GPU action, or spend.
+
+## 2026-11-28 — Complete the restack checks and reconcile readiness handoff
+
+- **Phase:** non-billable source/documentation preparation; no cloud or GPU operation.
+- **PR #65:** added the one designated local CPU clean-room run to
+  `docs/governance/VALIDATION.md`, answered and resolved the P1 review thread, and
+  marked the PR ready for owner review. Follow-up head `24ea5e8` passed all six jobs
+  in run `46117285643`.
+- **Restacked PRs:** current heads #66 `2c5766e`, #67 `7b9fb9f`, #68 `6afa0ef`, #69
+  `f21d61a`, #70 `5f70852`, and #71 `2aece0f` all passed their six required jobs in
+  runs `46117369933`, `46117439007`, `46117499822`, `46117561667`, `46117637674`,
+  and `46117785097`.
+- **Readiness decision:** maintain the owner's target to complete feasible code,
+  configuration, docs, local/static validation, and CI before quota approval. Quota
+  approval still leaves immediate live account/quota/capacity/pricing/plan/cost/expiry
+  and apply authorization gates, followed by actual L4-only work. The $25 ceiling
+  remains binding; no apply is authorized by quota approval alone.
+- **Backlog audit:** corrected the local Redis outage/recovery item to complete using
+  the already-recorded run `46068015904`; clarified that incident drills and
+  automation source are prepared while real L4 failures, host execution, expiry, and
+  teardown verification remain open.
+- **Review gates:** replied to and resolved the clean-room evidence findings on PRs
+  #46 and #55 using the same recorded descendant-stack run; both are now ready for
+  owner review. A read-only inventory found 41 open PRs and none in draft. PR #71
+  head `2edf036` passed all six required checks in run `46118688165` before this
+  handoff update.
+- **Clean-room:** this was no additional run. The designated run remains CI run
+  `46114955314`, CPU/local only, as recorded in `docs/governance/VALIDATION.md`.
+- **AWS/cost/security:** no AWS call or mutation, model download, GPU hour, or spend.
+- **Next:** continue resolving remaining non-GPU review/readiness gaps without merging
+  PRs; reassess exact live preflight only after the quota appeal receives a decision.
+
+## 2026-11-28 — Finish the final readiness handoff checks
+
+- **Phase:** pre-quota non-billable documentation and review readiness.
+- **PR #71:** updated the final status to show PR #46 and #55 ready after their
+  evidence threads were resolved. Current PR #71 head `63df036` passed all six
+  required jobs in run `46119306265`.
+- **Review inventory:** the read-only open-PR inventory found 41 open PRs, no drafts,
+  and no unresolved inline review threads. All PRs remain unmerged for owner review.
+- **Validation boundary:** the single designated CPU clean-room run remains
+  `46114955314`; routine PR local-E2E jobs are normal CI checks, not another requested
+  manual project clean-room cycle. No GPU result is claimed.
+- **AWS/cost:** no AWS operation, model download, GPU hour, or spend occurred. Applied
+  L4 quota and the owner's existing appeal outcome remain external blockers.
+- **Next:** continue any remaining source/review work that can be done without AWS;
+  after quota decision, perform only the live safety preflight and authorized L4 batch.
+
+## 2026-11-28 — Refresh the quota and project-resource preflight
+
+- **Phase:** Phase 2 read-only account/quota gate; no mutation.
+- **Identity:** `AWS_PROFILE=ai-platform-pilot-key aws sts get-caller-identity`
+  matched the expected account. The account number is not repeated in this journal.
+- **Quota:** `us-east-1` applied On-Demand G/VT quota is `0.0` vCPUs. The existing
+  four-vCPU request remains `CASE_OPENED`; no new request or case was created.
+- **Resources:** the exact `project=multi-tenant-ai-inference-platform` and
+  `environment=gpu-ec2` tag inventory returned zero resources; the similarly scoped
+  EC2 instance query returned no rows.
+- **Result:** the owner-reported appeal has no approval reflected in Service Quotas.
+  No launch is eligible. No AWS resource, GPU instance-hour, model download, or spend.
+- **Next:** wait for the existing case outcome while continuing only non-billable
+  source and review work; rerun current account/quota/price checks before any plan or
+  apply after a decision.
+
+## 2026-11-28 — Expand the educational report before GPU execution
+
+- **Phase:** non-billable documentation readiness across project phases; L4 execution remains blocked by the quota gate.
+- **Branch:** `codex/gpu-report-learning`, stacked on PR #71.
+- **Pull request:** PR #72 is open for owner review. Its six CI jobs passed in run `46123579368` at head `c01fbca`, including routine PR local end-to-end CI. This is not another project-designated clean-room run.
+- **Starting state:** PR #71 branch was clean at `a35c6a4`; report had all 28 chapter headings but about 2,700 words, and several foundations deferred to other docs.
+- **Objective and changes:** expanded the report explanations of model/token/transformer concepts, GPU software layers, request and quota flow, vLLM KV cache, logical multi-tenancy, telemetry, and service objectives; added a concise chapter glossary; created ticket72 and linked it in `docs/README.md`.
+- **Validation:** `git diff --check` passed; report is about 4,500 words. No software tests, AWS commands, GPU commands, model downloads, or instance-hour were used.
+- **Evidence limits:** this records documentation only. The report remains marked PRE-GPU DRAFT. No runtime behavior, benchmark, screenshot, cost, or incident was invented.
+- **Cost and resources:** no AWS mutation or spending; no project resources exist per the latest scoped read-only inventory.
+- **Outstanding:** publish focused PR and review its CI; future L4-dependent chapters still need real evidence after quota approval, current cost checks, exact-plan review, and authorized batch execution.
+
+## 2026-11-28 — Reconcile applied quota and current AWS launch gates
+
+- **Phase:** Phase 2; read-only AWS refresh and guarded preflight. No cloud mutation.
+- **Branch/PR:** `codex/gpu-applied-quota-reconcile`, PR #73 stacked on PR #72.
+- **Starting state:** PR #72 was open at `ef1f5e3`; all six checks passed in run `46124118809`. Its worktree was clean. The prior project record said applied G/VT quota was zero.
+- **Identity/quota:** `AWS_PROFILE=ai-platform-pilot-key aws sts get-caller-identity` matched the expected account. `get-service-quota` now returns `4.0` applied G/VT vCPUs; request history still reports `CASE_OPENED`. No approval notice was confirmed, and no duplicate request was made.
+- **Capacity/price:** `describe-instance-type-offerings` lists `g6.xlarge` in us-east-1a, 1b, 1c, 1d, and 1f. This is not a capacity reservation. AWS Price List API returned `$0.8048/hour` for Linux shared On-Demand `g6.xlarge`, matching the current estimate.
+- **Resource inventory:** exact project-tag resource count and project EC2 instance count were both zero. Exact expected state bucket and DynamoDB lock table were not found; the expected project Budget was absent. A read-only billing-alternate-contact query returned `ResourceNotFoundException`; a private primary-contact query produced no usable email. No address was recorded.
+- **Guarded preflight:** `make gpu-ec2-preflight`, with the expected account, pinned Canonical AMI, offered `us-east-1c`, and a future expiry, accepted account, AMI, quota, and AZ checks, then stopped at `HeadBucket: 404 Not Found` because the project backend bucket does not exist. It did not reach plan or apply.
+- **Failure/solution:** the stale zero-quota status was contradicted by current `get-service-quota`. Current docs now distinguish the applied quota value from the still-open request record and from launch authorization. Bootstrap remains gated by an invalid placeholder Budget email and the owner-authorization/exact-plan process.
+- **Cost/evidence:** `$18.5193` remains a planning estimate under the `$25` cap. No AWS resource, model download, GPU hour, Terraform plan/apply, or spend occurred. No account ID, email, or credential is in the public record.
+- **Next:** finish the status reconciliation PR; obtain a privately supplied, verified Budget notification address; review the exact bootstrap plan and required cloud-pilot authorization before any bootstrap apply. Then create and review the locked GPU plan before the single bounded GPU batch.
+
+## 2026-11-28 — Build guarded backend bootstrap wrappers
+
+- **Phase:** Phase 2 non-billable Terraform readiness; no cloud operation.
+- **Branch/PR:** `codex/gpu-bootstrap-guardrails`, PR #74 based on PR #73 head
+  `b50c5a9`; initial commit `1c495d1` was pushed and PR #74 opened for owner review.
+- **Starting state:** the bootstrap root had seven resources and a static preview
+  script, but no private saved-plan/apply/migration workflow. No matching AWS backend
+  resources were recorded in the latest live inventory.
+- **Objective and changes:** added private plan/apply/migrate wrappers, exact seven-
+  resource plan validation, account and absence checks, digest-bound apply, Make
+  targets, operator instructions, tests, and ticket74. The local state is retained
+  after migration; no automatic cleanup is provided.
+- **Troubleshooting:** the first focused test invocation called system `pytest`, which
+  is absent. Installed the repository's documented Python 3.12 environment with
+  `make install`; the existing model fixture generation completed. The first
+  bootstrap preview Make target stopped immediately because the expected account
+  variable was not supplied; it performed no AWS call. No preview was retried because
+  the static Terraform validation is the relevant gate for this package.
+- **Compatibility review:** comparison with the [HashiCorp S3 backend guide](https://developer.hashicorp.com/terraform/language/backend/s3)
+  showed native S3 lockfiles require Terraform 1.10 or later. Tightened the bootstrap
+  minimum from 1.8 to `>=1.10,<2.0`; bootstrap `terraform validate` passed after that
+  correction. PR CI is being rerun on the corrected head.
+- **Validation:** six fake-tool bootstrap tests passed. `bash -n` passed for all four
+  new shell scripts. `make terraform-validate` passed for the bootstrap, existing EKS,
+  and GPU roots. `make verify` passed: Ruff; 199 passed, 2 skipped; dependency audit
+  found no known vulnerabilities; Compose and observability validation passed; GPU
+  benchmark/evaluation/CUDA targets were dry runs. Initial `make verify` found an
+  unsorted import; Ruff fixed it and verification was rerun successfully. `git diff
+  --check` passed. No real AWS/Terraform plan, apply, or migration ran.
+- **Security/financial boundary:** the email is represented only by a synthetic test
+  address; no real recipient is stored. Fake AWS/Terraform binaries are used in tests.
+  No AWS resource, model download, GPU hour, or project spend occurred.
+- **Outstanding:** review the PR diff and verify final-head GitHub CI. The owner must
+  provide a private valid Budget email and authorize a concrete saved plan before a future
+  bootstrap apply. A separate owner-approved teardown plan is needed for versioned
+  remote state resources.
+- **Next:** confirm the corrected PR #74 CI result. Keep AWS read-only and do not
+  repeat the designated project clean-room cycle.
+
+## 2026-11-28 — Draft the AI infrastructure learning handbook
+
+- **Phase:** non-billable documentation preparation across Phases 3–11; GPU execution
+  remains blocked by launch authorization and unresolved budget-recipient setup.
+- **Branch:** `codex/gpu-infrastructure-handbook`, stacked on PR #74 head `944b457`.
+- **Starting state:** the repository had a 4,500-word pre-GPU report, 6,000-word
+  manual reproduction guide, benchmark and incident reports, and interview guide, but
+  did not have the separately requested AI infrastructure handbook.
+- **Objective and changes:** drafted a 4,283-word handbook covering GPU/CUDA layers,
+  parallel execution, transformer inference and KV cache, vLLM, performance metrics,
+  tenant admission, model evaluation/release, observability, reliability, security,
+  FinOps, troubleshooting, and distributed GPU concepts that are explicitly outside
+  this single-L4 lab. Linked it from the main README and docs index, added ticket75 and an evidence-manifest
+  entry, and restored the manifest entries to the table under their header. Corrected the
+  manual guide to report the latest recorded 4.0-vCPU quota without treating it as
+  confirmed appeal approval or paid-launch authorization. A live GitHub inventory
+  found 45 open PRs (#30–#75 except #54); updated the backlog with successful #74
+  CI and pending #75 status. The text distinguishes
+  general explanations, proposed configuration, local evidence, and unexecuted L4
+  requirements.
+- **Validation:** a local standard-library link/heading checker found no broken
+  relative targets across eight touched documentation/index files; `git diff
+  --check` passed. No runtime code or software tests changed in this documentation
+  package. PR #74 final head `944b457` passed all six required jobs in run
+  `46128237140`; PR #75 head `a7c6ccd` passed all six required checks in run `46129784597`, including routine PR local end-to-end CI. This was not another designated project clean-room run.
+- **Failure and correction:** the standard shell variable name `path` is special in
+  zsh and overwrote the command search path in one temporary inventory command; the
+  command failed before repository inspection. Re-ran with `file_path`; no files or
+  system settings were changed.
+- **Evidence boundary:** explanations are educational text, not GPU output. The
+  handbook does not claim an L4 boot, GPU computation, real vLLM inference, live
+  observability, benchmark, or incident result.
+- **Cloud/cost/security:** no AWS calls or mutation, model/image download, GPU hour,
+  or spend. No credentials or account-specific identifiers were added.
+- **Next:** review the handbook for clarity, run documentation/CI checks, and publish
+  the focused package as a PR stacked on #74. Continue only non-billable work until
+  the private Budget recipient and exact-plan authorization gates are satisfied.
+
+## 2026-11-28 — Add automated checks for project documentation links
+
+- **Phase:** non-billable CI and documentation readiness.
+- **Branch:** `codex/gpu-documentation-link-checks`, stacked on PR #75 head `a7c6ccd`.
+- **Starting state:** PR #75 head `a7c6ccd` passed all six required checks in run
+  `46129784597`. The handbook and updated guides had been checked locally, but no
+  reusable repository check covered relative Markdown links and heading fragments.
+- **Objective and changes:** add a Python standard-library checker, tests, a Make
+  target in `make verify`, a GitHub Actions manifest check, and ticket76. Scope is
+  limited to project goal/readme/GPU docs and active tickets; remote links are not
+  fetched.
+- **Validation:** three focused tests and Ruff passed. `make gpu-docs-validate` checked
+  all 27 selected documents. `make verify` passed Ruff, 202 tests (2 skipped), dependency
+  audit, Compose/observability validation, GPU dry-run plans, and the link checker.
+  `make terraform-validate` passed all three roots; `git diff --check` passed. PR CI
+  was pending at this intermediate point. No manual clean-room cycle or cloud/GPU action
+  is part of this package.
+- **Security/cost:** reads only checked-in Markdown, uses no network, and records no
+  credentials or private values. No AWS resource, GPU hour, model/image download, or
+  project spend occurred.
+- **Final local verification:** `make verify` passed Ruff, 202 tests (2 skipped),
+  dependency audit, Compose configuration, monitoring config validation, GPU
+  benchmark/evaluation/CUDA dry-runs, and project documentation link checks. The
+  monitoring validator pulled four digest-pinned images after the user's Docker
+  cleanup; after validation, all resulting images were pruned. `make
+  terraform-validate` passed for bootstrap, EKS, and GPU EC2 roots. `git diff --check`
+  passed. No container was started by the validator and no cloud action occurred.
+- **Pull request:** opened PR #76 stacked on #75. Final head `dba21f1` passed all six
+  required CI jobs in run `46132280041`. No merge was performed.
+
+## 2026-11-28 — Add mocked Terraform expiry safety tests
+
+- **Phase:** Phase 2 non-billable infrastructure readiness.
+- **Branch:** `codex/gpu-expiry-safeguard-tests`, based on PR #76 head `dba21f1`.
+- **Starting state:** PR #76 is open; final head `dba21f1` passed all six required jobs
+  in run `46132280041`. The Terraform root configures a Scheduler expiry plus a guest
+  `systemd` timer, but the expiry wiring had no executable Terraform test.
+- **Objective and changes:** add a Terraform `terraform test` file using the mocked
+  AWS provider; test one-time UTC scheduling, exact target instance, scoped trust and
+  terminate permission, guest timer rendering, root volume/IMDS settings, and invalid
+  expiry input. Include the test in `make gpu-ec2-validate`, which is called by
+  `make terraform-validate` and CI. Update the risk register and ticket 77 to separate
+  mock configuration evidence from real runtime evidence.
+- **Research:** official HashiCorp Terraform test documentation says mocking is
+  supported from Terraform 1.7.0, while the repository GPU root requires Terraform
+  1.10.0 or later. References are linked in ticket77:
+  <https://developer.hashicorp.com/terraform/language/tests/mocking> and
+  <https://developer.hashicorp.com/terraform/language/tests>.
+- **Commands and outcomes:** Terraform 1.14.0 initialized the GPU root with
+  `-backend=false`. The first mocked run failed because an automatically generated
+  mock IAM role ARN did not satisfy AWS provider ARN validation; supplied a valid fake
+  role ARN. The test then passed. After adding invalid-deadline cases and tighter
+  assertions, `terraform fmt -recursive` and `terraform test -no-color` passed all
+  three cases. Tests use mocked data and resources, not AWS API calls. The first
+  `make verify` attempt failed before test collection because the new worktree had
+  neither a `.venv` nor the ignored local ONNX fixtures. Reused the already installed
+  Python 3.12 environment and generated both tiny fixtures with the documented model
+  script; this was setup recovery, not another clean-room run. Then `make verify`
+  passed Ruff, 202 tests (2 skipped), the dependency audit, Compose and observability
+  validation, GPU dry-run plans, and Markdown link validation. `make terraform-validate`
+  passed bootstrap, EKS, and GPU roots; GPU formatting, validation, and all three
+  Terraform tests passed. `git diff --check` passed. The observability validator pulled
+  four digest-pinned images; all local images were pruned afterward, leaving no local
+  containers or images. Docker volumes and build cache were not removed.
+- **Security/cost:** no cloud credentials were used, no network requests are part of
+  the test, and there was no AWS resource, GPU-hour, or project spend.
+- **Limitations:** static mocked configuration does not demonstrate Scheduler
+  delivery, cloud-init success on the selected AMI, timer behavior after reboot, or
+  EC2 termination. Those real checks remain required before paid inference work.
+- **Pull request:** opened PR #77 stacked on #76 at implementation head `75f91e3`;
+  all six required CI jobs passed in run `46133957636`. No merge was performed.
+
+## 2026-11-28 — Add mocked GPU network-boundary tests
+
+- **Phase:** Phase 2 non-billable infrastructure readiness.
+- **Branch:** `codex/gpu-network-guardrail-tests`, based on PR #77 final head
+  `387b91c`, which passed all six required CI jobs in run `46134599825`.
+- **Objective:** add executable configuration checks for the custom security group
+  and ensure the single L4 instance references only that group and its selected
+  subnet.
+- **Research:** current AWS EC2/VPC documentation states that security groups begin
+  without inbound rules and are stateful, so response traffic for outbound requests
+  is allowed without adding inbound rules. Sources are linked in ticket78.
+- **Changes:** new Terraform mock test requires no ingress; exactly TCP 80 and 443
+  egress to the documented IPv4 destination, with no IPv6, prefix-list, security-group,
+  or self-referencing rule; one security-group attachment; and the selected subnet and
+  `g6.xlarge` type. The docs state that allowed outbound ports still reach any public
+  IPv4 destination and live rules remain unverified.
+- **Troubleshooting:** the first test run failed because the mock generated an invalid
+  Scheduler role ARN; added valid fake instance and IAM ARNs. The first egress check
+  compared a provider set to a list and failed despite the printed CIDR matching; used
+  a count plus membership check instead. The AWS mock also does not merge provider
+  default tags into resource tags, so removed a tag assertion outside this network
+  test's scope. All four Terraform tests then passed.
+- **Security/cost:** mocked AWS provider only. No credentials, API calls, resource,
+  GPU hour, or project spend. No live AWS validation is claimed.
+- **Pull request:** opened PR #78 stacked on #77 at implementation head `5c3bd12`;
+  all six required CI jobs passed in run `46135887060`. No merge was performed.
+
+- **Validation update:** generated the standard ignored CPU ONNX fixtures in this
+  worktree, then `make verify` passed Ruff, 202 tests (2 skipped), dependency audit,
+  Compose/observability checks, GPU dry-run plans, and the documentation link check.
+  `make terraform-validate` passed all three roots, including all four GPU mock tests;
+  `git diff --check` passed. The observability validator downloaded four digest-pinned
+  Docker images and all image tags were pruned afterward. The local Docker container
+  and image listings are empty. This was not the designated clean-room cycle. No AWS
+  resource, GPU hour, or project spend occurred.
+
+## 2026-11-28 — Make GPU resource tags explicit and testable
+
+- **Phase:** Phase 2 static infrastructure readiness; no AWS resource was changed.
+- **Branch:** `codex/gpu-project-tag-guardrails`, based on PR #78 head `6aeb638`.
+- **Objective:** make ownership, expiry, data classification, and cost scope explicit
+  on taggable infrastructure, and check those values without AWS credentials.
+- **Changes:** introduced one complete shared tag map and assigned it directly to each
+  taggable resource in the GPU Terraform root, including the network, instance, root
+  volume, IAM role/profile, and Scheduler schedule group. Added a Terraform mock test
+  covering 11 resource tag maps and their required values. Added ticket79 to the
+  documentation link checker and updated the goal, status, risk, backlog, environment
+  README, and evidence manifest.
+- **Troubleshooting:** first validation correctly rejected `tags` on
+  `aws_scheduler_schedule`; the pinned AWS provider 5.100.0 schema has no such argument.
+  Removed it and documented that the schedule group is tagged while the individual
+  schedule remains managed by the dedicated root under its exact project name. The
+  first test compared a typed provider object with a `map(string)`; Terraform reported
+  the types differ. The test now compares normalized JSON values. Formatting, GPU-root
+  validation, and all five mocked tests pass.
+- **Documentation check:** `make gpu-docs-validate` passed for 30 files; `git diff
+  --check` passed.
+- **Security/cost:** test uses only AWS provider mocks. No AWS credentials/API calls,
+  resources, GPU time, model download, or project spend. No live tag propagation or
+  cleanup claim is made.
+- **PR state:** branch is prepared on top of PR #78; PR #79 is not yet published.
+
+## 2026-11-28 — PR #78 documentation-head end-to-end retry
+
+- **Phase:** routine PR validation for Phase 2 static network guardrails.
+- **Branch / PR:** PR #78, head `6aeb638`, stacked on #77.
+- **Observed failure:** GitHub Actions run `46136477854` failed in `make demo-flagship`
+  when the sandboxed-agent task POST returned HTTP 500. The response body and service
+  traceback were not retained, so the root cause is unknown. The previous code head
+  `5c3bd12` passed the full workflow; `6aeb638` changed documentation only.
+- **Recovery evidence:** reran only the failed job for the same workflow. The sandboxed
+  agent flow and all six required jobs passed in run `46136477854`. This shows the
+  failure was not reproduced by the retry; it does not identify the cause.
+- **Cost/scope:** GitHub-hosted CI only; no local Docker run, AWS call, GPU, or project
+  spend occurred.
+
+## 2026-11-28 — Publish explicit GPU resource tag guardrails
+
+- **Branch / PR:** `codex/gpu-project-tag-guardrails`, PR #79, stacked on PR #78.
+- **Publication:** pushed implementation commit `2e92165` and opened PR #79. GitHub
+  Actions run `46137645356` passed all six required jobs, including local end-to-end.
+- **Follow-up:** updated the goal, backlog, ticket, evidence manifest, and status to
+  record the published PR and its passing implementation-head checks. The source code
+  is unchanged; the follow-up documentation commit requires its own CI run.
+- **Limits:** CI and mocked Terraform verify configuration only. No AWS resources, GPU
+  execution, or spend occurred.
+
+## 2026-11-28 — Add negative tests for GPU-root input bounds
+
+- **Phase:** Phase 2 static infrastructure preparation; no AWS operation.
+- **Branch:** `codex/gpu-input-constraint-tests`, based on PR #79 documentation head
+  `efe7eed`.
+- **Objective:** prove that Terraform planning rejects accelerator families, regions,
+  project identifiers, disk sizes, and AMI inputs outside the authorized initial lab.
+- **Changes:** added seven mocked `plan` cases for `g6.2xlarge`, `g5.xlarge`, root
+  volume sizes below 100 or above 120 GiB, non-`us-east-1` region, unrelated project,
+  and malformed AMI. The full GPU-root Terraform test suite now has 12 cases. Added
+  ticket80 to the docs link checker, docs index, status, backlog, and evidence list.
+- **Troubleshooting:** the first region case also supplied `us-west-2a`; the zone
+  validation correctly failed first, causing the test to fail because it expected only
+  the region validation. Kept a valid `us-east-1a` zone and changed only the region.
+  The isolated region test and all other cases pass.
+- **Validation:** Terraform 1.14.0 format check, validation, and all 12 mock tests pass.
+  `make gpu-docs-validate` passed on 31 Markdown files, and `git diff --check` passed.
+  No Docker, AWS, GPU, or spend.
+- **PR state:** no PR opened yet.
+
+## 2026-11-28 — Publish GPU Terraform input-boundary tests
+
+- **Branch / PR:** `codex/gpu-input-constraint-tests`, PR #80, stacked on PR #79.
+- **Publication:** pushed implementation and current-state records; PR #80 head
+  `cf25f6d` passed all six required jobs in GitHub Actions run `46139054282`, including
+  Terraform validation and local CPU end-to-end.
+- **Follow-up:** the goal, status, ticket80, backlog, and evidence manifest now record
+  this result. The source tests do not access AWS or assert live capacity; this
+  documentation follow-up needs its own CI result.
+- **Cost/scope:** GitHub-hosted CI only. No local Docker images, AWS resources, GPU
+  execution, or project spend.
+
+## 2026-11-28 — PR #79 final documentation checks passed
+
+- **Branch / PR:** PR #79 final documentation head `efe7eed`, stacked on #78.
+- **Result:** all six required GitHub Actions jobs passed in run `46138350722`,
+  including local end-to-end. The goal, status, backlog, ticket79, and evidence record
+  now identify this final head and its CI result.
+- **Limit:** this is CI/local evidence only; no AWS, GPU, or spend occurred.
+
+## 2026-11-28 — Prepare exact saved-plan review guard (PR #81)
+
+- **Phase:** Phase 2 static infrastructure preparation; no AWS operation.
+- **Starting state:** PR #80 was open on #79 at head `6145e25`. A live check showed
+  all six required jobs passed in run `46139713692`. PR #81 did not yet exist.
+- **Branch/worktree:** `codex/gpu-saved-plan-review`, based on PR #80 head `6145e25`
+  in `/private/tmp/multi-tenant-ai-inference-platform-pr81`.
+- **Objective:** ensure the saved plan's digest is paired with a structural review of
+  its resource scope before the operator applies it, while keeping Terraform's raw
+  JSON output and user data out of terminal output.
+- **Changes:** added `scripts/gpu_ec2_plan_summary.py`; the plan wrapper now validates
+  the plan JSON before printing its digest, and apply validates the same
+  checksum-matched plan again before `terraform apply`. It checks exactly 14 expected
+  managed resources with create-only actions; reviewed AMI/AZ/expiry; one `g6.xlarge`;
+  encrypted bounded gp3 disk; IMDSv2 and one-hop metadata; SSM managed policy; all
+  taggable resource maps; no ingress and only TCP 80/443 IPv4 egress; and exact
+  one-time UTC expiry. Added fixture and fake-CLI regression tests, ticket81, docs
+  index, docs-link validation, status, risk, backlog, evidence, and goal updates.
+- **Errors and troubleshooting:** first wrapper integration failed because the fake
+  Terraform command expected `show` at argv position zero, but the actual wrapper
+  supplies `-chdir` before `show`; the fake command was changed to detect `show -json`
+  anywhere in the args. A test then failed because a broadened tag check used a
+  different but accurate error string; the expected assertion was corrected. One
+  temporary edit put a privacy assertion in a test without a subprocess result, which
+  produced `NameError`; it was moved to the relevant test. These failures and fixes
+  are retained here rather than hidden.
+- **Validation:** the initial implementation run passed 31 focused tests. Schema
+  review then added two malformed-plan cases; the final focused run passed 33 tests.
+  `make gpu-ec2-validate` passed format and configuration checks plus all 12 mocked
+  Terraform tests. Ruff passed for all three changed Python files. `bash -n` passed
+  for plan/apply wrappers, `make gpu-docs-validate` checked 32 Markdown files, and
+  `git diff --check` passed. The tests use fixture JSON and fake AWS/Terraform
+  executables.
+- **Evidence limits:** tests prove the validator rejects specified fixture changes,
+  that the sanitized summary omits sentinel user data, and that an unsafe instance
+  type never reaches fake Terraform apply. They do not confirm live AWS provider JSON,
+  remote state, quota/capacity, a real apply, or GPU behavior.
+- **Resources/cost:** no Docker builds or containers, AWS calls, Terraform mutation, model/image
+  downloads, GPU time, or project spend. PR #80 final CI was checked read-only; no
+  duplicate watcher or status process was launched.
+- **Next:** inspect the final diff, commit and publish PR #81 stacked on #80, then use
+  one GitHub Actions watcher for its checks. Keep all cloud access read-only until the
+  Budget recipient, exact plans, cost/expiry safeguards, and separate apply approval
+  are resolved.
+
+## 2026-11-28 — Publish saved-plan review guard
+
+- **PR:** [#81 — validate saved GPU Terraform plans](https://github.com/Bepoadewale/multi-tenant-ai-inference-platform/pull/81), stacked on PR #80.
+- **Implementation head:** `8ff6f5fa5c648409d7ce50502b4879fe7102d896`.
+- **CI:** all six required jobs passed in run `46141493735`, including the routine
+  GitHub-hosted local CPU end-to-end workflow. No extra manual local clean-room run
+  was started.
+- **Follow-up:** updated this goal, status, backlog, evidence manifest, ticket, and
+  journal to record the PR and implementation-head result. The documentation follow-up
+  needs a new final-head CI run.
+- **Limits and cost:** PR checks and fixture tests do not verify the actual AWS plan
+  JSON or authorize infrastructure changes. No AWS call, Terraform mutation, GPU
+  instance, model download, local Docker build/container, or project spend occurred.
+
+## 2026-11-28 — Validate the scheduled expiry action (PR #82 preparation)
+
+- **Phase:** Phase 2 static infrastructure preparation; no AWS operation.
+- **Starting state:** PR #81 final head `3cb8139` passed all six required jobs in run
+  `46142107889`, including the routine local CPU end-to-end workflow. PR #81 remains
+  open and unmerged.
+- **Branch/worktree:** `codex/gpu-plan-expiry-target-review`, based on PR #81 head
+  `3cb8139` in `/private/tmp/multi-tenant-ai-inference-platform-pr82`.
+- **Objective:** make the saved-plan summary verify not only when the expiry schedule
+  runs, but also which action it invokes and which project schedule group owns it.
+- **Changes:** require the exact project schedule name/group and EventBridge Scheduler
+  AWS SDK target `ec2:TerminateInstances`; retain the one-time UTC expression, enabled
+  state, and disabled flexible window. The sanitized summary now states that the
+  expiry action invokes EC2 termination. Added negative fixture cases for a different
+  target action and an unrelated schedule group. Added ticket82, docs index and link
+  checker entry.
+- **Troubleshooting:** the first edit of the validation condition omitted a boolean
+  `or`; source inspection caught it before tests ran, and it was corrected.
+- **Validation:** 35 focused plan-validator and fake-wrapper tests passed; Ruff passed
+  for the changed Python files; `git diff --check` passed. These tests use fixture JSON
+  and do not contact AWS.
+- **Evidence limits:** a fixture validates expected plan fields, while the earlier
+  Terraform mock test covers the configured schedule and role. Neither proves the
+  live AWS provider emits these exact fields, the Scheduler fires, or an EC2 host
+  terminates. Those remain real-L4 lifecycle checks.
+- **Resources/cost:** no AWS calls, Terraform mutation, local Docker build/container,
+  model download, GPU runtime, or project spend.
+- **Next:** finish documentation/link checks, commit and publish PR #82 on top of #81,
+  and watch its required CI. Keep AWS read-only until the private Budget recipient,
+  exact plans, cost/expiry safeguards, and separate apply approval are resolved.
+
+## 2026-11-28 — Publish expiry-target validation
+
+- **PR:** [#82 — verify GPU expiry schedule target](https://github.com/Bepoadewale/multi-tenant-ai-inference-platform/pull/82), stacked on PR #81.
+- **Implementation head:** `3c50b00bb99d9badd63df0a18792f5b8a6d9dcf0`.
+- **CI:** all six required jobs passed in run `46143239396`, including the routine
+  GitHub-hosted local CPU end-to-end workflow. No separate manual clean-room run was
+  started.
+- **Follow-up:** the goal, status, backlog, ticket82, and evidence manifest now record
+  the PR and implementation checks. This documentation follow-up requires its own
+  final-head CI run.
+- **Limits and cost:** this is static validation only; no actual Terraform plan JSON,
+  EventBridge invocation, EC2 termination, AWS resource, GPU, model download, local
+  Docker build/container, or project spend occurred.
+
+## 2026-11-28 13:15 UTC — Tighten PR #84 instance public-address review
+
+- **Phase and scope:** Phase 2 static infrastructure preparation; no cloud mutation.
+- **Starting state:** PR #84 documentation head `c50b591` had passed all six required
+  checks in run `46148089116`; the PR remained open. The validator checked the subnet's
+  public-IP-on-launch setting but did not check the EC2 instance's own public-address
+  plan value.
+- **Objective and changes:** require `associate_public_ip_address=true` in the instance
+  plan, add an unsafe-plan regression case, and align the fake Terraform-wrapper plan
+  fixture. Update ticket84 and the persistent goal/status/evidence records.
+- **Troubleshooting:** the first focused run failed one wrapper test because its
+  independent fake plan fixture omitted the new field. Added the field to that
+  fixture; no product defect or AWS operation was involved.
+- **Validation:** final focused test run passed 44 tests; Ruff passed; the GPU docs
+  link checker validated 35 files; `git diff --check` passed. The first test run's
+  failure was retained in this entry.
+- **Evidence limits:** these are local static and fixture tests; they do not establish
+  real AWS plan JSON shape, route behavior, Systems Manager connectivity, or GPU
+  execution. No CI has run on this follow-up yet.
+- **Resources and cost:** no AWS API call, Terraform plan/apply, local Docker build or
+  container, model download, GPU runtime, or project spend.
+- **Next:** review the diff, publish the PR #84 follow-up, and watch one final-head CI
+  run. Then resume the broader open-PR and non-billable readiness review.
+
+## 2026-11-28 13:20 UTC — Reconcile the reported GPU quota approval
+
+- **Phase and scope:** Phase 2 read-only quota verification; no AWS mutation.
+- **Trigger:** the owner reported that AWS had approved the On-Demand G-series quota
+  appeal and asked whether GPU work should begin before remaining non-GPU work.
+- **Commands:** used `AWS_PROFILE=ai-platform-pilot-key` with `aws sts
+  get-caller-identity` and `aws service-quotas list-service-quotas --service-code
+  ec2 --region us-east-1`; the latter selected the quota named “Running On-Demand G
+  and VT instances.”
+- **Result:** expected account identity matched and applied quota `L-DB2E81BA` is
+  `4.0` vCPUs. This is enough on paper for one `g6.xlarge`. Service Quotas request
+  history elsewhere still reads `CASE_OPENED`; preserve that stale status alongside
+  the owner report and applied value. The quota does not reserve AZ capacity.
+- **Decision:** finish the non-GPU safety gates before any paid GPU run. The private
+  Budget notification recipient, remote-state bootstrap, exact locked GPU plan,
+  refreshed full-cost/expiry/teardown review, and separate apply authorization remain.
+  Prepare GPU-dependent operations as one bounded batch after those gates.
+- **Evidence limits and cost:** the CLI proves only the account context and applied
+  quota value. It does not prove live capacity, a remote-state plan, an instance, or
+  GPU access. Queries were read-only; no AWS resources or spend.
+
+## 2026-11-28 13:26 UTC — Verify PR #84 follow-up CI and update readiness state
+
+- **Phase and scope:** Phase 2 static plan validation and non-billable readiness.
+- **PR/CI:** PR #84 commit `8349510` passed all six required jobs in GitHub Actions
+  run `46148953601`, including local E2E. The run also validates the updated plan
+  fixtures and instance-level public-IP assertion.
+- **Documentation:** updated the goal, implementation status, cost report, ticket84,
+  and evidence manifest to record the CLI-confirmed 4.0-vCPU applied quota and the
+  owner's report of approval. The case-history API's `CASE_OPENED` value is retained
+  as stale/inconsistent history, not treated as proof that the applied quota is zero.
+- **Readiness decision:** quota capacity is now sufficient on paper for a single
+  `g6.xlarge`, but finish non-GPU safety gates before GPU execution: obtain a private
+  Budget notification recipient, create/review the remote-state backend plan, refresh
+  exact costs/capacity/expiry/teardown, and require separate apply authorization.
+- **Validation and cost:** six PR checks passed on code head `8349510`; documentation
+  links, Ruff, the focused 44 tests, and diff checks passed before that run. The new
+  documentation update then passed all six required checks on head `355deba` in run
+  `46149649470`. No Terraform plan/apply, AWS mutation, GPU time, or spend occurred.
+
+## 2026-11-28 13:42 UTC — Reconcile the open PR review and mergeability queue
+
+- **Phase and scope:** PR-only workflow review; no branch or AWS mutation.
+- **GitHub snapshot:** 54 PRs are open (#30–#84 except #54); none has an approving
+  review decision. The live GraphQL mergeability result shows PR #39 and PR #50 as
+  conflicting, while the other 52 are clean/mergeable. PR #84 head `2bad950` passed
+  all six required checks in run `46150315317`.
+- **Impact:** passing checks do not replace human review. The two conflicts and lack
+  of approvals mean the open PR stack is not ready to close; do not claim all PR/CI
+  review is complete. Resolve each branch against its intended base and revalidate
+  affected descendants before any merge.
+- **Decision:** keep the AWS account read-only. Continue the non-GPU review and safety
+  gates; do not let quota approval alone trigger GPU launch.
+- **Evidence limits and cost:** mergeability and review-decision data are a point-in-
+  time GitHub snapshot. No AWS mutation, Terraform operation, GPU hour, or spend.
