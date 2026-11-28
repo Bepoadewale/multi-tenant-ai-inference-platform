@@ -45,6 +45,14 @@ arm64 variants and did not download image layers. A local pip-audit check of the
 exact lock reported no known vulnerabilities. CI now repeats the lock audit after
 the project development environment is installed.
 
+## Rebase follow-up
+
+After PR #52 was updated, the gateway Dockerfile conflicted because PR #52 added
+range-based inputs while this PR replaces them with a hash-locked input file. I kept
+the pinned Python image digest and `--require-hashes` installation from this ticket.
+The rebased branch must pass fresh CI, including its image build and dependency audit,
+before merge.
+
 ## Security and cost
 
 No credentials or image layers were stored in the repository. The lock uses hashes so
