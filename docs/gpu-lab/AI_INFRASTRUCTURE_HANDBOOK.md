@@ -1,603 +1,493 @@
-# AI Infrastructure Engineering Handbook
+# AI Infrastructure Handbook
 
-This handbook explains the systems behind the single-GPU inference lab in plain
-English. It connects model behavior to Linux, GPU hardware, cloud resources, gateway
-controls, and operations. It is a learning guide, not proof that a GPU workload has
-run.
+This handbook explains the ideas behind the single-L4 inference lab in plain
+language. It is an educational reference, not proof that the proposed AWS system is
+running. As of this revision, the repository has prepared source code and local CPU
+validation, but no NVIDIA L4 instance has been provisioned and no GPU inference or
+GPU benchmark has run. Read [Implementation Status](IMPLEMENTATION_STATUS.md) and
+the [execution journal](EXECUTION_JOURNAL.md) for current evidence.
 
-## Evidence labels used here
-
-- **Implemented:** source code or configuration exists in this repository.
-- **Local evidence:** a command or test ran on a local workstation or a GitHub-hosted
-  local end-to-end runner.
-- **Planned:** the steps are documented but have not been executed.
-- **L4 evidence pending:** only a real, authorized NVIDIA L4 session can prove it.
-
-The project currently has CPU ONNX execution evidence and static GPU preparation.
-Until an approved L4 run occurs, this handbook does not claim CUDA computation, vLLM
-inference, GPU metrics, GPU benchmark results, GPU recovery, or successful cloud
-deployment.
-
-## 1. The request path
-
-The goal is a shared, one-GPU service with application-level tenant controls:
+## 1. The platform in one picture
 
 ```mermaid
-sequenceDiagram
-    participant C as Client
-    participant G as Gateway
-    participant I as Signed identity
-    participant R as Redis
-    participant V as vLLM
-    participant L as NVIDIA L4
-    C->>G: OpenAI-compatible request + bearer token
-    G->>I: Verify Ed25519 signature, issuer, audience, tenant
-    I-->>G: Trusted tenant and role claims
-    G->>G: Check model permission and request bounds
-    G->>R: Reserve request, tokens, and concurrency
-    R-->>G: Admit, queue, or reject
-    G->>V: Forward approved request
-    V->>L: Tokenize, prefill, decode, sample
-    L-->>V: Output-token computation
-    V-->>G: OpenAI-compatible response or stream
-    G->>R: Reconcile measured usage and release lease
-    G-->>C: Response and metadata-only usage
+flowchart LR
+  Client[Client application] --> Gateway[FastAPI inference gateway]
+  Gateway --> Identity[Signed identity and model permission]
+  Identity --> Admission[Redis request, token, and concurrency limits]
+  Admission --> Runtime[vLLM OpenAI-compatible API]
+  Runtime --> L4[NVIDIA L4 GPU]
+  Gateway --> OTel[OpenTelemetry traces and metrics]
+  Runtime --> Metrics[vLLM metrics]
+  L4 --> DCGM[DCGM Exporter]
+  Metrics --> Prom[Prometheus]
+  DCGM --> Prom
+  OTel --> Tempo[Tempo]
+  Prom --> Grafana[Grafana]
 ```
 
-Redis is shared state between two gateway processes on one EC2 host. It lets both
-processes enforce the same logical limits. It is not a high-availability database in
-this lab, and it does not divide the GPU into secure hardware partitions.
+The diagram describes the intended request path. The gateway authenticates the
+caller and makes tenant policy decisions. Redis keeps admission counters shared
+between gateway replicas. vLLM runs the language model and schedules work on the L4.
+Prometheus collects numeric time series, Grafana presents them, and OpenTelemetry
+connects application operations into traces. All services are planned for one EC2
+host in this lab. That is useful for hands-on learning, but it is one failure domain.
 
-## 2. CPU and GPU computing
+The repository also has a CPU ONNX inference path and an EKS deployment contract.
+The GPU lab is a separate EC2 profile. The CPU path is valuable because developers
+can test routing, authentication, quotas, and failure handling without renting a GPU.
 
-A CPU is designed to run a small number of complex instruction streams with strong
-branching and low-latency access to system memory. A GPU is designed to run many
-similar arithmetic operations at once. A GPU is useful when a job can be expressed as
-large amounts of parallel work, as in matrix multiplication for neural networks.
+## 2. GPU hardware and its software layers
 
-The GPU does not make every program faster. Sending a small job to the GPU can cost
-more than doing it on the CPU because data must be copied over PCI Express (PCIe), a
-kernel must be launched, and the GPU may need to synchronize before results can be
-read. GPU acceleration is most useful when the arithmetic workload is large enough to
-repay those costs.
+### CPU and GPU
 
-### The NVIDIA L4 in this project
+A CPU has a small number of complex cores designed to handle varied tasks and react
+quickly to one thread of work. A GPU has many simpler execution lanes designed to
+apply similar operations to many values at once. A CPU is like a few expert workers
+who can switch jobs quickly; a GPU is like a large team doing the same kind of work
+in parallel.
 
-The selected AWS `g6.xlarge` has one NVIDIA L4, 4 virtual CPUs, and 16 GiB of host
-memory. AWS lists 22 GiB of GPU memory for this instance; this is often described as
-the 24 GB L4. The 22 GiB figure is the relevant planning number for model capacity.
-The instance is a virtual machine: AWS manages the physical host. This project does
-not demonstrate bare-metal control.
+Language models repeatedly multiply large matrices. The same operation applies to
+many rows, columns, and tokens, so a GPU can perform that work efficiently. A GPU is
+not automatically faster for every program. Small jobs may be dominated by the cost
+of starting a kernel or moving input across PCI Express (PCIe), the high-speed link
+between the host and accelerator.
 
-GPU memory is often called **video RAM (VRAM)**. It is local to the accelerator and
-stores model weights, activations, CUDA work buffers, communication data, and the
-key/value cache used during text generation. It is different from the EC2 host's
-system memory: adding host RAM does not make the L4's VRAM larger. A GPU can report
-high VRAM use while arithmetic utilization is low, or high utilization while memory
-is close to full. Both measurements matter.
+### NVIDIA L4 and VRAM
 
-### Streaming multiprocessors and execution units
+The target is one NVIDIA L4 in an AWS `g6.xlarge` instance. It is a virtual machine
+with one attached L4 accelerator, not a physical server that the operator owns. Its
+graphics memory, called video random access memory (VRAM), stores model weights,
+attention state, temporary tensors, and runtime workspaces. The application sees one
+shared GPU. Two tenants making requests do not receive separate memory partitions.
 
-An NVIDIA GPU contains many **streaming multiprocessors (SMs)**. An SM schedules
-groups of GPU threads and contains arithmetic units, registers, and shared memory.
-Ordinary CUDA cores execute many scalar operations. Tensor Cores accelerate supported
-matrix operations, including mixed-precision formats commonly used for neural
-networks.
+The `g6.xlarge` shape is the preferred first experiment; it has 4 virtual CPUs and
+16 GiB of system memory in the current design record. A larger `g6.2xlarge` would
+still have one L4 and is considered only if measured host CPU or RAM needs justify
+it. Do not infer a machine's available model capacity from the instance name alone:
+inspect GPU memory, host memory, actual model precision, context length, and runtime
+overhead on the machine.
 
-CUDA organizes work as:
+### CUDA, drivers, and containers
 
-1. A **thread** performs one logical piece of work.
-2. A **warp** is a group of threads scheduled together; NVIDIA GPUs commonly use
-   groups of 32.
-3. A **block** groups threads that can cooperate through shared memory and barriers.
-4. A **grid** is the collection of blocks launched for one kernel.
+CUDA is NVIDIA's platform for programming general-purpose GPU computation. Several
+pieces have similar names but distinct jobs:
 
-If threads in a warp take different branches, the hardware may execute the branch
-paths in sequence for different subsets of that warp. This is called **warp
-divergence**. It can reduce the benefit of parallel execution.
-
-### GPU memory hierarchy
-
-- **Registers** are the fastest per-thread storage. Each SM has a limited register
-  budget; using too many registers can reduce how many thread blocks run together.
-- **Shared memory** is a small, fast memory that threads in one block can share.
-- **Global memory** is the large GPU memory that stores model weights and tensors.
-  It has much higher bandwidth than host memory but more latency than registers.
-- **Host memory** is system RAM owned by the EC2 guest. Moving data between host and
-  GPU memory over PCIe takes time and should be measured separately.
-
-**Memory bandwidth** is how many bytes a memory system can move per second. It is
-different from memory capacity: capacity answers whether the weights and temporary
-state fit, while bandwidth affects how quickly data can be read and written. LLM
-decoding repeatedly reads model weights, so a model can be limited by VRAM bandwidth
-even when its arithmetic units are not fully occupied. Profile before assuming that
-more CPU cores, a larger context, or a higher GPU-utilization target will help.
-
-An optimization can be **compute-bound** when arithmetic throughput is the limit, or
-**memory-bound** when moving data is the limit. Matrix multiplication is often
-compute-heavy; operations that repeatedly read large tensors may be memory-bandwidth
-limited.
-
-## 3. GPU software layers
-
-The terms below describe different layers. A compatible stack is a chain of contracts;
-“CUDA 13” alone does not prove that every layer can work together.
-
-| Layer | What it does | How this project checks it |
+| Part | Job | Example check |
 | --- | --- | --- |
-| Physical GPU | L4 accelerator installed in the AWS host | EC2 instance type and hardware inventory |
-| Guest device exposure | Makes the GPU visible inside the Ubuntu VM | `lspci`, `/dev/nvidia*`, `nvidia-smi -L` |
-| NVIDIA kernel driver | Controls the GPU from the Linux kernel | `lsmod`, `nvidia-smi`, driver version |
-| CUDA driver API | Driver interface used by CUDA programs | CUDA sample and container execution |
-| CUDA runtime libraries | Libraries that execute compiled CUDA code | Container runtime and PyTorch checks |
-| CUDA Toolkit | Developer tools, headers, and libraries | `nvcc --version`; compile the vector-add sample |
-| CUDA compiler | Translates CUDA C++ into device code | Compile and run the project kernel |
-| GPU-enabled framework | Provides tensor operations above CUDA | `torch.cuda.is_available()` and synchronized math |
-| NVIDIA Container Toolkit | Passes device access and driver libraries into containers | Run a GPU-enabled container and inspect its device |
-| Docker runtime | Starts and isolates the application container | Docker configuration and Compose profile |
-| Device nodes | Linux interfaces used by programs and containers | Inspect `/dev/nvidia*` on host and container |
+| Physical accelerator | Performs arithmetic and owns VRAM | EC2 instance documentation; `lspci` inside the guest |
+| NVIDIA kernel driver | Lets Linux manage and communicate with the device | `nvidia-smi`, `lsmod`, kernel logs |
+| CUDA driver API | Exposes driver operations to user programs | Used by CUDA libraries and runtimes |
+| CUDA runtime libraries | Provide common functions that applications call | Container library inspection; PyTorch runtime check |
+| CUDA Toolkit | Development tools and headers, including `nvcc` | `nvcc --version` |
+| NVIDIA Container Toolkit | Connects host GPU devices and driver libraries to containers | `nvidia-ctk`, then a GPU-enabled container |
+| Docker GPU request | Tells Docker to expose the selected device to the container | `docker run --gpus all ... nvidia-smi` |
 
-The **driver** and **CUDA Toolkit** are not the same thing. `nvidia-smi` reports the
-driver and the highest CUDA API level it supports; it does not prove that the
-corresponding Toolkit is installed. `nvcc --version` reports the installed compiler
-toolkit. A container can carry CUDA user-space libraries and still depend on the host
-driver to access the GPU. This is why the project checks each layer separately.
+`nvidia-smi` reports the maximum CUDA driver compatibility level advertised by the
+installed NVIDIA driver. It does not prove that the CUDA Toolkit compiler is
+installed, and it does not report the exact CUDA libraries loaded by a particular
+container. `nvcc --version` reports the installed compiler/toolkit. A container may
+bring its own compatible CUDA user-space libraries while using the host kernel
+driver. This is why the vLLM container can serve requests without the host compiler,
+while the CUDA C++ learning exercises need the host Toolkit.
 
-For running a prebuilt vLLM image, a full host CUDA compiler is generally unnecessary:
-the image contains the libraries it was built to use. This project installs the
-Toolkit anyway for the hands-on CUDA lab. The host compiler is an educational and
-development requirement, not a runtime requirement for every production inference
-host.
+The driver must support the user-space CUDA version required by the container. If
+the driver is too old, a program can fail with a driver/runtime incompatibility. If
+the host device is not passed through, container libraries cannot create a GPU that
+the host does not expose. Troubleshoot from the outside inward: verify `nvidia-smi`
+on the host, inspect Docker's configured runtime, then run a minimal CUDA container
+before debugging PyTorch or vLLM.
 
-## 4. CUDA programs and performance
+## 3. GPU parallel programming
 
-A CUDA **kernel** is a function executed by many GPU threads. In the vector-add lab,
-each thread adds one pair of array elements. In matrix multiplication, each output
-element is formed from a dot product of one row and one column.
+### Threads, warps, blocks, and grids
 
-Use repeated measurements, warm-up iterations, and explicit synchronization. GPU
-operations are asynchronous: Python can return before the device finishes the work.
-Timing only the Python call can therefore report launch time instead of computation
-time. CUDA events measure work on the device timeline; synchronization waits for the
-GPU before reading the result.
+A CUDA kernel is a function executed by many GPU threads. Threads are grouped into
+blocks; blocks form a grid. Threads in a block can cooperate through fast shared
+memory and barriers. The GPU schedules groups of 32 threads called warps on its
+streaming multiprocessors (SMs). An SM is a collection of execution units and local
+resources that runs groups of threads.
 
-The project separates these measurements:
+If a vector has one million items, a vector-add kernel can assign each thread an
+index and add one pair of numbers. The number of blocks is selected so all elements
+are covered, while each thread checks that its index is below the vector length.
+This simple exercise teaches launch geometry and memory access before the more
+complex matrix operations used by neural networks.
 
-- CPU compute time.
-- GPU kernel time after warm-up.
-- Host-to-device copy time.
-- Device-to-host copy time.
-- End-to-end time including copies and synchronization.
+CUDA launches are often asynchronous. The CPU can enqueue work and continue before
+the GPU finishes. Timing only the CPU call can therefore measure the enqueue time,
+not the computation. Correct measurements warm up the GPU, synchronize before and
+after the timed operation, repeat enough times, and report a distribution or stable
+summary. Host-to-device transfer, kernel execution, and device-to-host transfer
+should be measured separately as well as together.
 
-**Mixed precision** uses formats such as FP16 or BF16 for some calculations. These
-formats use fewer bits than FP32 and can reduce memory traffic or use Tensor Cores.
-They also have a smaller numeric range or precision, so correctness and stability must
-be measured. Quantization goes further by representing weights with fewer bits; it
-can save memory and bandwidth, but may change quality and runtime support.
+### Memory and performance limits
 
-Nsight Systems shows a timeline across CPU threads, CUDA launches, copies, and device
-work. Nsight Compute analyzes individual kernels and their hardware counters. Some
-counters may be unavailable in a virtualized cloud environment or without elevated
-permissions. Record a missing counter as a limitation instead of inventing a result.
+GPU registers are the fastest storage and belong to individual threads. Shared
+memory is a small, fast area shared by threads in a block. Global memory is the
+large VRAM area visible to kernels, but has higher access latency. Kernel programs
+that reuse nearby data can make better use of the hardware. Poor access patterns
+can spend more time waiting for memory than doing arithmetic.
 
-## 5. Language models
+A workload is **compute-bound** when arithmetic throughput is the main limit. It is
+**memory-bound** when data movement or memory bandwidth is the main limit. It can
+also be limited by CPU preparation, kernel launch overhead, batch formation, or
+PCIe transfers. GPU utilization alone does not identify the cause: a GPU can appear
+busy while delivering low useful throughput, or appear lightly used because the
+input pipeline cannot feed it quickly enough.
 
-A **neural network** is a series of learned mathematical operations. Its **parameters**
-are the learned values; **weights** are the tensors containing those values. A model
-with 1.5 billion parameters has roughly 1.5 billion learned scalar values, but the
-memory required also depends on their numeric format and runtime buffers.
+The lab compares CPU and GPU vector addition and matrix multiplication, varies
+matrix size and precision, records warm-up and repeats, and uses profiler tools when
+available. FP32, FP16, and BF16 are numeric formats. FP32 stores more precision but
+uses more memory than 16-bit formats. FP16 and BF16 can use tensor cores for fast
+matrix operations, though their numerical range and rounding differ. The result
+must be checked for correctness as well as speed. This project must record actual
+measurements; planned charts are not benchmark evidence.
 
-**Training** changes weights by comparing predictions with examples, computing an
-error signal, and applying an optimizer. **Fine-tuning** continues training from an
-existing model with a narrower dataset or objective. **Inference** uses the trained
-weights to produce predictions; it should not update them. This project serves a
-pretrained model for inference. Its evaluation and release code does not train or
-fine-tune model weights.
+## 4. Language models and inference
 
-A **transformer** processes a sequence of tokens using attention and feed-forward
-layers. A **tokenizer** maps text to token IDs. A token may be a word, part of a word,
-punctuation, or another text fragment. Token counts therefore do not equal word counts.
-The model converts token IDs to **embeddings**, numeric vectors that carry learned
-information about each token and its position.
+### Tokens, embeddings, and weights
 
-### Attention and the key/value cache
+A language model does not read words directly. A tokenizer splits text into tokens
+and maps them to integer IDs. A token may be a word, part of a word, whitespace, or
+punctuation. The model maps token IDs to embedding vectors, which are learned
+numeric representations used in later calculations.
 
-For each token and attention head, a transformer computes a **query**, **key**, and
-**value** vector. The query asks what prior information is relevant. Keys describe
-prior token positions; values hold information that attention can combine. Attention
-compares a query to prior keys, assigns weights, and combines the corresponding values.
+Model parameters are the learned numbers in the model. A checkpoint stores those
+numbers as weights, along with configuration and tokenizer files. Parameter count
+is one rough size indicator, not the full serving memory requirement. Inference
+also needs temporary buffers, attention state, framework allocations, and often a
+copy of each request's prior attention information.
 
-During text generation, the input prompt is processed once during **prefill**. The
-model stores the keys and values for those prompt tokens. During **decoding**, each new
-token is processed using those saved values plus the newly generated token's values.
-Without a **key/value (KV) cache**, the server would recalculate the attention state for
-all prior tokens at every decoding step. The cache avoids that repeated work.
+A neural network is a set of connected numeric operations whose parameters are
+adjusted using examples. During **training**, the system compares predictions with
+target answers, calculates how the parameters contributed to the error, and updates
+the parameters repeatedly. Training usually needs gradients, optimizer state, and
+large datasets, so its memory and compute needs differ from serving. During
+**inference**, the model uses fixed weights to produce an answer; it does not update
+those weights. This project serves a prepared model and does not train or fine-tune
+it. **Fine-tuning** continues training from an existing model on a narrower dataset
+to adapt its behavior; it would require a separate dataset, quality/safety review,
+and compute plan. It is outside the single-L4 lab objective.
 
-The cache consumes GPU memory. A rough per-sequence formula is:
+### Transformer attention and the KV cache
+
+Transformers process token representations through layers. In self-attention, each
+token generates query, key, and value vectors. A query is compared with keys to
+measure which prior tokens matter; the resulting weights combine value vectors into
+contextual information. This lets the model use earlier prompt tokens when
+calculating later tokens.
+
+When generating one token at a time, the model could recalculate the keys and values
+for the entire existing sequence on every step. That repeats work. The key/value
+(KV) cache retains those vectors so the next token can reuse them. It speeds up
+decoding, but consumes VRAM for every cached layer, token, and active sequence.
+Longer context and more concurrent requests therefore require more cache memory.
+
+For an ordinary multi-head model, a rough cache estimate is:
 
 ```text
-KV bytes ≈ 2 × layers × sequence_tokens × KV_heads × head_dimension × bytes_per_value
+cache bytes ≈ layers × 2 (key and value) × KV heads × head size
+              × bytes per value × cached tokens × active sequences
 ```
 
-The factor of two is for keys and values. Total KV memory grows with context length
-and the number of simultaneous sequences. Longer prompts and more concurrent requests
-can therefore reduce capacity even when the model weights fit.
+This estimate excludes padding, allocator fragmentation, runtime workspaces, and
+temporary activations. A project note derives about 28 KiB per token for the pinned
+Qwen 1.5B configuration, or roughly 224 MiB for one 8,192-token sequence in BF16.
+That is a configuration-based estimate, not measured L4 use. Read
+[Research Notes](RESEARCH_NOTES.md) for the assumptions and the warning about the
+model's differing tokenizer and model context metadata.
 
-**PagedAttention** manages KV memory in blocks rather than requiring one large
-contiguous allocation per request. This helps reduce fragmentation and lets the server
-share GPU capacity across active requests. **Continuous batching** adds newly arriving
-requests to a running batch as other requests finish; it improves utilization compared
-with waiting for a fixed batch to complete. These techniques improve sharing, but they
-do not create more physical GPU memory.
+### Prefill, decode, and serving
 
-### Weight memory and model size
+Inference has two important stages. **Prefill** processes the initial prompt and
+populates attention state. It can involve large parallel matrix operations. **Decode**
+generates one new token at a time, reusing cached values. Decode latency and cache
+capacity can become visible when many sequences are active.
 
-A rough lower bound for weight storage is:
+The lifecycle is:
 
-```text
-weight_bytes ≈ parameter_count × bits_per_parameter ÷ 8
-```
+1. The gateway authenticates the signed tenant identity and checks model permission.
+2. Admission control reserves capacity under that tenant's request and token limits.
+3. The tokenizer converts prompt text to token IDs.
+4. vLLM batches compatible work and runs prefill on the GPU.
+5. vLLM caches attention keys and values for the active sequence.
+6. Decode calculates next-token scores, then a sampling rule selects a token.
+7. vLLM streams token pieces to the gateway; the gateway streams them to the client.
+8. The gateway settles measured token use and releases concurrency exactly once.
 
-For example, 1.5 billion BF16 parameters use approximately 3.0 billion bytes before
-runtime overhead, CUDA graphs, activations, and the KV cache. A 7 billion parameter
-BF16 model is roughly 14 billion bytes before those costs. Real capacity must be
-measured with the exact model, context, precision, and serving concurrency. This
-formula is a planning estimate, not a deployment guarantee.
+vLLM is a model-serving runtime. It provides an OpenAI-compatible API and schedules
+multiple requests on shared GPU resources. Continuous batching allows the runtime to
+add and remove sequences as they progress instead of waiting for one fixed batch to
+finish. PagedAttention organizes KV-cache blocks so variable-length sequences can
+share GPU memory more efficiently and reduce waste. Neither technique creates
+hardware isolation between tenants.
 
-The lab starts with `Qwen/Qwen2.5-1.5B-Instruct`, pinned to a reviewed revision in the
-host manifest. The model license and safetensors digest are recorded in the research
-notes; both must be rechecked before download. The later 7B and quantized experiments
-are conditional on memory and quality results. Never assume multiple large models can
-remain loaded at once on a single L4.
+Temperature changes how sharply token probabilities are sampled. Lower temperature
+usually makes selection more deterministic; higher temperature allows more varied
+outputs. Top-p sampling keeps a set of likely candidates whose cumulative probability
+reaches a chosen threshold. Sampling affects output behavior, not authorization or
+quota. A model's context limit is the total supported prompt and generated sequence
+length, subject to the exact model configuration and runtime.
 
-### Inference lifecycle
+Quantization stores weights at lower numeric precision or with fewer bits. This can
+reduce weight memory and increase feasible capacity, but may affect quality and may
+not accelerate every model/hardware combination. Evaluate the actual artifact and
+kernel support instead of assuming that a quantized model is always faster. The
+initial project target is the pinned Qwen 1.5B revision; larger or quantized models
+are future experiments gated on measured memory headroom and the $25 budget.
 
-1. The client sends a prompt and generation settings.
-2. The gateway authenticates the signed identity, checks the tenant's model grant,
-   validates input/output bounds, and reserves shared admission.
-3. The tokenizer converts text to token IDs.
-4. vLLM performs prefill and populates the KV cache.
-5. The server repeatedly decodes and samples the next token.
-6. Output tokens are streamed or returned together.
-7. The gateway reconciles actual token usage where available, records metadata, and
-   releases the request's quota/concurrency reservation.
+## 5. Inference performance and capacity
 
-**Temperature** changes the randomness of token selection. **Top-p** limits sampling
-to a nucleus of candidate tokens whose cumulative probability reaches a threshold.
-They affect output behavior but do not change model weights. Evaluation should pin
-these settings when comparing candidates.
+Different metrics answer different questions:
 
-## 6. vLLM serving and request metrics
-
-vLLM is a model-serving engine designed to run many inference requests efficiently on
-GPUs. Its OpenAI-compatible API lets existing clients call endpoints such as
-`/v1/chat/completions`. “OpenAI-compatible” describes the HTTP schema; it does not
-mean that the server uses OpenAI infrastructure.
-
-**Time to first token (TTFT)** measures how long a client waits before receiving the
-first output token. **Time per output token (TPOT)** measures the average delay between
-generated tokens. **Inter-token latency** measures each gap between tokens. **End-to-end
-latency** covers the entire request. These separate user-perceived waiting for prefill
-from the speed of decoding.
-
-**Throughput** may be requests per second or tokens per second. Always state which
-tokens are counted: input, output, or both. A server can increase aggregate token
-throughput while making each user's latency worse. Report P50, P95, and P99: the median,
-95th percentile, and 99th percentile respectively. Tail percentiles show slow requests
-that an average can hide.
-
-**Cold start** includes container startup, model download/cache validation, and weight
-loading. **Warm inference** measures requests after the model is ready. Keep these
-results separate. A readiness endpoint should not report ready until the model and
-backend can serve requests.
-
-## 7. Tenant identity, quotas, and shared state
-
-An **Ed25519 signature** proves that a token was signed by the holder of a private key.
-The gateway verifies the signature with the public key and checks issuer, audience,
-expiry, role, and tenant. A caller-supplied `X-Tenant` header is not an identity source.
-The authenticated tenant comes from verified claims.
-
-The gateway checks that a tenant may use the requested model before reserving quota.
-It then applies:
-
-- request-rate limits;
-- input and output token limits;
-- concurrent-request limits;
-- bounded waiting queues;
-- timeouts and cancellation;
-- actual-usage reconciliation when the runtime reports usage.
-
-Redis Lua scripts update the shared admission state atomically. A reservation gets a
-lease so a crashed gateway cannot hold concurrency forever. The owner renews a lease
-for long-running requests and releases it on success, error, or cancellation. Redis
-outage must fail closed: the gateway cannot safely assume unlimited capacity or guess
-whether another replica has already admitted the tenant.
-
-Three kinds of isolation must not be confused:
-
-| Kind | Meaning | What this lab proves |
+| Measure | Meaning | What can make it worse |
 | --- | --- | --- |
-| Authentication | Verifies who presented a signed token | Local Ed25519 test behavior; later live gateway execution is still needed |
-| Logical authorization and quotas | Restricts model aliases and request budgets by tenant | Application-level rules and shared Redis behavior in local tests |
-| Physical GPU isolation | Hardware prevents one tenant from observing or affecting another tenant's work | Not provided by this single shared L4; no MIG partition is configured |
+| Time to first token (TTFT) | Time from request start until first output token | Tokenization, long prefill, queueing, cold model load |
+| Time per output token (TPOT) | Average time spent generating each output token after the first | Decode throughput, contention, memory bandwidth |
+| Inter-token latency (ITL) | Delay between consecutive output tokens | Decode scheduling and resource contention |
+| End-to-end latency | Total request duration | Queueing plus all processing and output transfer |
+| Throughput | Tokens or requests completed per unit time | Model, precision, batch shape, CPU/GPU saturation |
+| Queue duration | Time waiting before execution | Arrival rate exceeding available service capacity |
 
-The two gateway replicas share one host and one Redis service. They demonstrate
-process-level shared state, not infrastructure high availability. The host remains a
-single point of failure.
+P50 is the median: half of observed values are lower and half are higher. P95 and
+P99 show the slower tail of the measurements. Tail latency often grows before the
+average looks alarming because a small share of requests waits longer in queues or
+hits expensive prompt lengths.
 
-## 8. Evaluation and governed model releases
+Concurrency is the number of requests executing or waiting at once. Increasing it
+may improve throughput by keeping the GPU busy, but can also increase queue delay,
+memory use, and tail latency. Batch size is the amount of work grouped for a shared
+GPU operation; large batches use the GPU efficiently but may make each client wait
+longer. The correct operating point depends on the workload and tenant objectives.
 
-An evaluation dataset is a versioned set of prompts, expected properties, and task
-labels. Deterministic checks are best when the answer has an objective property, such
-as valid JSON or required fields. Subjective tasks such as helpfulness need a rubric
-and human review or a carefully governed model judge; a judge score is not objective
-ground truth.
+A benchmark should define input and output lengths, concurrency, arrival pattern,
+warm-up, repetition count, model revision, image digest, software versions, and
+runtime limit. It should record raw tool output and GPU telemetry. Change one major
+factor at a time where possible. Report observed values and sample sizes; do not
+label a small laboratory run as a production service-level objective (SLO).
 
-MLflow records experiment metadata and reports. A model **candidate** should be tied
-to an immutable revision, artifact digest, runtime image, evaluation suite, and source
-commit. A **release plan** is a reviewable proposal for a precise change. An independent
-approver should approve the plan digest rather than a mutable branch name.
+The benchmark matrix planned here uses vLLM's serving benchmark plus a gateway
+benchmark. The gateway adds authentication, Redis admission, routing, stream
+handling, and accounting overhead, so direct-runtime and gateway measurements are
+both useful. They must use comparable prompts and the same model. The benchmark
+tools have local dry-run validation, but no L4 measurement has yet been captured.
 
-A **model registry** is a catalog of named model versions and their metadata, such as
-the source revision, evaluation result, and promotion state. A registry may store the
-model bytes itself, or it may store references and digests while the bytes remain in a
-separate artifact store. Do not confuse a registry record with proof that the model is
-currently loaded in a serving process. In this repository, the GPU profile prepares a
-private MLflow tracking service for run metadata and sanitized evaluation reports;
-model weights stay in the pinned Hugging Face cache. The release API and host
-controller keep their own immutable plan and active-state records. The design notes
-that the controller does not update an MLflow model alias or prove live state until a
-real-host release has been exercised. A larger platform might add a durable registry,
-artifact storage, access review, approval history, and an auditable promotion API.
+## 6. Multi-tenant controls and distributed state
 
-With one GPU, the project uses sequential releases: stop or unload the old model, load
-the candidate, verify readiness and a real inference, then either record the candidate
-as champion or restore the known-good version. This can have downtime. Two running
-models or a concurrent canary should not be attempted until memory headroom is proven.
-The current GPU release controller is only statically and locally tested; no live LLM
-release or rollback has been proven yet.
+### Identity and authorization
 
-## 9. Observability
+An Ed25519-signed identity is a token whose signature can be verified with a public
+key. The gateway checks issuer, audience, expiry, signature, and server-side policy.
+The tenant ID comes from that verified identity. A client-supplied tenant header is
+untrusted and must not override it. Authentication answers “who is making this
+request?” Authorization answers “may this identity call this model or operation?”
 
-Observability connects a request to the health of the host and model server.
+Logical tenant isolation means the application enforces separate identity, model
+permission, quotas, and audit labels. It does not mean the GPU has separate memory
+or execution partitions. All tenants share one L4 and a host administrator can
+inspect the host. Hardware isolation needs separate machines or supported hardware
+partitioning; this L4 lab does not implement that.
 
-- **Metrics** are numeric time series. Prometheus scrapes them; Grafana displays them;
-  Alertmanager routes threshold events.
-- **Logs** are timestamped event records. They should explain failures without storing
-  prompts, completions, bearer tokens, or unnecessary tenant identifiers.
-- **Traces** follow one request through services. OpenTelemetry propagates trace context
-  from the gateway to instrumented downstream services; Tempo stores traces.
+### Redis, quotas, and admission control
 
-For the GPU, watch utilization, memory usage, temperature, power, clocks, and exposed
-hardware errors. DCGM Exporter exposes NVIDIA Data Center GPU Manager metrics. Node
-Exporter exposes host CPU, memory, disk, and network information. The serving stack
-adds vLLM queue depth, request latency, token rates, and KV-cache use. The gateway adds
-tenant requests, token usage, denials, active work, and errors.
+Redis is an in-memory data store used here as shared coordination state. Two gateway
+replicas cannot safely maintain independent quota counters: each would believe it
+has unused capacity. Shared Redis lets both replicas participate in one logical
+counter system. An atomic Lua operation can check and reserve request count, token
+budget, and active concurrency together so two near-simultaneous requests cannot
+both spend the same remaining capacity.
 
-Metric names and availability depend on exporter and runtime versions. Confirm actual
-names and units on the L4 rather than assuming a dashboard panel is populated. A green
-Prometheus target proves a scrape succeeded; it does not prove the metric measures
-what the panel claims.
+Admission control decides whether a request may start. A bounded queue holds a
+limited number of accepted requests when capacity is briefly busy. Backpressure
+rejects or delays new work when the queue is full instead of allowing unbounded
+memory growth and ever-longer waits. A timeout limits how long a request or queue
+reservation may remain active. Cancellation should stop downstream generation when
+the client disconnects and release the reservation.
 
-## 10. Performance and FinOps
+Quota accounting needs request IDs and idempotent transitions. If retrying a cleanup
+would decrement concurrency twice, the system can accidentally allow too much work.
+If it never releases a failed request, it can block healthy tenants. Store a bounded
+lease or an equivalent recovery record so abandoned reservations can expire. Token
+limits are initially reserved before execution; then measured prompt/completion
+usage should reconcile the reservation once. If actual usage cannot be known after a
+crash, document a conservative rule rather than silently treating it as zero.
 
-Benchmark one question at a time. State the model revision, precision, input length,
-output length, concurrency, request arrival pattern, warm-up, repetitions, and run
-duration. Keep context length within the model's configured limit. Synchronize GPU
-timing. Retain raw output or a sanitized aggregate, not prompts or completions.
+When Redis is unavailable, this platform should fail closed: it cannot prove that a
+tenant is under quota, so it should reject requests instead of letting all traffic
+through. This reduces availability during a Redis outage but protects shared GPU
+capacity and tenant policy. Test the failure path rather than relying on a dashboard
+or a configuration statement.
 
-Useful measurements include TTFT, TPOT, inter-token latency, end-to-end P50/P95/P99,
-input/output tokens per second, requests per second, success/error ratios, peak GPU
-memory, CPU, system memory, and cold startup. Run at concurrency 1, 2, 4, 8, and 16
-only while the hardware and memory measurements remain safe.
+Two gateway containers on one EC2 host are process redundancy, not high availability.
+They share the host, network, GPU, Docker daemon, and often the same Redis service.
+A host reboot or lost instance stops all of them.
 
-Estimate cloud cost as:
+## 7. Evaluation, release, and rollback
 
-```text
-total_lab_cost = instance_hours × instance_price
-               + storage_gib_month × storage_price
-               + public_ipv4_hours × ipv4_price
-               + state/lock/budget resources
-               + transfer, tax, and other measured charges
-```
+Model evaluation checks whether a candidate behaves well on a known dataset. A
+synthetic test set can contain exact-answer tasks, structured JSON tasks,
+instruction-following examples, summaries, and invalid inputs. Deterministic tests
+are preferable where there is an objective rule, such as required JSON keys or a
+fixed expected label. Subjective quality should be clearly marked as subjective and
+use a documented rubric; a language-model judge can vary and should not be treated
+as a ground-truth oracle.
 
-Cost per request is the relevant total cost divided by successful requests. Cost per
-million input tokens and cost per million output tokens are:
+A model registry is a catalog of model versions and their provenance, evaluation,
+and release status. MLflow can record runs, metrics, and model artifacts. In this
+repository, the prepared release workflow links a candidate to evaluation metadata
+and a proposed immutable plan. That local control path is not yet proof that the
+registry has held a real LLM artifact or that a candidate was served on an L4.
 
-```text
-cost_per_million_input_tokens = allocated_total_cost ÷ successful_input_tokens × 1,000,000
-cost_per_million_output_tokens = allocated_total_cost ÷ successful_output_tokens × 1,000,000
-```
+An immutable release plan records the candidate revision, artifact digest, runtime
+image, evaluation report, and intended transition. Independent approval reduces the
+risk that the same person both proposes and authorizes a protected change. A
+single-GPU release should normally stop the current model, load the candidate, check
+readiness, and either accept it or reload the known-good revision. Running both
+models at once may exceed VRAM; no zero-downtime claim should be made without
+measuring that exact configuration.
 
-Use an explicitly stated allocation period and count only successful requests for the
-chosen measure. Do not divide by zero or silently mix input and output tokens. Fixed
-instance costs can be allocated over the experiment's total tokens, but that number
-will change with utilization; report the run duration, successful token totals, and
-whether the cost is estimated or billed. Cost per successful evaluation task is often
-more useful when two models have different quality or failure rates.
+The repository has release planning and host-side controller code prepared for
+future testing. A local CPU test does not prove LLM quality, live GPU readiness, or
+successful model rollback. Those acceptance criteria require real L4 execution.
 
-State whether a value is an estimate or actual billing evidence. The AWS Price List
-estimate is not a bill. A budget alert is not a hard spending limit. This project caps
-the initial authorized budget at $25 and uses an instance expiry plus explicit
-teardown. No paid instance should run while writing, researching, waiting for CI, or
-preparing reports.
+## 8. Metrics, traces, and safe observability
 
-## 11. Reliability and failure handling
+Prometheus stores numeric samples over time. A time series is identified by a metric
+name and labels. Labels should be low-cardinality: values should come from a small,
+bounded set. A unique request ID, raw prompt, user ID, or arbitrary tenant text on
+every metric creates unbounded series and can exhaust Prometheus memory. Put
+request-specific context into sampled traces or sanitized logs instead, and keep
+prompt and completion content out of both.
 
-- **Timeouts** bound how long a request can wait on a dependency.
-- **Cancellation** stops work when the client disconnects, where the backend supports
-  cancellation; release its admission reservation in a `finally` path.
-- **Backpressure** rejects or queues work when the service cannot safely accept more.
-- **Retries** can amplify an outage. Retry only transient failures, use a bounded
-  attempt count, and avoid retrying a request if its first outcome is unknown.
-- A **circuit breaker** stops sending requests to a dependency after repeated failures.
-  It usually has closed, open, and half-open states; a limited probe checks whether
-  recovery occurred. This is useful when a dependency remains unhealthy, but it does
-  not replace timeouts or correct error handling. The GPU lab's current code uses
-  bounded requests and fail-closed Redis behavior; do not claim it has a deployed
-  circuit breaker unless a later implementation proves that.
-- **Readiness** answers whether the instance can serve traffic now. **Liveness** asks
-  whether the process should be restarted. They are different checks.
-- **Idempotency** lets a repeated control request avoid applying an operation twice.
-- **Concurrency** is how many operations run at the same time. One GPU and one model
-  server share finite VRAM and scheduling capacity; the gateway's concurrency limit
-  is an admission rule, not a hardware reservation.
-- A **service-level objective (SLO)** is a measurable reliability target. An **error
-  budget** is the amount of unreliability allowed by that target over a stated period.
-  For example, if an SLO allowed 99 successful responses per 100 eligible requests,
-  the remaining one failure would consume that period's error budget. A lab should
-  derive targets from measured behavior and user needs rather than invent production
-  promises.
+DCGM Exporter exposes NVIDIA Data Center GPU Manager (DCGM) device metrics such as
+utilization, memory, power, clocks, and temperature where the GPU and driver expose
+them. Node Exporter reports Linux host metrics. vLLM exposes runtime counters and
+latency histograms. The gateway reports authenticated request, admission, and
+tenant-usage metadata. Redis metrics help reveal command load and health. These
+sources answer different questions; correlate them by time and trace context.
 
-**Fault isolation** limits how far one failure can spread. Separate processes, private
-network boundaries, bounded queues, and per-tenant admission can reduce some effects;
-they do not isolate tenants from a shared host, Redis process, or physical GPU. In this
-lab the EC2 host and L4 are shared failure domains. **Incident response** is the
-repeatable work of detecting a symptom, collecting safe evidence, testing possible
-causes, identifying the root cause, applying a reversible fix, and independently
-checking recovery. The project's observed Redis outage is a local CPU incident: one
-gateway returned HTTP 500 instead of 503, the exception path was corrected, and a
-later CI drill observed 503 from both gateways and readiness after Redis recovered.
-That example teaches the method; it is not a GPU or production incident.
+OpenTelemetry defines APIs and formats for traces, metrics, and logs. A trace is a
+set of related spans such as gateway auth, Redis reservation, and downstream model
+call. Context propagation uses trace identifiers so services can connect their
+spans. Whether the selected vLLM release propagates compatible trace context must
+be tested. Tempo stores traces; Grafana can show traces beside Prometheus charts.
 
-The single EC2 host, one L4, one Redis service, and one model endpoint are single points
-of failure. The project does not claim high availability. Recovery time measured in a
-local CI container is not a production recovery objective.
+An alert should identify a user impact or a likely failure with a clear action. For
+example, a sustained readiness failure or GPU memory pressure may justify an alert;
+a momentary utilization spike may not. Establish thresholds from measured lab
+baselines, and label them as laboratory thresholds. Do not invent production SLOs
+from one short experiment. Alert delivery itself must be tested, and alert emails
+must never reveal prompts, outputs, secrets, or private endpoints.
 
-## 12. Security and cloud access boundaries
+## 9. Reliability and operational failure modes
 
-An EC2 instance role provides temporary permissions to software on the instance.
-**Least privilege** means granting only the actions and resources required, such as
-Systems Manager session access and the specific evidence destinations. Do not put
-permanent access keys in user data, environment files, Docker images, or Git.
-
-The Instance Metadata Service (IMDS) exposes instance identity and role credentials
-inside the VM. **IMDSv2** requires a session token before reading metadata, which helps
-reduce some request-forgery paths. It does not make credentials safe if a process on
-the instance can already read them; limit instance-role permissions.
-
-The planned security group has no inbound Internet rules. Systems Manager Session
-Manager is the administration path. Inference, Redis, MLflow, Grafana, and Prometheus
-stay private or loopback-only; only necessary outbound web access is allowed for
-package and model retrieval. This reduces exposure and avoids a paid NAT Gateway, but
-public-subnet routing still has network implications that must be rechecked on the
-actual AWS plan.
-
-Terraform state can contain resource identifiers and secret values. Encrypt state,
-restrict access, and use state locking. Do not commit state or saved plan files. A
-budget alarm sends a notification; it does not stop an instance. The project uses
-instance-expiry controls and verified teardown as operational controls, while the
-$25 ceiling remains an authorization boundary.
-
-These are design and static configuration claims until the approved AWS deployment
-has been inspected. The project has not yet validated live IAM sessions, SSM access,
-security-group behavior, or state locking against the remote backend.
-
-## 13. Distributed GPU concepts (background only)
-
-The project does not use multiple GPUs, but the terms matter when a system grows:
-
-- **NCCL** is NVIDIA's communication library for collective operations such as
-  all-reduce across GPUs.
-- **Tensor parallelism** splits a layer's matrix work across GPUs. It can serve a model
-  too large for one device, but adds communication and synchronization.
-- **Pipeline parallelism** assigns different model layers to different GPUs. It can
-  reduce per-device weight memory but may leave devices idle between pipeline stages.
-- **Multi-node training** distributes training across machines and requires careful
-  coordination of gradients, data, checkpoints, and failures.
-- **GPU scheduling** allocates accelerators among workloads. Kubernetes device plugins
-  can advertise GPU devices to pods, but a scheduler allocation alone is not a
-  security boundary between tenants.
-
-These are learning topics only. This repository's GPU objective is one NVIDIA L4 and
-inference, not distributed training or Kubernetes GPU scheduling.
-
-## 14. Troubleshooting map
-
-| Symptom | First checks | Likely layer |
+| Symptom | Possible cause | First checks |
 | --- | --- | --- |
-| `nvidia-smi` cannot see the L4 | EC2 instance type, `lspci`, kernel module, driver logs, reboot status | EC2 exposure, Linux kernel, NVIDIA driver |
-| Host sees GPU, container does not | NVIDIA Container Toolkit config, Docker runtime, device nodes, container launch flags | Container device pass-through |
-| `torch.cuda.is_available()` is false | Container libraries, driver compatibility, selected Python environment | CUDA runtime and framework |
-| CUDA reports out of memory | Model weights, context, concurrency, KV-cache use, other processes | GPU memory capacity |
-| GPU utilization is low | Request rate, queue depth, tokenization, CPU bottleneck, batch formation | Workload and serving pipeline |
-| TTFT rises while decode speed is stable | Prompt length, prefill queueing, model load, input throughput | Prefill and admission |
-| TPOT rises under concurrency | KV-cache pressure, active sequences, GPU saturation, batching policy | Decode and GPU capacity |
-| Gateway returns 503 | Redis readiness, vLLM readiness, connection timeout, rollout-state dependency | Shared control or inference dependency |
-| Tenant receives 429 | Signed identity, model grant, rate/token/concurrency limits, queue bounds | Authorization or admission policy |
-| Dashboard panel is empty | Prometheus target, metric name/labels, exporter device access, query time range | Telemetry collection/configuration |
+| Host cannot see GPU | Wrong instance type, driver not installed, module failed | EC2 type, `lspci`, `lsmod`, `nvidia-smi`, kernel journal |
+| Host sees GPU, container does not | NVIDIA Container Toolkit or Docker runtime configuration | `docker info`, `nvidia-ctk`, minimal CUDA container |
+| CUDA “out of memory” | Weights, KV cache, workspaces, context or concurrency too large | `nvidia-smi`, vLLM memory metrics, active sequence lengths |
+| Low GPU utilization | CPU/tokenizer bottleneck, low arrival rate, small work, queue behavior | CPU, request rate, batch metrics, traces, profiler |
+| High TTFT | Queue wait, cold model start, long prompt prefill | Queue duration, model readiness, input tokens, traces |
+| Quota rejection for healthy tenant | Incorrect shared counter, stuck reservation, actual usage reconciliation | Redis keys through safe tooling, request lifecycle events |
+| Requests pass during Redis outage | Fail-open admission path | Controlled outage test, gateway logs and status codes |
+| Metrics missing | Exporter down, wrong target, bad label/configuration | Prometheus target health, container logs, exporter endpoint |
 
-Record the command and output that led to the diagnosis. An error message is a
-symptom; the root cause is the condition that produced it. Check competing
-hypotheses before changing drivers or model configuration.
+Symptoms are observations; root cause is the underlying reason. For example, high
+TTFT is a symptom. A long queue caused by a stuck concurrency reservation may be a
+root cause. A driver reset in host logs might instead explain the same symptom by
+making GPU work stall. Compare timelines and test alternatives before choosing a
+fix.
 
-## 15. Project-specific implementation map
+Use bounded timeouts, capped queues, health checks, and explicit recovery actions.
+Retries can multiply load during an outage, so retry only transient errors, cap
+attempts, use backoff, and ensure requests are idempotent where possible. A
+circuit breaker temporarily stops calls to a failing dependency so the gateway does
+not build an endless backlog. The initial lab should favor visible errors and safe
+rejection over silent, unbounded work.
 
-| Concern | Repository path |
-| --- | --- |
-| GPU architecture and workflow | [`ARCHITECTURE.md`](ARCHITECTURE.md) |
-| Current phase status | [`IMPLEMENTATION_STATUS.md`](IMPLEMENTATION_STATUS.md) |
-| Reproduction steps | [`MANUAL_REPRODUCTION_GUIDE.md`](MANUAL_REPRODUCTION_GUIDE.md) |
-| Bounded GPU work batch | [`GPU_BATCH_RUNBOOK.md`](GPU_BATCH_RUNBOOK.md) |
-| Research and compatibility evidence | [`RESEARCH_NOTES.md`](RESEARCH_NOTES.md) |
-| Shared inference admission | `gateway/src/inference_gateway/limiting/` |
-| Shared rollout state | `gateway/src/inference_gateway/routing/rollout_store.py` |
-| vLLM HTTP adapter | `gateway/src/inference_gateway/backends/vllm.py` |
-| Single-GPU Compose profile | `deployments/single-gpu/compose.yaml` |
-| CUDA labs | `benchmarks/cuda_performance/` |
-| GPU inference benchmark | `benchmarks/gpu_inference/` |
-| Model evaluation/release prep | `evaluations/gpu_llm/` |
+## 10. Cost, security, and cloud boundary
 
-## 16. Further reading
+AI FinOps connects model quality and request volume to the full cost of serving.
+Cost per request can be approximated as:
 
-These official sources informed the terms and implementation plan. Version-sensitive
-pages must be checked again before a GPU run.
+```text
+cost per successful request = total attributable infrastructure cost
+                              ÷ successful requests
+```
 
-- [NVIDIA CUDA C++ Programming Guide](https://docs.nvidia.com/cuda/cuda-c-programming-guide/)
-- [NVIDIA CUDA Toolkit documentation](https://docs.nvidia.com/cuda/)
-- [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/)
-- [NVIDIA DCGM](https://docs.nvidia.com/datacenter/dcgm/)
-- [NVIDIA Nsight Systems](https://docs.nvidia.com/nsight-systems/)
-- [NVIDIA Nsight Compute](https://docs.nvidia.com/nsight-compute/)
-- [PyTorch documentation](https://docs.pytorch.org/)
-- [vLLM documentation](https://docs.vllm.ai/)
-- [vLLM GPU installation requirements](https://docs.vllm.ai/en/latest/getting_started/installation/gpu/)
-- [Qwen2.5-1.5B-Instruct model card](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct)
-- [Prometheus documentation](https://prometheus.io/docs/)
-- [Grafana documentation](https://grafana.com/docs/)
-- [OpenTelemetry documentation](https://opentelemetry.io/docs/)
-- [Redis documentation](https://redis.io/docs/latest/)
-- [MLflow documentation](https://mlflow.org/docs/latest/)
-- [AWS EC2 G6 instances](https://aws.amazon.com/ec2/instance-types/g6/)
-- [AWS accelerated instance specifications](https://docs.aws.amazon.com/ec2/latest/instancetypes/ac.html)
+Cost per million input tokens is:
 
-## Glossary
+```text
+total attributable cost ÷ measured input tokens × 1,000,000
+```
 
-| Term | Meaning |
-| --- | --- |
-| Admission control | A check that decides whether a request may start now, wait, or be rejected. |
-| Attention | A transformer operation that uses queries, keys, and values to combine relevant token information. |
-| Backpressure | A bounded response to overload, such as a queue or explicit rejection. |
-| Batch | Multiple independent requests or data items scheduled together for more efficient processing. |
-| BF16 | A 16-bit floating-point format with a wide exponent range, often used for neural-network inference. |
-| CUDA | NVIDIA's programming model, compiler tools, and runtime ecosystem for GPU computation. |
-| Decode | The iterative generation of output tokens after prompt prefill. |
-| Embedding | A numeric vector representing a token or other input. |
-| Error budget | The failure or latency allowance implied by an SLO during its measurement period. |
-| Fault isolation | Limits that prevent one component or workload failure from spreading to others. |
-| FP16 / FP32 | 16-bit / 32-bit floating-point representations. |
-| Incident response | The process of detecting, diagnosing, fixing, and verifying recovery from a service failure. |
-| KV cache | Stored attention keys and values reused during token generation. |
-| LLM | Large language model, a neural network trained to predict and generate token sequences. |
-| Memory bandwidth | The rate at which a memory system can transfer bytes; distinct from how much data it can hold. |
-| Model registry | A versioned catalog of model identities, provenance, evaluations, and promotion state; it may reference model bytes stored elsewhere. |
-| PagedAttention | A vLLM approach that manages attention-cache memory in reusable blocks. |
-| Prefill | Processing the prompt input and creating initial transformer state before output generation. |
-| Quantization | Representing model weights or activations with fewer bits to reduce memory and computation. |
-| SLO | Service-level objective: a stated reliability or performance target measured over time. |
-| Tensor Core | NVIDIA GPU hardware unit that accelerates supported matrix operations. |
-| Token | A unit produced by a tokenizer; it may be a word, part of a word, punctuation, or another symbol. |
-| VRAM | GPU-local memory that stores weights, intermediate tensors, and active request state. |
-| vLLM | An inference-serving engine that schedules LLM requests and manages GPU attention memory. |
-| Warp | A group of GPU threads scheduled together by an NVIDIA streaming multiprocessor. |
+Use output tokens separately because generation may consume different runtime time
+from prompt processing. Report the allocation rule, time window, and included
+resources. The instance hourly rate is not the full cost: include attached storage,
+public IPv4 if present, network transfer, remote state and locking, monitoring
+storage, taxes, and actual billed charges when available. AWS Budget notifications
+are alerts and can be delayed; they are not a hard cap. The project ceiling is $25
+total, so use short batches and terminate the instance promptly.
+
+IAM should grant the EC2 role only the access needed for Systems Manager and the
+specific project operations. IMDSv2 should be required. Keep inference, Redis,
+Grafana, and Prometheus private to the host network or Session Manager tunnel. Do
+not put API tokens in images, public Git, shell arguments, dashboard labels, or
+logs. Avoid public inbound service ports. A public subnet with no inbound rule still
+has outbound internet access and a public address may expose the host to scans.
+
+The account quota number only states the maximum instance capacity AWS may allow;
+it does not reserve capacity, authorize spending, or prove that a particular AZ can
+launch now. Before an apply, recheck account, applied quota, price, capacity, exact
+resource plan, expiry timer, and teardown. The owner authorizes the exact paid plan.
+The PR workflow and static CI must never launch GPU resources automatically.
+
+## 11. Distributed GPU concepts for later study
+
+These terms matter in larger systems but are not implemented by this single-L4 lab:
+
+- **NCCL** is NVIDIA's library for GPU collective communication, such as exchanging
+  tensors among GPUs. It is commonly used by distributed training and inference.
+- **Tensor parallelism** splits pieces of layer matrix operations across multiple
+  GPUs. GPUs must exchange intermediate results, so fast interconnects matter.
+- **Pipeline parallelism** assigns different groups of model layers to different
+  GPUs and moves activations between them. It can fit larger models but introduces
+  pipeline scheduling and communication challenges.
+- **Multi-node training** coordinates computation across machines. It needs data
+  partitioning, collective communication, fault recovery, checkpoints, and careful
+  network engineering.
+- **GPU scheduling** places accelerator workloads onto hosts with enough device
+  memory and compatible drivers. A scheduler must account for device availability,
+  resource fragmentation, and failures.
+- **Kubernetes GPU orchestration** typically uses device plugins and node labels to
+  expose accelerators to pods. It adds cluster lifecycle, scheduling, networking,
+  operators, and node maintenance. This project's EKS contract is not being deployed.
+
+Two gateway replicas do not constitute distributed inference. This project uses one
+L4, one host, and one sequentially loaded model. It does not test NCCL, tensor or
+pipeline parallelism, multi-node training, MIG, or Kubernetes GPU scheduling.
+
+## 12. Practical verification sequence
+
+When an authorized L4 batch is eventually available, check each layer before moving
+upward:
+
+1. `lspci` and the EC2 instance metadata establish that the VM exposes the expected
+   accelerator.
+2. `nvidia-smi` and `nvidia-smi -L` establish that the driver can query the L4.
+3. `nvcc --version` checks the host compiler only; it is not required by every
+   container workload.
+4. A small GPU container checks device exposure through Docker.
+5. PyTorch allocates a tensor, multiplies matrices, synchronizes, and checks results.
+6. A real vLLM readiness check and OpenAI-compatible request prove model serving.
+7. A signed tenant request through both gateways proves the end-to-end application
+   path and shared Redis admission behavior.
+8. Prometheus, Grafana, and traces show whether the workload is visible and how
+   resources behaved.
+9. Export sanitized results, execute the reviewed teardown, and independently
+   verify that project resources are absent.
+
+The manual commands and expected output are in the
+[Manual Reproduction Guide](MANUAL_REPRODUCTION_GUIDE.md); current blockers and
+per-phase evidence are in [Implementation Status](IMPLEMENTATION_STATUS.md). Treat
+every item above as a planned checkpoint until the journal records real output.
