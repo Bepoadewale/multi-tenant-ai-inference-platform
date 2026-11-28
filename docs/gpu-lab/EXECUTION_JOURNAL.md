@@ -2232,3 +2232,12 @@ Preserve earlier entries. Record actual actions and outcomes; never replace fail
 - **Validation:** 28 report chapter headings are present; 78 relative links across the five changed Markdown files resolve; `git diff --check` passes. The report remains a pre-GPU draft.
 - **AWS / GPU / cost:** no AWS query or mutation, no GPU or model run, and no spend.
 - **Next:** publish PR #63 with an exact lease against prior source head `e178ff7`, update its PR description, and watch fresh CI.
+
+
+## 2026-11-28 — Restack PR #64 and correct first-boot guard
+
+- **PR #63:** head `cac55b2` passed all six jobs in run `46188617750` and merged as `7be5cd5`. Its child PR #64 was already retargeted to `main`.
+- **PR #64 restack:** recovered seven host-operation commits after the former report-draft base `02638ab`, preserving the existing untracked `uv.lock` in its original worktree by using a separate restack worktree. The current diff is limited to host operations, tests, and docs.
+- **Issue found and fixed:** the `configure` wrapper required `nvidia-smi` before Ansible could install the NVIDIA driver. Configuration now checks IMDSv2 host identity only; deploy/evaluate/benchmark retain the strict single-L4 check. Added a regression test.
+- **Validation:** 20 focused tests passed; Ruff, shell syntax, Python compilation, Make dry-run, missing-confirmation refusal, and `git diff --check` passed. No network/AWS/GPU action was invoked by the dry-run or refusal check.
+- **Next:** update PR #64 with the new head and correction, obtain fresh CI, then continue to PR #65.

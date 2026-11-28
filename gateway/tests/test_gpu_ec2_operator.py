@@ -266,3 +266,16 @@ def test_evidence_collection_refuses_public_repository_destination(monkeypatch):
 
     with pytest.raises(ValueError, match="outside the public repository"):
         gpu_ec2_evidence.collect(gpu_ec2_evidence.ROOT / ".local" / "test-evidence")
+
+
+def test_host_action_allows_first_boot_configuration_without_nvidia_driver():
+    script = (Path(__file__).parents[2] / "scripts/gpu-ec2-host-action.sh").read_text()
+    configure = script.split("  configure)", 1)[1].split("  deploy)", 1)[0]
+    deploy = script.split("  deploy)", 1)[1].split("  evaluate)", 1)[0]
+    evaluate = script.split("  evaluate)", 1)[1].split("  benchmark)", 1)[0]
+    benchmark = script.split("  benchmark)", 1)[1].split("  *)", 1)[0]
+
+    assert '"${identity_guard[@]}"' in configure
+    assert "--require-l4" not in configure
+    for action in (deploy, evaluate, benchmark):
+        assert '"${l4_guard[@]}"' in action

@@ -139,3 +139,18 @@ workflow does not exercise the EC2 host wrappers or claim GPU behavior.
 - Await human review/merge authorization.
 - Execute these commands only after quota is applied, a separate exact-plan/budget
   approval exists, and the user-authorized GPU batch begins.
+
+
+## Current restack and guard fix — 2026-11-28
+
+PR #63 passed all six required jobs in run `46188617750` and merged as `7be5cd5`.
+PR #64 was restacked as seven PR-specific commits onto current `main`. Review found
+that `configure` incorrectly required `nvidia-smi` before installing the driver. The
+wrapper now checks the expected host identity for configuration without requiring a
+GPU device; deployment, evaluation, and benchmarking retain the strict single-L4
+check. A regression test covers this distinction.
+
+The focused suite passes 20 tests; Ruff, shell syntax checks, Python compilation,
+Make dry-run, missing-confirmation refusal, and `git diff --check` pass. No AWS or GPU
+call, model download, host mutation, or spending occurred. The previous CI applies to
+older heads; fresh checks are required for the restacked and corrected source.
