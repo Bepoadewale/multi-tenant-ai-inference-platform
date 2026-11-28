@@ -2193,3 +2193,14 @@ Preserve earlier entries. Record actual actions and outcomes; never replace fail
 - **AWS / cost:** no AWS query or mutation, GPU, model/image pull, or spend in this handbook task. The current read-only result remains 4.0 applied G/VT vCPUs, with project backend and Budget absent; the $25 cap still applies.
 - **CI:** PR #58 run `46162221680` was still in progress at this check. PR #59 fresh CI has not been triggered yet.
 - **Next:** commit the status/journal follow-up, publish PR #59 using an exact lease against `151e1b6`, update the PR description, and watch its single CI run.
+
+
+## 2026-11-28 — Restack PR #60 directly onto current main
+
+- **Phase:** Phase 8 benchmark preparation; paid GPU work is still gated by the $25 limit and launch controls.
+- **Branch / PR:** local restack branch `codex/authenticated-gateway-benchmark-restack`; PR #60 targets `main`.
+- **Starting state:** PR #60 compared 153 historical commits and 24,156 additions because its base included merged ancestors. The source branch descended from former PR #58 head `fa4d819`; current `main` already contained PRs #58 and #59.
+- **Change:** replayed only the nine PR #60 commits after `fa4d819` onto current `origin/main` (`f33849a`). Resolved shared-document conflicts by retaining current main facts and preserving the benchmark ticket, implementation, and evidence.
+- **Validation:** 8 focused tests passed using the existing PR #58 Python 3.12 environment; Ruff passed; Python compilation passed; `make gpu-gateway-benchmark-plan` printed 18 synthetic requests at concurrency 6 without network access; `git diff --check` passed. The resulting diff is 11 files, limited to benchmark code, tests, and related docs.
+- **Cost / security:** no AWS calls, cloud mutations, model downloads, inference traffic, GPU time, or spend.
+- **Next:** update ticket evidence, publish with exact lease against former PR #60 head `9fc23f2`, and watch the single fresh CI run. Then restack PR #61 and continue in dependency order.
