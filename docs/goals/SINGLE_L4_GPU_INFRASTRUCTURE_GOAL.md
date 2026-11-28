@@ -2,14 +2,14 @@
 
 **Status: ACTIVE — Phase 2, isolated EC2 infrastructure (static preparation only)**
 **Source of truth:** this document, the linked execution journal, pull requests, and evidence records.  
-**Last updated:** 2026-11-28 20:51 UTC
-**Current branch:** PRs #30–#62 have merged. PR #62 head `f7ce7e3` passed all six CI jobs in run `46187790606` and merged as `ade7dfe`. PR #63 is restacked onto current `main`; its 28-chapter draft and 78 relative links pass local checks, and fresh CI is pending.
+**Last updated:** 2026-11-28 21:07 UTC
+**Current branch:** PRs #30–#63 have merged. PR #63 head `cac55b2` passed all six CI jobs in run `46188617750` and merged as `7be5cd5`. PR #64 is restacked onto current `main`; 20 focused host-operation tests, Ruff, shell syntax, Python compilation, no-network Make previews, and the missing-confirmation refusal check pass locally. Fresh CI is pending.
 **Registration PR:** [#30 — docs: register single-L4 GPU infrastructure goal](https://github.com/Bepoadewale/multi-tenant-ai-inference-platform/pull/30) (open; current head `04cb564`, required checks passed). **Phase 2 PR:** [#32 — guarded single-L4 EC2 foundation](https://github.com/Bepoadewale/multi-tenant-ai-inference-platform/pull/32) (open and ready for review; current head `da2567e`).
 **Baseline repair PR:** [#31 — fix: apply audited dependency constraints](https://github.com/Bepoadewale/multi-tenant-ai-inference-platform/pull/31) (open; head `9710932`, required checks passed).
 **GPU quota:** the latest read-only CLI check confirms the existing request is `CASE_CLOSED` with desired value 4.0 and applied On-Demand G/VT quota is 4.0 vCPUs in `us-east-1`, sufficient numerically for one `g6.xlarge`. This does not reserve AZ capacity or authorize provisioning. Do not submit another quota request.
 **Launch gates still open:** exact project remote state and locking, a valid private Budget-alert recipient and project Budget, exact saved-plan/cost review, fresh regional capacity validation, independent expiry verification, and a separate explicit apply authorization. No GPU instance or other project AWS resources exist.
 
-**Latest progress (2026-11-28):** PRs #60–#62 merged after all six required CI jobs passed on their restacked heads. PR #63 now contains only the pre-GPU report draft and project records; its 28 chapters and 78 relative links pass local checks, and fresh CI is pending. The report remains explicitly a draft without L4 execution evidence. No AWS resources, GPU hours, or project spend.
+**Latest progress (2026-11-28):** PR #63 merged after all six required checks passed; its report remains a pre-GPU draft. PR #64 now contains only guarded host-operation tooling and its records. Local validation found and fixed a first-boot bug: driver installation now uses identity checks without requiring `nvidia-smi`; inference actions still require one verified L4. Fresh CI is pending. No AWS resources, GPU hours, or project spend.
 
 ## Project objective
 

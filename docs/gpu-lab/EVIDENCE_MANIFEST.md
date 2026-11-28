@@ -147,6 +147,8 @@ execution. A document that describes a proposed component is not proof that it r
 
 | `docs/gpu-lab/FINAL_PROJECT_REPORT.md` and `docs/tickets/ticket63.md` | 2026-11-28 | Final report preparation / PR #63 restacked on current `main` | 28 chapter headings, 78 relative links across five changed Markdown files, whitespace check | Draft clearly marks L4-dependent findings as pending. | It is not the final evidence-backed report and has no GPU measurements, settled billing, incident outcomes, clean-room AWS evidence, PDF, or Word export. Fresh CI is pending. |
 
+| Host-operation scripts, `gateway/tests/test_gpu_ec2_operator.py`, and ticket #64 | 2026-11-28 | Host operations preparation / PR #64 restacked head | 20 focused tests, Ruff, shell syntax, Python compilation, Make dry-run, and missing-confirmation refusal | Confirms metadata-only configuration guard can run before NVIDIA driver setup; deploy, evaluation, and benchmark paths require a visible L4. Host actions have bounded timeouts, and dry-run Make targets invoke only the intended wrappers. | No EC2 host, L4, real deployment, inference, or incident was exercised; fresh PR CI is pending. |
+
 As of the 2026-11-28 read-only check, this goal has created no AWS resources, used
 zero GPU instance hours, and recorded `$0` goal-specific AWS spend. There are no genuine GPU console or
 terminal screenshots, CUDA outputs, PyTorch GPU results, vLLM responses, live GPU
