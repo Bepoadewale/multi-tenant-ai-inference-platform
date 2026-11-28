@@ -164,6 +164,8 @@ evidence.
 | [PR #58 CI run `46162221680`](https://github.com/Bepoadewale/multi-tenant-ai-inference-platform/actions/runs/46162221680) | 2026-11-28 | Tenant integration and operator guide / PR #58 / `fa4d819` | GitHub Actions | All six required jobs passed, including local CPU E2E for tenant denial and Redis outage/recovery. | GPU-backed gateway calls, L4 isolation, AWS deployment, GPU inference, or production availability. |
 | `make verify` on PR #58 rebased worktree | 2026-11-28 | Local static and CPU validation / PR #58 / `050ef6e` | Local workstation commands | Ruff passed; 160 tests passed and 2 were skipped; dependency audit reported no known vulnerabilities; Compose and monitoring configuration checks passed; benchmark/evaluation/CUDA plans performed zero GPU operations and no network requests. Four exact digest-pinned observability images were removed after the validation and no containers depended on them. | Clean-room reproduction, CUDA execution, model pull, AWS access, real GPU inference, performance results, or AWS cost. |
 
+| PR #66 restack after clean-room evidence registration | 2026-11-28 | Research/readiness / PR #66 | Git rebase and documentation review | PR #66 is locally based on PR #65 documentation head `24ea5e8`, which carries the designated clean-room record. | Current PR #66 head `039619e` is unpublished and unvalidated; no GPU, AWS, or spend. |
+
 ## Entry format for future evidence
 
 For every new item, record:
