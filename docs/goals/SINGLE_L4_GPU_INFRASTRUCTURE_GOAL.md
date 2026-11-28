@@ -3,7 +3,7 @@
 **Status: ACTIVE — Phase 2, isolated EC2 infrastructure (static preparation only)**
 **Source of truth:** this document, the linked execution journal, pull requests, and evidence records.  
 **Last updated:** 2026-11-28 21:27 UTC
-**Current branch:** PRs #30–#65 have merged. PR #65 head `17e6a17` passed all six jobs in run `46191038500` and merged as `e56c007`. PR #66 is restacked onto current `main`; 64 relative links across its seven changed Markdown files resolve, and fresh CI is pending.
+**Current branch:** PRs #30–#65 have merged. PR #65 head `17e6a17` passed all six jobs in run `46191038500` and merged as `e56c007`. PR #66 is restacked onto current `main`; 71 relative links across its 12 changed Markdown files resolve, and fresh CI is pending.
 **Registration PR:** [#30 — docs: register single-L4 GPU infrastructure goal](https://github.com/Bepoadewale/multi-tenant-ai-inference-platform/pull/30) merged as `2800181`. **Phase 2 PR:** [#32 — guarded single-L4 EC2 foundation](https://github.com/Bepoadewale/multi-tenant-ai-inference-platform/pull/32) merged as `e59d198`.
 **Baseline repair PR:** [#31 — fix: apply audited dependency constraints](https://github.com/Bepoadewale/multi-tenant-ai-inference-platform/pull/31) merged as `17879ae`.
 **GPU quota:** the latest read-only CLI check confirms the existing request is `CASE_CLOSED` with desired value 4.0 and applied On-Demand G/VT quota is 4.0 vCPUs in `us-east-1`, sufficient numerically for one `g6.xlarge`. This does not reserve AZ capacity or authorize provisioning. Do not submit another quota request.

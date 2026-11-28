@@ -2269,3 +2269,8 @@ Preserve earlier entries. Record actual actions and outcomes; never replace fail
 - **Clean-room boundary:** no extra local clean-room run; the one selected CPU record remains the only manually initiated integrated cycle.
 - **AWS / GPU / cost:** no AWS query/mutation, GPU operation, model download, or spend.
 - **Next:** push PR #66 with exact lease against old head `846b5cf`, update PR text, watch fresh checks, and review the final compare.
+
+
+## 2026-11-28 — Final PR #66 compare validation
+
+The PR #66 source now includes the project-state and evidence-manifest update made after the initial restack record. Its final compare contains 12 Markdown files. Rechecked 71 relative links; all targets exist, and `git diff --check` passes. No AWS or GPU action occurred. Fresh CI for the current source remains pending.

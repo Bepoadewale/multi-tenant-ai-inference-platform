@@ -96,7 +96,7 @@ outcome remains an external dependency.
 
 PR #65 head `17e6a17` passed all six required jobs in run `46191038500` and merged
 as `e56c007`. PR #66 was rebased from its former PR #65 head `37b3b30` onto current
-`main`. The local compare contains seven documentation files; a local link check found
-64 relative links and no missing targets, and `git diff --check` passed. Fresh CI is
+`main`. The current compare contains 12 documentation files; a local link check found
+71 relative links and no missing targets, and `git diff --check` passed. Fresh CI is
 pending. No extra local clean-room cycle, AWS operation, model download, GPU execution,
 or spend occurred.
