@@ -2241,3 +2241,12 @@ Preserve earlier entries. Record actual actions and outcomes; never replace fail
 - **Issue found and fixed:** the `configure` wrapper required `nvidia-smi` before Ansible could install the NVIDIA driver. Configuration now checks IMDSv2 host identity only; deploy/evaluate/benchmark retain the strict single-L4 check. Added a regression test.
 - **Validation:** 20 focused tests passed; Ruff, shell syntax, Python compilation, Make dry-run, missing-confirmation refusal, and `git diff --check` passed. No network/AWS/GPU action was invoked by the dry-run or refusal check.
 - **Next:** update PR #64 with the new head and correction, obtain fresh CI, then continue to PR #65.
+
+
+## 2026-11-28 — Merge PR #64 and restack the Triton lab
+
+- **PR #64:** corrected host-operation head `8a6b5ab` passed all six jobs in run `46190038504`; no unresolved review threads remained. It merged as `57ef2be`. The source branch was checked out in a worktree containing an untracked `uv.lock`; the file was preserved, the worktree was detached, and the local source branch was deleted.
+- **PR #65:** retargeted to `main` before the parent merge. Replayed seven Triton-specific commits from old PR #64 head `2e2e4dd` onto current `main`.
+- **Validation:** 12 focused tests passed; Ruff, shell syntax, Python compilation, the zero-network/zero-GPU dry-run, and `git diff --check` passed. No extra manual clean-room run was started.
+- **AWS / GPU / cost:** no AWS call, host configuration, kernel launch, profiler capture, or spend.
+- **Next:** publish PR #65 with an exact lease against its old remote head `37b3b30`, update the PR summary, and watch fresh CI.

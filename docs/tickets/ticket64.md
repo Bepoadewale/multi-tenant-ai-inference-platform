@@ -154,3 +154,11 @@ The focused suite passes 20 tests; Ruff, shell syntax checks, Python compilation
 Make dry-run, missing-confirmation refusal, and `git diff --check` pass. No AWS or GPU
 call, model download, host mutation, or spending occurred. The previous CI applies to
 older heads; fresh checks are required for the restacked and corrected source.
+
+
+## Final CI and merge record — 2026-11-28
+
+Corrected restacked head `8a6b5ab` passed all six required jobs in run
+[46190038504](https://github.com/Bepoadewale/multi-tenant-ai-inference-platform/actions/runs/46190038504). No unresolved review threads remained. PR #64 merged as
+`57ef2be`. The first-boot identity-only configuration guard is now part of `main`;
+no EC2 host or GPU operation was performed by this PR.

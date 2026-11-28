@@ -131,3 +131,25 @@ On the rebased source, 12 focused Triton tests pass, Ruff passes for the module 
 tests, `bash -n` passes, and `make gpu-triton-plan` reports zero network requests and
 zero GPU operations. The current restack passes a check of 107 relative Markdown links
 across nine changed Markdown files and `git diff --check`. Fresh CI is still required.
+
+
+## Current restack and local validation — 2026-11-28
+
+PR #64 passed all six required checks in run `46190038504` and merged as `57ef2be`.
+PR #65 was restacked from its former PR #64 base onto current `main` as seven
+Triton-specific commits. Its focused suite passes 12 tests; Ruff, shell syntax, Python
+compilation, `make gpu-triton-plan`, and `git diff --check` pass. The dry-run reports
+zero network and GPU operations. Fresh CI is required for the current head. No extra
+manual clean-room run, AWS query/mutation, model download, GPU kernel, profiler, or
+spend occurred. The existing single integrated local CPU clean-room record is retained.
+
+
+## Current restack and local validation — 2026-11-28
+
+PR #64 passed all six required checks in run `46190038504` and merged as `57ef2be`.
+PR #65 was restacked from its former PR #64 base onto current `main` as seven
+Triton-specific commits. Its focused suite passes 12 tests; Ruff, shell syntax, Python
+compilation, `make gpu-triton-plan`, and `git diff --check` pass. The dry-run reports
+zero network and GPU operations. Fresh CI is required for the current head. No extra
+manual clean-room run, AWS query/mutation, model download, GPU kernel, profiler, or
+spend occurred. The existing single integrated local CPU clean-room record is retained.
