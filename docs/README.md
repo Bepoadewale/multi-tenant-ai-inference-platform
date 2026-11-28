@@ -15,6 +15,7 @@ has run locally, and what the AWS plan reviewed.
 | how to diagnose GPU-lab failures and report benchmark results | [incident response handbook](gpu-lab/INCIDENT_RESPONSE_HANDBOOK.md) · [benchmark report framework](gpu-lab/BENCHMARK_REPORT.md) · [ticket 62](tickets/ticket62.md) |
 | how the complete project report is structured and what evidence remains | [draft final project report](gpu-lab/FINAL_PROJECT_REPORT.md) · [ticket 63](tickets/ticket63.md) |
 | how to run bounded GPU host operations with explicit guards | [ticket 64](tickets/ticket64.md) · [host operation scripts](../scripts/gpu-ec2-host-action.sh) |
+| how to prepare a bounded Triton kernel and GPU profiler lab | [CUDA performance lab](../benchmarks/cuda_performance/README.md) · [ticket 65](tickets/ticket65.md) |
 | how the authenticated GPU gateway benchmark is prepared | [gateway benchmark ticket](tickets/ticket60.md) |
 | why a major technical choice was made | [ADRs](adr/) |
 | fundamental AI, GPU, inference, performance, and reliability concepts | [AI infrastructure handbook](gpu-lab/AI_INFRASTRUCTURE_HANDBOOK.md) |
