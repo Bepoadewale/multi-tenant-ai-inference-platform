@@ -44,6 +44,16 @@ approved bootstrap workflow.
 - `git diff --check` — passed.
 - PR #42 run `45977824955` passed all four required jobs before this follow-up.
 
+## Current-head CI reconciliation
+
+PR #43 was rebased onto the updated PR #42 history. Its CI run `46182559945` passed,
+but a dependent-branch synchronization temporarily made PR #44 use the same head
+commit. PR #44's separate run `46182780306` then failed in the local operational demo
+with exit code 4, making the shared commit's check summary ambiguous. PR #44 now has
+its own restored changes and a distinct head. This ticket update gives PR #43 a
+separate head so fresh checks can verify the current base and avoid reusing that
+ambiguous result.
+
 ## Security and financial considerations
 
 No AWS write or support message was sent. These are local tests using fake commands;
