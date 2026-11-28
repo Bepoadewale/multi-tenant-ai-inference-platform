@@ -11,6 +11,7 @@ has run locally, and what the AWS plan reviewed.
 | how identity, tenant limits, agent access, and privacy are protected | [Security](security/) |
 | exactly what was tested and what remains only planned | [Governance](governance/) |
 | how to discuss the project in an interview | [Portfolio](portfolio/) |
+| how to prepare for AI infrastructure interviews using this project | [GPU lab interview preparation](gpu-lab/INTERVIEW_PREPARATION.md) · [ticket 61](tickets/ticket61.md) |
 | how the authenticated GPU gateway benchmark is prepared | [gateway benchmark ticket](tickets/ticket60.md) |
 | why a major technical choice was made | [ADRs](adr/) |
 | fundamental AI, GPU, inference, performance, and reliability concepts | [AI infrastructure handbook](gpu-lab/AI_INFRASTRUCTURE_HANDBOOK.md) |
