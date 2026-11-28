@@ -40,9 +40,9 @@ runtime material as technical background unless supported by real execution evid
 ## Validation and evidence
 
 This is documentation-only. A local structural check confirmed 106 contiguous
-questions and verified 106 Markdown links across the changed documentation files;
-all local link targets exist. `git diff --check` passed. A clean-room run is not
-applicable. No cloud or GPU evidence is produced.
+questions. A local relative-link check examined the guide, ticket, and documentation
+index: 57 relative links, with no missing targets. `git diff --check` passed. A
+clean-room run is not applicable. No cloud or GPU evidence is produced.
 
 ## Security and financial considerations
 
@@ -76,3 +76,11 @@ areas, plus follow-up questions and examples grounded only in this repository's
 actual local/static evidence. Relative links in six changed Markdown files passed;
 `git diff --check` passed. This documentation check does not prove GPU experience.
 No AWS or GPU operation occurred. Fresh CI is pending publication.
+
+
+## Current restack and validation — 2026-11-28
+
+PR #60 is merged as `046ff6d`; PR #61 was rebased from its former PR #60 base onto
+current `main`. The guide has 106 contiguous questions. The local link check covers
+57 relative links in the guide, this ticket, and the documentation index. Fresh CI
+is required for the current PR head.

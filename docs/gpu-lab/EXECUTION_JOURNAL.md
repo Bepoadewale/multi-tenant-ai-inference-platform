@@ -2204,3 +2204,13 @@ Preserve earlier entries. Record actual actions and outcomes; never replace fail
 - **Validation:** 8 focused tests passed using the existing PR #58 Python 3.12 environment; Ruff passed; Python compilation passed; `make gpu-gateway-benchmark-plan` printed 18 synthetic requests at concurrency 6 without network access; `git diff --check` passed. The resulting diff is 11 files, limited to benchmark code, tests, and related docs.
 - **Cost / security:** no AWS calls, cloud mutations, model downloads, inference traffic, GPU time, or spend.
 - **Next:** update ticket evidence, publish with exact lease against former PR #60 head `9fc23f2`, and watch the single fresh CI run. Then restack PR #61 and continue in dependency order.
+
+
+## 2026-11-28 — Merge PR #60 and restack PR #61
+
+- **Phase:** non-billable Phase 8 benchmark preparation and interview documentation.
+- **PR #60 result:** restacked head `630851b` passed all six required checks in run `46186199363`; there were no unresolved review threads. It merged as `046ff6d`. The benchmark has not run against a live gateway, vLLM, or L4.
+- **PR #61 restack:** replayed its two own commits onto the updated `main` after the PR #60 merge. The diff is limited to the interview guide and project records.
+- **Validation:** guide structure check found 106 contiguous questions; local link check covered 57 relative links across the guide, ticket, and documentation index with no missing targets; `git diff --check` passed. This is not a repository-wide link audit.
+- **AWS / GPU / cost:** no AWS call, mutation, model download, GPU, or spend.
+- **Next:** publish PR #61 with an exact lease against its prior remote head, watch one CI run, then merge only when checks pass and no review thread remains. Continue with #62 and the remaining dependency chain.
