@@ -28,8 +28,8 @@ benchmark report and operator decision paths have not been collected in one plac
   procedures, fault boundaries, and an incident report template.
 - [x] Do not claim unobserved GPU performance, alerts, or incidents.
 - [x] Link from documentation index and persistent status records.
-- [x] Check 119 Markdown links across ten changed documentation files; every local
-  target exists. `git diff --check` passed.
+- [x] After the current restack, check 70 relative links across the six PR-specific
+  Markdown files; every local target exists. `git diff --check` passed.
 - [ ] Complete PR CI and human review.
 
 ## Validation
@@ -67,3 +67,13 @@ validation across seven changed Markdown files and `git diff --check` passing. T
 benchmark report labels all missing GPU results as not measured; the incident handbook
 contains procedures and does not claim incidents that have not occurred. No AWS/GPU
 operation or spend occurred. Fresh CI is pending publication.
+
+
+## Current restack and validation — 2026-11-28
+
+PR #61 has merged as `5886a40`. PR #62 is based on its final source head `03ac16f`;
+the merge base with current `main` is that same commit, so the compare contains only
+PR #62 changes. The six changed Markdown files have 70 checked relative links with
+no missing targets; `git diff --check` passes. The benchmark tables remain unmeasured
+and the incident handbook does not claim unexecuted GPU incidents. Fresh CI is pending.
+No AWS or GPU use occurred.
