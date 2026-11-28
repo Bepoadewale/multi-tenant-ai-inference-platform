@@ -32,6 +32,7 @@ has run locally, and what the AWS plan reviewed.
 | test project-owned resource tags without AWS access | [`terraform test`](../Makefile) · [ticket 79](tickets/ticket79.md) |
 | test single-L4 Terraform input boundaries without AWS access | [`terraform test`](../Makefile) · [ticket 80](tickets/ticket80.md) |
 | validate approved saved Terraform GPU plans | [saved-plan validator](../scripts/gpu_ec2_plan_summary.py) · [ticket 81](tickets/ticket81.md) |
+| validate the automatic GPU expiry schedule target | [ticket 82](tickets/ticket82.md) |
 | how the authenticated GPU gateway benchmark is prepared | [gateway benchmark ticket](tickets/ticket60.md) |
 | why a major technical choice was made | [ADRs](adr/) |
 | fundamental AI, GPU, inference, performance, and reliability concepts | [AI infrastructure handbook](gpu-lab/AI_INFRASTRUCTURE_HANDBOOK.md) |
