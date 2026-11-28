@@ -60,3 +60,13 @@ results as pending actual evidence.
 
 Relative links in seven changed Markdown files passed; `git diff --check` passed. No
 AWS/GPU operation or spend occurred. Fresh PR CI is pending publication.
+
+
+## Current restack and validation — 2026-11-28
+
+PR #62 passed all six required jobs in run `46187790606` and merged as `ade7dfe`.
+PR #63 was rebased to current `main`; the compare contains five Markdown files and
+only the report package. The report has 28 chapter headings; a local relative-link
+check found 78 links across the five files and no missing targets. `git diff --check`
+passed. The old PR checks do not apply to this restacked head; fresh CI is pending. No
+AWS/GPU operation or spend occurred.

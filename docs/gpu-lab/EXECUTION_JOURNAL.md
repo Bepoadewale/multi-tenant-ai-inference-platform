@@ -2222,3 +2222,13 @@ Preserve earlier entries. Record actual actions and outcomes; never replace fail
 - **PR #62:** its child branch was restacked as two own commits atop PR #61 final head `03ac16f`; PR #62 was retargeted to `main` before the parent merge. Current diff is six files.
 - **Validation:** 70 relative Markdown links across those six files resolve; `git diff --check` passes. No model data, cloud resource, GPU, or clean-room cycle was used.
 - **Next:** publish PR #62 using an exact lease against old head `8927734`, update its PR description, and watch the fresh CI run.
+
+
+## 2026-11-28 — Merge PR #62 and restack the draft project report
+
+- **PR #62:** head `f7ce7e3` passed all six checks in run `46187790606`, had no unresolved review threads, and merged as `ade7dfe`.
+- **Stack recovery:** PR #63 auto-closed when the merged PR #62 source branch was deleted because its base had not been retargeted. Restored that exact base ref temporarily, reopened PR #63, changed its base to `main`, then deleted the temporary branch ref. PR #63 is open again.
+- **PR #63 restack:** replayed its two own commits onto current main after PR #62. Its current compare contains only five Markdown files. PR #64 was also retargeted to `main` before proceeding, to prevent a repeat of the auto-close.
+- **Validation:** 28 report chapter headings are present; 78 relative links across the five changed Markdown files resolve; `git diff --check` passes. The report remains a pre-GPU draft.
+- **AWS / GPU / cost:** no AWS query or mutation, no GPU or model run, and no spend.
+- **Next:** publish PR #63 with an exact lease against prior source head `e178ff7`, update its PR description, and watch fresh CI.
