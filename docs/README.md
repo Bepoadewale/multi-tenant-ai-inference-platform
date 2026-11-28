@@ -19,6 +19,7 @@ has run locally, and what the AWS plan reviewed.
 | how quota, release, CI, and evidence status were reconciled | [ticket 66](tickets/ticket66.md) |
 | how the current pull-request queue and backlog were reconciled | [ticket 67](tickets/ticket67.md) |
 | how GPU host automation and CI readiness are tracked | [ticket 68](tickets/ticket68.md) |
+| how current AWS price inputs and the GPU cost envelope are recorded | [ticket 69](tickets/ticket69.md) |
 | how the authenticated GPU gateway benchmark is prepared | [gateway benchmark ticket](tickets/ticket60.md) |
 | why a major technical choice was made | [ADRs](adr/) |
 | fundamental AI, GPU, inference, performance, and reliability concepts | [AI infrastructure handbook](gpu-lab/AI_INFRASTRUCTURE_HANDBOOK.md) |
