@@ -22,6 +22,7 @@ has run locally, and what the AWS plan reviewed.
 | how current AWS price inputs and the GPU cost envelope are recorded | [ticket 69](tickets/ticket69.md) |
 | how the single-L4 architecture and runtime choices are tracked | [architecture](gpu-lab/ARCHITECTURE.md) · [ticket 70](tickets/ticket70.md) |
 | how model release preparation and remaining validation gates are tracked | [ticket 71](tickets/ticket71.md) |
+| how the GPU report teaches project concepts without claiming execution | [draft report](gpu-lab/FINAL_PROJECT_REPORT.md) · [ticket 72](tickets/ticket72.md) |
 | how the authenticated GPU gateway benchmark is prepared | [gateway benchmark ticket](tickets/ticket60.md) |
 | why a major technical choice was made | [ADRs](adr/) |
 | fundamental AI, GPU, inference, performance, and reliability concepts | [AI infrastructure handbook](gpu-lab/AI_INFRASTRUCTURE_HANDBOOK.md) |
