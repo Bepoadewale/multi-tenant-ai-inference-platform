@@ -10,10 +10,10 @@ validation.
 
 ## Current state
 
-- PR #65 remains open. Source head `49076a5` passed all six required jobs in run
-  `46114955314`, including the designated local CPU clean-room cycle. Its evidence
-  record is in the refreshed PR #65 stack; current head `37b3b30` needs fresh CI.
-  PR #66 is being restacked onto that current head and needs CI after publication.
+- PR #65 head `17e6a17` passed all six required jobs in run `46191038500` and merged
+  as `e56c007`. The project retains its one designated local CPU clean-room record;
+  this PR did not launch another one. PR #66 was rebased onto current `main` after
+  that merge; its fresh CI is pending.
 - PR #50 remains open; its historical checks passed on the recorded head in run
   `46016503614`.
 - The latest read-only AWS CLI check on 2026-11-28 confirms 4.0 applied On-Demand
@@ -48,9 +48,9 @@ validation.
 - [x] Correct model metadata and quota facts while keeping historical events intact.
 - [x] Record commands and evidence in the journal and manifest.
 - [x] Update the documentation index, cost report, audit, research notes, and ticket #50.
-- [x] Rebase PR #66 onto updated PR #65 head `24ea5e8`.
-- [ ] Push rebased PR #66 and pass its current required CI.
-- [ ] Obtain human review; do not merge without owner authorization.
+- [x] Rebase PR #66 onto current `main` after PR #65 merged.
+- [ ] Push the restacked PR #66 head and pass its fresh required CI.
+- [ ] Resolve any review feedback, then merge under the user instruction to keep the PR queue moving once required checks pass.
 
 ## Validation
 
@@ -90,3 +90,13 @@ The execution journal records the checks made on 2026-11-28; the evidence manife
 records their limits. The current rebased PR head must pass CI before review. The one selected local CPU clean-room acceptance record is in `docs/governance/VALIDATION.md` (source head `49076a5`, run `46114955314`); it does not establish GPU or AWS behavior. The GPU-dependent
 acceptance criteria remain incomplete until performed on a real L4. The quota appeal
 outcome remains an external dependency.
+
+
+## Current restack after PR #65 merge — 2026-11-28
+
+PR #65 head `17e6a17` passed all six required jobs in run `46191038500` and merged
+as `e56c007`. PR #66 was rebased from its former PR #65 head `37b3b30` onto current
+`main`. The local compare contains seven documentation files; a local link check found
+64 relative links and no missing targets, and `git diff --check` passed. Fresh CI is
+pending. No extra local clean-room cycle, AWS operation, model download, GPU execution,
+or spend occurred.

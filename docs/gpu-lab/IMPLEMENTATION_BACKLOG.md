@@ -286,13 +286,12 @@ sanitized output are retained, and a repeated Ansible run makes no unintended ch
 
 ### Package 4 — CUDA performance laboratory
 
-**Status:** PR #64 host operations merged as `57ef2be` after all six jobs passed in run
-`46190038504`. PR #65 has been restacked on current `main`; its bounded Triton
-vector-add and Nsight instructions pass 12 focused tests, Ruff, shell parsing,
-compilation, no-GPU dry-run, and whitespace validation. Fresh PR CI is pending. The
+**Status:** PR #64 merged as `57ef2be`; PR #65 head `17e6a17` passed all six checks
+in run `46191038500` and merged as `e56c007`. PR #66 reconciles quota, model, and
+public-evidence records and is restacked on current `main`; fresh CI is pending. The
 single integrated local CPU clean-room acceptance record remains in
-`docs/governance/VALIDATION.md`; this work did not launch another run. No Triton kernel
-has been compiled on a GPU and no real measurements exist.
+`docs/governance/VALIDATION.md`; no additional cycle was run for these packages. No
+Triton kernel has been compiled on a GPU and no real measurements exist.
 
 - [x] Prepare bounded CPU/GPU vector and matrix operations, separate host/device
   copies, supported precision checks, and warmup/repeat controls.
