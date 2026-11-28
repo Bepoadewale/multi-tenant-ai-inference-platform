@@ -2,14 +2,14 @@
 
 **Status: ACTIVE — Phase 2, isolated EC2 infrastructure (static preparation only)**
 **Source of truth:** this document, the linked execution journal, pull requests, and evidence records.  
-**Last updated:** 2026-11-28 15:50 UTC
-**Current branch:** PR #59 AI infrastructure handbook has been restacked onto updated PR #58 head `fa4d819`; local Markdown link checks pass, and fresh PR #59 CI is pending. PR #56 run `46160784399` and PR #57 run `46161064613` passed their refreshed required checks; PR #58 run `46162221680` is in progress.
+**Last updated:** 2026-11-28 16:20 UTC
+**Current branch:** PRs #30–#59 have merged. PR #60 is restacked on `main` with nine PR-specific commits; 8 focused tests, Ruff, Python compilation, dry-run, and whitespace checks pass locally. Its previous CI belongs to the superseded head; fresh CI is required after publication.
 **Registration PR:** [#30 — docs: register single-L4 GPU infrastructure goal](https://github.com/Bepoadewale/multi-tenant-ai-inference-platform/pull/30) (open; current head `04cb564`, required checks passed). **Phase 2 PR:** [#32 — guarded single-L4 EC2 foundation](https://github.com/Bepoadewale/multi-tenant-ai-inference-platform/pull/32) (open and ready for review; current head `da2567e`).
 **Baseline repair PR:** [#31 — fix: apply audited dependency constraints](https://github.com/Bepoadewale/multi-tenant-ai-inference-platform/pull/31) (open; head `9710932`, required checks passed).
 **GPU quota:** the latest read-only CLI check confirms the existing request is `CASE_CLOSED` with desired value 4.0 and applied On-Demand G/VT quota is 4.0 vCPUs in `us-east-1`, sufficient numerically for one `g6.xlarge`. This does not reserve AZ capacity or authorize provisioning. Do not submit another quota request.
 **Launch gates still open:** exact project remote state and locking, a valid private Budget-alert recipient and project Budget, exact saved-plan/cost review, fresh regional capacity validation, independent expiry verification, and a separate explicit apply authorization. No GPU instance or other project AWS resources exist.
 
-**Latest progress (2026-11-28):** PRs #30–#59 have merged. PR #60 is being restacked onto current `main` so its benchmark preparation contains only its own changes; CI must be rerun after the restack. This work is local preparation and does not demonstrate live gateway, vLLM, L4, or AWS behavior. No AWS resources, GPU hours, or project spend.
+**Latest progress (2026-11-28):** PRs #30–#59 have merged. PR #60 has been restacked onto current `main` and reduced to its nine benchmark-specific commits. Local focused validation passes; fresh PR CI is pending. This work is local preparation and does not demonstrate live gateway, vLLM, L4, or AWS behavior. No AWS resources, GPU hours, or project spend.
 
 ## Project objective
 

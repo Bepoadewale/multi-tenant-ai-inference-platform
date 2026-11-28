@@ -113,3 +113,13 @@ The focused test suite passed **8 tests**, Ruff passed, and the no-network dry r
 reported 18 planned requests at concurrency 6 for all three tenants with no content
 saved. `git diff --check` passed. No real inference request, GPU, model download, AWS
 operation, or spend occurred. PR #58 run `46162221680` subsequently passed all six required checks; sibling PR #59 run `46162611345` remained in progress. Refreshed CI remains to be triggered on the new PR #60 head.
+
+
+## Current restack validation — 2026-11-28
+
+The PR was replayed as nine PR-specific commits directly onto the current `main` after
+PRs #30–#59 merged. This removes already-merged parent history from its compare view.
+The current local restack passes 8 focused pytest cases, Ruff, Python compilation,
+`make gpu-gateway-benchmark-plan`, and `git diff --check`. The previous CI run applies
+to the superseded head; publish with an exact force lease and obtain fresh PR checks
+before merging. No AWS or GPU operation was performed.
