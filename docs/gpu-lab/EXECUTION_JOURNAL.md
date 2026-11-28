@@ -2214,3 +2214,11 @@ Preserve earlier entries. Record actual actions and outcomes; never replace fail
 - **Validation:** guide structure check found 106 contiguous questions; local link check covered 57 relative links across the guide, ticket, and documentation index with no missing targets; `git diff --check` passed. This is not a repository-wide link audit.
 - **AWS / GPU / cost:** no AWS call, mutation, model download, GPU, or spend.
 - **Next:** publish PR #61 with an exact lease against its prior remote head, watch one CI run, then merge only when checks pass and no review thread remains. Continue with #62 and the remaining dependency chain.
+
+
+## 2026-11-28 — Merge PR #61 and prepare the #62 validation run
+
+- **PR #61:** head `03ac16f` passed all six required jobs in run `46186995506`, had no unresolved review threads, and merged as `5886a40`. Its source branch was deleted after merge; its worktree directory remains intact.
+- **PR #62:** its child branch was restacked as two own commits atop PR #61 final head `03ac16f`; PR #62 was retargeted to `main` before the parent merge. Current diff is six files.
+- **Validation:** 70 relative Markdown links across those six files resolve; `git diff --check` passes. No model data, cloud resource, GPU, or clean-room cycle was used.
+- **Next:** publish PR #62 using an exact lease against old head `8927734`, update its PR description, and watch the fresh CI run.
