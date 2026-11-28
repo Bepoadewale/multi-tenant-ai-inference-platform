@@ -1,8 +1,5 @@
 # GPU Lab Execution Journal
 
-<<<<<<< HEAD
-## 2026-11-27 — Quota status rechecked without mutation
-=======
 ## 2026-11-27 — Attempt the authorized quota-case update with AWS CLI
 
 - **Phase:** Phase 2 — static-only EC2 preparation; GPU execution remains blocked.
@@ -35,7 +32,6 @@
   cost, expiry, and automation work that does not require GPU runtime.
 
 ## 2026-11-27 — PR #40 status follow-up checks passed
->>>>>>> e837919 (docs: record quota case CLI blocker)
 
 - **Phase:** Phase 2 static-only preflight; no cloud resource creation or spend.
 - **Command:** read-only AWS Service Quotas queries in `us-east-1` checked the existing

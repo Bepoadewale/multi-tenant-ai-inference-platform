@@ -70,6 +70,15 @@ failed at AWS authorization, before delivering any text. The case ID, account ID
 credentials, and message headers are not in this ticket. No AWS resource or cost was
 created. No new quota request or support case was opened.
 
+## Rebase and validation follow-up
+
+After PR #40 merged, this branch was rebased onto the updated `main` history. The
+rebase exposed conflict-marker text that had already been committed in the older
+execution journal. I removed the markers and kept both the historical quota-case
+attempt and the quota recheck evidence. `git diff --check` and a repository scan for
+conflict markers are run before publishing the updated branch; fresh PR checks are
+required for the rebased head.
+
 ## Blocker and next step
 
 The available Support API is disabled for this account's current Support plan. To
