@@ -2,6 +2,29 @@
 
 This file records execution specific to the single-L4 project. Historical local CPU validation remains in [`../governance/VALIDATION.md`](../governance/VALIDATION.md). Do not treat this record as GPU evidence until a real L4 execution is recorded.
 
+## 2026-11-29 — Full Terraform static validation
+
+- **Command:** `make terraform-validate`.
+- **Results:** the remote-state bootstrap root initialized with `-backend=false` and
+  validated; the existing AWS EKS contract initialized with `-backend=false` and
+  validated; the GPU EC2 root passed backend-disabled init, recursive formatting,
+  configuration validation, and all **12** mocked Terraform tests.
+- **Coverage:** tests check the two expiry paths and bounds, reject disallowed instance,
+  disk, region, project, and AMI inputs, and validate network and required resource tags.
+- **Limits:** mocked/static Terraform validation only. No authenticated AWS plan,
+  apply, resource, capacity guarantee, GPU operation, or spend was involved.
+
+## 2026-11-29 — PR #91 final CI and merge
+
+- **PR/head:** #91 final head `7192c7d2f768a9abe8ff44af60afdfdfba0082d9`, merged as
+  `d79c61031fb6f8d29c3f81ed7b97078d0fdff408`.
+- **CI:** all six required jobs passed in run `46249906071`, including local CPU
+  end-to-end. The review bot found no issues and GitHub showed no unresolved threads.
+- **Merge/cleanup:** GitHub confirmed merge at 2026-11-29 10:03 UTC. The remote branch
+  was removed; the local source branch was deleted after confirmation, and the
+  worktree was retained detached at the merge commit.
+- **Limits:** docs and static/local CPU checks only; no AWS plan/apply or GPU execution.
+
 ## 2026-11-29 — PR #90 final CI and merge
 
 - **PR/head:** #90 final head `e0f3f0bbb3937f5aefe768a34762c98ca0d10331`, merged as

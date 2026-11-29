@@ -4377,3 +4377,39 @@ The PR #66 source now includes the project-state and evidence-manifest update ma
 - **AWS/cost:** no AWS mutation, Terraform cloud operation, GPU operation, or spend.
 - **Next:** wait on one final-head CI watcher, resolve review findings, merge after all
   required checks pass, and clean branches only after verifying merge.
+## 2026-11-29 10:07 UTC — Merge PR #91 and validate Terraform roots
+
+- **Phase:** Phase 2 static readiness; PR #91.
+- **Merge:** final head `7192c7d` passed all six required jobs in run `46249906071`;
+  review found no issues and no unresolved threads remained. GitHub merged the PR at
+  10:03 UTC as `d79c610`.
+- **Branch cleanup:** remote source branch deleted by GitHub; after confirming merge,
+  detached the retained worktree at the merge commit and deleted the local branch.
+- **Terraform validation:** `make terraform-validate` passed the bootstrap root, the
+  existing AWS EKS contract, and the isolated GPU root. All three used
+  `-backend=false`; the GPU root also passed formatting, configuration validation,
+  and all 12 mocked cases. No cloud plan, AWS API mutation, or apply was run.
+- **GitHub state:** current open-PR query returned none.
+- **AWS/cost:** no AWS resource, GPU operation, model download, or project spend.
+  Quota remains 4.0 vCPUs; project backend/Budget and verified private recipient remain
+  missing. The provisional `$18.52` envelope is not an exact plan.
+- **Next:** open a focused docs-only PR to record this validation and PR #91 merge,
+  then continue static Phase 2 checks while awaiting the private Budget-recipient
+  handoff. Keep the apply gate separate.
+## 2026-11-29 10:07 UTC — Open PR #92 to record Terraform validation
+
+- **Phase and branch:** Phase 2 static readiness; branch
+  `codex/record-phase2-validation`, worktree
+  `/private/tmp/multi-tenant-ai-inference-platform-pr92`.
+- **Starting state:** PR #91 merged as `d79c610`; all six required CI jobs passed and
+  GitHub showed no open PRs at 10:07 UTC.
+- **Changes:** recorded the merge, full backend-disabled Terraform validation,
+  12 GPU-root mocked tests, and remaining launch gates; added ticket92 and linked it.
+- **Validation:** `make gpu-docs-validate` passed across 42 Markdown files;
+  `git diff --check` passed. `make terraform-validate` passed separately as recorded
+  in ticket92 and `VALIDATION.md`.
+- **Publication:** [PR #92](https://github.com/Bepoadewale/multi-tenant-ai-inference-platform/pull/92)
+  opened at `40f6b29`; current-head CI/review are pending.
+- **AWS/cost:** no AWS plan, mutation, GPU operation, model download, or project spend.
+- **Next:** one final-head CI watcher; resolve findings and merge only after all
+  required checks pass.

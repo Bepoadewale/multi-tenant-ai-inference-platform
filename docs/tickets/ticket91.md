@@ -1,7 +1,7 @@
 # Ticket 91 — Reconcile current project status after PR #90
 
-**Status:** [PR #91](https://github.com/Bepoadewale/multi-tenant-ai-inference-platform/pull/91)
-is open at `50f1344`; required CI/review are pending.
+**Status:** Accepted — [PR #91](https://github.com/Bepoadewale/multi-tenant-ai-inference-platform/pull/91)
+merged as `d79c610`; all six required checks passed and review found no issues.
 
 ## Objective
 
