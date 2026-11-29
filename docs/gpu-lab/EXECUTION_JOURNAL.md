@@ -1,3 +1,16 @@
+## 2026-11-29 23:25 UTC — PR #127 merged and verified
+
+- **Phase:** Phase 2 static launch readiness; no cloud mutation.
+- **PR and commit:** PR #127 merged as `0193df9` from `583583e`. All six CI jobs passed
+  in run `46322662079`, including local end-to-end; automated review had no findings.
+  GitHub confirmed the merge and branch cleanup; local source branch was deleted.
+- **Changes:** reconciled PR #126 and added ticket #128.
+- **AWS / GPU / cost:** no AWS mutation, Terraform operation, GPU execution, or spend.
+  The latest AWS inventory remains the read-only 22:21 UTC check in ticket #121.
+- **Next:** get the private Budget recipient into the trusted environment and set a
+  bounded launch window before generating the bootstrap plan. Maintain the $25 cap and
+  separate exact-plan apply authorization.
+
 ## 2026-11-29 23:16 UTC — PR #126 merged and verified
 
 - **Phase:** Phase 2 static launch readiness; no cloud mutation.
