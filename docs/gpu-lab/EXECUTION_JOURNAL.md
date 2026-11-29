@@ -96,11 +96,15 @@
   `3d3c42e5aac5ba805825da76410c181273ba90b1`) and setup-python `v7.1.0` (commit
   `6d4fd22b20465ccc0f7354476588e8df7c9ca0e0`). Their upstream `action.yml` files declare
   `node24`.
-- **Change:** preparing PR #104 to pin these exact full commit SHAs in both `ci.yml` and
-  `aws-pilot-oidc.yml`. No workflow ran in AWS; the OIDC workflow is not being invoked.
+- **First CI finding:** after the initial checkout/setup-python update, the PR #104 run
+  still warned that `azure/setup-helm@v4` and `hashicorp/setup-terraform@v3` target Node.js 20.
+- **Change:** PR #104 now pins checkout v7.0.1, setup-python v7.1.0, terraform setup
+  v4.0.1, Helm setup v5.1.0, AWS credentials v6.3.1, and the verified SBOM action commit;
+  all declare Node.js 24. Both workflows use full upstream SHAs. No workflow ran in AWS;
+  the OIDC workflow is not being invoked.
 - **Cost/security:** no AWS call, cloud mutation, GPU use, or spend was needed. Action
   sources are pinned by full commit rather than mutable major-version tags.
-- **Next:** run whitespace/static workflow checks, publish PR #104, watch one CI run, and
+- **Next:** run whitespace/static workflow checks, publish PR #104, watch the refreshed CI run, and
   inspect annotations to confirm the Node.js 20 warnings are gone.
 
 

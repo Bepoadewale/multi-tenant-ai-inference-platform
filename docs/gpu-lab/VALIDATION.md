@@ -629,6 +629,9 @@ GPU operation, or spend occurred.
   These were warnings; they did not fail the workflow.
 - **Resolution in progress:** PR #104 replaces these with the official checkout v7.0.1
   and setup-python v7.1.0 commits. Their upstream `action.yml` files declare Node.js 24.
-  Fresh PR CI must confirm that the warnings are removed.
+  The first PR #104 run removed these two warnings but exposed the same warning for
+  `hashicorp/setup-terraform@v3` and `azure/setup-helm@v4`. Those actions, plus the AWS
+  credentials and SBOM actions, were then upgraded/pinned to verified Node.js 24 commits.
+  A refreshed CI run must confirm all deprecation warnings are removed.
 - **Limitations:** static workflow correction; it does not prove AWS OIDC provisioning or
   deployment. No cloud operation or GPU execution occurred.

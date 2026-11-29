@@ -14,8 +14,8 @@ separate apply authorization remain required. The user-set $25 total ceiling rem
 Old quota-denial statements below are dated historical snapshots, not current state.
 
 **Latest PR state (2026-11-29 13:25 UTC):** PR #103 merged as `d5571e8` at 13:23:54 UTC;
-all six checks passed in run `46266609652`. PR #104 updates GitHub Actions to current
-Node.js 24 runtimes pinned by upstream commit. Its official EventBridge pricing-page verification confirms 14
+all six checks passed in run `46266609652`. PR #104 updates all workflow actions to verified Node.js 24 runtimes pinned by
+upstream commit SHA. Its official EventBridge pricing-page verification confirms 14
 million Scheduler invocations per month in the Free Tier and `$1` per million above it.
 The account-wide allowance is unknown, so the `$0.01` reserve remains. The provisional
 envelope is `$18.60` with `$6.40` headroom under the `$25` ceiling. A read-only AWS
