@@ -619,3 +619,19 @@ GPU operation, or spend occurred.
   prerequisites. This does not reserve capacity or authorize an apply.
 - **Cost/security:** read-only AWS calls; no plan, write, instance, GPU hour, or spend.
   No account ID, credentials, or alert address were saved.
+
+
+## 2026-11-29 — PR #103 CI identified deprecated JavaScript action runtimes
+
+- **Workflow:** GitHub Actions run `46266609652`, PR #103. All six jobs passed.
+- **Finding:** annotations reported `actions/checkout@v4` and
+  `actions/setup-python@v5` were built for Node.js 20 and were being forced to Node.js 24.
+  These were warnings; they did not fail the workflow.
+- **Resolution in progress:** PR #104 replaces these with the official checkout v7.0.1
+  and setup-python v7.1.0 commits. Their upstream `action.yml` files declare Node.js 24.
+  The first PR #104 run removed these two warnings but exposed the same warning for
+  `hashicorp/setup-terraform@v3` and `azure/setup-helm@v4`. Those actions, plus the AWS
+  credentials and SBOM actions, were then upgraded/pinned to verified Node.js 24 commits.
+  A refreshed CI run must confirm all deprecation warnings are removed.
+- **Limitations:** static workflow correction; it does not prove AWS OIDC provisioning or
+  deployment. No cloud operation or GPU execution occurred.

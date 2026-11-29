@@ -83,6 +83,31 @@
 
 # GPU Lab Execution Journal
 
+## 2026-11-29 13:25 UTC — Merge preflight record and update deprecated action runtimes
+
+- **Phase:** Phase 2 static readiness and CI maintenance; no AWS writes.
+- **Starting state:** PR #103 merged as `d5571e8` at 13:23:54 UTC; all six required
+  checks passed in run `46266609652`; its source branch was deleted. The journal, goal,
+  status, and backlog now record the live missing bucket/lock/Budget and the owner’s
+  future DavDeploy handoff direction.
+- **Finding:** PR #103’s CI annotations warned that `actions/checkout@v4` and
+  `actions/setup-python@v5` target Node.js 20 and are being forced to Node.js 24.
+- **Research:** GitHub’s official releases identify checkout `v7.0.1` (commit
+  `3d3c42e5aac5ba805825da76410c181273ba90b1`) and setup-python `v7.1.0` (commit
+  `6d4fd22b20465ccc0f7354476588e8df7c9ca0e0`). Their upstream `action.yml` files declare
+  `node24`.
+- **First CI finding:** after the initial checkout/setup-python update, the PR #104 run
+  still warned that `azure/setup-helm@v4` and `hashicorp/setup-terraform@v3` target Node.js 20.
+- **Change:** PR #104 now pins checkout v7.0.1, setup-python v7.1.0, terraform setup
+  v4.0.1, Helm setup v5.1.0, AWS credentials v6.3.1, and the verified SBOM action commit;
+  all declare Node.js 24. Both workflows use full upstream SHAs. No workflow ran in AWS;
+  the OIDC workflow is not being invoked.
+- **Cost/security:** no AWS call, cloud mutation, GPU use, or spend was needed. Action
+  sources are pinned by full commit rather than mutable major-version tags.
+- **Next:** run whitespace/static workflow checks, publish PR #104, watch the refreshed CI run, and
+  inspect annotations to confirm the Node.js 20 warnings are gone.
+
+
 ## 2026-11-29 13:10 UTC — Reconcile PR #102 and run guarded preflight
 
 - **Phase:** Phase 2 static launch readiness; no AWS writes.
