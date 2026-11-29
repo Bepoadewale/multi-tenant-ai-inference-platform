@@ -5,7 +5,7 @@ claim that any cloud or GPU phase has run. Every package uses its own focused br
 and pull request. Review and required CI checks must pass before merge; implementation
 pull requests must include the repository's clean-room evidence.
 
-**Current readiness update (2026-11-28):** the existing request is `CASE_CLOSED` and
+**Current readiness update (2026-11-29):** the existing request is `CASE_CLOSED` and
 4.0 On-Demand G/VT vCPUs are applied in `us-east-1`. This clears the quota threshold
 for one `g6.xlarge`; it does not authorize provisioning. The project state bucket,
 lock table, and Budget are absent, and the alert recipient is not verified. Exact
@@ -13,11 +13,11 @@ remote-state plan, updated price/AZ-capacity review, independent expiry check, a
 separate apply authorization remain required. The user-set $25 total ceiling remains.
 Old quota-denial statements below are dated historical snapshots, not current state.
 
-**Latest PR state (2026-11-29 08:10 UTC):** PR #86 merged as `c5e4259`; refreshed CI
-run `46240405266` passed all six required jobs and all three review threads were resolved.
-PRs #30–#86 are merged. Docs-only PR #87 is open to record current status; GitHub showed no other open PRs. The static
-bootstrap teardown guard has not been executed against AWS. No cloud/GPU behavior is
-proven by these checks.
+**Latest PR state (2026-11-29 08:24 UTC):** PR #86 merged as `c5e4259`; all six
+required checks passed and all three review threads were resolved. PR #87 merged as
+`e808c2d`; all six required checks passed. GitHub currently shows no open PRs. The
+static bootstrap teardown guard has not been executed against AWS. No cloud/GPU
+behavior is proven by these checks.
 
 ## Current state
 
@@ -37,7 +37,7 @@ proven by these checks.
 - **Local clean-room constraint:** the single designated GPU-goal clean-room run has
   already been completed in prior CI evidence. Do not repeat it unless a failed or
   materially changed implementation requires it.
-- **Next:** continue non-billable Phase 2 readiness. The private Budget recipient is still required before a Budget plan can be prepared; current price, capacity, exact plan, expiry, teardown, and apply gates must all pass before provisioning.
+- **Next:** continue non-billable Phase 2 readiness. A private Budget recipient is still required before a Budget plan can be prepared; refreshed catalogue prices still need an exact resource-by-resource plan, and live AZ capacity, expiry, teardown, and apply gates must all pass before provisioning. The latest cost envelope remains provisional at about $18.52 under the $25 ceiling.
 
 ## Ordered implementation packages
 
