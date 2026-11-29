@@ -1,8 +1,9 @@
 # GPU Lab Implementation Status
 
-**Updated:** 2026-11-29 09:00 UTC. PRs #30–#90 are merged, and GitHub shows no open
-PRs. PR #90 merged as `9c9a7a4` after all six required checks passed in run
-`46244732794`; review found no issues and no threads remained. Phase 2 remains
+**Updated:** 2026-11-29 10:07 UTC. PRs #30–#91 are merged, and GitHub shows no open
+PRs. PR #91 merged as `d79c610` after all six required checks passed in run
+`46249906071`; review found no issues and no threads remained. The full backend-disabled
+Terraform validation passed all three roots and 12 GPU-root mock tests. Phase 2 remains
 static-only; the bootstrap teardown guard
 has not been run against AWS. No AWS resource, GPU host, or project spend exists.
 
@@ -15,7 +16,7 @@ remote-state plan review, independent expiry/cleanup verification, and separate 
 authorization remain. The $25 ceiling remains.
 
 The detailed phase table below is a historical preparation snapshot; it predates the
-final merges through PR #90. Use the current summary above and the linked goal, tickets,
+final merges through PR #91. Use the current summary above and the linked goal, tickets,
 validation entries, and execution journal for present status. Historical incident
 details remain in their incident reports; old CI state is not current CI state.
 

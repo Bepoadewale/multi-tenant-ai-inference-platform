@@ -13,14 +13,17 @@ remote-state plan, updated price/AZ-capacity review, independent expiry check, a
 separate apply authorization remain required. The user-set $25 total ceiling remains.
 Old quota-denial statements below are dated historical snapshots, not current state.
 
-**Latest PR state (2026-11-29 09:00 UTC):** PR #86 merged as `c5e4259`; all six
+**Latest PR state (2026-11-29 10:07 UTC):** PR #86 merged as `c5e4259`; all six
 required checks passed and all three review threads were resolved. PR #87 merged as
 `e808c2d`; all six required checks passed. PR #88 merged as `87d5e04` after all six
 required checks passed and the review bot reported no findings. PR #89 merged as
 `5aaf421`; its six required checks passed and review reported no findings. PR #90
 merged as `9c9a7a4` after all six required checks passed in run `46244732794` and review
-reported no issues. GitHub currently shows no open PRs. The static bootstrap teardown
-guard has not been executed against AWS. No cloud/GPU behavior is proven by these checks.
+reported no issues. PR #91 merged as `d79c610`; six required checks passed in run
+`46249906071`, and review found no issues. GitHub currently shows no open PRs. The full
+backend-disabled Terraform validation now passes the bootstrap root, EKS contract, and
+GPU root with all 12 mocked cases. No AWS plan or mutation was performed. No cloud/GPU
+behavior is proven by these checks.
 
 ## Current state
 
