@@ -1,3 +1,26 @@
+## 2026-11-29 16:43 UTC — Verify PR #114 merge and reconcile status records
+
+- **Phase:** Phase 2 non-GPU implementation and AWS launch readiness; no cloud mutation.
+- **Branch:** `codex/reconcile-pr114-merge`, based on `d65b8a1` after GitHub confirmed
+  PR #114 merged.
+- **Objective:** verify the PR's final CI/review state and update the persistent project
+  records before reporting the current handoff status.
+- **Results:** PR #114 merged at 16:42:59 UTC. All six required checks passed in run
+  `46284977204`, including local end-to-end; automated review reported no findings.
+  GitHub has no open PRs. The merged source branch was removed locally and remotely.
+- **Changes:** updated ticket #114, goal, implementation status, backlog, evidence
+  manifest, documentation index, and this journal. Added ticket #115 for this
+  reconciliation.
+- **AWS status:** no new AWS calls were made. The latest scoped AWS inventory is ticket
+  #112 from 15:58 UTC: quota 4.0 On-Demand G/VT vCPUs, five listed `g6.xlarge` AZ
+  offerings, and no exact-name project instance, state bucket, lock table, or Budget.
+  This does not reserve capacity or rule out untagged resources.
+- **Cost and evidence:** no AWS resources, Terraform operation, GPU hours, model
+  download, or project spend. CI proves the repository's local checks only, not GPU
+  runtime behavior.
+- **Next:** complete the focused status-reconciliation PR; then report that repository
+  preparation is ready while listing the remaining AWS launch inputs and owner approval.
+
 ## 2026-11-29 16:33 UTC — Preserve backend finish reasons before GPU handoff
 
 - **Phase:** Phase 2 non-GPU readiness; gateway compatibility maintenance. No AWS or

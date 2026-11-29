@@ -39,8 +39,8 @@ cancellations do not receive a synthetic successful finish chunk.
 - [x] Emit final stream chunks in finish, optional usage, `[DONE]` order.
 - [x] Add tests for upstream `length`, missing non-stream finish reason, stream ordering,
   successful string-stream fallback, and local runtime ordering.
-- [ ] Run final-head GitHub CI and automated review.
-- [ ] Merge after required checks and review pass.
+- [x] Run final-head GitHub CI and automated review.
+- [x] Merge after required checks and review pass.
 
 ## Validation performed
 
@@ -72,6 +72,14 @@ remain L4-dependent acceptance items.
 
 ## Outstanding work
 
-Resolve any CI or review findings, merge after checks pass, and record the merged PR
-state. During the eventual L4 batch, verify actual vLLM finish reasons and stream
-ordering against the pinned server version.
+During the eventual L4 batch, verify actual vLLM finish reasons and stream ordering
+against the pinned server version. This remains an unverified GPU runtime behavior.
+
+## Final acceptance
+
+PR [#114](https://github.com/Bepoadewale/multi-tenant-ai-inference-platform/pull/114)
+merged as `d65b8a1` on 2026-11-29 16:42:59 UTC. All six required checks passed in run
+`46284977204`, including the single local clean-room workflow. Automated review
+completed with no findings. GitHub confirmed merge before the local and remote source
+branches were removed. Static validation, PR CI, and local clean-room results do not
+prove actual vLLM or GPU behavior.
