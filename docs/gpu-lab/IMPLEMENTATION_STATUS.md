@@ -1,8 +1,8 @@
 # GPU Lab Implementation Status
 
-**Updated:** 2026-11-29 11:22 UTC. PRs #30–#94 are merged; PR #95 is open. Its initial
-head passed all six checks in run `46255752169`; review findings are addressed in the
-local worktree, and the updated head has not yet been published or checked. PR #94 merged
+**Updated:** 2026-11-29 11:30 UTC. PRs #30–#94 are merged; PR #95 is open at `80b5242`.
+All six updated-head checks passed in run `46257055057`; review findings are addressed
+and a fresh automated review is pending. PR #94 merged
 as `061ad28` at 10:57:11 UTC after all six
 required checks passed in run `46254295684`. PR #93
 merged as `575c1a6` at 10:44:04 UTC after all six required checks passed in run

@@ -77,8 +77,9 @@ separate apply authorization are unchanged.
 - [x] Confirm the preflight reaches the guard only after account, AMI, quota, offering,
       instance, and backend checks.
 - [x] Focused tests, Ruff, Bash syntax, docs validation, and diff checks pass locally.
-- [ ] Updated-head PR checks pass. Initial head `0cd7acd` passed all six jobs in run
-      `46255752169`; it predates the CostFilters fix, which requires fresh checks.
+- [x] Updated-head PR checks pass: head `80b5242` passed all six jobs in run
+      `46257055057`, including local E2E. The earlier run `46255752169` also passed
+      before the CostFilters fix.
 - [ ] Review findings are confirmed resolved on the updated head.
 - [ ] Review and merge PR #95.
 

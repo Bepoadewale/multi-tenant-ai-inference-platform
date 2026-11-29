@@ -4524,3 +4524,20 @@ The PR #66 source now includes the project-state and evidence-manifest update ma
   read-only inventory. No Budget recipient or separate apply authorization is recorded.
 - **Next:** finish local checks, publish a focused PR update, run one current-head CI
   watcher, resolve review, then merge only if required checks and review are clear.
+
+## 2026-11-29 11:30 UTC — Verify updated Budget guard on PR CI
+
+- **Phase:** Phase 2 static readiness; PR #95 head `80b5242`.
+- **Validation:** all six jobs passed in run `46257055057`, including the project-scoped
+  local E2E job in 4m58s. The focused local suite passed 27 tests; Ruff, Bash syntax,
+  docs validation over 45 files, and whitespace validation passed.
+- **Review:** the prior review findings are addressed in code and documented. A new
+  `@codex review` request was submitted for the updated head. At journal time, the review
+  system had not yet posted a result; both original line threads remained open.
+- **Changes:** current goal, implementation status, ticket, and evidence manifest record
+  the updated head and run. No new clean-room run was performed beyond CI's project
+  local E2E step; this remains the one designated GPU-goal clean-room evidence run.
+- **AWS/cost:** no AWS calls, infrastructure, GPU runtime, model downloads, or spend.
+  The live Budget and remote state remain absent, so cloud launch stays blocked.
+- **Next:** confirm the updated review, resolve findings with the recorded fixes, and
+  merge PR #95 only after current CI and review state are clear.
