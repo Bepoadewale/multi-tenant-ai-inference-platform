@@ -1,3 +1,18 @@
+## 2026-11-29 22:37 UTC — PR #122 merged and verified
+
+- **Phase:** Phase 2 static launch readiness; no cloud mutation.
+- **PR and commit:** PR #122 merged as `c971533` from `013e2c1`. All six required jobs
+  passed in run `46318247027`, including local end-to-end; automated review found no
+  issues. GitHub confirmed the merge and branch removal; local source branch cleanup was
+  completed after switching to detached `origin/main`.
+- **Changes:** updated the persistent current state and added ticket #123 for this merge.
+- **Validation:** documentation and link checks plus `git diff --check` passed before
+  publication; all six CI jobs passed.
+- **AWS / GPU / cost:** no new AWS request or mutation, Terraform operation, GPU run, or
+  spend occurred. The last AWS evidence is the read-only 22:21 inventory in ticket #121.
+- **Next:** proceed with non-billable launch readiness; no paid operation before the
+  Budget recipient, state controls, exact plan/cost, expiry/cleanup, and apply approval.
+
 ## 2026-11-29 22:29 UTC — PR #121 merged and verified
 
 - **Phase:** Phase 2 static launch readiness; no cloud mutation.
