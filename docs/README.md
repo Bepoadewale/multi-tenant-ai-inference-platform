@@ -27,6 +27,7 @@ has run locally, and what the AWS plan reviewed.
 | guardrails for creating the project's remote Terraform state | [bootstrap guide](../infrastructure/terraform/bootstrap/README.md) · [ticket 74](tickets/ticket74.md) |
 | the AI and GPU concepts used throughout this project | [AI infrastructure handbook](gpu-lab/AI_INFRASTRUCTURE_HANDBOOK.md) · [ticket 75](tickets/ticket75.md) |
 | validate relative links in the project goal, GPU guide, and lab documents | [`make gpu-docs-validate`](../Makefile) · [ticket 76](tickets/ticket76.md) |
+| test the single-L4 expiry controls without AWS access | [`terraform test`](../Makefile) · [ticket 77](tickets/ticket77.md) |
 | how the authenticated GPU gateway benchmark is prepared | [gateway benchmark ticket](tickets/ticket60.md) |
 | why a major technical choice was made | [ADRs](adr/) |
 | fundamental AI, GPU, inference, performance, and reliability concepts | [AI infrastructure handbook](gpu-lab/AI_INFRASTRUCTURE_HANDBOOK.md) |
