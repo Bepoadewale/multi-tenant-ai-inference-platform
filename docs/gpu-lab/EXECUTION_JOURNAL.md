@@ -1,3 +1,23 @@
+## 2026-11-29 22:29 UTC — PR #121 merged and verified
+
+- **Phase:** Phase 2 static launch readiness; no cloud mutation.
+- **PR and commit:** PR #121 merged as `8bd34f0` from `09425e4`. All six required
+  checks passed in run `46317487721`, including local end-to-end; automated review had
+  no findings. GitHub confirmed the merge and remote branch removal. The local source
+  branch was removed after switching to detached `origin/main`.
+- **AWS reconciliation:** ticket #121 records the 22:21 UTC read-only identity match,
+  zero exact-name state bucket/lock table/Budget counts, and zero active instances with
+  the exact project tag. No capacity refresh or untagged-resource scan was done.
+- **Changes:** persistent state now records PR #120's merge, the latest scoped AWS
+  inventory, and the remaining gates. See ticket #122.
+- **Validation:** `make gpu-docs-validate`, direct link checks including tickets
+  #119–#121, and `git diff --check` passed before publication; all six CI jobs passed.
+- **AWS / GPU / cost:** read-only AWS requests only; no mutation, Terraform operation,
+  GPU run, or spend occurred.
+- **Next:** continue non-billable launch readiness. Do not create billable resources
+  without a private Budget recipient, project state controls, exact cost-reviewed plan,
+  expiry/cleanup validation, and separate apply authorization.
+
 ## 2026-11-29 22:18 UTC — PR #120 merged and verified
 
 - **Phase:** Phase 2 static launch readiness; no cloud mutation.
