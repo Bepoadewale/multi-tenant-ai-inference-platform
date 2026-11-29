@@ -1,7 +1,10 @@
 # GPU Lab Implementation Status
 
-**Updated:** 2026-11-29 11:03 UTC. PRs #30–#94 are merged. PR #94 merged as `061ad28`
-at 10:57:11 UTC after all six required checks passed in run `46254295684`. PR #93
+**Updated:** 2026-11-29 11:22 UTC. PRs #30–#94 are merged; PR #95 is open. Its initial
+head passed all six checks in run `46255752169`; review findings are addressed in the
+local worktree, and the updated head has not yet been published or checked. PR #94 merged
+as `061ad28` at 10:57:11 UTC after all six
+required checks passed in run `46254295684`. PR #93
 merged as `575c1a6` at 10:44:04 UTC after all six required checks passed in run
 `46253239603`. PR #92 merged as `95567bc` at 10:17:50 UTC after all six required checks passed in run
 `46251075930`. PR #91's full backend-disabled Terraform validation passed all
@@ -28,6 +31,10 @@ The detailed phase table below is a historical preparation snapshot; it predates
 final merges through PR #94. Use the current summary above and the linked goal, tickets,
 validation entries, and execution journal for present status. Historical incident
 details remain in their incident reports; old CI state is not current CI state.
+
+PR #95's initial local clean-room cycle passed in run `46255752169`: install, local bootstrap,
+smoke, flagship demo, verification, and project-scoped cleanup. The live Budget is
+absent, so its full alert configuration is covered by mocked preflight tests only.
 
 | Phase | Status | Evidence / next gate |
 | --- | --- | --- |

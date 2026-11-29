@@ -22,6 +22,13 @@ existed. A wrong amount, non-monthly budget, missing/incorrect alerts, or missin
 subscribers could pass this gate. The preflight is read-only and will now validate the
 Budget amount and alert/subscriber configuration without printing subscriber addresses.
 
+PR review also identified that Budget filters could exclude GPU charges and requested
+project-scoped clean-room evidence. The live guard now rejects cost filters, filter
+expressions/parameters, and custom billing views. PR #95's initial CI executed the
+documented local bootstrap/smoke/demo/verify/cleanup cycle successfully; its exact
+commands and evidence are recorded in `docs/governance/VALIDATION.md`. Focused tests
+cover the additional CostFilters regression. No paid cloud or GPU work was needed.
+
 ## Implementation
 
 - Added `scripts/gpu_ec2_budget_guard.py` to check one monthly USD cost Budget with an
@@ -37,13 +44,16 @@ Budget amount and alert/subscriber configuration without printing subscriber add
 
 - Focused preflight test suite:
   `uv run --no-project --with pytest --with ruff python -m pytest -q gateway/tests/test_gpu_ec2_scripts.py`
-  — 24 passed.
+  — 27 passed after adding regressions for filtered and custom-view Budgets.
 - Ruff passed for the changed Python files.
 - `bash -n scripts/gpu-ec2-preflight.sh` passed.
-- `make gpu-docs-validate` passed across 45 Markdown files; `git diff --check` passed.
+- `make gpu-docs-validate` passed across 45 Markdown files; `git diff --check` passed
+  after correcting trailing whitespace in the added documentation.
 - AWS commands already executed in this package were read-only inventory calls only.
   The project Budget is absent, so no live Budget-guard success can be demonstrated yet.
 - No AWS plan/apply, resource mutation, GPU execution, model download, or spend.
+- One project-scoped local clean-room cycle passed in workflow run `46255752169`; exact
+  commands and limits are recorded in `docs/governance/VALIDATION.md`.
 
 The first final-check command mistakenly passed the Bash script to Ruff, which only
 parses Python. That invocation failed on valid Bash syntax; validation was rerun with
@@ -61,10 +71,15 @@ separate apply authorization are unchanged.
 ## Acceptance criteria
 
 - [x] Reject wrong Budget amount and alert configuration in local tests.
+- [x] Reject cost filters, filter expressions/parameters, and billing views that could
+      exclude EC2/GPU costs.
 - [x] Verify subscribers without exposing addresses in output.
 - [x] Confirm the preflight reaches the guard only after account, AMI, quota, offering,
       instance, and backend checks.
-- [x] Final local tests, Ruff, Bash syntax, docs validation, and diff checks pass.
+- [x] Focused tests, Ruff, Bash syntax, docs validation, and diff checks pass locally.
+- [ ] Updated-head PR checks pass. Initial head `0cd7acd` passed all six jobs in run
+      `46255752169`; it predates the CostFilters fix, which requires fresh checks.
+- [ ] Review findings are confirmed resolved on the updated head.
 - [ ] Review and merge PR #95.
 
 ## Outstanding launch gates

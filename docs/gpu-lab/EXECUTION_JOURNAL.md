@@ -4502,3 +4502,25 @@ The PR #66 source now includes the project-state and evidence-manifest update ma
   model downloads, or spend.
 - **Next:** complete local validation, open PR #95, monitor one current-head workflow,
   resolve findings, and merge after required checks/review are clear.
+
+## 2026-11-29 11:22 UTC — Address PR #95 review findings
+
+- **Phase:** Phase 2 static readiness; PR #95 worktree. PRs #30–#94 are merged; PR #95
+  remains open on remote head `0cd7acd`.
+- **Review:** automated review asked for (1) clean-room command evidence and (2) refusal
+  of Budgets that filter away GPU charges. The initial PR CI run `46255752169` passed
+  all six jobs and its local-E2E job ran install, local bootstrap, smoke, flagship demo,
+  verify, and scoped cleanup. That run predates this follow-up.
+- **Changes:** documented the clean-room run and its CPU-only limits in the governance
+  validation record. Budget validation now rejects `CostFilters`, `FilterExpression`,
+  `FilterParameters`, and `BillingViewArn`; three negative fixtures include an S3-only
+  filter, a filter expression, and a billing view.
+- **Validation:** 27 focused tests passed; Ruff, Bash syntax, `make gpu-docs-validate`
+  (45 Markdown files), and `git diff --check` passed. A trailing-whitespace issue in the
+  newly added Markdown metadata was found and corrected. No new clean-room cycle was
+  started; the one successful project clean-room cycle is sufficient.
+- **AWS/cost:** no AWS calls or mutations in this follow-up; no GPU runtime or spend.
+  Current named Budget, state bucket, and lock table remain absent per the earlier
+  read-only inventory. No Budget recipient or separate apply authorization is recorded.
+- **Next:** finish local checks, publish a focused PR update, run one current-head CI
+  watcher, resolve review, then merge only if required checks and review are clear.

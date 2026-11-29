@@ -30,6 +30,13 @@ def validate_budget(
     budget = budgets[0]
     if budget.get("BudgetType") != "COST" or budget.get("TimeUnit") != "MONTHLY":
         raise ValueError("project Budget must track monthly cost")
+    if (
+        budget.get("CostFilters")
+        or budget.get("FilterExpression")
+        or budget.get("FilterParameters")
+        or budget.get("BillingViewArn")
+    ):
+        raise ValueError("project Budget must not filter out EC2 or other project charges")
     limit = budget.get("BudgetLimit") or {}
     if limit.get("Unit") != "USD":
         raise ValueError("project Budget must use USD")

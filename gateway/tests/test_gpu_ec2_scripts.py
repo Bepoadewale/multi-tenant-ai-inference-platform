@@ -450,6 +450,21 @@ def test_live_budget_guard_accepts_private_monthly_cost_alerts() -> None:
     [
         ("budget", lambda value: value["Budgets"][0]["BudgetLimit"].update(Amount="25.01"), "at most USD 25"),
         ("budget", lambda value: value["Budgets"][0].update(TimeUnit="DAILY"), "monthly cost"),
+        (
+            "budget",
+            lambda value: value["Budgets"][0].update(CostFilters={"Service": ["Amazon Simple Storage Service"]}),
+            "must not filter out EC2",
+        ),
+        (
+            "budget",
+            lambda value: value["Budgets"][0].update(FilterExpression={"Dimensions": {"Key": "SERVICE"}}),
+            "must not filter out EC2",
+        ),
+        (
+            "budget",
+            lambda value: value["Budgets"][0].update(BillingViewArn="arn:aws:billing::123456789012:billingview/example"),
+            "must not filter out EC2",
+        ),
         ("notifications", lambda value: value["Notifications"][0].update(Threshold=50.5), "50, 80, and 100"),
         ("notifications", lambda value: value["Notifications"][0].update(NotificationType="FORECASTED"), "actual-cost"),
         ("subscribers", lambda value: value[0].update(Subscribers=[]), "exactly one subscriber"),

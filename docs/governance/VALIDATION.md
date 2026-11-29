@@ -1,5 +1,31 @@
 # Validation
 
+## PR #95 local clean-room cycle
+
+**Date:** 2026-11-29, 11:08–11:14 UTC
+**Commit:** `0cd7acd9fced5d8c5bdd84724c6a21be1d414b90`
+**Evidence:** GitHub Actions run [46255752169](https://github.com/Bepoadewale/multi-tenant-ai-inference-platform/actions/runs/46255752169), `local-e2e` job, successful.
+
+The clean GitHub Actions runner executed these project-scoped commands in order:
+
+```bash
+make install
+make bootstrap-local
+make smoke
+make demo-flagship
+make verify
+make clean-local
+```
+
+All six PR workflow jobs passed. The `local-e2e` job's successful result confirms the
+listed commands completed, including the `always()` cleanup step. `scripts/clean-local.sh`
+removes only this repository's labeled Compose resources, locally built images, volumes,
+and generated `.venv`, `models`, and `.local` paths, then checks that those resources and
+paths are absent. The Python CI job also tested the Budget preflight's mocked success and
+rejection cases. This is one local CPU clean-room cycle; it does not prove AWS
+provisioning, GPU, CUDA, vLLM, or live Budget behavior. The later CostFilters rejection
+received focused local regression tests; no second manual clean-room cycle was run.
+
 ## Dependency-audit baseline repair
 
 **Date:** 2026-11-26
