@@ -2302,3 +2302,23 @@ The PR #66 source now includes the project-state and evidence-manifest update ma
   lease against old remote head `5dc225f`, update its PR description, and watch one
   current-head CI run. Review and merge when checks pass and no unresolved feedback
   remains, then continue to PR #68.
+
+
+## 2026-11-29 — Merge PR #67 and restack PR #68
+
+- **PR #67:** six restacked PR-specific commits plus a current-state follow-up were
+  published at head `691fb7f`. The changed Markdown files had 68 resolving relative
+  links and passed `git diff --check`. All six required jobs passed in run
+  `46206754173`; no unresolved review threads remained. PR #67 merged as `b80e480` at
+  2026-11-29 00:39 UTC, and its remote branch was deleted.
+- **PR #68:** it had already been retargeted to `main`, so it remained open after #67's
+  merge. Replayed the four PR-specific commits after former parent `5dc225f` onto
+  current `origin/main` (`b80e480`). The README conflict was resolved by retaining
+  current ticket links and adding ticket #68. Conflicts in stale goal/status/backlog/
+  evidence/journal snapshots were kept from current `main`; the historic snapshots
+  remain in ticket #68.
+- **AWS / GPU / cost:** no AWS call, resource mutation, GPU operation, model download,
+  or spend.
+- **Next:** refresh PR #68's current status evidence, check its changed Markdown links
+  and whitespace, publish using exact lease against old head `ff88165`, update its PR
+  description, and watch one current-head CI run.
