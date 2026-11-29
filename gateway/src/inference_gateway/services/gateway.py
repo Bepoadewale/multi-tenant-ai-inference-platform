@@ -180,7 +180,8 @@ class GatewayService:
         actual_tokens = None
         lease_task = self._start_lease_watch(tenant, reservation)
         try:
-            text, usage, _backend_duration_ms = await backend.complete(request)
+            completion = await backend.complete(request)
+            text, usage = completion.content, completion.usage
             usage_source = (
                 "backend_reported" if isinstance(backend, VllmBackend) else "gateway_estimate"
             )
@@ -208,7 +209,7 @@ class GatewayService:
                     {
                         "index": 0,
                         "message": {"role": "assistant", "content": text},
-                        "finish_reason": "stop",
+                        "finish_reason": completion.finish_reason,
                     }
                 ],
                 "usage": usage.model_dump(),
@@ -274,7 +275,7 @@ class GatewayService:
             )
             output_parts: list[str] = []
             measured_usage = False
-            usage_emitted = False
+            finish_reason_emitted = False
             ttft_ms = None
             recorded = False
             actual_tokens = None
@@ -318,36 +319,50 @@ class GatewayService:
                             usage = event.usage
                             measured_usage = True
                             actual_tokens = usage.total_tokens
-                            if request.stream_options and request.stream_options.include_usage:
-                                payload = {
-                                    "id": f"chatcmpl-{request_id}",
-                                    "object": "chat.completion.chunk",
-                                    "choices": [],
-                                    "usage": usage.model_dump(),
-                                }
-                                yield f"data: {json.dumps(payload)}\n\n"
-                                usage_emitted = True
                         content = event.content or ""
+                        finish_reason = event.finish_reason
                     else:
                         content = event
-                    if not content:
-                        continue
-                    output_parts.append(content)
-                    if ttft_ms is None:
-                        ttft_ms = (perf_counter() - started) * 1000
+                        finish_reason = None
+                    if content:
+                        output_parts.append(content)
+                        if ttft_ms is None:
+                            ttft_ms = (perf_counter() - started) * 1000
+                        payload = {
+                            "id": f"chatcmpl-{request_id}",
+                            "object": "chat.completion.chunk",
+                            "choices": [
+                                {"index": 0, "delta": {"content": content}, "finish_reason": None}
+                            ],
+                        }
+                        yield f"data: {json.dumps(payload)}\n\n"
+                    if finish_reason is not None and not finish_reason_emitted:
+                        payload = {
+                            "id": f"chatcmpl-{request_id}",
+                            "object": "chat.completion.chunk",
+                            "choices": [
+                                {
+                                    "index": 0,
+                                    "delta": {},
+                                    "finish_reason": finish_reason,
+                                }
+                            ],
+                        }
+                        yield f"data: {json.dumps(payload)}\n\n"
+                        finish_reason_emitted = True
+                await record("success")
+                if not finish_reason_emitted:
                     payload = {
                         "id": f"chatcmpl-{request_id}",
                         "object": "chat.completion.chunk",
                         "choices": [
-                            {"index": 0, "delta": {"content": content}, "finish_reason": None}
+                            {"index": 0, "delta": {}, "finish_reason": "stop"}
                         ],
                     }
                     yield f"data: {json.dumps(payload)}\n\n"
-                await record("success")
                 if (
                     request.stream_options
                     and request.stream_options.include_usage
-                    and not usage_emitted
                 ):
                     payload = {
                         "id": f"chatcmpl-{request_id}",

@@ -31,15 +31,27 @@ async def chat(request: ChatCompletionRequest):
                     ],
                 }
                 yield f"data: {json.dumps(payload)}\n\n"
+            payload = {
+                "id": "local-onnx-runtime",
+                "object": "chat.completion.chunk",
+                "choices": [{"index": 0, "delta": {}, "finish_reason": "stop"}],
+            }
+            yield f"data: {json.dumps(payload)}\n\n"
             yield "data: [DONE]\n\n"
 
         return StreamingResponse(events(), media_type="text/event-stream")
 
-    text, usage, _ = await backend.complete(request)
+    completion = await backend.complete(request)
     return {
         "id": "local-onnx-runtime",
         "object": "chat.completion",
         "model": request.model,
-        "choices": [{"index": 0, "message": {"role": "assistant", "content": text}, "finish_reason": "stop"}],
-        "usage": usage.model_dump(),
+        "choices": [
+            {
+                "index": 0,
+                "message": {"role": "assistant", "content": completion.content},
+                "finish_reason": completion.finish_reason,
+            }
+        ],
+        "usage": completion.usage.model_dump(),
     }

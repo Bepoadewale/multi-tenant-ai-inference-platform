@@ -5,7 +5,7 @@ import httpx
 import pytest
 from fastapi import HTTPException
 from inference_gateway.backends import vllm
-from inference_gateway.backends.base import BackendStreamChunk
+from inference_gateway.backends.base import BackendCompletion, BackendStreamChunk
 from inference_gateway.catalog.store import Catalog
 from inference_gateway.limiting.service import TenantLimiter
 from inference_gateway.metering.redis_service import RedisMeter
@@ -40,6 +40,7 @@ def test_vllm_stream_requests_and_parses_final_usage(monkeypatch):
         [
             'data: {"choices":[{"delta":{"content":"hello "}}]}\n\n',
             'data: {"choices":[{"delta":{"content":"world"}}]}\n\n',
+            'data: {"choices":[{"delta":{},"finish_reason":"length"}]}\n\n',
             'data: {"choices":[],"usage":{"prompt_tokens":3,"completion_tokens":2,"total_tokens":5}}\n\n',
             "data: [DONE]\n\n",
         ]
@@ -68,6 +69,7 @@ def test_vllm_stream_requests_and_parses_final_usage(monkeypatch):
     events = asyncio.run(collect())
     assert seen["payload"]["stream_options"] == {"include_usage": True}
     assert [event.content for event in events if event.content] == ["hello ", "world"]
+    assert [event.finish_reason for event in events if event.finish_reason] == ["length"]
     assert events[-1].usage == Usage(prompt_tokens=3, completion_tokens=2, total_tokens=5)
 
 
@@ -87,7 +89,7 @@ def test_vllm_non_streaming_completion_sends_alias_and_parses_usage(monkeypatch)
                     {
                         "index": 0,
                         "message": {"role": "assistant", "content": "hello from L4"},
-                        "finish_reason": "stop",
+                        "finish_reason": "length",
                     }
                 ],
                 "usage": {
@@ -107,14 +109,44 @@ def test_vllm_non_streaming_completion_sends_alias_and_parses_usage(monkeypatch)
     monkeypatch.setattr(vllm.httpx, "AsyncClient", client_with_mock)
     backend = vllm.VllmBackend("http://model.test", "gpu-default")
 
-    content, usage, duration_ms = asyncio.run(backend.complete(chat_request(stream=False)))
+    completion = asyncio.run(backend.complete(chat_request(stream=False)))
 
     assert seen["url"].endswith("/v1/chat/completions")
     assert seen["payload"]["model"] == "gpu-default"
     assert seen["payload"]["stream"] is False
-    assert content == "hello from L4"
-    assert usage == Usage(prompt_tokens=3, completion_tokens=3, total_tokens=6)
-    assert duration_ms >= 0
+    assert completion.content == "hello from L4"
+    assert completion.usage == Usage(prompt_tokens=3, completion_tokens=3, total_tokens=6)
+    assert completion.duration_ms >= 0
+    assert completion.finish_reason == "length"
+
+
+def test_vllm_non_streaming_completion_rejects_missing_finish_reason(monkeypatch):
+    async def handle(_request: httpx.Request) -> httpx.Response:
+        return httpx.Response(
+            200,
+            json={
+                "choices": [
+                    {"message": {"content": "partial"}, "finish_reason": None}
+                ],
+                "usage": {
+                    "prompt_tokens": 1,
+                    "completion_tokens": 1,
+                    "total_tokens": 2,
+                },
+            },
+        )
+
+    real_async_client = httpx.AsyncClient
+
+    def client_with_mock(*args, **kwargs):
+        kwargs["transport"] = httpx.MockTransport(handle)
+        return real_async_client(*args, **kwargs)
+
+    monkeypatch.setattr(vllm.httpx, "AsyncClient", client_with_mock)
+    backend = vllm.VllmBackend("http://model.test", "gpu-default")
+
+    with pytest.raises(RuntimeError, match="without a finish reason"):
+        asyncio.run(backend.complete(chat_request(stream=False)))
 
 
 def test_vllm_stream_rejects_malformed_server_event(monkeypatch):
@@ -178,6 +210,7 @@ def test_gateway_uses_final_usage_and_measures_first_content_time():
         async def stream(self, _request):
             yield BackendStreamChunk(content="hello ")
             yield BackendStreamChunk(content="world")
+            yield BackendStreamChunk(finish_reason="length")
             yield BackendStreamChunk(
                 usage=Usage(prompt_tokens=3, completion_tokens=2, total_tokens=5)
             )
@@ -196,7 +229,11 @@ def test_gateway_uses_final_usage_and_measures_first_content_time():
     assert record.ttft_ms is not None
     assert record.outcome == "success"
     assert record.usage_source == "backend_reported"
-    assert '"choices": [], "usage": {"prompt_tokens": 3' in "".join(chunks)
+    body = "".join(chunks)
+    assert '"choices": [], "usage": {"prompt_tokens": 3' in body
+    finish_position = body.index('"delta": {}, "finish_reason": "length"')
+    usage_position = body.index('"choices": [], "usage":')
+    assert finish_position < usage_position < body.index("data: [DONE]")
 
 
 def test_gateway_records_cancelled_stream_and_releases_local_slots():
@@ -270,6 +307,7 @@ def test_gateway_hides_usage_chunk_when_client_did_not_request_it():
 
     body = asyncio.run(consume())
     assert '"usage":' not in body
+    assert '"delta": {}, "finish_reason": "stop"' in body
     assert service.meter.records[-1].usage_source == "backend_reported"
 
 
@@ -291,6 +329,7 @@ def test_gateway_emits_estimated_usage_for_string_stream_backend():
     body = asyncio.run(consume())
     assert body.count('"choices": [], "usage":') == 1
     assert body.index('"choices": [], "usage":') < body.index("data: [DONE]")
+    assert '"delta": {}, "finish_reason": "stop"' in body
     record = service.meter.records[-1]
     assert record.usage_source == "gateway_estimate"
     assert record.usage.completion_tokens == 2
@@ -429,7 +468,12 @@ def test_gateway_reserves_exact_prompt_and_output_cap_before_vllm_inference():
         return 11, 4096
 
     async def complete(_request):
-        return "answer", Usage(prompt_tokens=11, completion_tokens=3, total_tokens=14), 1.0
+        return BackendCompletion(
+            content="answer",
+            usage=Usage(prompt_tokens=11, completion_tokens=3, total_tokens=14),
+            duration_ms=1.0,
+            finish_reason="length",
+        )
 
     backend.count_tokens = count_tokens
     backend.complete = complete
@@ -438,6 +482,7 @@ def test_gateway_reserves_exact_prompt_and_output_cap_before_vllm_inference():
 
     response = asyncio.run(service.chat(tenant, chat_request(stream=False)))
 
+    assert response["choices"][0]["finish_reason"] == "length"
     assert response["usage"]["total_tokens"] == 14
     assert sum(value for _, _, value in service.limiter.tokens[tenant.id]) == 14
     assert not service.limiter.active[tenant.id]
@@ -455,10 +500,10 @@ def test_onnx_model_with_http_target_does_not_call_vllm_tokenizer():
         raise RuntimeError("ONNX target has no vLLM tokenizer route")
 
     async def complete(_request):
-        return (
-            "classification=positive",
-            Usage(prompt_tokens=2, completion_tokens=1, total_tokens=3),
-            1.0,
+        return BackendCompletion(
+            content="classification=positive",
+            usage=Usage(prompt_tokens=2, completion_tokens=1, total_tokens=3),
+            duration_ms=1.0,
         )
 
     backend.count_tokens = count_tokens
@@ -503,7 +548,11 @@ def test_gateway_renews_admission_lease_during_slow_tokenizer_preflight():
         return 2, 4096
 
     async def complete(_request):
-        return "answer", Usage(prompt_tokens=2, completion_tokens=1, total_tokens=3), 1.0
+        return BackendCompletion(
+            content="answer",
+            usage=Usage(prompt_tokens=2, completion_tokens=1, total_tokens=3),
+            duration_ms=1.0,
+        )
 
     backend.count_tokens = count_tokens
     backend.complete = complete
@@ -576,7 +625,11 @@ def test_gateway_enforces_tenant_prompt_limit_before_inference():
     async def complete(_request):
         nonlocal completed
         completed = True
-        return "answer", Usage(prompt_tokens=21, completion_tokens=1, total_tokens=22), 1.0
+        return BackendCompletion(
+            content="answer",
+            usage=Usage(prompt_tokens=21, completion_tokens=1, total_tokens=22),
+            duration_ms=1.0,
+        )
 
     backend.count_tokens = count_tokens
     backend.complete = complete
@@ -606,7 +659,11 @@ def test_gateway_rejects_exact_token_reservation_before_inference():
     async def complete(_request):
         nonlocal completed
         completed = True
-        return "answer", Usage(prompt_tokens=11, completion_tokens=1, total_tokens=12), 1.0
+        return BackendCompletion(
+            content="answer",
+            usage=Usage(prompt_tokens=11, completion_tokens=1, total_tokens=12),
+            duration_ms=1.0,
+        )
 
     backend.count_tokens = count_tokens
     backend.complete = complete

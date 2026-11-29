@@ -6,7 +6,7 @@ from inference_gateway.models import ChatCompletionRequest, ChatMessage
 
 def test_cpu_onnx_runtime_executes_real_model():
     backend = OnnxRuntimeBackend()
-    result, usage, latency_ms = asyncio.run(
+    completion = asyncio.run(
         backend.complete(
             ChatCompletionRequest(
                 model="chat-default",
@@ -14,7 +14,8 @@ def test_cpu_onnx_runtime_executes_real_model():
             )
         )
     )
-    assert "classification=positive" in result
-    assert usage.total_tokens > 0
-    assert latency_ms >= 0
+    assert "classification=positive" in completion.content
+    assert completion.usage.total_tokens > 0
+    assert completion.duration_ms >= 0
+    assert completion.finish_reason == "stop"
     assert asyncio.run(backend.health())

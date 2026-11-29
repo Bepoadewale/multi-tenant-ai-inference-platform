@@ -124,10 +124,32 @@ async def infer(
     use_local = local_ready and (body.routing_profile != "CLOUD_ONLY") and (body.routing_profile != "CLOUD_PREFERRED" or not central_allowed)
     started = perf_counter()
     if use_local:
-        text, usage, _ = await backend.complete(body.request)  # type: ignore[union-attr]
+        completion = await backend.complete(body.request)  # type: ignore[union-attr]
         telemetry_count += 1
         ROUTES.labels(device=device_id, route="LOCAL", reason="local_model_available").inc()
-        return {"id": f"edge-{device_id}", "object": "chat.completion", "model": body.request.model, "choices": [{"index": 0, "message": {"role": "assistant", "content": text}, "finish_reason": "stop"}], "usage": usage.model_dump(), "edge": {"device_id": device_id, "route": "LOCAL", "reason": "local_model_available", "latency_ms": round((perf_counter() - started) * 1000, 3), "execution_provider": "CPUExecutionProvider"}}
+        return {
+            "id": f"edge-{device_id}",
+            "object": "chat.completion",
+            "model": body.request.model,
+            "choices": [
+                {
+                    "index": 0,
+                    "message": {
+                        "role": "assistant",
+                        "content": completion.content,
+                    },
+                    "finish_reason": completion.finish_reason,
+                }
+            ],
+            "usage": completion.usage.model_dump(),
+            "edge": {
+                "device_id": device_id,
+                "route": "LOCAL",
+                "reason": "local_model_available",
+                "latency_ms": round((perf_counter() - started) * 1000, 3),
+                "execution_provider": "CPUExecutionProvider",
+            },
+        }
     if not central_allowed:
         ROUTES.labels(device=device_id, route="DENY", reason="privacy_or_offline").inc()
         raise HTTPException(403, "cloud fallback denied by privacy policy or offline state")
