@@ -32,8 +32,8 @@ layer was downloaded.
 
 These checks reconfirm metadata, not runtime compatibility, image signing, or the
 integrity of bytes after a future model download. The Ubuntu/NVIDIA/Docker/PyTorch
-package indexes remain dated 2026-11-28 and must be checked again immediately before
-host setup; signed repository metadata must be verified on Ubuntu.
+package indexes were rechecked on 2026-11-29 in ticket #107; signed repository
+metadata must still be verified on Ubuntu.
 
 ## Local image cleanup
 

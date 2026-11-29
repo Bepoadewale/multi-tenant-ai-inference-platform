@@ -487,6 +487,25 @@ package was downloaded or installed, the repository signatures were not verified
 an Ubuntu host, and no driver/CUDA/PyTorch/vLLM combination has been executed on an L4.
 Refresh all indexes and signatures immediately before the authorized run.
 
+## 2026-11-29 — Package pin availability refresh
+
+Read the official NVIDIA CUDA, NVIDIA Container Toolkit, Docker, and PyTorch
+package indexes using Python's standard HTTPS client and `curl`. No package or
+container image was downloaded. The exact Ubuntu 24.04 AMD64 pins remain present:
+
+| Package set | Exact pin still present | Evidence |
+| --- | --- | --- |
+| NVIDIA CUDA repository | CUDA keyring `1.1-1`, driver pin/headless/utilities `580.196.11-1ubuntu1`, CUDA Toolkit `13.0.3-1` | Exact package stanzas and SHA-256 values were present in the official Ubuntu 24.04 AMD64 index. The selected driver pin is still available even though the same index also lists other R580 package versions. |
+| NVIDIA Container Toolkit | `nvidia-container-toolkit`, `nvidia-container-toolkit-base`, `libnvidia-container-tools`, and `libnvidia-container1` at `1.20.2-1` | All four exact package stanzas and SHA-256 values were present in NVIDIA's AMD64 package index. |
+| Docker | Engine and CLI `5:29.9.3-1~ubuntu.24.04~noble`; containerd `2.4.2-4~ubuntu.24.04~noble`; Buildx `0.39.1-1~ubuntu.24.04~noble`; Compose `5.8.1-1~ubuntu.24.04~noble` | All five exact package stanzas and SHA-256 values were present in Docker's Noble AMD64 index. |
+| PyTorch standalone lab | `torch==2.14.0+cu130`, CPython 3.12, Linux x86_64 | The official CUDA 13.0 wheel index still lists the `manylinux_2_28_x86_64` wheel with SHA-256 `9c5693d3ca91743202034094ad3b3df20b5eb1373d5e0bc8a5d976be12c35302`. |
+
+This only proves that the package pins remain listed and match the recorded
+checksums. It does not verify repository signatures, download package bytes, prove
+Ubuntu kernel or L4 compatibility, or validate the full installed combination.
+The host run must refresh signed repository metadata and verify the actual package
+downloads immediately before installation.
+
 ## 2026-11-27 — small CUDA container digest
 
 `docker buildx imagetools inspect nvidia/cuda:13.0.2-base-ubuntu24.04` read the

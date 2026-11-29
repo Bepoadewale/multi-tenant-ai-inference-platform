@@ -1,7 +1,7 @@
 # GPU Host Installation Manifest
 
 **Status:** researched installation plan and statically checked Ansible role; no package has been installed on an EC2
-host. **Reviewed:** package-index candidates on 2026-11-28; model/runtime metadata on 2026-11-29. **Related:** [GPU batch runbook](GPU_BATCH_RUNBOOK.md),
+host. **Reviewed:** package-index candidates on 2026-11-29; model/runtime metadata on 2026-11-29. **Related:** [GPU batch runbook](GPU_BATCH_RUNBOOK.md),
 [compatibility research](RESEARCH_NOTES.md), and [local environment readiness](LOCAL_ENVIRONMENT_READINESS.md).
 
 This document answers what will be installed and where. It keeps the host operating
