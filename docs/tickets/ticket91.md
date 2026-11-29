@@ -1,6 +1,7 @@
 # Ticket 91 — Reconcile current project status after PR #90
 
-**Status:** Documentation-only PR #91 in progress.
+**Status:** [PR #91](https://github.com/Bepoadewale/multi-tenant-ai-inference-platform/pull/91)
+is open at `50f1344`; required CI/review are pending.
 
 ## Objective
 

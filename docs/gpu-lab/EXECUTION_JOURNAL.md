@@ -4358,3 +4358,19 @@ The PR #66 source now includes the project-state and evidence-manifest update ma
 - **Next:** publish these current-state corrections as PR #91, pass docs and CI checks,
   then continue non-billable launch preparation while the verified private Budget
   recipient is outstanding.
+## 2026-11-29 09:00 UTC — Open PR #91 for current-state reconciliation
+
+- **Phase and branch:** Phase 2 status maintenance; branch `codex/current-phase2-status`,
+  isolated worktree `/private/tmp/multi-tenant-ai-inference-platform-pr91`.
+- **Starting state:** PR #90 was verified merged as `9c9a7a4`; all six required checks
+  passed and GitHub showed no open PRs at 09:00 UTC.
+- **Changes:** reconciled stale quota, PR, next-action, and phase-summary statements;
+  preserved earlier quota and CI outcomes as history; marked the old phase table as a
+  dated preparation snapshot. Added ticket91 and linked it in the docs index.
+- **Validation:** `make gpu-docs-validate` passed across 41 Markdown files;
+  `git diff --check` passed.
+- **Publication:** [PR #91](https://github.com/Bepoadewale/multi-tenant-ai-inference-platform/pull/91)
+  opened from head `50f1344`; current-head checks/review are pending.
+- **AWS/cost:** no AWS mutation, Terraform cloud operation, GPU operation, or spend.
+- **Next:** wait on one final-head CI watcher, resolve review findings, merge after all
+  required checks pass, and clean branches only after verifying merge.
