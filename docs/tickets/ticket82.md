@@ -1,6 +1,6 @@
 # Ticket 82 — Validate the GPU expiry schedule target
 
-**Status:** [PR #82](https://github.com/Bepoadewale/multi-tenant-ai-inference-platform/pull/82) is open and restacked on PR #81 head `3355407`. Earlier implementation head `3c50b00` passed all six jobs in run `46143239396`; that result predates this restack. Current-head CI is required; no AWS operation.
+**Status:** [PR #82](https://github.com/Bepoadewale/multi-tenant-ai-inference-platform/pull/82) is open and rebased onto `main` after PR #81 merged as `4fa8d97`. Earlier implementation head `3c50b00` passed all six jobs in run `46143239396`; that result predates this rebase. Current-head CI is required; no AWS operation.
 
 ## Objective
 
@@ -13,7 +13,10 @@ that the schedule will shut the host down.
 PR #81's validator checked the schedule's UTC expression, enabled state, one-time
 flexible window, and date. It did not inspect the saved plan's schedule group or
 target action. A plan could therefore pass the summary while invoking a different AWS
-operation.
+operation. After PR #81 merged, its review surfaced two further P2 gaps: the checked
+network group was not bound to the instance, and the expiry action/input/role were not
+bound to the exact project instance. This PR checks the project group and action; PR
+#83 checks the expiry resource bindings, and PR #84 checks the full network topology.
 
 ## Design and implementation
 
@@ -49,9 +52,9 @@ git diff --check
 
 The initial edit to the schedule condition missed a boolean `or`; the syntax review
 found it before the test run, and it was fixed. The focused suite passed 35 tests and
-Ruff reported no issues on the earlier implementation branch. After restacking on
-PR #81 head `3355407`, the same 35 tests pass, Ruff passes, and `make gpu-docs-validate`
-checks 33 files. Current-head CI remains pending.
+Ruff reported no issues on the earlier implementation branch. After rebasing onto `main`, the same 35 tests pass, Ruff passes, and `make
+gpu-docs-validate` checks 33 files. Terraform formatting, validation, and 12 mocked
+Terraform cases pass. Current-head CI remains pending.
 
 ## Security, cost, and evidence limits
 

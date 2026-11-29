@@ -2581,3 +2581,27 @@ The PR #66 source now includes the project-state and evidence-manifest update ma
   model/image download, or project spend.
 - **Next:** push PR #81 with an exact lease, start one fresh CI watcher, then review and
   merge only with green checks and no unresolved review threads.
+
+
+## 2026-11-29 — Merge saved-plan validator and audit review follow-ups
+
+- **Time:** 06:24 UTC.
+- **Phase:** Phase 2 static saved-plan and infrastructure guardrails.
+- **PR #81:** its rebased head passed all six jobs in run `46219157551` and merged as
+  `4fa8d97` at 03:17 UTC. Post-merge inspection found two unresolved automated P2
+  review threads: the saved-plan check did not bind the EC2 instance to the exact
+  security group, and did not bind the expiry schedule action, input, and IAM role to
+  the project instance. This merge should not be presented as review-complete.
+- **Corrective path:** #82 verifies project schedule group and `TerminateInstances`;
+  #83 verifies schedule target/input/role references; #84 verifies VPC/subnet/route/SG
+  relationships. Do not resolve the #81 review threads until the corresponding fixes
+  are merged and their tests pass.
+- **PR #82:** original base was the old #81 source head `3355407`; rebased three
+  schedule-target commits onto current `main`.
+- **Validation:** 35 focused saved-plan/wrapper tests, Ruff, shell syntax, Terraform
+  formatting/validation, 12 mocked Terraform tests, and 33-document link validation
+  pass; `git diff --check` passes. Fresh CI remains pending after push.
+- **Cloud state/cost:** local tests and provider mocks only; no AWS mutation, GPU host,
+  model/image download, or project spend.
+- **Next:** update PR #82 status, exact-lease push, inspect fresh CI and all review threads;
+  continue #83/#84 to close the two identified findings.
