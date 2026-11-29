@@ -38,11 +38,7 @@ executable assertion that guarded this shape.
 
 The previous PR #78 implementation head `5c3bd12` passed six CI jobs in run
 `46135887060`; this is historical after the current restack. PR #78's intermediate
-head `179240c` also passed all six jobs in run `46168796270`. The branch is now
-restacked onto PR #77 follow-up head `58165d1`, which records the local cancellation
-demo isolation fix after the earlier local-e2e failure. On the refreshed stack, the
-network test and three expiry tests pass with
-`terraform test -no-color` using the AWS mock provider. `make gpu-docs-validate`
+head `179240c` also passed all six jobs in run `46168796270`. PR #77 has since passed all six current-head checks and merged as `59b67ee`. The four PR-specific commits are now rebased onto that current `main`. The network test and three expiry tests pass with `terraform test -no-color` using the AWS mock provider. `make gpu-docs-validate`
 checked 29 Markdown files after restacking, and `git diff --check` passed. Before this restack,
 `make verify` passed Ruff, 202 repository tests (2 skipped),
 the dependency audit, Compose and observability validation, GPU dry-run plans, and
@@ -50,7 +46,7 @@ Markdown-link validation. `make terraform-validate` passed the bootstrap, EKS, a
 roots, including all four mocked Terraform tests. `git diff --check` passed. The
 observability validator pulled four digest-pinned images; they were pruned after the
 run, and no containers or image tags remained locally. This was not a clean-room run.
-Fresh CI for this restacked head is pending. No new AWS operation or GPU validation
+Fresh CI for this current-main restack is pending. No new AWS operation or GPU validation
 occurred.
 
 AWS documents that security groups begin with no inbound rules, are stateful, and

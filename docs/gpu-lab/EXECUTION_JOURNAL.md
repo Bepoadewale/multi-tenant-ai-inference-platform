@@ -2509,3 +2509,20 @@ The PR #66 source now includes the project-state and evidence-manifest update ma
 - **Cloud state/cost:** tests use mocked AWS resources; no AWS API mutation, GPU host,
   model/image download, or project spend.
 - **Next:** exact-lease push PR #77 and monitor one current-head CI run.
+
+
+## 2026-11-29 — Merge expiry tests and restack network tests PR #78
+
+- **Time:** 02:31 UTC.
+- **Phase:** Phase 2 static infrastructure guardrails.
+- **PR #77:** all six checks passed in run `46215616764`; no unresolved review threads;
+  merged as `59b67ee` at 02:30 UTC.
+- **PR #78:** original base was PR #77's previous source head `58165d1`. Replayed the
+  four network-specific commits onto current `main`. Kept current main status/goal and
+  journal content where the earlier snapshots conflicted.
+- **Validation:** the GPU Terraform root runs four mocked tests successfully (three
+  expiry, one network); `make gpu-docs-validate` checked 29 files; `git diff --check`
+  passed. Fresh CI is pending after publication.
+- **Cloud state/cost:** provider mocks only; no AWS mutations, GPU host, model/image
+  download, or project spend.
+- **Next:** push the rebased PR #78 with an exact lease and monitor its current-head CI.
