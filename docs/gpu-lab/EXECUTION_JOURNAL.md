@@ -4099,3 +4099,77 @@ The PR #66 source now includes the project-state and evidence-manifest update ma
   project spend. Phase 2 remains static-only; quota is not capacity or apply approval.
 - **Next:** finish updating the current-state docs in this focused PR, then continue
   non-billable remote-state/Budget/recipient/expiry and exact-plan readiness work.
+
+
+## 2026-11-29 — Prepare version-aware bootstrap teardown controls (PR #86)
+
+- **Phase and branch:** Phase 2 static bootstrap lifecycle; branch
+  `codex/gpu-bootstrap-teardown`, isolated worktree
+  `/private/tmp/multi-tenant-ai-inference-platform-pr86`.
+- **Starting state:** PR #85 had merged as `612c650`; its six required checks passed in
+  run `46236510098`. GitHub showed no open PRs. The remote S3 backend, DynamoDB lock
+  table, and project Budget have not been created.
+- **Research:** checked HashiCorp's official backend migration guidance and AWS S3
+  versioned-object deletion docs, plus pinned AWS provider 5.100.0 source. Migration
+  must preserve a private recovery copy; bucket teardown must remove every version and
+  delete marker by exact key and version ID. `force_destroy` would be broader than the
+  intended project cleanup and remains false.
+- **Changes:** added local-state migration, exact seven-resource deletes-only plan
+  validation, private plan digest checks, idle-lock and clean-GPU-root gates, a strict
+  allowlist for the two expected Terraform state keys, and version-aware delete and
+  verification helpers. Updated operator docs and added mocked tests. The local backup
+  is permission-restricted, not described as encrypted.
+- **Validation so far:** first targeted run caught a test fixture `NameError`; fixed it.
+  The next targeted run passed 65 tests. Two additional regression tests were then
+  added for GPU-state-key emptiness and complete S3 deletion responses; the refreshed
+  focused suite passes **68 tests**. Ruff, Python compilation, Bash syntax, the 12-case
+  `make gpu-ec2-validate` suite, bootstrap Terraform validation, documentation links
+  (36 files), and `git diff --check` pass. No real AWS operation was run.
+- **Cloud/cost/evidence:** no AWS API call, Terraform cloud plan/apply/destroy, GPU,
+  model download, or spend. Only local mocked/static validation exists; this does not
+  prove the teardown against AWS.
+- **Outstanding:** review current-head CI and the exact PR diff, resolve all review
+  threads, and merge only after required checks pass. No destructive wrapper was executed.
+
+
+## 2026-11-29 — Open PR #86 for bootstrap teardown safeguards
+
+- **Phase and branch:** Phase 2 static bootstrap lifecycle; PR #86,
+  `codex/gpu-bootstrap-teardown`, isolated worktree.
+- **Starting state:** local implementation head `9d1fe09` and evidence update
+  `94f39e8`; PR #85 is merged and GitHub showed no other open PRs.
+- **Publication:** pushed the focused branch and opened
+  [PR #86](https://github.com/Bepoadewale/multi-tenant-ai-inference-platform/pull/86).
+  Current PR checks and review are pending.
+- **Validation:** current code head passes 68 focused tests, Ruff, Python and Bash
+  syntax, the 12-case GPU Terraform test suite, bootstrap Terraform fmt/validate, 36-file
+  docs link validation, and `git diff --check`.
+- **Cloud/cost:** no AWS API operation or Terraform apply/destroy; no resources, GPU
+  hours, model download, or project spend.
+- **Next:** wait with one PR-check watcher, inspect all review threads, make any required
+  fixes, and merge only after checks pass and all threads are resolved.
+
+
+## 2026-11-29 — Correct three P1 teardown review findings
+
+- **Phase and branch:** Phase 2 static bootstrap lifecycle; PR #86,
+  `codex/gpu-bootstrap-teardown`.
+- **Review findings:** GitHub review identified that Terraform keeps checksum-only
+  DynamoDB items, GPU destroy retains state history, and versioned `.tflock` objects
+  leave history. The first draft would have rejected a normal idle backend.
+- **Research:** read the official Terraform v1.10.0 S3 backend client through GitHub's
+  CLI API. It confirms state checksum IDs end in `-md5`, store a `Digest`, active
+  DynamoDB lock IDs omit that suffix, S3 lock files are deleted on unlock, and S3
+  versioning preserves the old lock-file versions behind a delete marker.
+- **Fix:** allow only exact checksum entries; inspect the current GPU state and require
+  it to contain no managed resources; check current `.tflock` versions for active locks;
+  allow and delete historical lock-file versions only at the separately approved final
+  cleanup stage. Unknown keys, lock records, missing `IsLatest` flags, malformed state,
+  and partial deletes still fail closed.
+- **Validation:** focused suite passes **69 tests**; Ruff, Python compilation, Bash
+  syntax, docs links (36 Markdown files), and diff checks pass. Initial PR #86 CI passed
+  all six required checks in run `46239374027`, but these changes require a new run.
+- **Cloud/cost:** no AWS API call, Terraform migration/apply/destroy, GPU operation, or
+  spend occurred.
+- **Next:** publish the review fixes, use one watcher for refreshed CI, then recheck all
+  review threads before considering merge.

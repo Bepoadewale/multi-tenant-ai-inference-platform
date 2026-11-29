@@ -413,3 +413,26 @@ estimate a population tail from a small request count.
 - Estimated and settled cost status:
 - Destroy result and independent provider-side absence checks:
 - Explicitly unexecuted claims:
+
+
+## 2026-11-29 — Bootstrap teardown helper tests (PR #86 preparation)
+
+The isolated PR #86 worktree added mocked validation for moving the bootstrap state
+from S3 to private local state, checking an exact deletes-only Terraform plan, and
+removing only enumerated versions and delete markers for two allowlisted state keys.
+The initial focused run failed because a new test fixture referenced an undefined
+constant; the fixture was corrected. The next run passed **65 tests** across the
+bootstrap scripts, state-version helper, plan summary, and GPU script suites.
+Additional tests cover an occupied GPU state key and partial S3 deletion responses.
+The refreshed suite passes **69 tests**; Ruff, Python compilation, Bash syntax, the 12-case
+`make gpu-ec2-validate` suite, bootstrap Terraform validation, 36-file documentation
+link validation, and `git diff --check` pass. No AWS call, state migration, Terraform
+cloud operation, resource deletion, GPU execution, or spend occurred.
+
+
+PR #86's initial CI run `46239374027` passed all six required jobs, including local
+CPU end-to-end. Review then identified three backend lifecycle cases that the initial
+implementation rejected: persistent DynamoDB state checksums, the empty current GPU
+state object after destroy, and historical S3 lock-file versions. Follow-up changes
+now validate these cases explicitly; the 69-test suite passes locally, but refreshed CI
+and review resolution remain pending. This is not AWS teardown evidence.

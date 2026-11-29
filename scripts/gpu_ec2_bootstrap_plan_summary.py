@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import argparse
 import json
 import os
 import sys
@@ -139,14 +140,74 @@ def validate(plan: dict[str, Any], expected_account: str) -> list[dict[str, Any]
     return changes
 
 
+def validate_destroy(plan: dict[str, Any], expected_account: str) -> list[dict[str, Any]]:
+    changes = [
+        item
+        for item in plan.get("resource_changes", [])
+        if item.get("mode", "managed") == "managed"
+    ]
+    addresses = {item.get("address") for item in changes}
+    if addresses != EXPECTED or len(changes) != len(EXPECTED):
+        raise ValueError("destroy plan must contain exactly the seven project bootstrap resources")
+    if any(item.get("change", {}).get("actions") != ["delete"] for item in changes):
+        raise ValueError("bootstrap teardown plan must contain deletes only")
+
+    before_by_address = {
+        item["address"]: item.get("change", {}).get("before") or {}
+        for item in changes
+    }
+    bucket = before_by_address["aws_s3_bucket.terraform_state"]
+    if (
+        bucket.get("bucket") != f"{PROJECT}-tfstate-{expected_account}"
+        or bucket.get("force_destroy") is not False
+        or (bucket.get("tags_all") or {}).get("project") != PROJECT
+        or (bucket.get("tags_all") or {}).get("environment") != "pilot"
+    ):
+        raise ValueError("destroy plan state bucket identity or force_destroy setting is unexpected")
+
+    expected_bucket = bucket["bucket"]
+    for address in (
+        "aws_s3_bucket_ownership_controls.terraform_state",
+        "aws_s3_bucket_public_access_block.terraform_state",
+        "aws_s3_bucket_server_side_encryption_configuration.terraform_state",
+        "aws_s3_bucket_versioning.terraform_state",
+    ):
+        if before_by_address[address].get("bucket") != expected_bucket:
+            raise ValueError("destroy plan includes a bucket control for another bucket")
+
+    if before_by_address["aws_dynamodb_table.terraform_locks"].get("name") != (
+        f"{PREFIX}-terraform-locks"
+    ):
+        raise ValueError("destroy plan lock-table name is unexpected")
+    if before_by_address["aws_budgets_budget.monthly_pilot"].get("name") != (
+        f"{PREFIX}-monthly-cost"
+    ):
+        raise ValueError("destroy plan Budget name is unexpected")
+    return changes
+
+
 def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--destroy", action="store_true")
+    args = parser.parse_args()
     try:
         expected_account = os.environ["EXPECTED_AWS_ACCOUNT_ID"]
         plan = json.load(sys.stdin)
-        changes = validate(plan, expected_account)
+        if args.destroy:
+            changes = validate_destroy(plan, expected_account)
+        else:
+            changes = validate(plan, expected_account)
     except (KeyError, json.JSONDecodeError, ValueError) as exc:
         print(f"refusing: {exc}", file=sys.stderr)
         return 2
+
+    if args.destroy:
+        print("Bootstrap teardown plan summary (recipient hidden)")
+        print("Actions: 0 create, 0 update, 7 delete")
+        print("S3 state versions must be reviewed and removed before Terraform deletes the bucket")
+        for address in sorted(EXPECTED):
+            print(f"- delete {address}")
+        return 0
 
     amount = next(
         float(item["change"]["after"]["limit_amount"])

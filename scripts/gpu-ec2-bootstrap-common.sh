@@ -131,3 +131,120 @@ bootstrap_assert_local_state_empty() {
     return 1
   }
 }
+
+bootstrap_verify_local_state_empty() {
+  local actual
+  actual="$(terraform -chdir="$GPU_BOOTSTRAP_WORKDIR" state list 2>"$GPU_BOOTSTRAP_WORKDIR/state-list.log")" || {
+    echo "refusing: cannot verify empty private bootstrap state; inspect its local log" >&2
+    return 1
+  }
+  [[ -z "$actual" ]] || {
+    echo "refusing: bootstrap state still contains managed resources after destroy" >&2
+    return 1
+  }
+}
+
+bootstrap_assert_no_lock_items() {
+  local inventory
+  inventory="$GPU_BOOTSTRAP_WORKDIR/lock-table-inventory.json"
+  aws dynamodb scan --table-name "$GPU_BOOTSTRAP_TABLE" --region "$AWS_REGION" \
+    --consistent-read --no-paginate --output json >"$inventory" || {
+    echo "refusing: cannot verify the project lock table is idle" >&2
+    return 1
+  }
+  python3 "$GPU_BOOTSTRAP_REPO_ROOT/scripts/gpu_ec2_bootstrap_state_versions.py" \
+    --allowed-key "bootstrap/us-east-1/terraform.tfstate" \
+    --allowed-key "bootstrap/us-east-1/terraform.tfstate.tflock" \
+    --allowed-key "gpu-ec2/us-east-1/terraform.tfstate" \
+    --allowed-key "gpu-ec2/us-east-1/terraform.tfstate.tflock" \
+    --lock-table-bucket "$GPU_BOOTSTRAP_BUCKET" <"$inventory" >/dev/null
+}
+
+bootstrap_verify_gpu_state_empty() {
+  local inventory helper state_object current_state
+  inventory="$GPU_BOOTSTRAP_WORKDIR/state-version-inventory.json"
+  helper="$GPU_BOOTSTRAP_REPO_ROOT/scripts/gpu_ec2_bootstrap_state_versions.py"
+  aws s3api list-object-versions --bucket "$GPU_BOOTSTRAP_BUCKET" \
+    --expected-bucket-owner "$EXPECTED_AWS_ACCOUNT_ID" --region "$AWS_REGION" \
+    --output json >"$inventory" || {
+      echo "refusing: cannot inspect the remote GPU Terraform state key" >&2
+      return 1
+    }
+  python3 "$helper" \
+    --allowed-key "bootstrap/us-east-1/terraform.tfstate" \
+    --allowed-key "gpu-ec2/us-east-1/terraform.tfstate" \
+    --allowed-key "bootstrap/us-east-1/terraform.tfstate.tflock" \
+    --allowed-key "gpu-ec2/us-east-1/terraform.tfstate.tflock" \
+    --assert-no-active-lock-files <"$inventory" >/dev/null || return 1
+  current_state="$(python3 "$helper" \
+    --allowed-key "bootstrap/us-east-1/terraform.tfstate" \
+    --allowed-key "gpu-ec2/us-east-1/terraform.tfstate" \
+    --allowed-key "bootstrap/us-east-1/terraform.tfstate.tflock" \
+    --allowed-key "gpu-ec2/us-east-1/terraform.tfstate.tflock" \
+    --current-state-key "gpu-ec2/us-east-1/terraform.tfstate" <"$inventory")" || return 1
+  if [[ "$current_state" == "version" ]]; then
+    state_object="$GPU_BOOTSTRAP_WORKDIR/gpu-current-state.json"
+    aws s3api get-object --bucket "$GPU_BOOTSTRAP_BUCKET" \
+      --key "gpu-ec2/us-east-1/terraform.tfstate" \
+      --expected-bucket-owner "$EXPECTED_AWS_ACCOUNT_ID" --region "$AWS_REGION" \
+      "$state_object" >"$GPU_BOOTSTRAP_WORKDIR/gpu-current-state-metadata.json" || {
+        echo "refusing: cannot read the current GPU Terraform state" >&2
+        return 1
+      }
+    chmod 600 "$state_object" "$GPU_BOOTSTRAP_WORKDIR/gpu-current-state-metadata.json"
+    python3 "$helper" --allowed-key "bootstrap/us-east-1/terraform.tfstate" \
+      --allowed-key "gpu-ec2/us-east-1/terraform.tfstate" \
+      --allowed-key "bootstrap/us-east-1/terraform.tfstate.tflock" \
+      --allowed-key "gpu-ec2/us-east-1/terraform.tfstate.tflock" \
+      --verify-empty-state <"$state_object" >/dev/null || return 1
+  elif [[ "$current_state" != "absent" && "$current_state" != "deleted" ]]; then
+    echo "refusing: current GPU state-key status is unrecognized" >&2
+    return 1
+  fi
+  "$GPU_BOOTSTRAP_REPO_ROOT/scripts/gpu-ec2-verify-clean.sh" \
+    >"$GPU_BOOTSTRAP_WORKDIR/gpu-resource-inventory.log" 2>&1 || {
+      echo "refusing: the independent GPU resource inventory is not clean; inspect the private log" >&2
+      return 1
+    }
+}
+
+bootstrap_verify_state_bucket_keys() {
+  local inventory_file helper
+  inventory_file="$GPU_BOOTSTRAP_WORKDIR/state-version-inventory.json"
+  helper="$GPU_BOOTSTRAP_REPO_ROOT/scripts/gpu_ec2_bootstrap_state_versions.py"
+  aws s3api list-object-versions --bucket "$GPU_BOOTSTRAP_BUCKET" \
+    --expected-bucket-owner "$EXPECTED_AWS_ACCOUNT_ID" --region "$AWS_REGION" \
+    --output json >"$inventory_file" || {
+      echo "refusing: cannot inspect versioned project state objects" >&2
+      return 1
+    }
+  python3 "$helper" \
+    --allowed-key "bootstrap/us-east-1/terraform.tfstate" \
+    --allowed-key "gpu-ec2/us-east-1/terraform.tfstate" \
+    --allowed-key "bootstrap/us-east-1/terraform.tfstate.tflock" \
+    --allowed-key "gpu-ec2/us-east-1/terraform.tfstate.tflock" <"$inventory_file"
+}
+
+bootstrap_verify_local_backend() {
+  python3 - "$GPU_BOOTSTRAP_WORKDIR/versions.tf" \
+    "$GPU_BOOTSTRAP_WORKDIR/versions.tf.s3" \
+    "$GPU_BOOTSTRAP_WORKDIR/.terraform/terraform.tfstate" <<'PY'
+import json
+import pathlib
+import sys
+
+local_config, s3_config, metadata = map(pathlib.Path, sys.argv[1:])
+local_text = local_config.read_text(encoding="utf-8")
+s3_text = s3_config.read_text(encoding="utf-8")
+if local_text.count('backend "local" { path = "terraform.tfstate" }') != 1:
+    raise SystemExit("refusing: bootstrap working copy is not configured for private local state")
+if s3_text.count('backend "s3" {}') != 1:
+    raise SystemExit("refusing: the reviewed S3 backend configuration copy is missing")
+try:
+    backend = json.loads(metadata.read_text(encoding="utf-8"))["backend"]["type"]
+except (OSError, json.JSONDecodeError, KeyError, TypeError) as exc:
+    raise SystemExit("refusing: cannot verify Terraform's initialized backend type") from exc
+if backend != "local":
+    raise SystemExit("refusing: Terraform is still initialized against the remote backend")
+PY
+}

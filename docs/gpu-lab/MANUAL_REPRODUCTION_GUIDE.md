@@ -159,7 +159,7 @@ terraform -chdir=infrastructure/terraform/bootstrap apply -input=false "$PRIVATE
 terraform -chdir=infrastructure/terraform/bootstrap init -migrate-state -force-copy \
   -input=false \
   -backend-config="bucket=multi-tenant-ai-inference-platform-tfstate-${EXPECTED_AWS_ACCOUNT_ID}" \
-  -backend-config='key=bootstrap/terraform.tfstate' \
+  -backend-config='key=bootstrap/us-east-1/terraform.tfstate' \
   -backend-config="region=${AWS_REGION}" \
   -backend-config='dynamodb_table=multi-tenant-ai-inference-platform-pilot-terraform-locks' \
   -backend-config='encrypt=true' \
@@ -169,6 +169,41 @@ terraform -chdir=infrastructure/terraform/bootstrap init -migrate-state -force-c
 Applying the bootstrap is a separately approved billable action; it is not part of
 the later GPU-instance apply. Keep the private variables, plan, and state out of
 public Git and do not delete the shared backend or budget while the GPU root uses it.
+
+After all GPU work, first destroy the GPU root with its exact reviewed destroy plan
+and run `make gpu-ec2-verify-clean`. Then remove the bootstrap backend only if its
+destruction and permanent removal of the versioned state history have separate
+approval. The following uses the run ID of the private bootstrap workspace:
+
+```bash
+export GPU_EC2_BOOTSTRAP_RUN_ID='<UTC-run-id-from-bootstrap>'
+GPU_EC2_BOOTSTRAP_CONFIRM=migrate-local make gpu-ec2-bootstrap-migrate-local
+make gpu-ec2-bootstrap-destroy-plan
+```
+
+The first command makes a private state backup, migrates bootstrap state back to a
+local backend, and verifies that the current GPU state tracks no resources and the
+live project inventory is clean. An empty current state can still have older versions;
+those remain for the separate cleanup step. The wrapper permits only the two state
+keys and their exact `.tflock` keys. It accepts the known `-md5` state checksum items
+in DynamoDB, but stops on active or unknown locks. Historical S3 lock versions are
+allowed only when the current entry is a delete marker. Version IDs and delete
+markers must be removed because deleting a versioned S3 key without its version ID
+only creates a delete marker.
+
+Only after reviewing and separately authorizing this permanent cleanup, apply the
+same saved plan:
+
+```bash
+export GPU_EC2_BOOTSTRAP_DESTROY_PLAN_SHA256='<reviewed-64-character-digest>'
+GPU_EC2_BOOTSTRAP_CONFIRM=destroy make gpu-ec2-bootstrap-destroy-apply
+```
+
+The wrapper deletes the exact reviewed state and lock-file versions, verifies the
+bucket has no versions or markers, applies the saved Terraform destroy plan, and checks that the
+bucket, lock table, Budget, and local Terraform resource list are absent. It keeps the
+private recovery state backup. Do not run this bootstrap cleanup while either
+Terraform root still needs the remote backend.
 
 Before the GPU preflight, select an offered Availability Zone and the reviewed
 Canonical Ubuntu AMI. Set their exact wrapper inputs and one expiry no more than

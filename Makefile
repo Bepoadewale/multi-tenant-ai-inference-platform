@@ -1,4 +1,4 @@
-.PHONY: install test lint audit run demo load-test bootstrap-local smoke status public-demo demo-local demo-overload demo-gateway-cancellation demo-redis-outage demo-routing demo-failure demo-timeout demo-metering demo-observability demo-recovery demo-model-registry demo-release-control demo-capacity demo-operational-evidence demo-remediation demo-agent-tools demo-self-service demo-edge-adapter demo-sandboxed-agent demo-operator-console demo-flagship verify clean-local destroy-local helm-lint terraform-validate cloud-delivery-validate pilot-guardrails-plan pilot-cloud-plan pilot-cloud-apply pilot-cloud-push-image pilot-cloud-bootstrap-runtime pilot-cloud-smoke pilot-cloud-validate pilot-cloud-destroy container-dependencies-validate container-dependencies-audit gpu-ec2-preflight gpu-ec2-validate gpu-compose-config gpu-observability-validate gpu-benchmark-plan gpu-benchmark gpu-gateway-benchmark-plan gpu-gateway-benchmark gpu-evaluation-plan gpu-cuda-plan gpu-cuda-matmul gpu-cuda-vector-add gpu-triton-plan gpu-ec2-triton gpu-release-controller-help gpu-ansible-validate gpu-docs-validate gpu-ec2-bootstrap-preview-plan gpu-ec2-bootstrap-plan gpu-ec2-bootstrap-apply gpu-ec2-bootstrap-migrate gpu-ec2-preview-plan gpu-ec2-plan gpu-ec2-apply gpu-ec2-configure gpu-ec2-deploy gpu-ec2-smoke gpu-ec2-benchmark gpu-ec2-evaluate gpu-ec2-incident-drills gpu-ec2-evidence gpu-ec2-destroy-plan gpu-ec2-destroy gpu-ec2-destroy-apply gpu-ec2-verify-clean
+.PHONY: install test lint audit run demo load-test bootstrap-local smoke status public-demo demo-local demo-overload demo-gateway-cancellation demo-redis-outage demo-routing demo-failure demo-timeout demo-metering demo-observability demo-recovery demo-model-registry demo-release-control demo-capacity demo-operational-evidence demo-remediation demo-agent-tools demo-self-service demo-edge-adapter demo-sandboxed-agent demo-operator-console demo-flagship verify clean-local destroy-local helm-lint terraform-validate cloud-delivery-validate pilot-guardrails-plan pilot-cloud-plan pilot-cloud-apply pilot-cloud-push-image pilot-cloud-bootstrap-runtime pilot-cloud-smoke pilot-cloud-validate pilot-cloud-destroy container-dependencies-validate container-dependencies-audit gpu-ec2-preflight gpu-ec2-validate gpu-compose-config gpu-observability-validate gpu-benchmark-plan gpu-benchmark gpu-gateway-benchmark-plan gpu-gateway-benchmark gpu-evaluation-plan gpu-cuda-plan gpu-cuda-matmul gpu-cuda-vector-add gpu-triton-plan gpu-ec2-triton gpu-release-controller-help gpu-ansible-validate gpu-docs-validate gpu-ec2-bootstrap-preview-plan gpu-ec2-bootstrap-plan gpu-ec2-bootstrap-apply gpu-ec2-bootstrap-migrate gpu-ec2-bootstrap-migrate-local gpu-ec2-bootstrap-destroy-plan gpu-ec2-bootstrap-destroy-apply gpu-ec2-preview-plan gpu-ec2-plan gpu-ec2-apply gpu-ec2-configure gpu-ec2-deploy gpu-ec2-smoke gpu-ec2-benchmark gpu-ec2-evaluate gpu-ec2-incident-drills gpu-ec2-evidence gpu-ec2-destroy-plan gpu-ec2-destroy gpu-ec2-destroy-apply gpu-ec2-verify-clean
 PYTHON ?= python3.12
 VENV := .venv
 PY := $(VENV)/bin/python
@@ -170,7 +170,7 @@ gpu-ec2-triton:
 gpu-release-controller-help:
 	$(PY) scripts/gpu_release_controller.py --help
 gpu-docs-validate:
-	$(PYTHON) scripts/check_gpu_docs_links.py README.md docs/README.md docs/goals/SINGLE_L4_GPU_INFRASTRUCTURE_GOAL.md docs/gpu-lab/*.md docs/tickets/ticket74.md docs/tickets/ticket75.md docs/tickets/ticket76.md docs/tickets/ticket77.md docs/tickets/ticket78.md docs/tickets/ticket79.md docs/tickets/ticket80.md docs/tickets/ticket81.md docs/tickets/ticket82.md docs/tickets/ticket83.md docs/tickets/ticket84.md
+	$(PYTHON) scripts/check_gpu_docs_links.py README.md docs/README.md docs/goals/SINGLE_L4_GPU_INFRASTRUCTURE_GOAL.md docs/gpu-lab/*.md docs/tickets/ticket74.md docs/tickets/ticket75.md docs/tickets/ticket76.md docs/tickets/ticket77.md docs/tickets/ticket78.md docs/tickets/ticket79.md docs/tickets/ticket80.md docs/tickets/ticket81.md docs/tickets/ticket82.md docs/tickets/ticket83.md docs/tickets/ticket84.md docs/tickets/ticket86.md
 gpu-ec2-bootstrap-preview-plan:
 	./scripts/gpu-ec2-bootstrap-preview-plan.sh
 gpu-ec2-bootstrap-plan:
@@ -179,6 +179,12 @@ gpu-ec2-bootstrap-apply:
 	./scripts/gpu-ec2-bootstrap-apply.sh
 gpu-ec2-bootstrap-migrate:
 	./scripts/gpu-ec2-bootstrap-migrate.sh
+gpu-ec2-bootstrap-migrate-local:
+	./scripts/gpu-ec2-bootstrap-migrate-local.sh
+gpu-ec2-bootstrap-destroy-plan:
+	./scripts/gpu-ec2-bootstrap-destroy-plan.sh
+gpu-ec2-bootstrap-destroy-apply:
+	./scripts/gpu-ec2-bootstrap-destroy-apply.sh
 gpu-ec2-preview-plan:
 	./scripts/gpu-ec2-preview-plan.sh
 gpu-ec2-plan:

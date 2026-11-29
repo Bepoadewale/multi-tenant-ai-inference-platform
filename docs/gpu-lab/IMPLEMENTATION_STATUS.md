@@ -70,7 +70,7 @@ unit-tested; the profile has not run on an L4.
 
 ## Current Next Actions
 
-1. Continue non-billable Phase 2 work: review the Terraform backend/bootstrap and saved-plan/teardown controls against the $25 ceiling, and document a concrete launch checklist with exact inputs and stop conditions.
+1. Complete PR #86 teardown safeguards: focused tests, Python/shell/Terraform/docs validation, code review, PR CI and resolved review threads. Then continue non-billable Phase 2 readiness.
 2. Resolve the missing verified Budget recipient through the approved private process; the exact project Budget and remote state/locking are absent. Do not print or commit recipient details.
 3. Before any apply, recheck account/permissions, quota and live AZ capacity, prices, exact saved plan, expiry behavior, and teardown. Separate apply authorization remains necessary.
 4. Keep GPU work unstarted until those gates pass. The 4.0-vCPU quota is not a capacity reservation or spending authorization; no AWS resource, GPU hour, or project spend has been used.

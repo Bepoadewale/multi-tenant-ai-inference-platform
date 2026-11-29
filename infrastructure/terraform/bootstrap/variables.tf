@@ -17,7 +17,12 @@ variable "expected_account_id" {
 variable "budget_alert_email" {
   type        = string
   sensitive   = true
-  description = "Budget-notification recipient. Supply outside version control."
+  description = "Budget-notification recipient. Supply privately for create plans."
+
+  validation {
+    condition     = can(regex("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$", var.budget_alert_email))
+    error_message = "budget_alert_email must be a usable email address."
+  }
 }
 
 variable "monthly_budget_usd" {

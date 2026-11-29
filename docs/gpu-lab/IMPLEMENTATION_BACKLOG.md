@@ -13,78 +13,35 @@ remote-state plan, updated price/AZ-capacity review, independent expiry check, a
 separate apply authorization remain required. The user-set $25 total ceiling remains.
 Old quota-denial statements below are dated historical snapshots, not current state.
 
-**Latest PR state (2026-11-29 07:03 UTC):** PRs #30–#84 are merged; #84 merged as
-`efc71dd` after all six required jobs passed in run `46235630097`. The provider-shaped
-route-expression fix and its negative regression test are included. Review threads on
-#81, #83, and #84 were verified against merged code/tests and resolved. No PR is
-currently open. These checks do not demonstrate AWS or GPU behavior.
+**Latest PR state (2026-11-29):** PR #84 merged as `efc71dd`; PR #85 merged as
+`612c650` after all six required checks passed in run `46236510098`. PR #86 is open for bootstrap-state teardown guards. Initial CI passed, but review
+found three lifecycle gaps; fixes are prepared locally and refreshed CI is pending. No AWS
+or GPU behavior is demonstrated by these checks.
 
 ## Current state
 
-- Phase 1 design gate is complete. The repository audit and candidate architecture are recorded in
-  `REPOSITORY_AUDIT.md`, `ARCHITECTURE.md`, and `RESEARCH_NOTES.md`.
-- PR #30 registers this goal and is ready for review. Its current head is
-  `04cb5645be7c3182958248a62c22b0a9b9d055f6`; all required checks passed.
-- PR #31 repairs the baseline dependency audit, passed two fresh local clean-room
-  cycles and all required GitHub checks, and is ready for review.
-- PR #32 adds the static single-L4 Terraform root and helpers. Head `d3cee0f` passed
-  all four required jobs once on the PR event. Ten create/destroy fail-closed tests are
-  committed locally through `ca3706b`; local verification passes, and CI awaits
-  publication.
-  Two helper review findings have regression tests and are fixed. Human review remains
-  open.
-- PR #37 is open against PR #36 to record the dated Ubuntu/NVIDIA/CUDA, vLLM image,
-  and pinned Qwen model compatibility candidates. PRs #38–#51 are stacked one at a
-  time through PR #50. PR #54 passed all five checks in run `46028053505`. This is
-  research and static CI evidence, not proof of GPU execution; exact target-AMI
-  packages and real L4 validation remain open.
-- PR #38 is open as a focused model-artifact verification helper based on PR #37.
-  Head `5256060` records the verifier, fixture tests, and Terraform validation; its
-  head passed all four required checks in run `45946331836`. Fixture tests do not
-  replace checking the actual downloaded artifact.
-- PR #39 is open against PR #38 to record the quota denial, regional quota checks,
-  and an unsent appeal draft. Its head `7605b0b` passed all four required checks in
-  run `45947503606`. It does not submit an AWS message or quota request.
-- PR #40 is open against PR #39 to pin the reviewed Canonical Ubuntu AMI
-  and fail closed when publisher, image family, architecture, or availability does
-  not match. All four required checks passed in the implementation run
-  `45949421928` and documentation follow-up runs `45950217355` and `45951027403`.
-  No AWS resource or GPU run is part of this package.
-- PR #41 records the owner's authorized CLI appeal attempt. The Support API rejected
-  the communication before sending due to the current account plan; no case update
-  occurred. All four required checks passed in run `45976696129`.
-- A refreshed AWS-backed local-state preview uses the exact pinned AMI. It proposes 14
-  creates, including one `g6.xlarge`, IMDSv2, and an encrypted 100-GiB root volume.
-  It is not remote-state locked and must not be applied. Ticket42 records its digest
-  and security review; the remote-state plan remains outstanding.
-- No AWS resources or GPU instance hours have been used by this goal.
-- Historical quota snapshots below this note preceded the appeal decision. On
-  2026-11-28, read-only `us-east-1` checks show `CASE_CLOSED` and 4.0 applied On-Demand
-  G/VT vCPUs. That is sufficient by quota for one `g6.xlarge`; no AZ reservation is
-  implied and no duplicate request should be sent.
-- Terraform bootstrap code defines a repository-scoped budget and state/lock resources,
-  but the exact project Budget, state bucket, and lock table are currently absent. GPU
-  state should use a unique key namespace once the backend is authorized. The budget
-  alert recipient must be provided outside version control and verified; the alert is
-  not a spending limit.
-- The initial USD $25 limit is a hard ceiling. A provisional planning scenario now
-  includes compute, public IPv4, gp3, temporary state and lock storage, one expiry
-  invocation, data-transfer allowance, tax contingency, and a reserve. It still
-  requires exact AMI, price, egress, tax-profile, and state-retention confirmation;
-  it is not permission to apply.
-- **Historical PR evidence:** PR #53 code head `e623b75` passed all five checks in
-  `46023306230`, including a Linux AMD64 gateway image build and CPU end-to-end. PR #56
-  head `852c873` passed all five checks in `46040861818`; PR #57 Ansible head `4795f12`
-  passed all six checks, including a local end-to-end cycle, in `46045068200`. These
-  historical results do not demonstrate host configuration or AWS deployment.
-- PR #58 adds named tenant identities and the manual guide. Run `46052092657` passed
-  the checksum-verified Trivy scan and identified that owner-only token permissions
-  prevented the local edge agents from registering. Commit `d759b8e` fixed the local
-  container UID/GID and passed all six checks in run `46054114999`, including a fresh
-  local end-to-end cycle. Commit `a1616ec` resolves three automated guide findings
-  about exact Terraform variables, the manual vLLM handoff, and workstation teardown.
-  Its final-head run `46055428111` passed all six jobs. No AWS resource, model, or GPU
-  execution occurred.
+- **Active phase:** Phase 2, preparing the isolated EC2 environment. The approved
+  quota is 4 On-Demand G/VT vCPUs in `us-east-1`, enough by quota for one
+  `g6.xlarge`; capacity and spend authorization are still separate checks.
+- **Merged work:** PRs #84 and #85 are merged as `efc71dd` and `612c650`. PR #85's
+  six required CI jobs passed in run `46236510098`. GitHub showed no open PRs at the
+  start of the next package. Earlier PR history remains in its numbered tickets.
+- **Current package:** PR #86 is being prepared in an isolated worktree to migrate
+  bootstrap Terraform state back to private local state and safely retire the state
+  bucket, lock table, and Budget after GPU teardown. Its wrappers are never run against
+  AWS as part of ordinary validation.
+- **Unresolved launch gates:** the remote state bucket/lock table and project Budget
+  do not exist; a private Budget alert recipient is not verified; live AZ capacity,
+  refreshed full-cost estimate, exact saved plan, independent expiry/cleanup checks,
+  and separate apply authorization remain. The $25 total ceiling is unchanged.
+- **Cloud and GPU evidence:** no project AWS resources, billable GPU instance hours,
+  model downloads, L4 computation, or project spend have been recorded. Phase 2 is
+  static-only; Phases 3–12 are not complete.
+- **Local clean-room constraint:** the single designated GPU-goal clean-room run has
+  already been completed in prior CI evidence. Do not repeat it unless a failed or
+  materially changed implementation requires it.
+- **Next:** finish PR #86 review; wait for its required checks, resolve all review threads, and
+  merge only when the required checks pass. Then continue non-billable Phase 2 launch readiness.
 
 ## Ordered implementation packages
 

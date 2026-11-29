@@ -35,6 +35,7 @@ has run locally, and what the AWS plan reviewed.
 | validate the automatic GPU expiry schedule target | [ticket 82](tickets/ticket82.md) |
 | bind GPU expiry plans to their instance and IAM role | [ticket 83](tickets/ticket83.md) |
 | bind saved GPU plans to one VPC, subnet, route, and security group | [ticket 84](tickets/ticket84.md) |
+| safely migrate and retire the project's remote Terraform bootstrap state | [ticket 86](tickets/ticket86.md) · [bootstrap teardown guide](../infrastructure/terraform/bootstrap/README.md) |
 | how the authenticated GPU gateway benchmark is prepared | [gateway benchmark ticket](tickets/ticket60.md) |
 | why a major technical choice was made | [ADRs](adr/) |
 | fundamental AI, GPU, inference, performance, and reliability concepts | [AI infrastructure handbook](gpu-lab/AI_INFRASTRUCTURE_HANDBOOK.md) |
