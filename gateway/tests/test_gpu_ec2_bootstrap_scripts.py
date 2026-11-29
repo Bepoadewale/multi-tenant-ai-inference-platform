@@ -63,6 +63,13 @@ def _plan(email: str = RECIPIENT) -> dict[str, object]:
             "bucket": f"multi-tenant-ai-inference-platform-tfstate-{EXPECTED_ACCOUNT}",
             "force_destroy": False,
             "tags": {"project": "multi-tenant-ai-inference-platform", "environment": "pilot"},
+            "tags_all": {
+                "project": "multi-tenant-ai-inference-platform",
+                "environment": "pilot",
+                "managed_by": "terraform",
+                "owner": "platform",
+                "cost_scope": "pilot",
+            },
         },
         "aws_s3_bucket_ownership_controls.terraform_state": {
             "rule": [{"object_ownership": "BucketOwnerEnforced"}]
@@ -103,6 +110,9 @@ def _fake_tools(tmp_path: Path) -> tuple[Path, Path, Path]:
         "args=sys.argv[1:]\n"
         f"if args[:2] == ['sts','get-caller-identity']: print(os.getenv('FAKE_ACCOUNT',{EXPECTED_ACCOUNT!r}))\n"
         "elif args[:2] == ['s3api','list-buckets']: print(os.getenv('FAKE_BUCKET_COUNT','0'))\n"
+        "elif args[:2] == ['s3api','get-bucket-encryption']: print('AES256' if os.getenv('FAKE_BACKEND_READY') == '1' else 'None')\n"
+        "elif args[:2] == ['s3api','get-bucket-versioning']: print('Enabled' if os.getenv('FAKE_BACKEND_READY') == '1' else 'None')\n"
+        "elif args[:2] == ['dynamodb','describe-table'] and os.getenv('FAKE_BACKEND_READY') == '1': print('ACTIVE')\n"
         "elif args[:2] == ['dynamodb','describe-table']: print('ResourceNotFoundException',file=sys.stderr); sys.exit(1)\n"
         "elif args[:2] == ['budgets','describe-budgets']: print('0')\n"
         "else: print('None')\n",
@@ -152,6 +162,11 @@ def test_bootstrap_plan_and_apply_keep_recipient_private(tmp_path: Path) -> None
     assert "7 create, 0 update, 0 delete" in planned.stdout
     assert "recipient hidden" in planned.stdout
     assert RECIPIENT not in planned.stdout + planned.stderr
+    workspace = Path(env["GPU_EC2_BOOTSTRAP_ARTIFACT_DIR"]) / "gpu-ec2-bootstrap-20261128T120000Z"
+    local_backend = (workspace / "versions.tf").read_text(encoding="utf-8")
+    assert 'backend "local" { path = "terraform.tfstate" }' in local_backend
+    assert (workspace / "versions.tf.s3").read_text(encoding="utf-8").find('backend "s3" {}') >= 0
+    assert "-backend=false" not in terraform_log.read_text(encoding="utf-8")
     digest = re.search(r"Plan SHA-256: ([0-9a-f]{64})", planned.stdout)
     assert digest
 
@@ -261,3 +276,44 @@ def test_bootstrap_plan_summary_rejects_unexpected_actions_and_resources() -> No
     changed["resource_changes"][0]["change"]["actions"] = ["update"]
     with pytest.raises(ValueError, match="creates only"):
         validate(changed, EXPECTED_ACCOUNT)
+
+
+def test_bootstrap_plan_summary_requires_provider_inherited_bucket_tags() -> None:
+    plan = _plan()
+    bucket = next(
+        item["change"]["after"]
+        for item in plan["resource_changes"]
+        if item["address"] == "aws_s3_bucket.terraform_state"
+    )
+    bucket["tags_all"]["project"] = "wrong-project"
+
+    with pytest.raises(ValueError, match="required project tags"):
+        validate(plan, EXPECTED_ACCOUNT)
+
+
+def test_bootstrap_migration_restores_s3_backend_configuration(tmp_path: Path) -> None:
+    bin_dir, _, terraform_log = _fake_tools(tmp_path)
+    env = _env(tmp_path, bin_dir)
+    env["GPU_EC2_BOOTSTRAP_CONFIRM"] = "migrate"
+    env["FAKE_BACKEND_READY"] = "1"
+    workspace = Path(env["GPU_EC2_BOOTSTRAP_ARTIFACT_DIR"]) / "gpu-ec2-bootstrap-20261128T120000Z"
+    workspace.mkdir(parents=True)
+    (workspace / "versions.tf").write_text(
+        'terraform { backend "local" { path = "terraform.tfstate" } }\n',
+        encoding="utf-8",
+    )
+    (workspace / "versions.tf.s3").write_text(
+        'terraform { backend "s3" {} }\n', encoding="utf-8"
+    )
+
+    result = subprocess.run(
+        [str(REPO_ROOT / "scripts/gpu-ec2-bootstrap-migrate.sh")],
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert 'backend "s3" {}' in (workspace / "versions.tf").read_text(encoding="utf-8")
+    assert "init -migrate-state" in terraform_log.read_text(encoding="utf-8")

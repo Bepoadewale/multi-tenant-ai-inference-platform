@@ -45,7 +45,7 @@ def validate(plan: dict[str, Any], expected_account: str) -> list[dict[str, Any]
         item["address"]: item.get("change", {}).get("after") or {}
         for item in changes
     }
-    tags = after_by_address["aws_s3_bucket.terraform_state"].get("tags") or {}
+    tags = after_by_address["aws_s3_bucket.terraform_state"].get("tags_all") or {}
     if tags.get("project") != PROJECT or tags.get("environment") != "pilot":
         raise ValueError("state bucket is missing required project tags")
 

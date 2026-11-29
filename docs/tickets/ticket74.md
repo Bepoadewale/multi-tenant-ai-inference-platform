@@ -65,7 +65,9 @@ this workflow.
 
 ## Validation
 
-- Six focused fake-tool tests passed.
+- Eight focused fake-tool tests passed, including local-backend initialization,
+  restoration of the S3 backend before state migration, and provider-inherited bucket
+  tag validation.
 - `bash -n` passed for the four bootstrap shell scripts.
 - `make terraform-validate` passed for the bootstrap, existing EKS, and GPU Terraform
   roots.
@@ -85,6 +87,18 @@ this workflow.
   S3-native lockfile feature requirement (`1.10`). Updated the bootstrap root and
   operator guide to require Terraform `>=1.10.0, <2.0.0` before publishing the PR.
 - Fresh pull request CI is pending. No Terraform plan, apply, or state migration was run.
+
+### Review corrections on PR #74
+
+Review found two real blockers. First, `terraform init -backend=false` skipped the
+declared S3 backend rather than selecting local state, so the first saved plan could
+not initialize. The plan workflow now copies the intended S3 backend config privately,
+uses a local backend in its private workspace for plan/apply, then restores the S3
+configuration only for explicit migration. Second, bucket validation read `tags`
+instead of provider-inherited `tags_all`; it now validates `tags_all`, and the fake
+plan includes provider default tags. Eight focused tests and shell syntax checks pass
+after these corrections. Current-head CI must run again; the two review threads are
+pending resolution after the fixes are pushed.
 
 ## Security and cost
 
@@ -106,6 +120,7 @@ incurred by this ticket.
 ## Acceptance status
 
 **Focused local tests, shell syntax, and all Terraform-root validations pass on the
-restacked source. Full local verification and current-head PR CI are pending.** Cloud
+restacked source. The review fixes have focused local validation; current-head PR CI
+is pending.** Cloud
 bootstrap and state migration remain intentionally unexecuted until independently
 authorized.

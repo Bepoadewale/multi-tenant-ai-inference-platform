@@ -23,6 +23,9 @@ lockfile together with the existing DynamoDB lock table.
 
 The scripts below prepare a private saved plan, require its SHA-256 digest for apply,
 and keep Terraform logs and the first local state under `.local/` (ignored by Git).
+Because this first plan creates the S3 backend itself, the private working copy uses a
+local backend for plan and apply. It keeps a private copy of the intended S3 backend
+configuration and restores it only for the explicit state-migration command.
 They do not request an AWS change until the explicit apply command is run. The first
 apply creates only these seven shared project resources: the state bucket, its
 ownership/public-access/encryption/versioning controls, the lock table, and the
@@ -65,12 +68,13 @@ make gpu-ec2-bootstrap-apply
 ```
 
 The wrapper rechecks identity, resource absence, local state absence, plan digest,
-and allowed resource actions before applying that saved plan. If apply fails or its
+and allowed resource actions before applying that saved plan against local state. If apply fails or its
 outcome is uncertain, do not rerun it blindly: inspect the private log and reconcile
 AWS resources and Terraform state first.
 
-After success, migrate the exact seven-resource local state to the encrypted,
-versioned S3 backend with DynamoDB locking and S3 lockfiles:
+After success, the migration wrapper restores the saved S3 backend configuration and
+migrates the exact seven-resource local state to the encrypted, versioned S3 backend
+with DynamoDB locking and S3 lockfiles:
 
 ```bash
 export GPU_EC2_BOOTSTRAP_CONFIRM=migrate

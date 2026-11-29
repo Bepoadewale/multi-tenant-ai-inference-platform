@@ -41,6 +41,11 @@ table_status="$(aws dynamodb describe-table --table-name "$GPU_BOOTSTRAP_TABLE" 
 
 key="bootstrap/us-east-1/terraform.tfstate"
 migration_log="$GPU_BOOTSTRAP_WORKDIR/state-migration.log"
+[[ -f "$GPU_BOOTSTRAP_WORKDIR/versions.tf.s3" ]] || {
+  echo "refusing state migration: private copy of the reviewed S3 backend configuration is missing" >&2
+  exit 1
+}
+cp "$GPU_BOOTSTRAP_WORKDIR/versions.tf.s3" "$GPU_BOOTSTRAP_WORKDIR/versions.tf"
 if ! terraform -chdir="$GPU_BOOTSTRAP_WORKDIR" init -migrate-state -force-copy -input=false \
   -backend-config="bucket=${GPU_BOOTSTRAP_BUCKET}" \
   -backend-config="key=${key}" \

@@ -24,9 +24,25 @@ done < <(find "$terraform_root" -maxdepth 1 -type f -name '*.tf' -print0)
   exit 1
 }
 
+# The first plan must use private local state because the S3 backend is one of
+# the resources this plan creates. Keep the original backend block for migration.
+cp "$GPU_BOOTSTRAP_WORKDIR/versions.tf" "$GPU_BOOTSTRAP_WORKDIR/versions.tf.s3"
+python3 - "$GPU_BOOTSTRAP_WORKDIR/versions.tf" <<'PY'
+from pathlib import Path
+import sys
+
+path = Path(sys.argv[1])
+content = path.read_text(encoding="utf-8")
+source = '  backend "s3" {}'
+target = '  backend "local" { path = "terraform.tfstate" }'
+if content.count(source) != 1:
+    raise SystemExit("refusing: expected exactly one S3 backend declaration in versions.tf")
+path.write_text(content.replace(source, target), encoding="utf-8")
+PY
+
 init_log="$GPU_BOOTSTRAP_WORKDIR/init.log"
 plan_log="$GPU_BOOTSTRAP_WORKDIR/plan.log"
-terraform -chdir="$GPU_BOOTSTRAP_WORKDIR" init -backend=false -input=false >"$init_log" 2>&1 || {
+terraform -chdir="$GPU_BOOTSTRAP_WORKDIR" init -input=false >"$init_log" 2>&1 || {
   echo "bootstrap Terraform init failed; inspect the private log at $init_log" >&2
   exit 1
 }
