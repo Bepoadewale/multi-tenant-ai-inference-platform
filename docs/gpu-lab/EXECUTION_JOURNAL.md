@@ -1,3 +1,43 @@
+## 2026-11-29 15:59 UTC — Refresh scoped AWS launch prerequisites
+
+- **Phase:** Phase 2 — isolated EC2 launch readiness; no AWS apply or GPU execution.
+- **Branch and PR:** PR #111 merged as `2a2b011` at 15:58:02 UTC. All six CI jobs
+  passed in run `46280186816`, automated review had no findings, and the local and
+  remote source branches were removed after GitHub confirmed merge. No PR was open
+  before starting PR #112 from `origin/main`.
+- **Starting AWS evidence:** PR #109 holds the previous live inventory. This entry
+  refreshes it using read-only CLI queries.
+- **Objective:** check whether the exact AWS state and budget gates changed before
+  preparing a new guarded launch plan.
+- **Identity and quota:** the key profile matched the configured project account; the
+  account identifier was not printed. On-Demand G/VT quota was 4.0 vCPUs. AWS listed
+  `g6.xlarge` in `us-east-1a`, `1b`, `1c`, `1d`, and `1f`. An offering is not reserved
+  capacity.
+- **Scoped resource checks:** exactly tagged active project GPU instances: 0. Exact
+  project Terraform state bucket: 0. Exact project lock-table count: 0. Exact project
+  Budget count: 0. Because the Budget is absent, its email subscriber could not be
+  verified. These checks do not rule out untagged or differently named resources.
+- **Preflight input check:** environment checks found the expected account, AZ, AMI,
+  expiry, and private Budget contact unset by default. The earlier preflight attempts
+  stopped before any AWS request. No guessed AZ, AMI, or future expiry was supplied.
+- **Commands:** read-only `aws sts get-caller-identity`, Service Quotas, EC2 offering
+  and tagged-instance queries, S3 exact-name bucket listing, DynamoDB exact-name
+  table listing, and Budgets exact-name listing. Results were reduced to counts or
+  sanitized values; no credentials, account ID, or email address was printed.
+- **Changes:** updated current goal/status and evidence records; added ticket #112 and
+  this journal entry. Static checks and PR CI are pending.
+- **Cloud and cost:** all AWS requests were read-only. No Terraform state, plan, apply,
+  destroy, resource mutation, GPU runtime, model/image download, or project spend.
+  Prior `$18.60` planning estimate remains provisional, not a fresh quote or bill.
+- **Decision and blockers:** exact remote state, lock table, Budget and private
+  recipient remain absent. A fresh exact preflight requires an approved AZ, AMI, and
+  future expiry; capacity is not reserved. The exact saved plan, full cost review,
+  independent expiry/cleanup verification, and separate apply authorization remain.
+  DavDeploy compatibility is unverified.
+- **Next:** validate and merge PR #112 through the PR workflow. Before cloud setup,
+  obtain the missing owner-side Budget contact and exact launch inputs, then review
+  the exact bootstrap plan and authorization boundary.
+
 ## 2026-11-29 15:42 UTC — Reconcile PR #110 and inspect current handoff inputs
 
 - **Phase:** Phase 2 — isolated EC2 launch readiness; static only.
