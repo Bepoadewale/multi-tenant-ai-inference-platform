@@ -4448,3 +4448,27 @@ The PR #66 source now includes the project-state and evidence-manifest update ma
 - **Validation:** Markdown and whitespace validation are being rerun after this update.
 - **AWS/cost:** no cloud call, resource change, GPU operation, or spend.
 - **Next:** finish the one current-head CI watcher and review PR #93.
+
+## 2026-11-29 10:47 UTC — Strengthen bootstrap plan validator tests
+
+- **Phase:** Phase 2 static launch safeguards; isolated worktree
+  `/private/tmp/multi-tenant-ai-inference-platform-pr94`.
+- **Starting state:** PR #93 was verified merged as `575c1a6` at 10:44:04 UTC; all six
+  checks passed in run `46253239603`; GitHub showed no open PRs. The dirty primary
+  checkout was not used.
+- **Review correction:** I initially overlooked existing bootstrap tests under
+  `gateway/tests` and said no dedicated tests existed. Source review corrected that;
+  the package extends coverage already present rather than duplicating the suite.
+- **Changes:** tightened Budget threshold validation to reject `50.5`, string values,
+  and booleans; added negative tests for monthly Budget bounds, alert fields and
+  recipients, lock-table billing mode, S3 public access/ownership/encryption/versioning,
+  and teardown resource identity/references.
+- **Failed attempts:** global `python3.12 -m pytest` could not import pytest because the
+  clean worktree had no virtual environment. The first ephemeral `uv run` test pass
+  exposed a test expectation mismatch on existing error text (27 passed, 1 failed); the
+  regex was fixed without changing runtime behavior.
+- **Validation:** the final focused test command passed 29 cases; Ruff and
+  `git diff --check` passed. No AWS API or Terraform cloud plan was run.
+- **AWS/cost:** zero resources and GPU hours; no model download or project spend.
+- **Next:** run the full local/static checks relevant to the change, open PR #94, and
+  resolve current-head CI/review before merge.

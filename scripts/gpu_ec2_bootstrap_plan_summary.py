@@ -133,7 +133,14 @@ def validate(plan: dict[str, Any], expected_account: str) -> list[dict[str, Any]
             or recipient.lower().endswith(".invalid")
         ):
             raise ValueError("Budget alert recipient is invalid")
-        thresholds.add(int(notification.get("threshold", -1)))
+        threshold = notification.get("threshold")
+        if (
+            isinstance(threshold, bool)
+            or not isinstance(threshold, (int, float))
+            or threshold not in (50, 80, 100)
+        ):
+            raise ValueError("Budget alerts must use the exact 50, 80, and 100 percent thresholds")
+        thresholds.add(int(threshold))
     if thresholds != {50, 80, 100} or len(notifications) != 3:
         raise ValueError("Budget alerts must be configured at 50, 80, and 100 percent")
 

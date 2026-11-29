@@ -1,8 +1,7 @@
 # GPU Lab Implementation Status
 
-**Updated:** 2026-11-29 10:25 UTC. PRs #30–#92 are merged. PR #93 is open. An earlier
-revision passed all six checks in run `46252350610`; the latest documentation update
-awaits fresh CI/review. PR #92
+**Updated:** 2026-11-29 10:47 UTC. PRs #30–#93 are merged. PR #93 merged as `575c1a6`
+at 10:44:04 UTC after all six required checks passed in run `46253239603`. PR #92
 merged as `95567bc` at 10:17:50 UTC after all six required checks passed in run
 `46251075930`. PR #91's full backend-disabled Terraform validation passed all
 three roots and 12 GPU-root mock tests. Phase 2 remains
@@ -18,7 +17,7 @@ remote-state plan review, independent expiry/cleanup verification, and separate 
 authorization remain. The $25 ceiling remains.
 
 The detailed phase table below is a historical preparation snapshot; it predates the
-final merges through PR #92. Use the current summary above and the linked goal, tickets,
+final merges through PR #93. Use the current summary above and the linked goal, tickets,
 validation entries, and execution journal for present status. Historical incident
 details remain in their incident reports; old CI state is not current CI state.
 

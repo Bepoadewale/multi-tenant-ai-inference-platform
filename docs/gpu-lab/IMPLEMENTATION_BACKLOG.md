@@ -13,10 +13,15 @@ remote-state plan, updated price/AZ-capacity review, independent expiry check, a
 separate apply authorization remain required. The user-set $25 total ceiling remains.
 Old quota-denial statements below are dated historical snapshots, not current state.
 
-**Latest PR state (2026-11-29 10:25 UTC):** PR #92 merged as `95567bc` at 10:17:50
-UTC; all six required checks passed in run `46251075930`. PR #93 is open; an earlier
-revision passed all six checks in run `46252350610`, while its latest documentation
-update awaits fresh CI/review. PR #91's full backend-disabled Terraform validation passed all three roots and
+**Latest PR state (2026-11-29 10:47 UTC):** PR #93 merged as `575c1a6` at 10:44:04
+UTC; all six required checks passed in run `46253239603`. PR #92 remains merged as
+`95567bc`. PR #91's full backend-disabled Terraform validation passed all three roots
+and 12 GPU-root mocked cases. No AWS plan or mutation was performed. No cloud/GPU
+behavior is proven by these checks.
+
+**Historical PR state (10:25 UTC):** PR #92 merged as `95567bc` at 10:17:50
+UTC; all six required checks passed in run `46251075930`. PR #93 was then open; an earlier
+revision passed all six checks in run `46252350610`, while the final docs update was pending. PR #91's full backend-disabled Terraform validation passed all three roots and
 12 GPU-root mocked cases. No AWS plan or mutation was performed. No cloud/GPU behavior
 is proven by these checks.
 
@@ -51,6 +56,11 @@ behavior is proven by these checks.
   already been completed in prior CI evidence. Do not repeat it unless a failed or
   materially changed implementation requires it.
 - **Next:** continue non-billable Phase 2 readiness. A private Budget recipient is still required before a Budget plan can be prepared; refreshed catalogue prices still need an exact resource-by-resource plan, and live AZ capacity, expiry, teardown, and apply gates must all pass before provisioning. The latest cost envelope remains provisional at about $18.52 under the $25 ceiling.
+
+**Saved-plan validator follow-up:** the bootstrap validator already had tests in
+`gateway/tests/test_gpu_ec2_bootstrap_scripts.py`; a review found its numeric conversion
+accepted `50.5` as `50`. PR #94 tightens the accepted Budget thresholds and adds tests for
+alert, S3, lock-table, and teardown-plan boundaries. These remain local/static checks.
 
 ## Ordered implementation packages
 
