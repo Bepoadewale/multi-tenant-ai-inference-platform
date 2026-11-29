@@ -8,7 +8,10 @@ unchecked even though the dependent controller PR implements it.
 
 ## Current state
 
-- PR #70 old head `5f70852` passed six required jobs in run `46117637674`; refreshed head `1679aa7` has run `46165597103` active. PR #71's old head `63df036` passed all six in `46119306265`; its current local restack is on #70 head `1679aa7` and needs fresh CI after publication. These are CI/local checks, not live AWS or GPU results.
+- PR #70 head `bb917a2` passed all six required jobs in run `46209218645`, had no
+  unresolved review threads, and merged as `e7902be` at 2026-11-29 01:08 UTC. PR #71's
+  eight PR-specific commits have been replayed onto current `main`; its new head has
+  not been published or CI-validated. These checks are not live AWS or GPU results.
 - The release controller from PR #56 is source-tested and CI-validated on its recorded
   commit, but it has not been run against the GPU host, a live vLLM container, or real
   model weights. Live champion verification, inference, rollback, and interruption
@@ -44,7 +47,7 @@ unchecked even though the dependent controller PR implements it.
 - [x] Runtime acceptance remains explicitly unverified.
 - [x] Markdown link and whitespace checks pass.
 - [x] Prior PR #71 checks passed on their historical heads.
-- [x] Rebase PR #71 on current PR #70 head `1679aa7`.
+- [x] Rebase PR #71's eight PR-specific commits onto current `main` after PR #70 merged.
 - [ ] Publish the rebased PR #71 and pass current CI.
 
 ## Security and cost
@@ -54,11 +57,11 @@ AWS output are added. No AWS calls, GPU work, or spending.
 
 ## Validation
 
-On the current restack, 66 relative links across four changed Markdown files resolve and
-`git diff --check` passes. The prior PR #71 head `ee8d1ef` passed all six required jobs,
+On the current restack, changed-file relative-link and whitespace checks remain to be
+run before publication. The prior PR #71 head `ee8d1ef` passed all six required jobs,
 including local E2E, in run `46116269039`. This is historical after the rebase and does
-not validate the current local head. The designated local CPU clean-room record remains
-run `46114955314`; neither run proves model release on a real host.
+not validate the current head. The designated local CPU clean-room record remains run
+`46114955314`; neither run proves model release on a real host.
 
 ## Limitations
 
