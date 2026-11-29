@@ -1,3 +1,18 @@
+## 2026-11-29 22:50 UTC — PR #123 merged and verified
+
+- **Phase:** Phase 2 static launch readiness; no cloud mutation.
+- **PR and commit:** PR #123 merged as `e07394d` from `212c8bd`. All six required checks
+  passed in run `46319014778`, including local end-to-end; automated review found no
+  issues. GitHub confirmed the merge and remote branch removal; local branch cleanup
+  completed after switching to detached `origin/main`.
+- **Changes:** recorded PR #122's merge and made the missing private Budget recipient
+  and bounded launch window the next owner inputs. See ticket #124.
+- **Validation:** documentation links and whitespace checks plus all six CI jobs passed.
+- **AWS / GPU / cost:** no new AWS calls, mutation, Terraform operation, GPU run, or spend.
+- **Next:** build the exact bootstrap plan only after the private Budget recipient and
+  launch window are available. Do not apply without cost/plan review and separate
+  authorization.
+
 ## 2026-11-29 22:37 UTC — PR #122 merged and verified
 
 - **Phase:** Phase 2 static launch readiness; no cloud mutation.
