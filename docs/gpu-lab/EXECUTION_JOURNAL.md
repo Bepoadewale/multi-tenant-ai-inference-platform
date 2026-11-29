@@ -1,3 +1,14 @@
+## 2026-11-29 14:39 UTC — Recheck pinned host package indexes
+
+- **Phase:** Phase 1 research refresh and Phase 2 static readiness; no GPU execution.
+- **Branch / PR:** `codex/recheck-gpu-package-indexes`, planned PR #107, based on PR #106 merge `748b4f6`.
+- **Objective:** confirm the pinned Ubuntu/NVIDIA/Docker/PyTorch packages remain available before a future paid host session.
+- **Commands:** read-only Python HTTPS parsing of NVIDIA CUDA, NVIDIA Container Toolkit, and Docker package indexes; `curl` inspection of the official PyTorch CUDA 13.0 wheel index.
+- **Result:** each exact package pin remains listed and the package SHA-256 values match the recorded locks. The selected R580 pin is still present among other versions. No package was downloaded; signatures and runtime compatibility remain for the Ubuntu host.
+- **Documentation:** added ticket #107 and refreshed research notes, host manifest review date, evidence index, goal/status snapshots, and docs index.
+- **AWS / GPU / cost:** no AWS operations, Terraform plan/apply, Docker image pull, GPU hour, or spend.
+- **Next:** run docs-link and whitespace checks, publish PR #107, review its checks, then reconcile the non-GPU handoff gates.
+
 ## 2026-11-29 14:20 UTC — Model/runtime metadata refresh and local image cleanup
 
 - **Phase:** Phase 1 research refresh and Phase 2 static readiness; no GPU execution.
