@@ -26,6 +26,19 @@ This file records execution specific to the single-L4 project. Historical local 
   calls returned the values above. No AWS mutation, Terraform cloud plan/apply/destroy,
   GPU operation, or spend occurred.
 
+## 2026-11-29 — PR #88 final CI and merge
+
+- **PR/head:** #88, final head `31d7c0db3d9e0386a580c5d07f6a7bf48196769e`, merged as
+  `87d5e0423621876acfb55e8f29f9e815c96cecfc`.
+- **CI:** all six required jobs passed in run `46243016682`, including the local CPU
+  end-to-end job. The review bot completed without findings; GitHub reported no
+  unresolved review threads and the PR was mergeable.
+- **Merge/cleanup:** GitHub confirmed merge at 2026-11-29 08:38 UTC. The remote source
+  branch was deleted by GitHub. The local branch was deleted after detaching the
+  retained worktree at the merge commit.
+- **Limits:** this validates documentation and repository CI only. It is not an AWS
+  plan/apply, GPU run, cost settlement, or permission to create resources.
+
 ## 2026-11-26 — Baseline repository and read-only AWS preflight
 
 - **Repository SHA:** `c8f02ed` baseline; subsequent implementation and validation entries identify their own branch and commit.

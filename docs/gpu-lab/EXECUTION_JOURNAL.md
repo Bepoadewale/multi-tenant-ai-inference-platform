@@ -4273,3 +4273,18 @@ The PR #66 source now includes the project-state and evidence-manifest update ma
   download, or project spend. No credentials or account number are recorded.
 - **Next:** validate the PR-state follow-up, push it, run one final-head CI watcher,
   resolve all review feedback, and merge only after required checks pass.
+## 2026-11-29 08:38 UTC — Merge PR #88 and clean its source branch
+
+- **Phase:** Phase 2 static cost readiness; PR #88.
+- **Result:** PR #88 head `31d7c0d` passed all six required checks in run
+  `46243016682`. The review bot reported no findings, GitHub showed no unresolved
+  threads, and the PR was mergeable. It merged at 08:38 UTC as `87d5e04`.
+- **Cleanup:** GitHub deleted the remote source branch. After confirming `MERGED`,
+  detached the local worktree at `87d5e04` and deleted the local source branch. The
+  isolated worktree directory is retained.
+- **AWS/cost:** no AWS mutation, Terraform cloud plan/apply/destroy, GPU operation, or
+  spend. The read-only cost and quota results remain documented in ticket88.
+- **Next:** reconcile this merge through a focused docs-only PR. Continue Phase 2
+  preparation without provisioning until the verified private Budget recipient,
+  exact remote-state plan, full cost/capacity review, independent expiry/teardown
+  checks, and separate apply authorization are ready.
