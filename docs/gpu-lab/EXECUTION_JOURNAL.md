@@ -1,3 +1,40 @@
+## 2026-11-29 14:04 UTC — PR #104 merge and non-GPU readiness validation
+
+- **Phase:** Phase 2 remains static launch readiness; GPU phases remain prepared but
+  unexecuted.
+- **Branch / PR:** `codex/refresh-gpu-handoff-status`, planned PR #105, based on
+  `21c8b2a` (PR #104 merge). Before this package, GitHub showed no open PRs.
+- **Starting state:** the primary local checkout was on an old, deleted source branch
+  with uncommitted documentation changes. It was left untouched. Validation ran in a
+  clean worktree at the actual current `origin/main` commit.
+- **Objective:** verify current non-GPU static readiness and reconcile the project
+  status with the merged PR and approved quota.
+- **GitHub evidence:** PR #104 merged as `21c8b2a` at 13:52:12 UTC. Run
+  `46268454308` completed successfully with six jobs and zero annotations. Its Ansible
+  validation job also passed.
+- **AWS evidence:** a read-only CLI check verified the G/VT applied quota is 4.0 vCPUs
+  in `us-east-1`. No AWS resources were created or changed in this session. The latest
+  recorded exact-name inventory found the state bucket, lock table, and project Budget
+  absent; inventory was not repeated in this package.
+- **Validation:** Ruff passed. The first pytest collection failed because the clean
+  worktree lacked generated ONNX fixtures; the repository generator created both
+  ignored tiny-model fixtures, after which pytest passed 285 tests with 2 skipped.
+  `pip-audit` found no known vulnerabilities. Local and single-GPU Compose config,
+  observability validation, five workload dry-runs, documentation link checks across
+  54 files, cloud-delivery contract validation, and `git diff --check` passed. All three
+  Terraform roots validated; the GPU root's 12 tests passed. The local Ansible
+  executable was unavailable, so this item is supported by the passing PR #104 CI job.
+- **Environment note:** observability validation pulled its pinned Prometheus,
+  Alertmanager, Tempo, and OpenTelemetry Collector images. The validator used temporary
+  containers; image cleanup was not performed. The clean worktree reused the existing
+  Python 3.12 environment to avoid creating another dependency environment.
+- **AWS / GPU / cost:** no Terraform plan or apply, no instance, no model download,
+  zero GPU hours, and no AWS spend. The `$18.60` estimate remains provisional under the
+  `$25` ceiling.
+- **Next:** complete remaining non-GPU documentation/version review, open and validate
+  the focused status/evidence PR, then continue the handoff checklist. Do not apply
+  infrastructure without exact-plan review and separate owner authorization.
+
 ## 2026-11-28 — PR #56 release-manifest review fix passed CI
 
 ## 2026-11-28 — PR #56 release-manifest review fix passed CI

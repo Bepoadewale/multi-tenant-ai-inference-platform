@@ -1,20 +1,8 @@
 # GPU Lab Implementation Status
 
-**Updated:** 2026-11-29 13:25 UTC. PRs #30–#103 are merged. PR #103 merged as `d5571e8` at 13:23:54 UTC; all six jobs passed in run `46266609652` and its source branch was deleted. PR #104 updates workflow actions to verified Node.js 24 releases pinned by full upstream SHA after CI exposed deprecation warnings. The latest read-only preflight accepted the account identity, pinned AMI, approved quota, offered AZ, and no-active-instance guard, then stopped at the missing state bucket. Exact-name S3, DynamoDB, and Budgets queries each returned zero project matches. No resource was created. PR #102 merged as `eb7c446`; PR #101 merged as `00121bb`; PR #100 merged as `b55afad`. PRs #30–#99 are merged. PR #99 merged as
-`5abaad1`; all six jobs passed in run `46261891889`. PR #98 merged as `9fb9f4f`;
-all six jobs passed in run `46260773682`. PR #97 merged as `fbc0b34`; all six jobs
-passed in run `46259586889`. PR #96 merged as `ab6e537`; all six jobs
-passed in run `46258606831`. PR #95 merged as `e66a6cf`; its final head
-`d9e7032` passed all six jobs in run `46257728942` and both review threads were resolved.
-PR #94 merged
-as `061ad28` at 10:57:11 UTC after all six
-required checks passed in run `46254295684`. PR #93
-merged as `575c1a6` at 10:44:04 UTC after all six required checks passed in run
-`46253239603`. PR #92 merged as `95567bc` at 10:17:50 UTC after all six required checks passed in run
-`46251075930`. PR #91's full backend-disabled Terraform validation passed all
-three roots and 12 GPU-root mock tests. Phase 2 remains
-static-only; the bootstrap teardown guard
-has not been run against AWS. No AWS resource, GPU host, or project spend exists.
+**Updated:** 2026-11-29 14:04 UTC. PRs #30–#104 are merged; no PR is open. PR #104 merged as `21c8b2a` after all six jobs passed in run `46268454308` with zero annotations. Phase 2 is static-only. The approved quota is 4.0 On-Demand G/VT vCPUs. The latest recorded AWS preflight stopped at the absent remote-state bucket; exact-name queries also found no lock table or project Budget. No project AWS resource, GPU host, or spend has been created.
+
+**Non-GPU validation on merged source `21c8b2a` (2026-11-29):** Ruff passed; pytest passed 285 tests with 2 skipped; `pip-audit` found no known vulnerabilities; local and single-GPU Compose configs passed; GPU observability validation passed; benchmark, gateway benchmark, evaluation, CUDA, and Triton dry-runs passed; docs links passed for 54 files; cloud-delivery contract validation passed; bootstrap, existing AWS, and GPU Terraform roots validated, including 12 GPU-root tests. The Ansible command was absent from the workstation environment; the `ansible` CI job in run `46268454308` passed. A first test attempt in the clean worktree failed because generated ONNX fixtures were absent; the fixtures were generated with the repository script and the full test suite then passed. See ticket #105 and the journal for details.
 
 **Current launch gates:** Phase 2 remains static-only. The approved 4.0 On-Demand G/VT
 quota is enough by quota for one `g6.xlarge`, and AWS lists the type in five us-east-1
@@ -100,15 +88,16 @@ unit-tested; the profile has not run on an L4.
 
 ## Current Next Actions
 
-1. Continue non-billable Phase 2 work while awaiting the private Budget-recipient
-   handoff. Do not record the address in Git.
-2. Finish local/static checks of the bootstrap and GPU roots, including the exact
-   saved-plan validator and independently scoped expiry/cleanup paths.
-3. When the recipient and remote state are available, recheck identity, permissions,
-   quota, live AZ capacity, full prices, the exact saved plan, expiry behavior, and
-   teardown. A separate apply authorization is still required.
-4. Keep GPU work unstarted until all launch gates pass. The 4-vCPU quota does not
-   reserve capacity or authorize spend; no project AWS resource, GPU hour, or spend
-   has been recorded.
+1. Finish the non-GPU handoff checklist and static documentation/version review; do
+   not repeat the designated clean-room run without a failed or materially changed
+   implementation.
+2. The owner must provide a private Budget-alert recipient outside Git if the
+   repository Terraform path is used. State, lock table, and Budget are absent in the
+   latest recorded exact-name inventory.
+3. Before any Terraform apply, refresh price and capacity, produce and review the
+   exact saved plan, verify expiry and teardown safeguards, and obtain separate
+   authorization. The $25 ceiling and approved quota are not apply authorization.
+4. After non-GPU readiness is complete, notify the owner for the planned DavDeploy
+   GPU handoff. No L4 execution is evidenced in this repository yet.
 
 Update this table and the detailed goal after each implementation package. A phase is complete only when its acceptance gate has actual evidence.

@@ -32,14 +32,15 @@ workflow is not run by these pull-request checks.
 - [x] Verify upstream release metadata and `action.yml` runtime declarations.
 - [x] Pin all workflow actions to full upstream commit SHAs.
 - [x] Record PR #103 merge and warning evidence in current docs.
-- [ ] Run CI and confirm the deprecation warnings are gone.
+- [x] Run CI and confirm the deprecation warnings are gone.
 
 ## Validation and limits
 
 The first updated CI run removed the checkout/Python warnings but exposed the same
 Node.js 20 warning on the older Terraform and Helm setup actions. Those were upgraded,
 and the AWS credentials and SBOM actions were also pinned to verified Node.js 24 commits.
-The refreshed CI run must show zero Node.js 20 annotations.
+The final run `46268454308` passed all six jobs and reported zero annotations, closing
+the warning check. PR #104 merged as `21c8b2a` at 13:52:12 UTC.
 
 Local Markdown-link validation and `git diff --check` are run before publication. GitHub
 Actions is the authoritative runtime check. This change does not invoke the AWS OIDC
