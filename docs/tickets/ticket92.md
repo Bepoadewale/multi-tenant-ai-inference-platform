@@ -1,6 +1,7 @@
 # Ticket 92 — Record PR #91 and full Terraform validation
 
-**Status:** Documentation-only PR #92 in progress.
+**Status:** [PR #92](https://github.com/Bepoadewale/multi-tenant-ai-inference-platform/pull/92)
+is open at `40f6b29`; current-head CI/review are pending.
 
 ## Objective
 

@@ -41,7 +41,7 @@ has run locally, and what the AWS plan reviewed.
 | reconcile PR #88's CI, merge, and current launch gates | [PR 89](https://github.com/Bepoadewale/multi-tenant-ai-inference-platform/pull/89) · [ticket 89](tickets/ticket89.md) · [GPU lab status](gpu-lab/IMPLEMENTATION_STATUS.md) |
 | record PR #89's verified merge and outstanding AWS launch gates | [PR 90](https://github.com/Bepoadewale/multi-tenant-ai-inference-platform/pull/90) · [ticket 90](tickets/ticket90.md) · [GPU lab status](gpu-lab/IMPLEMENTATION_STATUS.md) |
 | reconcile current quota, PR, and Phase 2 state after PR #90 | [ticket 91](tickets/ticket91.md) · [persistent goal](goals/SINGLE_L4_GPU_INFRASTRUCTURE_GOAL.md) |
-| record PR #91's merge and full Terraform static-validation results | [ticket 92](tickets/ticket92.md) · [validation record](gpu-lab/VALIDATION.md) |
+| record PR #91's merge and full Terraform static-validation results | [PR 92](https://github.com/Bepoadewale/multi-tenant-ai-inference-platform/pull/92) · [ticket 92](tickets/ticket92.md) · [validation record](gpu-lab/VALIDATION.md) |
 | reconcile stale goal/status snapshots and current launch gates | [ticket 91](tickets/ticket91.md) · [persistent goal](goals/SINGLE_L4_GPU_INFRASTRUCTURE_GOAL.md) |
 | how the authenticated GPU gateway benchmark is prepared | [gateway benchmark ticket](tickets/ticket60.md) |
 | why a major technical choice was made | [ADRs](adr/) |
