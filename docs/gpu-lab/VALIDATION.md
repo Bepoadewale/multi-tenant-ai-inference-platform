@@ -1,5 +1,24 @@
 # GPU Lab Validation Record
 
+## 2026-11-29 — Read-only AWS inventory reconciliation
+
+- **Commands:** AWS CLI calls through `ai-platform-pilot-key` checked caller identity,
+  applied G/VT quota, project-tagged EC2 instances/resources, and the exact-name state
+  bucket, lock table, and project Budget.
+- **Results:** the configured identity matched the expected account without printing
+  its number; quota was 4.0 vCPUs; tagged EC2/resource-group counts were zero; the
+  named state bucket, lock table, and Budget were absent. No Terraform state files were
+  present in the primary or isolated project worktrees.
+- **Limits:** read-only inventory at capture time. Untagged or differently named
+  resources are not ruled out. No plan, mutation, GPU, or spend.
+
+## 2026-11-29 — PR #94 validator fix and merge
+
+- **PR/merge:** PR #94 merged as `061ad28` at 10:57:11 UTC.
+- **CI:** all six checks passed in run `46254295684`.
+- **Local:** focused bootstrap plan tests passed 29 cases; Ruff and docs validation
+  passed. No AWS mutation, GPU execution, or spend.
+
 ## 2026-11-29 — Bootstrap plan-validator boundary tests
 
 - **Scope:** unit tests and static validation for the saved bootstrap plan validator.

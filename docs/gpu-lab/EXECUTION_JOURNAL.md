@@ -4472,3 +4472,33 @@ The PR #66 source now includes the project-state and evidence-manifest update ma
 - **AWS/cost:** zero resources and GPU hours; no model download or project spend.
 - **Next:** run the full local/static checks relevant to the change, open PR #94, and
   resolve current-head CI/review before merge.
+
+## 2026-11-29 11:03 UTC — Reconcile AWS state and improve Budget preflight
+
+- **Phase:** Phase 2 static readiness; isolated worktree
+  `/private/tmp/multi-tenant-ai-inference-platform-pr95`.
+- **Starting state:** PR #94 merged as `061ad28` at 10:57:11 UTC; all six checks passed
+  in run `46254295684`; GitHub showed no open PRs. The primary checkout remains separate
+  and dirty state was not edited.
+- **Read-only cloud checks:** the configured AWS identity matched the expected account
+  (number not printed); G/VT quota was 4.0 vCPUs; project-tag EC2 and Resource Groups
+  queries found no resources; exact-name Terraform bucket, lock table, and Budget were
+  absent. No local Terraform state files were present in either checked worktree. These
+  checks cannot rule out untagged/differently named resources. No AWS writes occurred.
+- **Review finding:** EC2 preflight checked only for one Budget name. That did not prove
+  the monthly USD limit was at most $25, the 50/80/100 actual-cost alerts existed, or
+  each alert had an email subscriber.
+- **Changes:** added a read-only helper that validates the live budget and alerts and
+  checks for exactly one valid email subscriber per alert. It keeps recipient addresses
+  out of command arguments and output. Preflight now invokes this helper before allowing
+  subsequent Terraform planning.
+- **Failed validation attempt:** the first final Ruff command included the Bash script,
+  so Ruff reported Python parse errors for valid Bash syntax. Corrected the command to
+  run Ruff only on Python files and `bash -n` on the shell script.
+- **Validation:** final focused preflight tests passed 24 cases; Ruff passed on both
+  changed Python files; `bash -n scripts/gpu-ec2-preflight.sh` passed; docs validation
+  passed across 45 Markdown files; `git diff --check` passed.
+- **AWS/cost:** the named project Budget and state resources do not exist; no GPU hours,
+  model downloads, or spend.
+- **Next:** complete local validation, open PR #95, monitor one current-head workflow,
+  resolve findings, and merge after required checks/review are clear.

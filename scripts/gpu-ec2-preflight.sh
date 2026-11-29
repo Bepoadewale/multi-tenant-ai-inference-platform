@@ -80,12 +80,8 @@ table="${project}-pilot-terraform-locks"
 aws s3api head-bucket --bucket "$bucket" >/dev/null
 aws dynamodb describe-table --table-name "$table" --query 'Table.TableStatus' --output text >/dev/null
 budget="${project}-pilot-monthly-cost"
-budget_count="$(aws budgets describe-budgets --account-id "$EXPECTED_AWS_ACCOUNT_ID" \
-  --query "length(Budgets[?BudgetName=='${budget}'])" --output text)"
-[[ "$budget_count" == "1" ]] || {
-  echo "refusing: the repository budget guardrail is not present; bootstrap it through its reviewed Terraform root" >&2
-  exit 1
-}
+python3 "$(dirname "${BASH_SOURCE[0]}")/gpu_ec2_budget_guard.py" \
+  --account-id "$EXPECTED_AWS_ACCOUNT_ID" --region "$AWS_REGION" --budget-name "$budget"
 
 echo "Read-only preflight passed for the expected account, Canonical Ubuntu AMI, region, quota, type offering, and repository guardrails."
 echo "No quota request or cloud mutation was made. Instance capacity is not reserved by this check."

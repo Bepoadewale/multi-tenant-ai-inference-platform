@@ -1,8 +1,9 @@
 # GPU Lab Implementation Status
 
-**Updated:** 2026-11-29 10:47 UTC. PRs #30–#93 are merged. PR #93 merged as `575c1a6`
-at 10:44:04 UTC after all six required checks passed in run `46253239603`. PR #92
-merged as `95567bc` at 10:17:50 UTC after all six required checks passed in run
+**Updated:** 2026-11-29 11:03 UTC. PRs #30–#94 are merged. PR #94 merged as `061ad28`
+at 10:57:11 UTC after all six required checks passed in run `46254295684`. PR #93
+merged as `575c1a6` at 10:44:04 UTC after all six required checks passed in run
+`46253239603`. PR #92 merged as `95567bc` at 10:17:50 UTC after all six required checks passed in run
 `46251075930`. PR #91's full backend-disabled Terraform validation passed all
 three roots and 12 GPU-root mock tests. Phase 2 remains
 static-only; the bootstrap teardown guard
@@ -16,8 +17,15 @@ envelope is still a provisional estimate, not an exact plan or apply approval. E
 remote-state plan review, independent expiry/cleanup verification, and separate apply
 authorization remain. The $25 ceiling remains.
 
+**Read-only AWS reconciliation (2026-11-29 11:03 UTC):** the configured CLI identity
+matched the expected account without printing its number. The approved quota reads
+4.0 vCPUs. Exact project-tag queries found no tagged EC2 instances or resource-group
+resources; exact-name queries found no Terraform state bucket, lock table, or project
+Budget. No local Terraform state files were found in the primary checkout or isolated
+PR worktree. Untagged or differently named resources are not ruled out.
+
 The detailed phase table below is a historical preparation snapshot; it predates the
-final merges through PR #93. Use the current summary above and the linked goal, tickets,
+final merges through PR #94. Use the current summary above and the linked goal, tickets,
 validation entries, and execution journal for present status. Historical incident
 details remain in their incident reports; old CI state is not current CI state.
 
