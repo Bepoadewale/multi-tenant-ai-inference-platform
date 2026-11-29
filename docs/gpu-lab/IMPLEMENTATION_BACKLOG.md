@@ -13,18 +13,7 @@ remote-state plan, updated price/AZ-capacity review, independent expiry check, a
 separate apply authorization remain required. The user-set $25 total ceiling remains.
 Old quota-denial statements below are dated historical snapshots, not current state.
 
-**Latest PR and validation state (2026-11-29 15:29 UTC):** PR #109 merged as `15c28e5`;
-all six CI jobs passed. There are no open PRs at this capture. The approved 4-vCPU
-quota remains sufficient by quota for one `g6.xlarge`, but does not reserve capacity
-or authorize spend. Static validation passed on the implementation; the latest source
-test record is in ticket #105, and PRs #106–#109 add metadata, status, and handoff
-documentation.
-A fresh read-only preflight accepted identity, AMI, quota, `g6.xlarge` zone offering,
-and no-active-instance checks, then stopped at the missing state bucket. Independent
-exact-name calls found no state bucket, lock table, Budget, or Budget subscribers.
-Runtime compatibility remains unproven. The `$18.60` estimate is provisional with
-`$6.40` headroom under the `$25` ceiling. No cloud mutation, instance, GPU hour, or spend
-occurred. Details are in tickets #105–#110.
+**Latest PR and validation state (2026-11-29 16:43 UTC):** PR #114 merged as `d65b8a1`; all six CI jobs passed in run `46284977204`, including the single local clean-room workflow, and automated review found no issues. GitHub has no open PRs. The implementation now preserves upstream completion reasons and final streaming order; see ticket #114. The 4-vCPU quota remains sufficient by quota for one `g6.xlarge`, but does not reserve capacity or authorize spend. Exact project state, locking, Budget, and a private alert recipient remain absent; no AWS resources or GPU hours exist. The `$18.60` estimate remains provisional with about `$6.40` headroom under the `$25` ceiling. Refresh live AWS status and prices before any exact plan. See tickets #112–#114.
 
 **Historical PR state (10:25 UTC):** PR #92 merged as `95567bc` at 10:17:50
 UTC; all six required checks passed in run `46251075930`. PR #93 was then open; an earlier
@@ -46,16 +35,12 @@ behavior is proven by these checks.
 
 ## Current state
 
-The per-package PR-state notes below are historical snapshots; use this current-state block and the persistent goal for present status. PRs #30–#109 are merged.
+The per-package PR-state notes below are historical snapshots; use this current-state block and the persistent goal for present status. PRs #30–#114 are merged; GitHub shows no open PRs as of 2026-11-29 16:43 UTC.
 
 - **Active phase:** Phase 2 static launch readiness. The approved quota is 4 On-Demand
   G/VT vCPUs in `us-east-1`, enough by quota for one `g6.xlarge`; quota is not capacity
   or spending authorization.
-- **Current verified preflight (2026-11-29 15:01 UTC):** the read-only preflight
-  accepted the configured identity, pinned Canonical Ubuntu AMI, quota, `g6.xlarge`
-  offering in `us-east-1c`, and no-active-project-instance guard. It stopped at
-  `HeadBucket` with 404. Independent exact-name list calls returned no project state
-  bucket, lock table, or Budget; the Budget has zero subscribers. See ticket #109.
+- **Latest scoped AWS inventory (2026-11-29 15:58 UTC, ticket #112):** identity matched and the On-Demand quota was 4.0 G/VT vCPUs; five `g6.xlarge` AZ offerings were listed. Exact-name checks found no project instance, state bucket, lock table, or Budget. These reads do not reserve capacity or rule out differently tagged resources. The older 15:01 preflight stopped at the missing state bucket.
 - **Open launch gates:** project state bucket/locking, Budget and verified private
   recipient, live capacity, exact remote-state plan, final cost/tax/free-allowance review,
   independent expiry and teardown verification, and the owner's separate apply
@@ -73,7 +58,7 @@ The per-package PR-state notes below are historical snapshots; use this current-
 - **Handoff:** repository-side non-GPU preparation is ready. The [DavDeploy handoff
   checklist](DAVDEPLOY_HANDOFF.md) limits DavDeploy to product deployment on a
   Terraform-managed host. The provider integration has not been tested.
-- **Next:** notify the owner that repository-side preparation is ready. If the project
+- **Next:** tell the owner repository-side preparation is ready and identify the remaining AWS setup gates before any GPU deployment. If the project
   Terraform path is selected, resolve the private Budget recipient and missing state/
   lock/Budget prerequisites under explicit authorization. Do not create cloud resources
   without exact-plan review and separate owner authorization.
