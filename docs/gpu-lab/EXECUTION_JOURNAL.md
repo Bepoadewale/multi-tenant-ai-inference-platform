@@ -1,3 +1,19 @@
+## 2026-11-29 22:58 UTC — PR #124 merged; private launch input still absent
+
+- **Phase:** Phase 2 static launch readiness; no cloud mutation.
+- **PR and commit:** PR #124 merged as `9408cca` from `a4d3425`. All six required CI
+  jobs passed in run `46320125348`, including local end-to-end; automated review found
+  no issues. GitHub confirmed merge and source-branch cleanup.
+- **Changes:** reconciled PR #123, linked ticket #125, and recorded the current missing
+  Budget-recipient input.
+- **Input check:** checked only whether `GPU_EC2_BOOTSTRAP_BUDGET_EMAIL` is set; it is
+  not set. The value was not read or printed.
+- **AWS / GPU / cost:** no AWS call, Terraform operation, mutation, GPU run, or spend.
+  Latest inventory remains ticket #121 at 22:21 UTC.
+- **Next:** proceed with independent local work; before AWS bootstrap, the operator
+  must configure the Budget recipient privately and choose a bounded expiry. The exact
+  plan/cost and a separate apply authorization remain required.
+
 ## 2026-11-29 22:50 UTC — PR #123 merged and verified
 
 - **Phase:** Phase 2 static launch readiness; no cloud mutation.
