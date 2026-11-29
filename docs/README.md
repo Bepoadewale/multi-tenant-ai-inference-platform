@@ -46,6 +46,7 @@ has run locally, and what the AWS plan reviewed.
 | reconcile PR #92's verified merge and current Phase 2 launch gates | [ticket 93](tickets/ticket93.md) · [persistent goal](goals/SINGLE_L4_GPU_INFRASTRUCTURE_GOAL.md) · [GPU lab status](gpu-lab/IMPLEMENTATION_STATUS.md) |
 | test exact bootstrap plan safeguards before any AWS apply | [validator tests](../gateway/tests/test_gpu_ec2_bootstrap_scripts.py) · [ticket 94](tickets/ticket94.md) |
 | verify the live project Budget and alert subscribers before EC2 planning | [Budget guard](../scripts/gpu_ec2_budget_guard.py) · [ticket 95](tickets/ticket95.md) |
+| record the verified PR #95 merge and current Phase 2 launch gates | [ticket 96](tickets/ticket96.md) · [persistent goal](goals/SINGLE_L4_GPU_INFRASTRUCTURE_GOAL.md) · [GPU lab status](gpu-lab/IMPLEMENTATION_STATUS.md) |
 | how the authenticated GPU gateway benchmark is prepared | [gateway benchmark ticket](tickets/ticket60.md) |
 | why a major technical choice was made | [ADRs](adr/) |
 | fundamental AI, GPU, inference, performance, and reliability concepts | [AI infrastructure handbook](gpu-lab/AI_INFRASTRUCTURE_HANDBOOK.md) |

@@ -1,8 +1,8 @@
 # GPU Lab Implementation Status
 
-**Updated:** 2026-11-29 11:30 UTC. PRs #30–#94 are merged; PR #95 is open at `80b5242`.
-All six updated-head checks passed in run `46257055057`; review findings are addressed
-and a fresh automated review is pending. PR #94 merged
+**Updated:** 2026-11-29 11:40 UTC. PRs #30–#95 are merged. PR #95 merged as `e66a6cf`
+at 11:39:04 UTC; all six checks passed on final head `d9e7032` in run `46257728942`.
+Both review threads were resolved. PR #94 merged
 as `061ad28` at 10:57:11 UTC after all six
 required checks passed in run `46254295684`. PR #93
 merged as `575c1a6` at 10:44:04 UTC after all six required checks passed in run
@@ -32,8 +32,10 @@ final merges through PR #94. Use the current summary above and the linked goal, 
 validation entries, and execution journal for present status. Historical incident
 details remain in their incident reports; old CI state is not current CI state.
 
-PR #95's initial local clean-room cycle passed in run `46255752169`: install, local bootstrap,
-smoke, flagship demo, verification, and project-scoped cleanup. The live Budget is
+The designated PR #95 local clean-room cycle passed in run `46255752169`: install, local
+bootstrap, smoke, flagship demo, verification, and project-scoped cleanup. Routine
+updated-head local-e2e CI also passed in runs `46257055057` and `46257728942` after the
+Budget code and documentation updates. The live Budget is
 absent, so its full alert configuration is covered by mocked preflight tests only.
 
 | Phase | Status | Evidence / next gate |

@@ -13,9 +13,12 @@ remote-state plan, updated price/AZ-capacity review, independent expiry check, a
 separate apply authorization remain required. The user-set $25 total ceiling remains.
 Old quota-denial statements below are dated historical snapshots, not current state.
 
-**Latest PR state (2026-11-29 11:18 UTC):** PR #94 merged as `061ad28` at 10:57:11
-UTC; all six required checks passed in run `46254295684`. PR #95 is open; its review
-findings were addressed locally and updated-head CI is pending. PR #93 remains merged as
+**Latest PR state (2026-11-29 11:40 UTC):** PR #95 merged as `e66a6cf` at 11:39:04
+UTC. Its final head passed all six jobs in run `46257728942`, and both review threads
+were resolved. The Budget guard validates the USD cap, alert configuration/subscribers,
+and absence of filters; the one designated local clean-room cycle is recorded. PR #94 is
+merged as `061ad28`. PR #96 is a documentation-only merge/status reconciliation. No AWS
+plan or mutation was performed. No cloud/GPU behavior is proven by these checks.
 `575c1a6`. PR #91's full backend-disabled Terraform validation passed all three roots
 and 12 GPU-root mocked cases. No AWS plan or mutation was performed. No cloud/GPU
 behavior is proven by these checks.
@@ -46,6 +49,9 @@ behavior is proven by these checks.
 - **Merged work:** PRs #84, #85, and #86 are merged as `efc71dd`, `612c650`, and
   `c5e4259`. PR #86 checks passed in run `46240405266`; review found and closed three
   P1 lifecycle gaps. Its wrappers remain unexecuted pending owner-authorized teardown.
+- **Latest merged Phase 2 readiness:** PR #95 (`e66a6cf`) validates the live monthly
+  Budget shape without exposing the subscriber address, and rejects Budget filters that
+  could omit EC2/GPU costs. It does not create or verify a live Budget.
 - **Unresolved launch gates:** the remote state bucket/lock table and project Budget
   do not exist; a private Budget alert recipient is not verified; live AZ capacity,
   refreshed full-cost estimate, exact saved plan, independent expiry/cleanup checks,
@@ -57,6 +63,12 @@ behavior is proven by these checks.
   already been completed in prior CI evidence. Do not repeat it unless a failed or
   materially changed implementation requires it.
 - **Next:** continue non-billable Phase 2 readiness. A private Budget recipient is still required before a Budget plan can be prepared; refreshed catalogue prices still need an exact resource-by-resource plan, and live AZ capacity, expiry, teardown, and apply gates must all pass before provisioning. The latest cost envelope remains provisional at about $18.52 under the $25 ceiling.
+
+PR #95's Budget preflight is merged as `e66a6cf`. It rejects Budget filters,
+filter expressions/parameters, and custom billing views that could omit GPU charges;
+27 focused tests and the final six-job PR workflow passed. This verifies mocked
+guard behavior only. The actual project Budget remains absent, so live configuration
+is not verified and the bootstrap plan cannot proceed without the private recipient.
 
 **Saved-plan validator follow-up:** the bootstrap validator already had tests in
 `gateway/tests/test_gpu_ec2_bootstrap_scripts.py`; a review found its numeric conversion
