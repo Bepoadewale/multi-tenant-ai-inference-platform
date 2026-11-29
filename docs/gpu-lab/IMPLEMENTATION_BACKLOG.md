@@ -13,23 +13,20 @@ remote-state plan, updated price/AZ-capacity review, independent expiry check, a
 separate apply authorization remain required. The user-set $25 total ceiling remains.
 Old quota-denial statements below are dated historical snapshots, not current state.
 
-**Latest PR state (2026-11-29):** PR #84 merged as `efc71dd`; PR #85 merged as
-`612c650` after all six required checks passed in run `46236510098`. PR #86 is open for bootstrap-state teardown guards. Initial CI passed, but review
-found three lifecycle gaps; fixes are prepared locally and refreshed CI is pending. No AWS
-or GPU behavior is demonstrated by these checks.
+**Latest PR state (2026-11-29 08:05 UTC):** PR #86 merged as `c5e4259`; refreshed CI
+run `46240405266` passed all six required jobs and all three review threads were resolved.
+PRs #30–#86 are merged and GitHub showed no open PRs at the latest check. The static
+bootstrap teardown guard has not been executed against AWS. No cloud/GPU behavior is
+proven by these checks.
 
 ## Current state
 
 - **Active phase:** Phase 2, preparing the isolated EC2 environment. The approved
   quota is 4 On-Demand G/VT vCPUs in `us-east-1`, enough by quota for one
   `g6.xlarge`; capacity and spend authorization are still separate checks.
-- **Merged work:** PRs #84 and #85 are merged as `efc71dd` and `612c650`. PR #85's
-  six required CI jobs passed in run `46236510098`. GitHub showed no open PRs at the
-  start of the next package. Earlier PR history remains in its numbered tickets.
-- **Current package:** PR #86 is being prepared in an isolated worktree to migrate
-  bootstrap Terraform state back to private local state and safely retire the state
-  bucket, lock table, and Budget after GPU teardown. Its wrappers are never run against
-  AWS as part of ordinary validation.
+- **Merged work:** PRs #84, #85, and #86 are merged as `efc71dd`, `612c650`, and
+  `c5e4259`. PR #86 checks passed in run `46240405266`; review found and closed three
+  P1 lifecycle gaps. Its wrappers remain unexecuted pending owner-authorized teardown.
 - **Unresolved launch gates:** the remote state bucket/lock table and project Budget
   do not exist; a private Budget alert recipient is not verified; live AZ capacity,
   refreshed full-cost estimate, exact saved plan, independent expiry/cleanup checks,
@@ -40,8 +37,7 @@ or GPU behavior is demonstrated by these checks.
 - **Local clean-room constraint:** the single designated GPU-goal clean-room run has
   already been completed in prior CI evidence. Do not repeat it unless a failed or
   materially changed implementation requires it.
-- **Next:** finish PR #86 review; wait for its required checks, resolve all review threads, and
-  merge only when the required checks pass. Then continue non-billable Phase 2 launch readiness.
+- **Next:** continue non-billable Phase 2 readiness. The private Budget recipient is still required before a Budget plan can be prepared; current price, capacity, exact plan, expiry, teardown, and apply gates must all pass before provisioning.
 
 ## Ordered implementation packages
 

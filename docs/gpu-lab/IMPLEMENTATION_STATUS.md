@@ -1,6 +1,19 @@
 # GPU Lab Implementation Status
 
-**Updated:** 2026-11-29 07:03 UTC. PR #84 merged as `efc71dd`; current-head run `46235630097` passed all six required checks. PRs #30–#84 are merged and GitHub reported no open PRs. Review threads on #81, #83, and #84 are resolved after verification against merged code. No AWS operation occurred.
+**Updated:** 2026-11-29 08:05 UTC. PR #86 merged as `c5e4259`; refreshed run
+`46240405266` passed all six required checks, and all three review threads were
+resolved. PRs #30–#86 are merged; GitHub reported no open PRs after the merge. The
+bootstrap teardown guard is static code only; it has not been run against AWS. No AWS
+resource, GPU host, or project spend exists.
+
+**Current launch gates:** Phase 2 remains static-only. The approved 4.0 On-Demand G/VT
+quota is enough by quota for one `g6.xlarge`, but project state/locking and the project
+Budget do not exist; a private Budget recipient is not verified; current full-cost and
+AZ capacity checks, exact saved-plan review, independent expiry/cleanup verification,
+and separate apply authorization remain. The $25 ceiling remains.
+
+The detailed phase table and older notes below are historical snapshots. Use this current summary, the goal's latest change log, and per-PR tickets for present-day status.
+
 
 **Overall:** ACTIVE — Phase 2 remains static-only. The applied quota is 4.0 On-Demand G/VT vCPUs, but project remote state, locking, a verified Budget recipient and project Budget, exact-plan review, fresh capacity check, independent expiry/teardown verification, and separate apply authorization remain open. Existing CPU ONNX behavior and evidence remain intact. No AWS GPU host has been provisioned.
 
@@ -70,7 +83,7 @@ unit-tested; the profile has not run on an L4.
 
 ## Current Next Actions
 
-1. Complete PR #86 teardown safeguards: focused tests, Python/shell/Terraform/docs validation, code review, PR CI and resolved review threads. Then continue non-billable Phase 2 readiness.
+1. Continue non-billable Phase 2 readiness: get the Budget alert recipient through the private process, then make a current exact plan and cost review. No apply is authorized yet.
 2. Resolve the missing verified Budget recipient through the approved private process; the exact project Budget and remote state/locking are absent. Do not print or commit recipient details.
 3. Before any apply, recheck account/permissions, quota and live AZ capacity, prices, exact saved plan, expiry behavior, and teardown. Separate apply authorization remains necessary.
 4. Keep GPU work unstarted until those gates pass. The 4.0-vCPU quota is not a capacity reservation or spending authorization; no AWS resource, GPU hour, or project spend has been used.

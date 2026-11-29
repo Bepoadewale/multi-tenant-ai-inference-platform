@@ -4173,3 +4173,23 @@ The PR #66 source now includes the project-state and evidence-manifest update ma
   spend occurred.
 - **Next:** publish the review fixes, use one watcher for refreshed CI, then recheck all
   review threads before considering merge.
+
+
+## 2026-11-29 08:05 UTC — Merge and clean up PR #86
+
+- **Phase and branch:** Phase 2 static bootstrap teardown; PR #86,
+  `codex/gpu-bootstrap-teardown`.
+- **Merge:** after the review fixes in `a0367ac`, current-head run `46240405266` passed
+  all six required jobs. All three P1 review threads were resolved with replies that
+  describe the implemented checks. GitHub merge state was `CLEAN`; PR #86 merged at
+  08:04 UTC as `c5e42590952dd2758dfae60290d1b1f7f9fbdc5b`.
+- **Cleanup:** GitHub removed the remote source branch. Confirmed `MERGED` through the PR
+  API, detached the local worktree at the squash merge commit, deleted the local source
+  branch, pruned tracking refs, and retained the worktree directory.
+- **Evidence:** 69 focused tests pass; the 12-case GPU Terraform suite, Ruff, Python/Bash
+  syntax, Terraform formatting/validation, 36-file docs validation, and diff checks pass.
+- **AWS/cost:** no AWS state migration or deletion, no cloud plan/apply/destroy, no GPU
+  host, no model download, and no spend. Phase 2 remains static-only.
+- **Next:** continue non-billable Phase 2 readiness. The private Budget alert recipient,
+  current exact cost/capacity review, saved-plan review, independent expiry check, and
+  separate apply authorization remain open gates.

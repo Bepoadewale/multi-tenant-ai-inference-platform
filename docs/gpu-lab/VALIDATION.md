@@ -434,5 +434,17 @@ PR #86's initial CI run `46239374027` passed all six required jobs, including lo
 CPU end-to-end. Review then identified three backend lifecycle cases that the initial
 implementation rejected: persistent DynamoDB state checksums, the empty current GPU
 state object after destroy, and historical S3 lock-file versions. Follow-up changes
-now validate these cases explicitly; the 69-test suite passes locally, but refreshed CI
-and review resolution remain pending. This is not AWS teardown evidence.
+now validate these cases explicitly. The 69-test suite passes locally; refreshed CI
+run `46240405266` passed all six jobs, the three review threads were resolved, and PR #86
+merged as `c5e4259`. This is not AWS teardown evidence.
+
+
+## 2026-11-29 — PR #86 merge verification
+
+GitHub reports PR #86 merged at 08:04 UTC as `c5e42590952dd2758dfae60290d1b1f7f9fbdc5b`.
+Current-head CI run `46240405266` passed all six required checks. The three P1 threads
+were resolved after source/test verification. GitHub reported no open PRs immediately
+after the merge. The source branch was removed locally and remotely after checking the
+merged state; the isolated worktree remains detached at the merge commit. This was a
+static/code lifecycle change only: no AWS API mutation, state migration, object deletion,
+GPU operation, or spend occurred.
