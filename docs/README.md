@@ -63,6 +63,7 @@ has run locally, and what the AWS plan reviewed.
 | hand off the single-L4 Compose profile to DavDeploy after owner approval | [DavDeploy handoff checklist](gpu-lab/DAVDEPLOY_HANDOFF.md) · [GPU batch runbook](gpu-lab/GPU_BATCH_RUNBOOK.md) |
 | record repository-side non-GPU handoff readiness and remaining AWS/GPU gates | [ticket 110](tickets/ticket110.md) · [implementation status](gpu-lab/IMPLEMENTATION_STATUS.md) · [persistent goal](goals/SINGLE_L4_GPU_INFRASTRUCTURE_GOAL.md) |
 | reconcile PR #110 merge state and record missing exact launch inputs | [ticket 111](tickets/ticket111.md) · [implementation status](gpu-lab/IMPLEMENTATION_STATUS.md) · [execution journal](gpu-lab/EXECUTION_JOURNAL.md) |
+| refresh exact AWS quota, capacity offerings, and project resource gates | [ticket 112](tickets/ticket112.md) · [implementation status](gpu-lab/IMPLEMENTATION_STATUS.md) · [evidence manifest](gpu-lab/EVIDENCE_MANIFEST.md) |
 | how the authenticated GPU gateway benchmark is prepared | [gateway benchmark ticket](tickets/ticket60.md) |
 | why a major technical choice was made | [ADRs](adr/) |
 | fundamental AI, GPU, inference, performance, and reliability concepts | [AI infrastructure handbook](gpu-lab/AI_INFRASTRUCTURE_HANDBOOK.md) |
