@@ -54,6 +54,7 @@ has run locally, and what the AWS plan reviewed.
 | reconcile PR #100 merge and Scheduler pricing lookup limits | [ticket 101](tickets/ticket101.md) · [GPU lab status](gpu-lab/IMPLEMENTATION_STATUS.md) |
 | confirm Scheduler pricing and record PR #101 merge | [ticket 102](tickets/ticket102.md) · [cost report](gpu-lab/COST_REPORT.md) · [validation record](gpu-lab/VALIDATION.md) |
 | review current AWS launch blockers and the non-GPU-to-GPU handoff boundary | [ticket 103](tickets/ticket103.md) · [GPU lab status](gpu-lab/IMPLEMENTATION_STATUS.md) · [execution journal](gpu-lab/EXECUTION_JOURNAL.md) |
+| update deprecated GitHub Actions JavaScript runtimes | [ticket 104](tickets/ticket104.md) · [CI workflow](../.github/workflows/ci.yml) |
 | how the authenticated GPU gateway benchmark is prepared | [gateway benchmark ticket](tickets/ticket60.md) |
 | why a major technical choice was made | [ADRs](adr/) |
 | fundamental AI, GPU, inference, performance, and reliability concepts | [AI infrastructure handbook](gpu-lab/AI_INFRASTRUCTURE_HANDBOOK.md) |

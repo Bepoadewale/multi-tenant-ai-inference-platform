@@ -13,8 +13,9 @@ remote-state plan, updated price/AZ-capacity review, independent expiry check, a
 separate apply authorization remain required. The user-set $25 total ceiling remains.
 Old quota-denial statements below are dated historical snapshots, not current state.
 
-**Latest PR state (2026-11-29 13:10 UTC):** PR #102 merged as `eb7c446` at 13:08:18 UTC;
-all six checks passed in run `46265236921`. Its official EventBridge pricing-page verification confirms 14
+**Latest PR state (2026-11-29 13:25 UTC):** PR #103 merged as `d5571e8` at 13:23:54 UTC;
+all six checks passed in run `46266609652`. PR #104 updates GitHub Actions to current
+Node.js 24 runtimes pinned by upstream commit. Its official EventBridge pricing-page verification confirms 14
 million Scheduler invocations per month in the Free Tier and `$1` per million above it.
 The account-wide allowance is unknown, so the `$0.01` reserve remains. The provisional
 envelope is `$18.60` with `$6.40` headroom under the `$25` ceiling. A read-only AWS
@@ -42,6 +43,8 @@ GPU root with all 12 mocked cases. No AWS plan or mutation was performed. No clo
 behavior is proven by these checks.
 
 ## Current state
+
+The per-package PR-state notes below are historical snapshots; use this current-state block and the persistent goal for present status. PRs #30–#103 are merged.
 
 - **Active phase:** Phase 2 static launch readiness. The approved quota is 4 On-Demand
   G/VT vCPUs in `us-east-1`, enough by quota for one `g6.xlarge`; quota is not capacity
