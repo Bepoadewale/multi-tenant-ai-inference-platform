@@ -65,6 +65,7 @@ has run locally, and what the AWS plan reviewed.
 | reconcile PR #110 merge state and record missing exact launch inputs | [ticket 111](tickets/ticket111.md) · [implementation status](gpu-lab/IMPLEMENTATION_STATUS.md) · [execution journal](gpu-lab/EXECUTION_JOURNAL.md) |
 | refresh exact AWS quota, capacity offerings, and project resource gates | [ticket 112](tickets/ticket112.md) · [implementation status](gpu-lab/IMPLEMENTATION_STATUS.md) · [evidence manifest](gpu-lab/EVIDENCE_MANIFEST.md) |
 | record PR #112 merge and its verified documentation/CI results | [ticket 113](tickets/ticket113.md) · [implementation status](gpu-lab/IMPLEMENTATION_STATUS.md) · [execution journal](gpu-lab/EXECUTION_JOURNAL.md) |
+| preserve backend completion reasons in gateway and OpenAI-compatible stream responses | [ticket 114](tickets/ticket114.md) · [gateway tests](../gateway/tests/test_vllm_streaming.py) |
 | how the authenticated GPU gateway benchmark is prepared | [gateway benchmark ticket](tickets/ticket60.md) |
 | why a major technical choice was made | [ADRs](adr/) |
 | fundamental AI, GPU, inference, performance, and reliability concepts | [AI infrastructure handbook](gpu-lab/AI_INFRASTRUCTURE_HANDBOOK.md) |

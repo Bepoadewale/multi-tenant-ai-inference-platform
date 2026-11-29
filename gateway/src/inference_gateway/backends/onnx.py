@@ -10,6 +10,7 @@ from time import perf_counter
 
 import numpy as np
 import onnxruntime as ort
+from inference_gateway.backends.base import BackendCompletion
 from inference_gateway.models import ChatCompletionRequest, Usage
 
 
@@ -27,7 +28,7 @@ class OnnxRuntimeBackend:
         negative = sum(word.strip(".,!?") in {"bad", "fail", "unsafe", "no", "deny"} for word in words)
         return np.array([[positive, negative, len(words), text.count("?")]], dtype=np.float32)
 
-    async def complete(self, request: ChatCompletionRequest) -> tuple[str, Usage, float]:
+    async def complete(self, request: ChatCompletionRequest) -> BackendCompletion:
         started = perf_counter()
         delay_seconds = float(os.getenv("INFERENCE_RUNTIME_DELAY_SECONDS", "0"))
         if delay_seconds:
@@ -44,10 +45,15 @@ class OnnxRuntimeBackend:
             completion_tokens=len(text.split()),
             total_tokens=prompt_tokens + len(text.split()),
         )
-        return text, usage, (perf_counter() - started) * 1000
+        return BackendCompletion(
+            content=text,
+            usage=usage,
+            duration_ms=(perf_counter() - started) * 1000,
+        )
 
     async def stream(self, request: ChatCompletionRequest) -> AsyncIterator[str]:
-        text, _, _ = await self.complete(request)
+        completion = await self.complete(request)
+        text = completion.content
         for token in text.split(" "):
             yield f"{token} "
 

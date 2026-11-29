@@ -1,3 +1,31 @@
+## 2026-11-29 16:33 UTC — Preserve backend finish reasons before GPU handoff
+
+- **Phase:** Phase 2 non-GPU readiness; gateway compatibility maintenance. No AWS or
+  GPU operation.
+- **Branch:** `codex/openai-finish-reason`, based on merged PR #113 (`2f1d624`).
+  GitHub had no open PR when this work began.
+- **Starting state:** ten gateway source/test files contained local uncommitted changes.
+  The vLLM adapter preserved token usage but dropped upstream finish reasons; gateway
+  non-streaming results reported `stop` for every response, and streams did not emit a
+  final choice chunk before `[DONE]`.
+- **Work:** introduced typed completion and stream events; propagated vLLM reasons
+  through gateway, ONNX runtime, and edge-agent response paths; added tests for
+  `length`, missing reason rejection, successful fallback, and finish/usage/`[DONE]`
+  ordering. Added ticket #114 and documentation index/validator references.
+- **Research:** retrieved the official OpenAI OpenAPI YAML over CLI to confirm the
+  response shape. The vLLM rendered docs fetch did not provide the needed detail; the
+  pinned runtime contract still requires GPU-batch verification.
+- **Validation:** Python 3.12 AST parsing passed for all ten changed Python files;
+  `make gpu-docs-validate` passed for 65 Markdown files; `git diff --check` passed.
+  No local test dependencies are installed, so pytest and Ruff were not run here. CI is
+  required for tests and the single clean-room check.
+- **Storage and cost:** workstation has about 3.4 GiB free, so no package install,
+  Docker build, or image pull was attempted. No AWS or GPU resource was touched; no
+  project spend occurred.
+- **Next:** inspect final complete diff, commit and publish a focused PR, then resolve
+  automated review and CI. Preserve the Phase 2 AWS gates until verified rather than
+  inferring that repository readiness is cloud launch authorization.
+
 ## 2026-11-29 16:09 UTC — Verify PR #112 merge and preserve current goal state
 
 - **Phase:** Phase 2 — isolated EC2 readiness; all live GPU work remains pending.

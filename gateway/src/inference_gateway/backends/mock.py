@@ -1,13 +1,14 @@
 import asyncio
 from collections.abc import AsyncIterator
 
+from inference_gateway.backends.base import BackendCompletion
 from inference_gateway.models import ChatCompletionRequest, Usage
 
 
 class MockInferenceBackend:
     """Deterministic local backend: platform behavior only, never GPU-performance evidence."""
 
-    async def complete(self, request: ChatCompletionRequest) -> tuple[str, Usage, float]:
+    async def complete(self, request: ChatCompletionRequest) -> BackendCompletion:
         await asyncio.sleep(0.005)
         prompt_tokens = sum(len(message.content.split()) for message in request.messages)
         text = "local inference response"
@@ -16,7 +17,7 @@ class MockInferenceBackend:
             completion_tokens=len(text.split()),
             total_tokens=prompt_tokens + len(text.split()),
         )
-        return text, usage, 5.0
+        return BackendCompletion(content=text, usage=usage, duration_ms=5.0)
 
     async def stream(self, request: ChatCompletionRequest) -> AsyncIterator[str]:
         for token in ["local", " inference", " response"]:

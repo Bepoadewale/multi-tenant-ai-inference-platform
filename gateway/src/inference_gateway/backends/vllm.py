@@ -6,7 +6,7 @@ from collections.abc import AsyncIterator
 from time import perf_counter
 
 import httpx
-from inference_gateway.backends.base import BackendStreamChunk
+from inference_gateway.backends.base import BackendCompletion, BackendStreamChunk
 from inference_gateway.models import ChatCompletionRequest, Usage
 
 
@@ -68,7 +68,7 @@ class VllmBackend:
         except httpx.HTTPError:
             return False
 
-    async def complete(self, request: ChatCompletionRequest) -> tuple[str, Usage, float]:
+    async def complete(self, request: ChatCompletionRequest) -> BackendCompletion:
         started = perf_counter()
         try:
             async with httpx.AsyncClient(
@@ -82,9 +82,18 @@ class VllmBackend:
             raise RuntimeError("vLLM request failed") from error
         payload = response.json()
         usage = Usage(**payload["usage"])
-        content = payload["choices"][0]["message"]["content"]
+        choice = payload["choices"][0]
+        content = choice["message"]["content"]
+        finish_reason = choice.get("finish_reason")
+        if not isinstance(finish_reason, str) or not finish_reason:
+            raise RuntimeError("vLLM returned a completion without a finish reason")
         # vLLM non-streaming does not expose true TTFT; record it only from streaming instrumentation.
-        return content, usage, (perf_counter() - started) * 1000
+        return BackendCompletion(
+            content=content,
+            usage=usage,
+            duration_ms=(perf_counter() - started) * 1000,
+            finish_reason=finish_reason,
+        )
 
     async def stream(self, request: ChatCompletionRequest) -> AsyncIterator[BackendStreamChunk]:
         # Streaming is intentionally not retried: a client can have received partial output.
@@ -113,9 +122,25 @@ class VllmBackend:
                             yield BackendStreamChunk(usage=usage)
                         choices = payload.get("choices", [])
                         if choices:
-                            content = choices[0].get("delta", {}).get("content")
-                            if content:
-                                yield BackendStreamChunk(content=content)
+                            choice = choices[0]
+                            if not isinstance(choice, dict):
+                                raise TypeError("vLLM stream choice must be an object")
+                            delta = choice.get("delta", {})
+                            if not isinstance(delta, dict):
+                                raise TypeError("vLLM stream delta must be an object")
+                            content = delta.get("content")
+                            if content is not None and not isinstance(content, str):
+                                raise TypeError("vLLM stream content must be text")
+                            finish_reason = choice.get("finish_reason")
+                            if finish_reason is not None and (
+                                not isinstance(finish_reason, str) or not finish_reason
+                            ):
+                                raise TypeError("vLLM stream finish reason must be non-empty text")
+                            if content or finish_reason is not None:
+                                yield BackendStreamChunk(
+                                    content=content,
+                                    finish_reason=finish_reason,
+                                )
         except (
             httpx.HTTPError,
             json.JSONDecodeError,
