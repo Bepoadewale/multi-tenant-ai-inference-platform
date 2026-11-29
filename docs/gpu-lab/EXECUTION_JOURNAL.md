@@ -2560,3 +2560,24 @@ The PR #66 source now includes the project-state and evidence-manifest update ma
 - **Cloud state/cost:** provider mocks only; no AWS mutations, GPU host, model/image
   download, or project spend.
 - **Next:** push the restacked PR #80 using an exact lease and watch its current CI.
+
+
+## 2026-11-29 — Merge input limits and restack saved-plan review PR #81
+
+- **Time:** 03:09 UTC.
+- **Phase:** Phase 2 static infrastructure guardrails.
+- **PR #80:** after restoring its former base/source refs, reopened and retargeted PR #80
+  to `main`; all six current-head checks passed in run `46217506347`; no unresolved
+  review threads; merged as `2951630` at 03:08 UTC. The temporary restored base branch
+  was deleted after retargeting.
+- **PR #81:** original base was old PR #80 head `7e898b2`. Replayed its three saved-plan
+  commits onto current `main`.
+- **Validation:** 33 focused saved-plan/wrapper tests pass; Ruff and shell syntax pass;
+  GPU Terraform format/validate and 12 mocked tests pass; Markdown validation passes
+  for 32 files. An initial link check caught a typo in the new README target; corrected
+  it to `gpu_ec2_plan_summary.py`. The worktree lacked pytest, so tests ran from the
+  main repository's existing virtual environment.
+- **Cloud state/cost:** all Terraform tests use mocks. No AWS mutation, GPU host,
+  model/image download, or project spend.
+- **Next:** push PR #81 with an exact lease, start one fresh CI watcher, then review and
+  merge only with green checks and no unresolved review threads.

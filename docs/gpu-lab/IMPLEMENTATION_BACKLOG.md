@@ -13,13 +13,15 @@ remote-state plan, updated price/AZ-capacity review, independent expiry check, a
 separate apply authorization remain required. The user-set $25 total ceiling remains.
 Old quota-denial statements below are dated historical snapshots, not current state.
 
-**Latest PR checks (2026-11-28):** PR #77 follow-up run `46169578415` has five jobs
-passed and local-e2e pending; its previous run failed before cancellation when the
-local Redis demo state was not isolated. PR #78 and #79 have been restacked onto that
-follow-up and each passes its local Terraform mock suite; refreshed CI is pending.
-PR #80 local head `a81c4ca` passes all 12 mocked Terraform tests and the 31-file
-documentation check; publication and fresh CI are pending. These static checks do not
-demonstrate AWS or GPU behavior.
+**Latest PR checks (2026-11-28):** PR #77 follow-up run `46169578415` had five jobs
+passed and local-e2e pending at the last watcher update; its earlier run failed before
+cancellation when the local Redis demo state was not isolated. PR #78 and #79 have
+been restacked onto that follow-up and each passes its local Terraform mock suite;
+refreshed CI is pending. PR #80 published head `7e898b2` passes all 12 mocked
+Terraform tests and the 31-file documentation check; fresh CI is running. PR #81
+local head `24b6606` is restacked on #80 and passes 33 focused tests plus the 32-file
+documentation check; fresh CI is pending. These static checks do not demonstrate AWS
+or GPU behavior.
 
 ## Current state
 
@@ -74,10 +76,10 @@ demonstrate AWS or GPU behavior.
   invocation, data-transfer allowance, tax contingency, and a reserve. It still
   requires exact AMI, price, egress, tax-profile, and state-retention confirmation;
   it is not permission to apply.
-- **Current queue snapshot (2026-11-29):** PRs #30–#79 are merged; 5 PRs remain
-  open (#80–#84). PR #80 is rebased onto `main`; PRs #81–#84 must be reconciled
-  against live GitHub bases before their parents merge. PR #79 passed all six required
-  jobs in run `46216816107` and merged as `c754a3c`. PR #80 requires fresh CI. Historical package
+- **Current queue snapshot (2026-11-29):** PRs #30–#80 are merged; 4 PRs remain
+  open (#81–#84). PR #81 is rebased onto `main`; PRs #82–#84 must be reconciled
+  against live GitHub bases before their parents merge. PR #80 passed all six required
+  jobs in run `46217506347` and merged as `2951630`. PR #81 requires fresh CI. Historical package
   notes below are evidence at their stated dates, not current queue status. PR #53
   code head `e623b75` passed all five checks in `46023306230`, including a Linux AMD64
   gateway image build and CPU end-to-end. PR #56 head `852c873` passed all five checks
