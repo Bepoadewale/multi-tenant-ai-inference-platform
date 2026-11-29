@@ -282,6 +282,58 @@ def test_bootstrap_plan_summary_rejects_unexpected_actions_and_resources() -> No
         validate(changed, EXPECTED_ACCOUNT)
 
 
+@pytest.mark.parametrize(
+    ("resource_address", "field", "value", "message"),
+    [
+        ("aws_budgets_budget.monthly_pilot", "limit_amount", "25.01", "at most USD 25"),
+        ("aws_budgets_budget.monthly_pilot", "limit_amount", "0", "greater than zero"),
+        ("aws_dynamodb_table.terraform_locks", "billing_mode", "PROVISIONED", "lock table name or low-cost"),
+        ("aws_s3_bucket_public_access_block.terraform_state", "block_public_policy", False, "block all public access"),
+        ("aws_s3_bucket_ownership_controls.terraform_state", "rule", [{"object_ownership": "ObjectWriter"}], "bucket-owner ownership"),
+        ("aws_s3_bucket_versioning.terraform_state", "versioning_configuration", [{"status": "Suspended"}], "versioning must be enabled"),
+        (
+            "aws_s3_bucket_server_side_encryption_configuration.terraform_state",
+            "rule",
+            [{"apply_server_side_encryption_by_default": [{"sse_algorithm": "aws:kms"}]}],
+            "server-side encryption",
+        ),
+    ],
+)
+def test_bootstrap_plan_summary_rejects_unsafe_resource_settings(
+    resource_address: str, field: str, value: object, message: str
+) -> None:
+    plan = _plan()
+    resource = next(item for item in plan["resource_changes"] if item["address"] == resource_address)
+    resource["change"]["after"][field] = value
+
+    with pytest.raises(ValueError, match=message):
+        validate(plan, EXPECTED_ACCOUNT)
+
+
+@pytest.mark.parametrize(
+    ("change", "message"),
+    [
+        (lambda notification: notification.update(threshold=50.5), "exact 50, 80, and 100"),
+        (lambda notification: notification.update(threshold="50"), "exact 50, 80, and 100"),
+        (lambda notification: notification.update(threshold=True), "exact 50, 80, and 100"),
+        (lambda notification: notification.update(notification_type="FORECASTED"), "actual-cost"),
+        (lambda notification: notification.update(subscriber_email_addresses=[]), "exactly one email"),
+        (lambda notification: notification.update(subscriber_email_addresses=["bad-address"]), "recipient is invalid"),
+    ],
+)
+def test_bootstrap_plan_summary_rejects_unsafe_budget_alerts(change, message: str) -> None:
+    plan = _plan()
+    budget = next(
+        item["change"]["after"]
+        for item in plan["resource_changes"]
+        if item["address"] == "aws_budgets_budget.monthly_pilot"
+    )
+    change(budget["notification"][0])
+
+    with pytest.raises(ValueError, match=message):
+        validate(plan, EXPECTED_ACCOUNT)
+
+
 def _destroy_plan() -> dict[str, object]:
     plan = _plan()
     for item in plan["resource_changes"]:
@@ -315,6 +367,30 @@ def test_bootstrap_destroy_summary_rejects_another_state_bucket() -> None:
     bucket["bucket"] = "shared-bucket"
 
     with pytest.raises(ValueError, match="state bucket identity"):
+        validate_destroy(plan, EXPECTED_ACCOUNT)
+
+
+@pytest.mark.parametrize(
+    ("address", "field", "value", "message"),
+    [
+        ("aws_dynamodb_table.terraform_locks", "name", "shared-lock-table", "lock-table name"),
+        ("aws_budgets_budget.monthly_pilot", "name", "shared-budget", "Budget name"),
+        (
+            "aws_s3_bucket_versioning.terraform_state",
+            "bucket",
+            "unrelated-bucket",
+            "control for another bucket",
+        ),
+    ],
+)
+def test_bootstrap_destroy_summary_rejects_unrelated_resources(
+    address: str, field: str, value: str, message: str
+) -> None:
+    plan = _destroy_plan()
+    resource = next(item for item in plan["resource_changes"] if item["address"] == address)
+    resource["change"]["before"][field] = value
+
+    with pytest.raises(ValueError, match=message):
         validate_destroy(plan, EXPECTED_ACCOUNT)
 
 

@@ -1,5 +1,25 @@
 # GPU Lab Validation Record
 
+## 2026-11-29 — Bootstrap plan-validator boundary tests
+
+- **Scope:** unit tests and static validation for the saved bootstrap plan validator.
+- **Finding:** converting any threshold with `int()` silently changed `50.5` into `50`,
+  so a non-approved threshold could pass the exact threshold set check.
+- **Fix:** reject booleans, strings, and numeric values outside exactly 50, 80, and 100;
+  retain integer-valued JSON numbers.
+- **Validation:** focused bootstrap tests passed 29 cases; Ruff and `git diff --check`
+  passed. The first focused run had 27 passes and one test expectation mismatch because
+  its regex did not match the validator's existing error text; the expectation was
+  corrected and the final run passed.
+- **Limits:** local unit/static validation only. No AWS plan/apply, resource, GPU use,
+  model download, or spend.
+
+## 2026-11-29 — PR #93 final CI and merge
+
+- **PR:** #93 merged as `575c1a6` at 10:44:04 UTC.
+- **CI:** all six required checks passed in run `46253239603`, including local E2E.
+- **Limits:** docs and local/static tests only; no AWS or GPU execution.
+
 ## 2026-11-29 — PR #92 current-head CI and merge
 
 - **PR/head:** PR #92 merged as `95567bc` at 10:17:50 UTC.
