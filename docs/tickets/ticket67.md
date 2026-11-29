@@ -8,7 +8,10 @@ feasible non-GPU work and launch safeguards before the authorized L4 batch.
 
 ## Current state
 
-- PR #66 historical head `094576e` passed six checks in `46093702808`; that does not validate the current restack. Current PR #66 head `846b5cf` is rebased on PR #65 head `37b3b30`; CI run `46164644804` is active. PR #67 is locally rebased on #66 head `846b5cf`; its current local head is not yet published.
+- PR #66 current head `2b7d9eb` passed six jobs in run `46191880349` after the first
+  attempt's local end-to-end job failed with a non-diagnostic exit. The single failed
+  job was retried; the retry passed. PR #66 merged as `79d0750` at 2026-11-29 00:06
+  UTC.
 - One read-only CLI snapshot on 2026-11-28 found 37 open PRs, #30–#66. Every PR was
   non-draft and all displayed check runs were completed successfully. The snapshot
   does not show review approval, merge permission, or merged code.
@@ -26,9 +29,13 @@ feasible non-GPU work and launch safeguards before the authorized L4 batch.
   workflow file requires a manual dispatch and explicit inputs; no AWS step ran. The
   reason for the empty push event is unknown and does not affect the required PR CI.
 - The untracked root `uv.lock` belongs to the user and remains untouched.
-- The latest read-only inventory shows stacked PRs through #84. Earlier counts below
-  are dated snapshots, not live status.
-- PR #67 current rebased head has not yet been published; its historical CI runs apply only to the original pre-restack commits and do not validate this new base.
+- The live open queue after PR #66 merged contains 18 PRs, #67–#84. PR #67 targets
+  `main`; PRs #68–#84 remain stacked behind it. Earlier counts below are dated
+  snapshots, not live status.
+- PR #67's six PR-specific commits have been replayed onto current `origin/main`
+  (`79d0750`). The rebase retained current-main goal and evidence entries and preserved
+  the PR's ticket, index entry, and historical status evidence. Its new head has not
+  yet been published or CI-validated.
 
 ## Research and design
 
@@ -55,9 +62,9 @@ feasible non-GPU work and launch safeguards before the authorized L4 batch.
   authorization gate.
 - [x] Preserve the historical pre-restack CI evidence and label it as such.
 - [x] Add the ticket to the documentation index, evidence manifest, and journal.
-- [x] Rebase PR #67 on current PR #66 head `846b5cf`.
+- [x] Rebase PR #67's six specific commits onto current `main` after PR #66 merged.
 - [ ] Publish the rebased PR #67 and pass its current required CI.
-- [ ] Obtain human review; do not merge without owner authorization.
+- [ ] Review the current PR diff and merge state; merge after required checks pass and no unresolved review feedback remains.
 
 ## Validation
 
@@ -68,12 +75,11 @@ gh pr list --state open --limit 100 \
   --json number,isDraft,statusCheckRollup
 ```
 
-The historical query found 37 open PRs with completed successful displayed checks at
-01:40Z, before PR #67 opened. A later live inventory (2026-11-28) found 41 open PRs
-from #30–#71 except #54, with drafts #46, #55, and #65. Both are snapshots; query
-GitHub for current state. Local documentation checks and `git diff --check` are
-recorded in the execution journal. PR #66's final head and PR #67's initial commit
-each passed the workflow local E2E once; no separate manual clean-room run was started.
+The historical queries found 37 and 41 open PRs on 2026-11-28; they are snapshots.
+The latest inventory after PR #66 merged found 18 open PRs, #67–#84. Query GitHub
+again before acting. PR #66's final head passed all six jobs in run `46191880349`;
+its local E2E retry passed after an initial non-diagnostic failure. PR #67's new head
+requires fresh CI. No separate manual clean-room run was started.
 
 ## Security and financial considerations
 
@@ -85,6 +91,6 @@ remain in force.
 
 ## Evidence and outstanding work
 
-See the execution journal and evidence manifest for the GitHub snapshot, prior passing
-PR workflow, and failed zero-job workflow distinction. AWS quota is approved at 4.0
-vCPUs and request history is `CASE_CLOSED`; no L4 acceptance criterion has been met.
+See the execution journal and evidence manifest for the GitHub snapshot, PR #66 merge,
+and failed-then-passing CI retry. AWS quota is approved at 4.0 vCPUs and request
+history is `CASE_CLOSED`; no L4 acceptance criterion has been met.

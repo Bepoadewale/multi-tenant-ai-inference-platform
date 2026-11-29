@@ -170,6 +170,8 @@ evidence.
 | PR #67 rebase onto current PR #66 | 2026-11-28 | Readiness tracking / PR #67 | Git rebase and documentation review | PR #67's current branch is locally replayed on PR #66 head `12cc2eb`; old status conflicts were kept from newer parent documentation and historical PR #67 evidence remains labeled by capture time. | The new PR #67 head is not yet published or CI-validated; no AWS/GPU action or manual clean-room run occurred. |
 
 | PR #67 restack after PR #66 clean-room record | 2026-11-28 | Backlog status / PR #67 | Local rebase and conflict review | PR #67 is locally rebased on PR #66 head `2c5766e` and retains its ticket and current-state snapshot. | Current head `5f1b911` is unpublished and has no current CI; no AWS/GPU action or spend. |
+| [PR #66 final CI run `46191880349` and merge `79d0750`](https://github.com/Bepoadewale/multi-tenant-ai-inference-platform/actions/runs/46191880349) | 2026-11-29 | Quota and readiness fact reconciliation / PR #66 / `2b7d9eb` | GitHub Actions and GitHub merge record | All six required jobs passed; after the initial local E2E job failed without a diagnostic, retrying only that failed job passed in 5m57s. The PR merged to `main` as `79d0750`. | The local CPU workflow does not demonstrate AWS provisioning, GPU computation, or L4 inference. No AWS/GPU action or spend occurred. |
+| PR #67 restack onto merge commit `79d0750` | 2026-11-29 | Backlog/status reconciliation / PR #67 | Local Git rebase and conflict review | The six PR-specific commits were replayed onto current `origin/main`; stale status conflicts were resolved in favor of the newer merged-main facts. | The new branch has not been pushed or CI-validated; no AWS/GPU action or spend occurred. |
 
 ## Entry format for future evidence
 
