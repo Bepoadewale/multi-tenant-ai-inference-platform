@@ -13,14 +13,15 @@ remote-state plan, updated price/AZ-capacity review, independent expiry check, a
 separate apply authorization remain required. The user-set $25 total ceiling remains.
 Old quota-denial statements below are dated historical snapshots, not current state.
 
-**Latest PR state (2026-11-29 12:59 UTC):** PR #101 merged as `00121bb` at 12:56:24 UTC;
-all six checks passed. AWS’s official EventBridge pricing page lists 14 million monthly
-Scheduler invocations in the Free Tier and `$1` per million above it. The account-wide
-free-tier balance is unknown, so keep the `$0.01` reserve. Targeted AWS Price List records
-cover EC2, public IPv4, gp3, S3, DynamoDB, and internet transfer. The planning envelope
-remains `$18.60` with `$6.40` headroom under the `$25` ceiling. Account-level data-transfer
-balance remains to be verified before a plan. No AWS plan or mutation was performed.
-No cloud/GPU behavior is proven by these checks.
+**Latest PR state (2026-11-29 13:10 UTC):** PR #102 merged as `eb7c446` at 13:08:18 UTC;
+all six checks passed in run `46265236921`. Its official EventBridge pricing-page verification confirms 14
+million Scheduler invocations per month in the Free Tier and `$1` per million above it.
+The account-wide allowance is unknown, so the `$0.01` reserve remains. The provisional
+envelope is `$18.60` with `$6.40` headroom under the `$25` ceiling. A read-only AWS
+preflight accepted identity, AMI, quota, AZ offering, and the no-existing-instance check,
+then stopped at the missing state bucket. Exact-name queries found no state bucket, lock
+table, or project Budget. No AWS plan or mutation occurred; these checks do not prove
+cloud/GPU behavior.
 
 **Historical PR state (10:25 UTC):** PR #92 merged as `95567bc` at 10:17:50
 UTC; all six required checks passed in run `46251075930`. PR #93 was then open; an earlier
@@ -42,26 +43,32 @@ behavior is proven by these checks.
 
 ## Current state
 
-- **Active phase:** Phase 2, preparing the isolated EC2 environment. The approved
-  quota is 4 On-Demand G/VT vCPUs in `us-east-1`, enough by quota for one
-  `g6.xlarge`; capacity and spend authorization are still separate checks.
-- **Merged work:** PRs #84, #85, and #86 are merged as `efc71dd`, `612c650`, and
-  `c5e4259`. PR #86 checks passed in run `46240405266`; review found and closed three
-  P1 lifecycle gaps. Its wrappers remain unexecuted pending owner-authorized teardown.
-- **Latest merged Phase 2 readiness:** PR #95 (`e66a6cf`) validates the live monthly
-  Budget shape without exposing the subscriber address, and rejects Budget filters that
-  could omit EC2/GPU costs. It does not create or verify a live Budget.
-- **Unresolved launch gates:** the remote state bucket/lock table and project Budget
-  do not exist; a private Budget alert recipient is not verified; live AZ capacity,
-  refreshed full-cost estimate, exact saved plan, independent expiry/cleanup checks,
-  and separate apply authorization remain. The $25 total ceiling is unchanged.
-- **Cloud and GPU evidence:** no project AWS resources, billable GPU instance hours,
-  model downloads, L4 computation, or project spend have been recorded. Phase 2 is
-  static-only; Phases 3–12 are not complete.
+- **Active phase:** Phase 2 static launch readiness. The approved quota is 4 On-Demand
+  G/VT vCPUs in `us-east-1`, enough by quota for one `g6.xlarge`; quota is not capacity
+  or spending authorization.
+- **Current verified preflight:** the read-only preflight accepted the configured
+  identity, pinned Canonical Ubuntu AMI, quota, `g6.xlarge` offering in `us-east-1c`, and
+  no-active-project-instance guard. It stopped at `HeadBucket` with 404. Separate
+  exact-name list queries returned zero for the expected project state bucket, lock
+  table, and Budget. The private alert recipient is not configured or verified.
+- **Open launch gates:** project state bucket/locking, Budget and verified private
+  recipient, live capacity, exact remote-state plan, final cost/tax/free-allowance review,
+  independent expiry and teardown verification, and the owner's separate apply
+  authorization. The `$25` total ceiling is unchanged.
+- **Cloud and GPU evidence:** no project AWS resource, billable GPU hour, model download,
+  L4 computation, or project spend has occurred. Phase 2 is not complete; GPU execution
+  acceptance remains unverified.
 - **Local clean-room constraint:** the single designated GPU-goal clean-room run has
   already been completed in prior CI evidence. Do not repeat it unless a failed or
   materially changed implementation requires it.
-- **Next:** continue non-billable Phase 2 readiness. A private Budget recipient is still required before a Budget plan can be prepared; the refreshed `$18.60` envelope needs an exact resource-by-resource plan and account-level tax/free-transfer review. Scheduler pricing, live AZ capacity, expiry, teardown, and separate apply gates must also pass before provisioning.
+- **Owner's handoff direction:** finish the non-GPU repository and readiness work, then
+  notify the owner; the owner plans to use DavDeploy for the later GPU deployment. This
+  supersedes the earlier no-DavDeploy instruction for that later deployment only. Do
+  not claim the GPU phases complete at handoff.
+- **Next:** continue non-billable readiness: close documentation and static-validation
+  gaps, make the private Budget-recipient prerequisite explicit, and prepare a truthful
+  handoff checklist. Do not create cloud resources without the exact plan and separate
+  owner authorization.
 
 PR #95's Budget preflight is merged as `e66a6cf`. It rejects Budget filters,
 filter expressions/parameters, and custom billing views that could omit GPU charges;
@@ -116,8 +123,8 @@ approval API, MLflow evaluation checks, and shared single-host manifest storage;
 five checks passed on latest head `de4c6e7` in run `46034523863`. PR #56 prepares a
 host-only deployment controller and has 16 focused local tests passing; updated head
 `852c873` passed all five checks in `46040861818`.
-PR #55 remains open and unmerged. [PR #56](https://github.com/Bepoadewale/multi-tenant-ai-inference-platform/pull/56)
-is open and ready for review, stacked on PR #55. Initial head `ad10699` passed all five required
+Historical note: PR #55 and [PR #56](https://github.com/Bepoadewale/multi-tenant-ai-inference-platform/pull/56)
+were open at the time this package snapshot was written; both have since merged. Initial head `ad10699` passed all five required
 checks in run `46039778508`, including one clean-room local end-to-end cycle. The
 material tensor-parallel integer type-safety follow-up is head `852c873`; all five
 required checks passed in run `46040861818`, including the one workflow clean-room cycle.

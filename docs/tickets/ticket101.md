@@ -46,3 +46,7 @@ The Scheduler price must be verified using another current official pricing sour
 before the final plan. The project Budget, private notification recipient, remote state,
 exact plan, capacity review, expiry verification, teardown verification, and separate
 apply authorization remain open launch gates.
+
+## Follow-up status
+
+Scheduler pricing was later confirmed from AWS’s official EventBridge pricing page in ticket #102. PR #101 merged as `00121bb`; all six checks passed and its source branch was removed.

@@ -602,3 +602,20 @@ GPU operation, or spend occurred.
 - **Limits:** current official public pricing evidence, not account-specific free-tier
   usage, an exact Terraform plan, a settled bill, provisioning, or spend authorization.
   Calls were read-only; no credentials or account identifier recorded.
+
+
+## 2026-11-29 — Guarded Phase 2 preflight and exact resource inventory
+
+- **Identity:** the configured AWS CLI profile matched the expected project account;
+  the identifier was not printed.
+- **Command:** `make gpu-ec2-preflight` with the reviewed Canonical Ubuntu AMI,
+  `us-east-1c`, and a six-hour future expiry. The wrapper passed account, AMI, quota,
+  instance-type offering, and no-active-project-instance checks, then stopped at the
+  expected remote-state bucket. AWS returned `404` for `HeadBucket`; no mutation occurred.
+- **Independent exact-name inventory:** S3 bucket count `0`, DynamoDB lock-table count `0`,
+  project Budget count `0`. The list queries were scoped to the project's exact names.
+- **Meaning:** static preflight controls execute against current AWS read APIs, but the
+  launch is not ready. The state/lock/Budget bootstrap and private alert recipient remain
+  prerequisites. This does not reserve capacity or authorize an apply.
+- **Cost/security:** read-only AWS calls; no plan, write, instance, GPU hour, or spend.
+  No account ID, credentials, or alert address were saved.
