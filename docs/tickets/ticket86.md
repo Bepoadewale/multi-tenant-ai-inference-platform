@@ -56,7 +56,7 @@ alone does not remove the shared project's versioned state bucket, DynamoDB lock
 - [x] Run focused tests, Ruff, shell syntax, Terraform formatting/validation, docs links,
       and diff checks.
 - [x] Review/update status, backlog, journal, and validation records.
-- [ ] Add the final commit reference to the evidence manifest.
+- [x] Add the final commit reference to the evidence manifest (`9d1fe09`).
 - [ ] Publish PR #86 and run CI once.
 - [ ] Resolve all review threads, then merge only if required checks pass.
 
