@@ -2,7 +2,7 @@
 
 **Updated:** 2026-11-29. The quota is approved at 4.0 On-Demand G/VT vCPUs; project remote state and Budget controls are absent, and no apply is authorized. PRs #30–#80 are merged. PR #80 passed all six required jobs in run `46217506347` and merged as `2951630`. PR #81 is rebased onto current `main`; fresh CI is pending.
 
-**Overall:** ACTIVE — Phase 2 remains static-only. The applied quota is 4.0 On-Demand G/VT vCPUs, but project remote state, locking, a verified Budget recipient and project Budget, exact-plan review, expiry verification, capacity check, and separate apply authorization remain open. PRs #30–#81 are merged; PR #82 is being validated. Two saved-plan validation gaps remain under corrective PRs #83 and #84. Existing CPU ONNX behavior and evidence remain intact. No AWS GPU host has been provisioned.
+**Overall:** ACTIVE — Phase 2 remains static-only. The applied quota is 4.0 On-Demand G/VT vCPUs, but project remote state, locking, a verified Budget recipient and project Budget, exact-plan review, expiry verification, capacity check, and separate apply authorization remain open. PRs #30–#82 are merged; PR #83 is being validated. Two saved-plan validation gaps remain under corrective PRs #83 and #84. Existing CPU ONNX behavior and evidence remain intact. No AWS GPU host has been provisioned.
 
 **Latest Phase 6 evidence:** PR #58 head `56a0493` passed all six checks in run
 `46065078837`, including its automatic local E2E job. The signed-tenant API test
