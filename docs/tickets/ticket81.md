@@ -1,6 +1,6 @@
 # Ticket 81 — Validate the exact saved GPU plan before apply
 
-**Status:** [PR #81](https://github.com/Bepoadewale/multi-tenant-ai-inference-platform/pull/81) is open and restacked on refreshed PR #80 head `7e898b2`. Its earlier implementation head `8ff6f5f` passed all six jobs in run `46141493735`; that result predates this restack. Current-head CI is required. No AWS operation.
+**Status:** [PR #81](https://github.com/Bepoadewale/multi-tenant-ai-inference-platform/pull/81) is open and rebased onto current `main` after PR #80 merged as `2951630` (all six checks passed in run `46217506347`). Its earlier implementation head `8ff6f5f` passed all six jobs in run `46141493735`; that result predates this restack. Fresh current-head CI is required. No AWS operation.
 
 ## Objective
 
@@ -44,7 +44,7 @@ The apply wrapper also did not repeat a structural review immediately before app
   validation before Terraform apply.
 - [x] Cover safe and unsafe plans using unit tests and fake CLI wrapper tests.
 - [x] Publish the focused PR and pass all six required checks on earlier implementation head `8ff6f5f`.
-- [ ] Pass CI on this restacked final head and receive owner review.
+- [ ] Pass CI on this current-main head and receive owner review.
 
 ## Commands and validation
 

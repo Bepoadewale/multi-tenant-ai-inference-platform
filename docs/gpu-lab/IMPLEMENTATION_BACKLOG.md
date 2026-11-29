@@ -76,10 +76,10 @@ or GPU behavior.
   invocation, data-transfer allowance, tax contingency, and a reserve. It still
   requires exact AMI, price, egress, tax-profile, and state-retention confirmation;
   it is not permission to apply.
-- **Current queue snapshot (2026-11-29):** PRs #30–#79 are merged; 5 PRs remain
-  open (#80–#84). PR #80 is rebased onto `main`; PRs #81–#84 must be reconciled
-  against live GitHub bases before their parents merge. PR #79 passed all six required
-  jobs in run `46216816107` and merged as `c754a3c`. PR #80 requires fresh CI. Historical package
+- **Current queue snapshot (2026-11-29):** PRs #30–#80 are merged; 4 PRs remain
+  open (#81–#84). PR #81 is rebased onto `main`; PRs #82–#84 must be reconciled
+  against live GitHub bases before their parents merge. PR #80 passed all six required
+  jobs in run `46217506347` and merged as `2951630`. PR #81 requires fresh CI. Historical package
   notes below are evidence at their stated dates, not current queue status. PR #53
   code head `e623b75` passed all five checks in `46023306230`, including a Linux AMD64
   gateway image build and CPU end-to-end. PR #56 head `852c873` passed all five checks
