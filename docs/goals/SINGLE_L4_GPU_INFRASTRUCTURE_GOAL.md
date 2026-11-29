@@ -108,7 +108,7 @@ Plan for at most 8–12 cumulative GPU instance hours where feasible. Bundle GPU
 PR #86 preparation, GitHub showed no open PRs. PR #86 is open at
 https://github.com/Bepoadewale/multi-tenant-ai-inference-platform/pull/86 from an
 isolated worktree to safely migrate and tear down the project's versioned remote
-Terraform bootstrap state; CI/review are in progress and it has not been applied. Phase 2 remains static-only,
+Terraform bootstrap state; initial CI passed before review found three lifecycle gaps; fixes are in progress and no AWS operation was run. Phase 2 remains static-only,
 with no AWS mutation, GPU host, or project spend. See `docs/tickets/ticket86.md` and
 the execution journal for current validation.
 

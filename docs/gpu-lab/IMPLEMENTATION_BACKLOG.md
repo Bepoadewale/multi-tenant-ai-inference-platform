@@ -14,8 +14,8 @@ separate apply authorization remain required. The user-set $25 total ceiling rem
 Old quota-denial statements below are dated historical snapshots, not current state.
 
 **Latest PR state (2026-11-29):** PR #84 merged as `efc71dd`; PR #85 merged as
-`612c650` after all six required checks passed in run `46236510098`. PR #86 is open for bootstrap-state teardown guards; current-head CI and review are
-in progress. No AWS
+`612c650` after all six required checks passed in run `46236510098`. PR #86 is open for bootstrap-state teardown guards. Initial CI passed, but review
+found three lifecycle gaps; fixes are prepared locally and refreshed CI is pending. No AWS
 or GPU behavior is demonstrated by these checks.
 
 ## Current state

@@ -424,7 +424,15 @@ The initial focused run failed because a new test fixture referenced an undefine
 constant; the fixture was corrected. The next run passed **65 tests** across the
 bootstrap scripts, state-version helper, plan summary, and GPU script suites.
 Additional tests cover an occupied GPU state key and partial S3 deletion responses.
-The refreshed suite passes **68 tests**; Ruff, Python compilation, Bash syntax, the 12-case
+The refreshed suite passes **69 tests**; Ruff, Python compilation, Bash syntax, the 12-case
 `make gpu-ec2-validate` suite, bootstrap Terraform validation, 36-file documentation
 link validation, and `git diff --check` pass. No AWS call, state migration, Terraform
 cloud operation, resource deletion, GPU execution, or spend occurred.
+
+
+PR #86's initial CI run `46239374027` passed all six required jobs, including local
+CPU end-to-end. Review then identified three backend lifecycle cases that the initial
+implementation rejected: persistent DynamoDB state checksums, the empty current GPU
+state object after destroy, and historical S3 lock-file versions. Follow-up changes
+now validate these cases explicitly; the 69-test suite passes locally, but refreshed CI
+and review resolution remain pending. This is not AWS teardown evidence.

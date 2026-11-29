@@ -14,6 +14,8 @@ from scripts.gpu_ec2_bootstrap_state_versions import inventory
 ALLOWED = {
     "bootstrap/us-east-1/terraform.tfstate",
     "gpu-ec2/us-east-1/terraform.tfstate",
+    "bootstrap/us-east-1/terraform.tfstate.tflock",
+    "gpu-ec2/us-east-1/terraform.tfstate.tflock",
 }
 HELPER = Path(__file__).resolve().parents[2] / "scripts/gpu_ec2_bootstrap_state_versions.py"
 
@@ -45,7 +47,7 @@ def test_inventory_includes_versions_and_delete_markers_for_allowed_keys() -> No
             "DeleteMarkers": [],
         },
         {
-            "Versions": [{"Key": "gpu-ec2/us-east-1/terraform.tfstate.tflock", "VersionId": "one"}],
+            "Versions": [{"Key": "gpu-ec2/us-east-1/unrelated.tflock", "VersionId": "one"}],
             "DeleteMarkers": [],
         },
     ],
@@ -89,7 +91,11 @@ def test_delete_payload_contains_only_version_specific_deletes() -> None:
             {"Key": "bootstrap/us-east-1/terraform.tfstate", "VersionId": "v1"}
         ],
         "DeleteMarkers": [
-            {"Key": "gpu-ec2/us-east-1/terraform.tfstate", "VersionId": "m1"}
+            {"Key": "gpu-ec2/us-east-1/terraform.tfstate", "VersionId": "m1"},
+            {
+                "Key": "gpu-ec2/us-east-1/terraform.tfstate.tflock",
+                "VersionId": "lock-marker",
+            },
         ],
     }
     result = subprocess.run(
@@ -100,6 +106,10 @@ def test_delete_payload_contains_only_version_specific_deletes() -> None:
             "bootstrap/us-east-1/terraform.tfstate",
             "--allowed-key",
             "gpu-ec2/us-east-1/terraform.tfstate",
+            "--allowed-key",
+            "bootstrap/us-east-1/terraform.tfstate.tflock",
+            "--allowed-key",
+            "gpu-ec2/us-east-1/terraform.tfstate.tflock",
             "--delete-payload",
         ],
         input=json.dumps(payload),
@@ -113,6 +123,10 @@ def test_delete_payload_contains_only_version_specific_deletes() -> None:
         "Objects": [
             {"Key": "bootstrap/us-east-1/terraform.tfstate", "VersionId": "v1"},
             {"Key": "gpu-ec2/us-east-1/terraform.tfstate", "VersionId": "m1"},
+            {
+                "Key": "gpu-ec2/us-east-1/terraform.tfstate.tflock",
+                "VersionId": "lock-marker",
+            },
         ],
         "Quiet": False,
     }
@@ -146,6 +160,10 @@ def _run_helper(payload: dict[str, object], *arguments: str) -> subprocess.Compl
             "bootstrap/us-east-1/terraform.tfstate",
             "--allowed-key",
             "gpu-ec2/us-east-1/terraform.tfstate",
+            "--allowed-key",
+            "bootstrap/us-east-1/terraform.tfstate.tflock",
+            "--allowed-key",
+            "gpu-ec2/us-east-1/terraform.tfstate.tflock",
             *arguments,
         ],
         input=json.dumps(payload),
@@ -155,16 +173,84 @@ def _run_helper(payload: dict[str, object], *arguments: str) -> subprocess.Compl
     )
 
 
-@pytest.mark.parametrize("field", ["Versions", "DeleteMarkers"])
-def test_gpu_state_key_must_have_no_versions_or_markers(field: str) -> None:
-    result = _run_helper(
-        {field: [{"Key": "gpu-ec2/us-east-1/terraform.tfstate", "VersionId": "v1"}]},
-        "--assert-key-empty",
-        "gpu-ec2/us-east-1/terraform.tfstate",
+def test_active_lock_file_is_rejected_but_historical_versions_are_allowed() -> None:
+    key = "gpu-ec2/us-east-1/terraform.tfstate.tflock"
+    active = _run_helper(
+        {"Versions": [{"Key": key, "VersionId": "v1", "IsLatest": True}]},
+        "--assert-no-active-lock-files",
     )
+    assert active.returncode == 2
+    assert "active Terraform S3 lock" in active.stderr
 
-    assert result.returncode == 2
-    assert "GPU Terraform state key" in result.stderr
+    inactive = _run_helper(
+        {
+            "Versions": [{"Key": key, "VersionId": "v1", "IsLatest": False}],
+            "DeleteMarkers": [{"Key": key, "VersionId": "m1", "IsLatest": True}],
+        },
+        "--assert-no-active-lock-files",
+    )
+    assert inactive.returncode == 0, inactive.stderr
+
+
+def test_current_gpu_state_may_have_history_but_must_be_empty() -> None:
+    key = "gpu-ec2/us-east-1/terraform.tfstate"
+    current = _run_helper(
+        {"Versions": [{"Key": key, "VersionId": "v1", "IsLatest": True}]},
+        "--current-state-key",
+        key,
+    )
+    assert current.returncode == 0
+    assert current.stdout.strip() == "version"
+
+    deleted = _run_helper(
+        {
+            "Versions": [{"Key": key, "VersionId": "v1", "IsLatest": False}],
+            "DeleteMarkers": [{"Key": key, "VersionId": "m1", "IsLatest": True}],
+        },
+        "--current-state-key",
+        key,
+    )
+    assert deleted.returncode == 0
+    assert deleted.stdout.strip() == "deleted"
+
+    empty_state = _run_helper({"version": 4, "resources": []}, "--verify-empty-state")
+    assert empty_state.returncode == 0
+    tracked_state = _run_helper(
+        {"version": 4, "resources": [{"mode": "managed", "type": "aws_instance"}]},
+        "--verify-empty-state",
+    )
+    assert tracked_state.returncode == 2
+    assert "still tracks" in tracked_state.stderr
+
+
+def test_lock_table_allows_only_known_state_checksum_records() -> None:
+    bucket = "multi-tenant-ai-inference-platform-tfstate-123456789012"
+    checksum_key = f"{bucket}/bootstrap/us-east-1/terraform.tfstate-md5"
+    result = _run_helper(
+        {
+            "Count": 1,
+            "Items": [{"LockID": {"S": checksum_key}, "Digest": {"S": "a" * 32}}],
+        },
+        "--lock-table-bucket",
+        bucket,
+    )
+    assert result.returncode == 0, result.stderr
+
+    active_lock = _run_helper(
+        {
+            "Count": 1,
+            "Items": [
+                {
+                    "LockID": {"S": f"{bucket}/bootstrap/us-east-1/terraform.tfstate"},
+                    "Digest": {"S": "a" * 32},
+                }
+            ],
+        },
+        "--lock-table-bucket",
+        bucket,
+    )
+    assert active_lock.returncode == 2
+    assert "active or unexpected" in active_lock.stderr
 
 
 def test_delete_result_must_confirm_every_requested_version(tmp_path: Path) -> None:

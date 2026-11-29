@@ -4148,3 +4148,28 @@ The PR #66 source now includes the project-state and evidence-manifest update ma
   hours, model download, or project spend.
 - **Next:** wait with one PR-check watcher, inspect all review threads, make any required
   fixes, and merge only after checks pass and all threads are resolved.
+
+
+## 2026-11-29 — Correct three P1 teardown review findings
+
+- **Phase and branch:** Phase 2 static bootstrap lifecycle; PR #86,
+  `codex/gpu-bootstrap-teardown`.
+- **Review findings:** GitHub review identified that Terraform keeps checksum-only
+  DynamoDB items, GPU destroy retains state history, and versioned `.tflock` objects
+  leave history. The first draft would have rejected a normal idle backend.
+- **Research:** read the official Terraform v1.10.0 S3 backend client through GitHub's
+  CLI API. It confirms state checksum IDs end in `-md5`, store a `Digest`, active
+  DynamoDB lock IDs omit that suffix, S3 lock files are deleted on unlock, and S3
+  versioning preserves the old lock-file versions behind a delete marker.
+- **Fix:** allow only exact checksum entries; inspect the current GPU state and require
+  it to contain no managed resources; check current `.tflock` versions for active locks;
+  allow and delete historical lock-file versions only at the separately approved final
+  cleanup stage. Unknown keys, lock records, missing `IsLatest` flags, malformed state,
+  and partial deletes still fail closed.
+- **Validation:** focused suite passes **69 tests**; Ruff, Python compilation, Bash
+  syntax, docs links (36 Markdown files), and diff checks pass. Initial PR #86 CI passed
+  all six required checks in run `46239374027`, but these changes require a new run.
+- **Cloud/cost:** no AWS API call, Terraform migration/apply/destroy, GPU operation, or
+  spend occurred.
+- **Next:** publish the review fixes, use one watcher for refreshed CI, then recheck all
+  review threads before considering merge.

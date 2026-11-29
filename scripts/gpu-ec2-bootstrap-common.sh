@@ -148,28 +148,20 @@ bootstrap_assert_no_lock_items() {
   local inventory
   inventory="$GPU_BOOTSTRAP_WORKDIR/lock-table-inventory.json"
   aws dynamodb scan --table-name "$GPU_BOOTSTRAP_TABLE" --region "$AWS_REGION" \
-    --consistent-read --select COUNT --no-paginate --output json >"$inventory" || {
+    --consistent-read --no-paginate --output json >"$inventory" || {
     echo "refusing: cannot verify the project lock table is idle" >&2
     return 1
   }
-  python3 - "$inventory" <<'PY'
-import json
-import pathlib
-import sys
-
-try:
-    result = json.loads(pathlib.Path(sys.argv[1]).read_text(encoding="utf-8"))
-except (OSError, json.JSONDecodeError) as exc:
-    raise SystemExit("refusing: lock-table inventory is malformed") from exc
-if result.get("LastEvaluatedKey"):
-    raise SystemExit("refusing: lock-table inventory is paginated; inspect it before teardown")
-if result.get("Count") != 0:
-    raise SystemExit("refusing: the project lock table contains items; do not delete active lock state")
-PY
+  python3 "$GPU_BOOTSTRAP_REPO_ROOT/scripts/gpu_ec2_bootstrap_state_versions.py" \
+    --allowed-key "bootstrap/us-east-1/terraform.tfstate" \
+    --allowed-key "bootstrap/us-east-1/terraform.tfstate.tflock" \
+    --allowed-key "gpu-ec2/us-east-1/terraform.tfstate" \
+    --allowed-key "gpu-ec2/us-east-1/terraform.tfstate.tflock" \
+    --lock-table-bucket "$GPU_BOOTSTRAP_BUCKET" <"$inventory" >/dev/null
 }
 
 bootstrap_verify_gpu_state_empty() {
-  local inventory helper
+  local inventory helper state_object current_state
   inventory="$GPU_BOOTSTRAP_WORKDIR/state-version-inventory.json"
   helper="$GPU_BOOTSTRAP_REPO_ROOT/scripts/gpu_ec2_bootstrap_state_versions.py"
   aws s3api list-object-versions --bucket "$GPU_BOOTSTRAP_BUCKET" \
@@ -181,7 +173,34 @@ bootstrap_verify_gpu_state_empty() {
   python3 "$helper" \
     --allowed-key "bootstrap/us-east-1/terraform.tfstate" \
     --allowed-key "gpu-ec2/us-east-1/terraform.tfstate" \
-    --assert-key-empty "gpu-ec2/us-east-1/terraform.tfstate" <"$inventory" >/dev/null || return 1
+    --allowed-key "bootstrap/us-east-1/terraform.tfstate.tflock" \
+    --allowed-key "gpu-ec2/us-east-1/terraform.tfstate.tflock" \
+    --assert-no-active-lock-files <"$inventory" >/dev/null || return 1
+  current_state="$(python3 "$helper" \
+    --allowed-key "bootstrap/us-east-1/terraform.tfstate" \
+    --allowed-key "gpu-ec2/us-east-1/terraform.tfstate" \
+    --allowed-key "bootstrap/us-east-1/terraform.tfstate.tflock" \
+    --allowed-key "gpu-ec2/us-east-1/terraform.tfstate.tflock" \
+    --current-state-key "gpu-ec2/us-east-1/terraform.tfstate" <"$inventory")" || return 1
+  if [[ "$current_state" == "version" ]]; then
+    state_object="$GPU_BOOTSTRAP_WORKDIR/gpu-current-state.json"
+    aws s3api get-object --bucket "$GPU_BOOTSTRAP_BUCKET" \
+      --key "gpu-ec2/us-east-1/terraform.tfstate" \
+      --expected-bucket-owner "$EXPECTED_AWS_ACCOUNT_ID" --region "$AWS_REGION" \
+      "$state_object" >"$GPU_BOOTSTRAP_WORKDIR/gpu-current-state-metadata.json" || {
+        echo "refusing: cannot read the current GPU Terraform state" >&2
+        return 1
+      }
+    chmod 600 "$state_object" "$GPU_BOOTSTRAP_WORKDIR/gpu-current-state-metadata.json"
+    python3 "$helper" --allowed-key "bootstrap/us-east-1/terraform.tfstate" \
+      --allowed-key "gpu-ec2/us-east-1/terraform.tfstate" \
+      --allowed-key "bootstrap/us-east-1/terraform.tfstate.tflock" \
+      --allowed-key "gpu-ec2/us-east-1/terraform.tfstate.tflock" \
+      --verify-empty-state <"$state_object" >/dev/null || return 1
+  elif [[ "$current_state" != "absent" && "$current_state" != "deleted" ]]; then
+    echo "refusing: current GPU state-key status is unrecognized" >&2
+    return 1
+  fi
   "$GPU_BOOTSTRAP_REPO_ROOT/scripts/gpu-ec2-verify-clean.sh" \
     >"$GPU_BOOTSTRAP_WORKDIR/gpu-resource-inventory.log" 2>&1 || {
       echo "refusing: the independent GPU resource inventory is not clean; inspect the private log" >&2
@@ -201,7 +220,9 @@ bootstrap_verify_state_bucket_keys() {
     }
   python3 "$helper" \
     --allowed-key "bootstrap/us-east-1/terraform.tfstate" \
-    --allowed-key "gpu-ec2/us-east-1/terraform.tfstate" <"$inventory_file"
+    --allowed-key "gpu-ec2/us-east-1/terraform.tfstate" \
+    --allowed-key "bootstrap/us-east-1/terraform.tfstate.tflock" \
+    --allowed-key "gpu-ec2/us-east-1/terraform.tfstate.tflock" <"$inventory_file"
 }
 
 bootstrap_verify_local_backend() {

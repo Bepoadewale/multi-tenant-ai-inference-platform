@@ -40,11 +40,95 @@ def inventory(payload: dict[str, Any], allowed_keys: set[str]) -> list[dict[str,
     return objects
 
 
+def assert_no_active_lock_files(payload: dict[str, Any], allowed_keys: set[str]) -> None:
+    lock_keys = {key for key in allowed_keys if key.endswith(".tflock")}
+    latest_by_key: dict[str, int] = {}
+    for field in ("Versions", "DeleteMarkers"):
+        for item in payload.get(field, []):
+            if item.get("Key") not in lock_keys:
+                continue
+            is_latest = item.get("IsLatest")
+            if not isinstance(is_latest, bool):
+                raise ValueError("S3 lock-file inventory is missing IsLatest")
+            if is_latest:
+                latest_by_key[item["Key"]] = latest_by_key.get(item["Key"], 0) + 1
+                if field == "Versions":
+                    raise ValueError("an active Terraform S3 lock file remains")
+    if any(count != 1 for count in latest_by_key.values()):
+        raise ValueError("S3 lock-file inventory has an invalid latest-object state")
+
+
+def current_state_object(
+    payload: dict[str, Any], allowed_keys: set[str], state_key: str
+) -> str:
+    if state_key not in allowed_keys or state_key.endswith(".tflock"):
+        raise ValueError("state-key check is outside the Terraform state allowlist")
+    inventory(payload, allowed_keys)
+    entries = [
+        (field, item)
+        for field in ("Versions", "DeleteMarkers")
+        for item in payload.get(field, [])
+        if item.get("Key") == state_key
+    ]
+    if any(not isinstance(item.get("IsLatest"), bool) for _, item in entries):
+        raise ValueError("S3 state-key inventory is missing IsLatest")
+    latest = [(field, item) for field, item in entries if item["IsLatest"]]
+    if len(latest) > 1:
+        raise ValueError("state-key inventory has more than one latest object")
+    if not latest:
+        return "absent"
+    return "version" if latest[0][0] == "Versions" else "deleted"
+
+
+def validate_empty_terraform_state(payload: dict[str, Any]) -> None:
+    resources = payload.get("resources")
+    if not isinstance(resources, list):
+        raise ValueError("current Terraform state has no valid resources list")
+    if any(not isinstance(item, dict) for item in resources):
+        raise ValueError("current Terraform state contains a malformed resource record")
+    if any(item.get("mode", "managed") == "managed" for item in resources):
+        raise ValueError("GPU Terraform state still tracks managed resources")
+
+
+def validate_lock_table(payload: dict[str, Any], bucket: str) -> None:
+    if payload.get("LastEvaluatedKey"):
+        raise ValueError("lock-table inventory is paginated; inspect it before teardown")
+    items = payload.get("Items")
+    if not isinstance(items, list) or payload.get("Count") != len(items):
+        raise ValueError("lock-table inventory is incomplete or malformed")
+    expected_ids = {
+        f"{bucket}/bootstrap/us-east-1/terraform.tfstate-md5",
+        f"{bucket}/gpu-ec2/us-east-1/terraform.tfstate-md5",
+    }
+    seen: set[str] = set()
+    for item in items:
+        if not isinstance(item, dict):
+            raise ValueError("lock-table inventory contains a malformed item")
+        lock_value = item.get("LockID")
+        digest_value = item.get("Digest")
+        if not isinstance(lock_value, dict) or not isinstance(digest_value, dict):
+            raise ValueError("lock-table item is missing its checksum fields")
+        lock_id = lock_value.get("S")
+        digest = digest_value.get("S")
+        if lock_id not in expected_ids:
+            raise ValueError("lock table contains an active or unexpected Terraform lock")
+        if lock_id in seen:
+            raise ValueError("lock table contains a duplicate state checksum")
+        if not isinstance(digest, str) or len(digest) != 32 or any(
+            character not in "0123456789abcdef" for character in digest
+        ):
+            raise ValueError("Terraform state checksum record is malformed")
+        seen.add(lock_id)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--allowed-key", action="append", required=True)
     parser.add_argument("--delete-payload", action="store_true")
-    parser.add_argument("--assert-key-empty")
+    parser.add_argument("--assert-no-active-lock-files", action="store_true")
+    parser.add_argument("--current-state-key")
+    parser.add_argument("--verify-empty-state", action="store_true")
+    parser.add_argument("--lock-table-bucket")
     parser.add_argument("--verify-empty", action="store_true")
     parser.add_argument("--verify-delete-result", action="store_true")
     parser.add_argument("--expected-delete-payload")
@@ -54,7 +138,8 @@ def main() -> int:
         payload = json.load(sys.stdin)
         if not isinstance(payload, dict):
             raise ValueError("S3 response is not a JSON object")
-        objects = inventory(payload, set(args.allowed_key))
+        allowed_keys = set(args.allowed_key)
+        objects = inventory(payload, allowed_keys)
         if args.verify_delete_result:
             errors = payload.get("Errors", [])
             if not isinstance(errors, list) or errors:
@@ -80,12 +165,17 @@ def main() -> int:
                 if actual != expected or len(deleted) != len(expected):
                     raise ValueError("S3 did not confirm deletion of every requested version")
             print("S3 object-version deletion returned no errors")
-        elif args.assert_key_empty:
-            if args.assert_key_empty not in args.allowed_key:
-                raise ValueError("requested empty-key check is not in the allowlist")
-            if any(item["Key"] == args.assert_key_empty for item in objects):
-                raise ValueError("GPU Terraform state key still contains object versions")
-            print("No versions or delete markers remain for the requested state key")
+        elif args.assert_no_active_lock_files:
+            assert_no_active_lock_files(payload, allowed_keys)
+            print("No active Terraform S3 lock files remain")
+        elif args.current_state_key:
+            print(current_state_object(payload, allowed_keys, args.current_state_key))
+        elif args.verify_empty_state:
+            validate_empty_terraform_state(payload)
+            print("Current Terraform state contains no managed resources")
+        elif args.lock_table_bucket:
+            validate_lock_table(payload, args.lock_table_bucket)
+            print("Only known Terraform state checksums remain; no active locks were found")
         elif args.verify_empty:
             if objects:
                 raise ValueError("project state bucket still contains object versions")

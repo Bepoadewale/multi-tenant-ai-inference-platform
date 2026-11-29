@@ -100,7 +100,8 @@ project keeps `force_destroy = false` and uses guarded cleanup for exact state k
 This is a destructive final step. Run it only after the owner has approved removing
 the project state history, lock table, and Budget. Keep a private state backup for
 recovery. The wrappers stop if the GPU root still tracks resources, its independent
-AWS inventory is not clean, the lock table has an item, the bucket has an unexpected
+AWS inventory is not clean, the lock table contains an active/unknown lock rather
+than a known state checksum, a live S3 lock file exists, the bucket has an unexpected
 key or more than 1,000 versions, the plan contains any non-delete action, or the plan
 digest differs.
 
@@ -118,9 +119,13 @@ make gpu-ec2-bootstrap-destroy-plan
 The first command backs up the seven-resource Terraform state to a private,
 permission-restricted local file, migrates
 the bootstrap working copy from S3 to local state, and confirms that the GPU state is
-empty and the GPU resource verifier passes. Inspect the destroy summary and the exact
-saved plan. The versioned bucket inventory must contain only the known bootstrap and
-GPU state keys; no lock object or unrelated object may remain.
+empty and the GPU resource verifier passes. A GPU state object may remain after
+Terraform destroy; the wrapper reads its current version and requires its resource
+list to be empty. Prior state versions are retained until the separately authorized
+cleanup. Inspect the destroy summary and exact saved plan. The versioned bucket
+inventory may contain only the bootstrap and GPU state keys and their `.tflock` keys.
+Historical lock-file versions are permitted only when a delete marker is current, so
+no lock is active. Unknown keys are refused.
 
 Only after that exact plan and permanent removal of the state versions are separately
 approved, supply the digest printed by the plan command:
@@ -131,12 +136,17 @@ GPU_EC2_BOOTSTRAP_CONFIRM=destroy make gpu-ec2-bootstrap-destroy-apply
 ```
 
 The apply wrapper permanently deletes versions and delete markers for only the two
-approved state keys, verifies that no versions remain, then applies the exact local
+approved state keys and their two exact `.tflock` keys, verifies that no versions
+remain, then applies the exact local
 Terraform plan to remove the S3 bucket, lock table, and Budget. It checks that the
 local state is empty and the three AWS resources are absent. The private pre-migration
 state backup remains available for owner-managed retention; the script does not
 delete it. This workflow has static and mocked validation only until run in an
 approved teardown, and it is not authorization to perform that teardown.
+
+The lock table can retain a `-md5` checksum item for each state key after a normal
+Terraform run. The guard accepts only those two checksum records with valid digests;
+active or unknown lock records stop the operation.
 
 The destroy planner supplies a placeholder email only to satisfy Terraform input
 validation. Its plan must delete the Budget and every other resource; the plan

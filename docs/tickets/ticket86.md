@@ -21,6 +21,24 @@ alone does not remove the shared project's versioned state bucket, DynamoDB lock
 - The private recovery file has restrictive local permissions; it is not encrypted by
   these scripts and must not be committed.
 
+## Review feedback and correction
+
+The initial PR review found three P1 gaps. First, a clean S3 backend keeps `-md5`
+checksum entries in DynamoDB, so a nonzero table count does not prove an active lock.
+The checker now accepts only the two known checksum IDs with valid MD5 digests and
+rejects active or unknown lock IDs. Second, a Terraform destroy leaves the current
+GPU state object and historical versions; the checker now reads the current state and
+requires no managed resources while retaining history until the approved cleanup.
+Third, versioned S3 `.tflock` keys retain old versions and delete markers after unlock;
+the checker now allows only the exact two lock-file keys, rejects a current lock-file
+version, and removes prior lock-file history alongside state versions by exact version ID.
+
+Official Terraform v1.10.0 implementation confirms the `-md5` suffix and persisted
+`Digest` field in `client.go` (`stateIDSuffix`, `getMD5`, and `putMD5`), the active
+DynamoDB lock key in `lockWithDynamoDB`, and S3 lock acquisition/release in
+`lockWithFile` / `unlockWithFile`:
+[Terraform S3 client source](https://github.com/hashicorp/terraform/blob/v1.10.0/internal/backend/remote-state/s3/client.go).
+
 ## Research
 
 - HashiCorp's [Terraform init command](https://developer.hashicorp.com/terraform/cli/commands/init)
@@ -35,8 +53,11 @@ alone does not remove the shared project's versioned state bucket, DynamoDB lock
 ## Proposed implementation
 
 - Preserve a private state backup and migrate the bootstrap work copy from S3 to local.
-- Require the GPU state key to have no versions or delete markers; independently
-  verify GPU resources are absent and the lock table contains no items.
+- Read the current GPU Terraform state and require it to track no resources; retain
+  historical versions until the authorized final deletion step.
+- Accept only the two expected DynamoDB `-md5` state checksum items; reject active or
+  unknown lock records. Permit historical `.tflock` versions only when a delete marker
+  is current, and delete their history by exact version ID during final cleanup.
 - Require a private, digest-bound Terraform destroy plan containing exactly seven
   deletes for expected project resources, including the correct bucket account and
   bucket controls.
@@ -58,7 +79,8 @@ alone does not remove the shared project's versioned state bucket, DynamoDB lock
 - [x] Review/update status, backlog, journal, and validation records.
 - [x] Add the final commit reference to the evidence manifest (`9d1fe09`).
 - [x] Publish PR #86.
-- [ ] Wait for current-head CI, resolve review threads, and merge only when all checks pass.
+- [x] Resolve the three P1 review findings in the current branch.
+- [ ] Wait for refreshed current-head CI, inspect all threads, and merge only when all checks pass.
 - [ ] Resolve all review threads, then merge only if required checks pass.
 
 ## Acceptance criteria
@@ -66,7 +88,8 @@ alone does not remove the shared project's versioned state bucket, DynamoDB lock
 - Every destructive wrapper refuses without explicit confirmation and reviewed plan
   digest.
 - The plan contains only the exact seven expected bootstrap resource deletions.
-- Only exact allowlisted state keys and explicit object version IDs can be deleted.
+- Only the two exact state keys, their two `.tflock` keys, and explicit object version
+  IDs can be deleted.
 - Unknown state objects, active locks, nonempty GPU state, partial S3 errors, and
   unexpected AWS resource inventory fail closed.
 - No AWS mutation occurs during tests or ordinary PR CI.
@@ -87,7 +110,7 @@ PYTHONPATH=.:gateway/src uv run --no-project --with 'pytest>=9,<10' \
   gateway/tests/test_gpu_ec2_scripts.py
 ```
 
-The refreshed focused suite passes **68 tests**. Ruff, Python compilation, shell syntax,
+The refreshed focused suite passes **69 tests** after resolving the three review findings. Ruff, Python compilation, shell syntax,
 `make gpu-ec2-validate` (12 mocked Terraform cases), bootstrap Terraform formatting and
 validation, `make gpu-docs-validate` (36 Markdown files), and `git diff --check` pass.
 No AWS credentials were used and no Terraform plan/apply/destroy was executed.

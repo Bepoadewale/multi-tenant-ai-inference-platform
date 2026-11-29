@@ -182,12 +182,14 @@ make gpu-ec2-bootstrap-destroy-plan
 ```
 
 The first command makes a private state backup, migrates bootstrap state back to a
-local backend, and verifies that the GPU Terraform state and live project resources
-are empty. Review the exact seven-resource destroy plan and printed digest. The
-wrapper accepts only the known `bootstrap/us-east-1/terraform.tfstate` and
-`gpu-ec2/us-east-1/terraform.tfstate` object keys and refuses active lock items or
-unknown objects. Version IDs and delete markers must be removed because deleting a
-versioned S3 key without its version ID only creates a delete marker.
+local backend, and verifies that the current GPU state tracks no resources and the
+live project inventory is clean. An empty current state can still have older versions;
+those remain for the separate cleanup step. The wrapper permits only the two state
+keys and their exact `.tflock` keys. It accepts the known `-md5` state checksum items
+in DynamoDB, but stops on active or unknown locks. Historical S3 lock versions are
+allowed only when the current entry is a delete marker. Version IDs and delete
+markers must be removed because deleting a versioned S3 key without its version ID
+only creates a delete marker.
 
 Only after reviewing and separately authorizing this permanent cleanup, apply the
 same saved plan:
@@ -197,8 +199,8 @@ export GPU_EC2_BOOTSTRAP_DESTROY_PLAN_SHA256='<reviewed-64-character-digest>'
 GPU_EC2_BOOTSTRAP_CONFIRM=destroy make gpu-ec2-bootstrap-destroy-apply
 ```
 
-The wrapper deletes the exact reviewed state versions, verifies the bucket has no
-versions or markers, applies the saved Terraform destroy plan, and checks that the
+The wrapper deletes the exact reviewed state and lock-file versions, verifies the
+bucket has no versions or markers, applies the saved Terraform destroy plan, and checks that the
 bucket, lock table, Budget, and local Terraform resource list are absent. It keeps the
 private recovery state backup. Do not run this bootstrap cleanup while either
 Terraform root still needs the remote backend.

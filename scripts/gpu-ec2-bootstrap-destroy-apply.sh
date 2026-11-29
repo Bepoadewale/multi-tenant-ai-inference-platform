@@ -69,6 +69,8 @@ version_count="$(bootstrap_verify_state_bucket_keys)"
 python3 "$helper" \
   --allowed-key "bootstrap/us-east-1/terraform.tfstate" \
   --allowed-key "gpu-ec2/us-east-1/terraform.tfstate" \
+  --allowed-key "bootstrap/us-east-1/terraform.tfstate.tflock" \
+  --allowed-key "gpu-ec2/us-east-1/terraform.tfstate.tflock" \
   --delete-payload <"$inventory_file" >"$delete_file"
 chmod 600 "$inventory_file" "$delete_file"
 object_count="$(python3 -c 'import json,sys; print(len(json.load(open(sys.argv[1], encoding="utf-8")).get("Objects", [])))' "$delete_file")"
@@ -82,6 +84,8 @@ if [[ "$object_count" != "0" ]]; then
   python3 "$helper" \
     --allowed-key "bootstrap/us-east-1/terraform.tfstate" \
     --allowed-key "gpu-ec2/us-east-1/terraform.tfstate" \
+    --allowed-key "bootstrap/us-east-1/terraform.tfstate.tflock" \
+    --allowed-key "gpu-ec2/us-east-1/terraform.tfstate.tflock" \
     --expected-delete-payload "$delete_file" \
     --verify-delete-result <"$delete_result"
 fi
@@ -94,6 +98,8 @@ aws s3api list-object-versions --bucket "$GPU_BOOTSTRAP_BUCKET" \
 python3 "$helper" \
   --allowed-key "bootstrap/us-east-1/terraform.tfstate" \
   --allowed-key "gpu-ec2/us-east-1/terraform.tfstate" \
+  --allowed-key "bootstrap/us-east-1/terraform.tfstate.tflock" \
+  --allowed-key "gpu-ec2/us-east-1/terraform.tfstate.tflock" \
   --verify-empty <"$inventory_file"
 echo "Verified and removed $version_count versioned state object(s) and delete marker(s)."
 
