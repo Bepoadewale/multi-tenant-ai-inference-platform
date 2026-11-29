@@ -1,8 +1,8 @@
 # GPU Lab Implementation Status
 
-**Updated:** 2026-11-29 08:05 UTC. PR #86 merged as `c5e4259`; refreshed run
+**Updated:** 2026-11-29 08:10 UTC. PR #86 merged as `c5e4259`; refreshed run
 `46240405266` passed all six required checks, and all three review threads were
-resolved. PRs #30–#86 are merged; GitHub reported no open PRs after the merge. The
+resolved. PRs #30–#86 are merged; docs-only PR #87 is open to record the current state. The
 bootstrap teardown guard is static code only; it has not been run against AWS. No AWS
 resource, GPU host, or project spend exists.
 
@@ -83,7 +83,7 @@ unit-tested; the profile has not run on an L4.
 
 ## Current Next Actions
 
-1. Continue non-billable Phase 2 readiness: get the Budget alert recipient through the private process, then make a current exact plan and cost review. No apply is authorized yet.
+1. Complete review and CI for docs-only PR #87, then continue non-billable Phase 2 readiness: get the Budget alert recipient through the private process, then make a current exact plan and cost review. No apply is authorized yet.
 2. Resolve the missing verified Budget recipient through the approved private process; the exact project Budget and remote state/locking are absent. Do not print or commit recipient details.
 3. Before any apply, recheck account/permissions, quota and live AZ capacity, prices, exact saved plan, expiry behavior, and teardown. Separate apply authorization remains necessary.
 4. Keep GPU work unstarted until those gates pass. The 4.0-vCPU quota is not a capacity reservation or spending authorization; no AWS resource, GPU hour, or project spend has been used.

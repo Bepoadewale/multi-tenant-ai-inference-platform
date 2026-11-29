@@ -4193,3 +4193,24 @@ The PR #66 source now includes the project-state and evidence-manifest update ma
 - **Next:** continue non-billable Phase 2 readiness. The private Budget alert recipient,
   current exact cost/capacity review, saved-plan review, independent expiry check, and
   separate apply authorization remain open gates.
+
+
+## 2026-11-29 08:10 UTC — Open PR #87 to reconcile current project state
+
+- **Phase and branch:** Phase 2 documentation/status maintenance; PR #87,
+  `codex/gpu-bootstrap-merge-record`, isolated worktree
+  `/private/tmp/multi-tenant-ai-inference-platform-pr87`.
+- **Starting state:** PR #86 was confirmed merged as `c5e4259`; all six checks passed,
+  three review threads were resolved, and its source branch was removed. GitHub showed
+  no open PRs immediately after that merge.
+- **Changes:** updated current-facing goal, status, backlog, validation, evidence, risk
+  register, PR #86 ticket, and docs index. Historical failures and earlier phase notes
+  remain recorded.
+- **Validation:** `make gpu-docs-validate` passed across 37 Markdown files;
+  `git diff --check` passed.
+- **Publication:** opened docs-only [PR #87](https://github.com/Bepoadewale/multi-tenant-ai-inference-platform/pull/87)
+  at `e4cf607`; current-head CI and review are pending.
+- **AWS/cost:** no AWS calls or mutations, no Terraform plan/apply/destroy, no GPU, no
+  model download, and no project spend.
+- **Next:** monitor one PR #87 check watcher and resolve any review feedback. Then return
+  to the non-billable Phase 2 launch gates.

@@ -1,6 +1,6 @@
 # Ticket 87 — Record PR #86 merge and Phase 2 gates
 
-**Status:** In progress; documentation-only follow-up in PR #87.
+**Status:** PR #87 is open; documentation-only CI/review is pending.
 
 ## Objective
 
@@ -18,6 +18,9 @@ gates easy to find without changing any previously recorded failure history.
   absent, and no private Budget recipient has been verified.
 
 ## Changes
+
+- PR #86 merged as `c5e4259`; refreshed CI run `46240405266` passed all six jobs.
+- PR #87 is open at https://github.com/Bepoadewale/multi-tenant-ai-inference-platform/pull/87.
 
 - Update the persistent goal and status to reflect the merge and no-open-PR snapshot.
 - Update PR #86's ticket, validation record, evidence entry, and risk register.

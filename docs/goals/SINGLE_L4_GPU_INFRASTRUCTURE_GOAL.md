@@ -2,8 +2,8 @@
 
 **Status: ACTIVE — Phase 2, isolated EC2 infrastructure (static preparation only)**
 **Source of truth:** this document, the linked execution journal, pull requests, and evidence records.  
-**Last updated:** 2026-11-29 08:05 UTC
-**Current PR state:** PRs #30–#86 are merged; GitHub reported no open PRs after PR #86 merged as `c5e4259`. PR #84's corrected route-expression validator passed all six required jobs in run `46235630097`; its P1 thread was resolved. The two P2 threads on #81 were not resolved before merge: the expiry thread was verified and resolved after #83, and the security-group binding thread was verified against #84's merged guard and resolved after #84. PR #83's stale wrapper-fixture thread was also checked against merged tests and resolved. This review-process miss is recorded in the execution journal. Source branches #81–#84 have been removed remotely; local branches #81–#84 were detached and deleted, while their worktrees were retained.
+**Last updated:** 2026-11-29 08:10 UTC
+**Current PR state (08:10 UTC):** PRs #30–#86 are merged; docs-only PR #87 is open to reconcile the latest status. GitHub showed no other open PRs. PR #84's corrected route-expression validator passed all six required jobs in run `46235630097`; its P1 thread was resolved. The two P2 threads on #81 were not resolved before merge: the expiry thread was verified and resolved after #83, and the security-group binding thread was verified against #84's merged guard and resolved after #84. PR #83's stale wrapper-fixture thread was also checked against merged tests and resolved. This review-process miss is recorded in the execution journal. Source branches #81–#84 have been removed remotely; local branches #81–#84 were detached and deleted, while their worktrees were retained.
 **Registration PR:** [#30 — docs: register single-L4 GPU infrastructure goal](https://github.com/Bepoadewale/multi-tenant-ai-inference-platform/pull/30) merged as `2800181`. **Phase 2 PR:** [#32 — guarded single-L4 EC2 foundation](https://github.com/Bepoadewale/multi-tenant-ai-inference-platform/pull/32) merged as `e59d198`.
 **Baseline repair PR:** [#31 — fix: apply audited dependency constraints](https://github.com/Bepoadewale/multi-tenant-ai-inference-platform/pull/31) merged as `17879ae`.
 **GPU quota:** the latest read-only CLI check confirms the existing request is `CASE_CLOSED` with desired value 4.0 and applied On-Demand G/VT quota is 4.0 vCPUs in `us-east-1`, sufficient numerically for one `g6.xlarge`. This does not reserve AZ capacity or authorize provisioning. Do not submit another quota request.
@@ -118,6 +118,8 @@ Plan for at most 8–12 cumulative GPU instance hours where feasible. Bundle GPU
 - **Final completion:** all essential phase gates above genuinely executed; local CPU/EKS contracts preserved; actual single-L4 AWS, CUDA, vLLM, tenant, telemetry, benchmark, evaluation, release, incident, reproducibility, teardown, cost, and educational-document evidence cross-checked; all PRs resolved; no secrets in history; final resource absence and limitations recorded.
 
 ## Change log
+
+- 2026-11-29: Opened docs-only PR #87 (`e4cf607`) to reconcile PR #86 merge status and current Phase 2 gates. No AWS operation or spend.
 
 - 2026-11-29: PR #86 merged as `c5e4259`; all six checks passed in run `46240405266`. The three P1 teardown findings were resolved and documented. Source branch refs were removed after GitHub confirmed the merge; the isolated worktree remains. No AWS operation occurred. PR #87 records this state and the next Phase 2 gates.
 

@@ -13,9 +13,9 @@ remote-state plan, updated price/AZ-capacity review, independent expiry check, a
 separate apply authorization remain required. The user-set $25 total ceiling remains.
 Old quota-denial statements below are dated historical snapshots, not current state.
 
-**Latest PR state (2026-11-29 08:05 UTC):** PR #86 merged as `c5e4259`; refreshed CI
+**Latest PR state (2026-11-29 08:10 UTC):** PR #86 merged as `c5e4259`; refreshed CI
 run `46240405266` passed all six required jobs and all three review threads were resolved.
-PRs #30–#86 are merged and GitHub showed no open PRs at the latest check. The static
+PRs #30–#86 are merged. Docs-only PR #87 is open to record current status; GitHub showed no other open PRs. The static
 bootstrap teardown guard has not been executed against AWS. No cloud/GPU behavior is
 proven by these checks.
 
