@@ -6,17 +6,17 @@ repository's requirements; it does not assume what DavDeploy provisions or suppo
 
 ## Purpose and boundary
 
-The owner plans to use DavDeploy to deploy this product to an NVIDIA L4 GPU after the
-non-GPU repository work is ready. Before starting that handoff, confirm whether
-DavDeploy will provision the EC2 instance and network or only deploy containers onto
-an already prepared host. Avoid creating the same host through both DavDeploy and this
-repository's Terraform.
+The owner plans to use DavDeploy to deploy the product onto an NVIDIA L4 GPU after the
+non-GPU repository work is ready. AWS infrastructure must still be created and
+destroyed through this repository's Terraform, using encrypted and locked state,
+reviewed plans, the project budget guard, and independent teardown verification.
+DavDeploy's role is limited to deploying the application onto that Terraform-managed
+host; it must not create, change, or destroy AWS resources outside that state. If its
+workflow requires unmanaged AWS infrastructure, stop before any cloud operation and
+find a Terraform-compatible deployment path.
 
-If DavDeploy creates AWS resources outside the repository Terraform state, its
-resource inventory, runtime limit, expiry/termination control, teardown, and final
-absence check must be understood separately. The existing $25 ceiling covers the
-authorized AWS experiment; any DavDeploy fee or non-AWS charge must be identified
-before deployment rather than assumed to be included.
+The existing $25 ceiling covers the authorized AWS experiment. Identify any DavDeploy
+fee or other non-AWS charge before deployment rather than assuming it is included.
 
 ## Repository files to hand off
 
@@ -113,8 +113,8 @@ repository or a general-purpose deployment log.
 Do not assume the answers from this checklist. Confirm with the owner and the actual
 DavDeploy interface before launching:
 
-- Does DavDeploy provision the AWS EC2 host and networking, or only deploy the
-  application to a prepared host?
+- Can DavDeploy deploy the application onto an EC2 host that this repository's
+  Terraform provisions, without creating, changing, or destroying AWS infrastructure?
 - Can it run this Docker Compose profile with the NVIDIA Container Toolkit and exactly
   one passed-through L4 device?
 - How are environment secrets, the caller's signing key, persistent volumes, and
