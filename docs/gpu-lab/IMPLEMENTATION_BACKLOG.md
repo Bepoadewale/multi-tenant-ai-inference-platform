@@ -13,13 +13,13 @@ remote-state plan, updated price/AZ-capacity review, independent expiry check, a
 separate apply authorization remain required. The user-set $25 total ceiling remains.
 Old quota-denial statements below are dated historical snapshots, not current state.
 
-**Latest PR checks (2026-11-28):** PRs #71–#76 passed refreshed CI. PR #77 current
-head `7ee48eb` run `46168512412` and PR #78 current head `179240c` run `46168796270`
-are in progress. The three mocked Terraform expiry tests and four combined expiry/
-network tests pass locally on their current stacks.
-
-PR #79 resource-tag guardrails are locally rebased on #78 at `f369b9e`; five mocked
-cases pass through `make gpu-ec2-validate`. Its fresh CI is pending.
+**Latest PR checks (2026-11-28):** PR #77 follow-up run `46169578415` has five jobs
+passed and local-e2e pending; its previous run failed before cancellation when the
+local Redis demo state was not isolated. PR #78 and #79 have been restacked onto that
+follow-up and each passes its local Terraform mock suite; refreshed CI is pending.
+PR #80 local head `a81c4ca` passes all 12 mocked Terraform tests and the 31-file
+documentation check; publication and fresh CI are pending. These static checks do not
+demonstrate AWS or GPU behavior.
 
 ## Current state
 
@@ -74,10 +74,10 @@ cases pass through `make gpu-ec2-validate`. Its fresh CI is pending.
   invocation, data-transfer allowance, tax contingency, and a reserve. It still
   requires exact AMI, price, egress, tax-profile, and state-retention confirmation;
   it is not permission to apply.
-- **Current queue snapshot (2026-11-29):** PRs #30–#78 are merged; 6 PRs remain
-  open (#79–#84). PR #79 is rebased onto `main`; PRs #80–#84 must be reconciled
-  against live GitHub bases before their parents merge. PR #78 passed all six required
-  jobs in run `46216217424` and merged as `55ceba6`. PR #79 requires fresh CI. Historical package
+- **Current queue snapshot (2026-11-29):** PRs #30–#79 are merged; 5 PRs remain
+  open (#80–#84). PR #80 is rebased onto `main`; PRs #81–#84 must be reconciled
+  against live GitHub bases before their parents merge. PR #79 passed all six required
+  jobs in run `46216816107` and merged as `c754a3c`. PR #80 requires fresh CI. Historical package
   notes below are evidence at their stated dates, not current queue status. PR #53
   code head `e623b75` passed all five checks in `46023306230`, including a Linux AMD64
   gateway image build and CPU end-to-end. PR #56 head `852c873` passed all five checks

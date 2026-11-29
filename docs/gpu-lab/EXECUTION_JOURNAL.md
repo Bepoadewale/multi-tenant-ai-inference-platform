@@ -2543,3 +2543,20 @@ The PR #66 source now includes the project-state and evidence-manifest update ma
 - **Cloud state/cost:** provider mocks only; no AWS mutation, GPU host, model/image
   download, or project spend.
 - **Next:** exact-lease push PR #79 and watch its current-head CI.
+
+
+## 2026-11-29 — Merge resource tags and restack Terraform input tests PR #80
+
+- **Time:** 02:46 UTC.
+- **Phase:** Phase 2 static infrastructure guardrails.
+- **PR #79:** all six checks passed in run `46216816107`; no unresolved review threads;
+  merged as `c754a3c` at 02:46 UTC.
+- **PR #80:** original base was PR #79's previous head `fca2715`. Replayed five
+  input-constraint commits onto current `main`; kept the current documentation index,
+  added the #80 link, and retained current goal/status/journal facts.
+- **Validation:** Terraform format/validate and all 12 mocked root tests pass;
+  `make gpu-docs-validate` checked 31 files; `git diff --check` passed. Fresh CI is
+  pending after push.
+- **Cloud state/cost:** provider mocks only; no AWS mutations, GPU host, model/image
+  download, or project spend.
+- **Next:** push the restacked PR #80 using an exact lease and watch its current CI.
