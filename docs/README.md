@@ -52,6 +52,7 @@ has run locally, and what the AWS plan reviewed.
 | correct the S3 request pricing source and allowance | [ticket 99](tickets/ticket99.md) · [cost report](gpu-lab/COST_REPORT.md) |
 | refresh internet-egress pricing and the GiB-to-GB cost calculation | [ticket 100](tickets/ticket100.md) · [cost report](gpu-lab/COST_REPORT.md) |
 | reconcile PR #100 merge and Scheduler pricing lookup limits | [ticket 101](tickets/ticket101.md) · [GPU lab status](gpu-lab/IMPLEMENTATION_STATUS.md) |
+| confirm Scheduler pricing and record PR #101 merge | [ticket 102](tickets/ticket102.md) · [cost report](gpu-lab/COST_REPORT.md) · [validation record](gpu-lab/VALIDATION.md) |
 | how the authenticated GPU gateway benchmark is prepared | [gateway benchmark ticket](tickets/ticket60.md) |
 | why a major technical choice was made | [ADRs](adr/) |
 | fundamental AI, GPU, inference, performance, and reliability concepts | [AI infrastructure handbook](gpu-lab/AI_INFRASTRUCTURE_HANDBOOK.md) |

@@ -99,8 +99,10 @@ This file records execution specific to the single-L4 project. Historical local 
 - **Filter follow-up:** the initial broad DynamoDB and internet data-transfer filters
   returned no product. Later targeted filters matched DynamoDB read/write terms (PR #98),
   S3 request tiers (PR #99), and internet egress (PR #100). Those initial results were
-  query limitations, not evidence that no catalog prices exist. Scheduler pricing is
-  still from the earlier lookup and must be refreshed before apply.
+  query limitations, not evidence that no catalog prices exist. A 2026-11-29 command-line
+  retrieval of the official EventBridge pricing page confirmed the 14-million monthly
+  Scheduler Free Tier and `$1` per million above it; the account-wide free allowance
+  remains unknown and the `$0.01` cost reserve is retained.
 - **Cost result:** converting the reserved 1 GiB egress to 1.073741824 decimal GB and
   applying the conservative 10× rate gives `$18.602286602` (rounded `$18.60`) against
   the `$25` ceiling. This is not an exact Terraform plan, settled billing, or apply
@@ -582,3 +584,21 @@ after the merge. The source branch was removed locally and remotely after checki
 merged state; the isolated worktree remains detached at the merge commit. This was a
 static/code lifecycle change only: no AWS API mutation, state migration, object deletion,
 GPU operation, or spend occurred.
+
+
+## 2026-11-29 — Verify EventBridge Scheduler rate from official pricing page
+
+- **Commands:** with the configured AWS CLI profile, queried the `AmazonCloudWatch`
+  Price List usage-type values for Scheduler; none matched. Retrieved
+  `https://aws.amazon.com/eventbridge/pricing/` using `curl` and extracted the Scheduler
+  section from the official AWS page.
+- **Result:** AWS lists 14 million scheduled invocations per month in the Free Tier,
+  then `$1` per million invocations. The page states Free Tier usage is combined monthly
+  across Regions except GovCloud. AWS Price List service discovery returned 273 services
+  but no separate EventBridge/Scheduler service code.
+- **Cost treatment:** account-wide remaining free invocations are unknown, so the
+  existing `$0.01` allowance remains as a conservative amount for up to 10,000 charged
+  invocations; no reduction to the `$18.60` envelope is taken.
+- **Limits:** current official public pricing evidence, not account-specific free-tier
+  usage, an exact Terraform plan, a settled bill, provisioning, or spend authorization.
+  Calls were read-only; no credentials or account identifier recorded.
