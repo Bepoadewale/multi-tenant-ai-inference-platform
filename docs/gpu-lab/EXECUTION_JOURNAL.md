@@ -2526,3 +2526,20 @@ The PR #66 source now includes the project-state and evidence-manifest update ma
 - **Cloud state/cost:** provider mocks only; no AWS mutations, GPU host, model/image
   download, or project spend.
 - **Next:** push the rebased PR #78 with an exact lease and monitor its current-head CI.
+
+
+## 2026-11-29 — Merge network tests and restack resource-tag PR #79
+
+- **Time:** 02:38 UTC.
+- **Phase:** Phase 2 static infrastructure guardrails.
+- **PR #78:** all six checks passed in run `46216217424`; no unresolved review threads;
+  merged as `55ceba6` at 02:38 UTC.
+- **PR #79:** original base was PR #78's previous source head `cbf07ef`. Replayed four
+  tag-specific commits onto current `main`; retained current main progress content and
+  preserved the tag test and documented provider limitation.
+- **Validation:** GPU Terraform format/validate and all five mocked Terraform tests
+  pass. The local Markdown checker validates 30 files; `git diff --check` passes.
+  Fresh PR CI is pending after push.
+- **Cloud state/cost:** provider mocks only; no AWS mutation, GPU host, model/image
+  download, or project spend.
+- **Next:** exact-lease push PR #79 and watch its current-head CI.
