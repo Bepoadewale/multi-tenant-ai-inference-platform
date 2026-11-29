@@ -1,7 +1,7 @@
 # GPU Lab Cost Report — Preliminary Estimate
 
 **Status:** planning estimate only; no cloud resources have been created.  
-**Pricing research date:** 2026-11-29 (AWS Price List API refresh; recheck before any plan or apply).
+**Pricing research date:** 2026-11-29 (AWS Price List API; the targeted DynamoDB lookup was repeated at 12:04 UTC; recheck every rate before any plan or apply).
 **Hard initial ceiling:** USD $25 for this project's AWS usage.  
 **Current measured spend:** $0; GPU instance hours: 0.
 
@@ -77,10 +77,13 @@ The table rounds individual values to four decimal places; totals use full preci
 ## Pricing sources and limitations
 
 The 2026-11-29 refresh matched the instance, public IPv4, gp3, and S3 storage
-catalog rows below. It did not return matching DynamoDB or data-transfer products, and
-the Scheduler price was not queried again. Those older allowances remain conservative
-planning assumptions, not refreshed rates. Therefore the report date does not mean every
-line item was independently repriced; repeat the missing lookups before a billable plan.
+catalog rows below. A targeted DynamoDB query at 12:04 UTC also matched the read and
+write terms. The broad query had lacked an exact usage-type filter; it was not evidence
+that the products were absent. The data-transfer lookup still did not return a matching
+product, and the Scheduler price was not queried again. Those allowances remain
+conservative planning assumptions, not refreshed rates. The report date does not mean
+every line item was independently repriced; repeat the remaining queries before a
+billable plan.
 
 - On 2026-11-29, read-only AWS Price List API queries for `us-east-1` returned
   `$0.8048/Hrs` for the `g6.xlarge` `BoxUsage` On-Demand term (Linux, no preinstalled
@@ -112,12 +115,25 @@ line item was independently repriced; repeat the missing lookups before a billab
   returned no matching product, so the earlier `$0.01` request allowance remains
   provisional. Versioned buckets retain old state
   versions until explicitly cleaned up; keep the bucket short-lived and count them.
-- The 2026-11-29 DynamoDB Price List API query returned no matching products. The
-  prior 2026-11-28 lookup returned on-demand rates of `$0.625` per million
-  write request units and `$0.125` per million read request units in `us-east-1`.
-  One thousand of each is about `$0.00075`; the report retains a `$0.01`
-  allowance for lock operations and small related charges. These quantities depend on
-  item size and actual requests; inspect final use and current catalog terms.
+- A targeted 2026-11-29 AWS Price List API lookup matched the DynamoDB On-Demand
+  `ReadRequestUnits` and `WriteRequestUnits` in `us-east-1`. The catalog published
+  2026-11-25 (`20261125150209`); both terms are effective 2026-11-01. The read rate is
+  `$0.125` per million request units (SKU `4W4ZMC46EHE8XTTZ`); the write rate is
+  `$0.625` per million request units (SKU `FGXVD96DKJMUASY3`). The earlier broad query
+  did not match because it lacked the exact usage-type filter; it was not evidence that
+  no catalog product existed. For a small lock-table workload of 1,000 read and 1,000
+  write units, the formula is:
+
+  ```text
+  read  = 1,000 × $0.125 / 1,000,000 = $0.000125
+  write = 1,000 × $0.625 / 1,000,000 = $0.000625
+  total = $0.000125 + $0.000625 = $0.00075
+  ```
+
+  The report keeps its `$0.01` allowance (more than 13 times
+  this example) for item-size and request-count variation. This is a price estimate, not
+  measured usage or a settled bill; inspect the actual requests and latest terms before
+  the final plan.
 - AWS says notification-only budgets are free ([AWS Budgets pricing](https://aws.amazon.com/aws-cost-management/aws-budgets/pricing/)). The bootstrap plan creates a `$10` monthly account-alert budget as an early warning; that figure is not the project's `$25` ceiling and does not stop an instance. Confirm this account's currently active budget count before apply.
 - The AWS Price List API returned Scheduler pricing of `$0` for the first 14 million
   scheduled invocations and `$1` per million above that in `us-east-1` on 2026-11-28.
