@@ -4602,3 +4602,25 @@ The PR #66 source now includes the project-state and evidence-manifest update ma
   download, or project spend occurred. The $25 ceiling and separate apply gate remain.
 - **Next:** validate docs and publish the corrected pricing evidence with current Phase 2
   state in a focused PR. Recheck every cost line before the exact saved plan.
+
+## 2026-11-29 12:19 UTC — Correct S3 request-price source attribution
+
+- **Phase:** Phase 2 cost readiness; PR #99 worktree based on PR #98 merge `9fb9f4f`.
+- **Starting state:** PR #98 merged at 12:15:44 UTC as `9fb9f4f`; all six checks passed
+  in run `46260773682`. The primary checkout remains untouched.
+- **Research:** exact AWS Price List API filters for `AmazonS3`, `productFamily=API
+  Request`, `location=US East (N. Virginia)`, and the Tier 1/Tier 2 usage types returned
+  one SKU each. Version `20261127223327` was published 2026-11-27 22:33:27 UTC and
+  effective 2026-11-01. Tier 1 is `$0.005` per 1,000 PUT/COPY/POST/LIST request units;
+  Tier 2 is `$0.004` per 10,000 GET/other request units.
+- **Correction:** the report previously attached request rates to the S3 storage SKU
+  and said the request filter had no match. It now lists the actual API request SKUs,
+  calculates `$0.0054` for 1,000 requests of each type, and keeps the existing `$0.01`
+  allowance. Data transfer remains unresolved and Scheduler pricing is not refreshed.
+- **Troubleshooting:** a first broad query returned unrelated API families; narrowed
+  filters identified the Standard request groups and eliminated ambiguity. All calls
+  were read-only catalog lookups.
+- **Cost:** no AWS resource mutation, Terraform operation, GPU use, or project spend.
+  This research does not reflect actual request volume or settled billing.
+- **Next:** validate links and arithmetic, publish ticket/report updates, run CI, and
+  merge when checks and review are clear. Recheck all prices before final saved plan.

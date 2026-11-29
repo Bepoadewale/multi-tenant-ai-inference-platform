@@ -68,4 +68,5 @@ Budget recipient and live project Budget remain unverified.
 - [x] No resource mutation or GPU work was performed.
 - [x] `make gpu-docs-validate` passed across 48 Markdown files; `git diff --check` passed.
 - [x] A Decimal calculation verified read `$0.000125`, write `$0.000625`, total `$0.00075`.
-- [ ] PR #98 checks pass and the PR merges.
+- [x] PR #98 checks passed on its final head in run `46260773682`; it merged as
+      `9fb9f4f` at 2026-11-29 12:15:44 UTC.

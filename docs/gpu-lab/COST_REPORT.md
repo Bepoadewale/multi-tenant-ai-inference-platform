@@ -1,7 +1,7 @@
 # GPU Lab Cost Report — Preliminary Estimate
 
 **Status:** planning estimate only; no cloud resources have been created.  
-**Pricing research date:** 2026-11-29 (AWS Price List API; the targeted DynamoDB lookup was repeated at 12:04 UTC; recheck every rate before any plan or apply).
+**Pricing research date:** 2026-11-29 (AWS Price List API; targeted DynamoDB and S3 request lookups were repeated on this date; recheck every rate before any plan or apply).
 **Hard initial ceiling:** USD $25 for this project's AWS usage.  
 **Current measured spend:** $0; GPU instance hours: 0.
 
@@ -77,13 +77,13 @@ The table rounds individual values to four decimal places; totals use full preci
 ## Pricing sources and limitations
 
 The 2026-11-29 refresh matched the instance, public IPv4, gp3, and S3 storage
-catalog rows below. A targeted DynamoDB query at 12:04 UTC also matched the read and
-write terms. The broad query had lacked an exact usage-type filter; it was not evidence
-that the products were absent. The data-transfer lookup still did not return a matching
-product, and the Scheduler price was not queried again. Those allowances remain
-conservative planning assumptions, not refreshed rates. The report date does not mean
-every line item was independently repriced; repeat the remaining queries before a
-billable plan.
+catalog rows below. Targeted DynamoDB and S3 API-request queries also matched the read,
+write, Tier 1, and Tier 2 terms. Earlier broad filters lacked exact usage types; their
+no-match results were not evidence that no products existed. The data-transfer lookup
+still did not return a matching product, and the Scheduler price was not queried again.
+Those allowances remain conservative planning assumptions, not refreshed rates. The
+report date does not mean every line item was independently repriced; repeat the
+remaining queries before a billable plan.
 
 - On 2026-11-29, read-only AWS Price List API queries for `us-east-1` returned
   `$0.8048/Hrs` for the `g6.xlarge` `BoxUsage` On-Demand term (Linux, no preinstalled
@@ -108,13 +108,16 @@ billable plan.
   Terraform size of 100 GiB to 107.3742 decimal GB before applying the catalog unit;
   confirm the billing quantity and actual retained duration against the final plan.
 - On 2026-11-29, the AWS Price List API returned S3 Standard storage at `$0.023/GB-Mo`
-  for the first 50 TB in `us-east-1`. One GiB is 1.0737 decimal GB, so the report
-  reserves `$0.0247` for 1 GiB-month. The same API returned `$0.005` per 1,000 S3
-  PUT/COPY/POST/LIST requests and `$0.0004` per 1,000 GET and other requests (storage
-  SKU `WP9ANXZGBYYSGJEA`, effective 2026-11-01). The 2026-11-29 request-price filter
-  returned no matching product, so the earlier `$0.01` request allowance remains
-  provisional. Versioned buckets retain old state
-  versions until explicitly cleaned up; keep the bucket short-lived and count them.
+  for the first 50 TB in `us-east-1` (SKU `WP9ANXZGBYYSGJEA`, effective 2026-11-01).
+  One GiB is 1.0737 decimal GB, so the report reserves `$0.0247` for 1 GiB-month.
+  Targeted S3 API-request products were published 2026-11-27 22:33:27 UTC
+  (`20261127223327`), effective 2026-11-01: Tier 1 `PUT/COPY/POST/LIST` is `$0.005`
+  per 1,000 request units (SKU `E9YHNFENF4XQBZR6`); Tier 2 `GET` and other requests
+  are `$0.004` per 10,000 units (SKU `ZWQ6Q48CRJXX4FXE`). For 1,000 requests of each
+  type, the estimate is `$0.005 + $0.0004 = $0.0054`; the report retains `$0.01` for
+  the allowance. This fixes the earlier use of the storage SKU for request prices and
+  the broad-filter no-match statement. Versioned buckets retain old state versions
+  until explicitly cleaned up; keep the bucket short-lived and count them.
 - A targeted 2026-11-29 AWS Price List API lookup matched the DynamoDB On-Demand
   `ReadRequestUnits` and `WriteRequestUnits` in `us-east-1`. The catalog published
   2026-11-25 (`20261125150209`); both terms are effective 2026-11-01. The read rate is
