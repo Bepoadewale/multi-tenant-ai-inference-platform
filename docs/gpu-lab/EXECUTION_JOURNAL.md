@@ -1,3 +1,15 @@
+## 2026-11-29 23:16 UTC — PR #126 merged and verified
+
+- **Phase:** Phase 2 static launch readiness; no cloud mutation.
+- **PR and commit:** PR #126 merged as `8953ad2` from `37395c0`. All six CI jobs passed
+  in run `46321782887`, including local end-to-end; automated review had no findings.
+  GitHub confirmed merge and remote branch removal; local branch cleanup was completed.
+- **Changes:** recorded PR #125's merge in the persistent goal and ticket #127.
+- **AWS / GPU / cost:** no AWS mutation, Terraform operation, GPU run, or spend. The
+  latest AWS inventory remains the read-only 22:21 UTC check in ticket #121.
+- **Next:** await the private Budget recipient and bounded run window before building
+  the bootstrap plan; exact cost/plan review and separate apply authorization remain.
+
 ## 2026-11-29 23:07 UTC — PR #125 merged; launch gates remain
 
 - **Phase:** Phase 2 static launch readiness; no cloud mutation.
