@@ -4368,7 +4368,10 @@ The PR #66 source now includes the project-state and evidence-manifest update ma
   preserved earlier quota and CI outcomes as history; marked the old phase table as a
   dated preparation snapshot. Added ticket91 and linked it in the docs index.
 - **Validation:** `make gpu-docs-validate` passed across 41 Markdown files;
-  `git diff --check` passed.
+  `git diff --check` passed. `make gpu-ec2-validate` also passed Terraform formatting,
+  configuration validation, and all 12 mocked tests covering expiry, input constraints,
+  network rules, and tags. It initialized with `-backend=false`; no AWS plan or API
+  mutation occurred.
 - **Publication:** [PR #91](https://github.com/Bepoadewale/multi-tenant-ai-inference-platform/pull/91)
   opened from head `50f1344`; current-head checks/review are pending.
 - **AWS/cost:** no AWS mutation, Terraform cloud operation, GPU operation, or spend.

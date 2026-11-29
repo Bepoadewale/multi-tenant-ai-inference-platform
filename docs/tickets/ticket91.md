@@ -34,7 +34,10 @@ as dated history, while making current facts easy to find.
 
 ## Validation
 
-- Run `make gpu-docs-validate` and `git diff --check`.
+- `make gpu-docs-validate` passed across 41 Markdown files; `git diff --check` passed.
+- `make gpu-ec2-validate` passed Terraform formatting, configuration validation, and
+  all 12 mocked provider tests for expiry, input constraints, network rules, and tags.
+  It used backend-disabled initialization and did not create an AWS plan or mutate AWS.
 - Require all six PR checks and no unresolved review findings before merge.
 - No application test or cloud operation is required for this documentation update.
 
