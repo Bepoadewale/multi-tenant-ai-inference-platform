@@ -1,3 +1,28 @@
+## 2026-11-29 14:20 UTC — Model/runtime metadata refresh and local image cleanup
+
+- **Phase:** Phase 1 research refresh and Phase 2 static readiness; no GPU execution.
+- **Branch / PR:** `codex/refresh-gpu-artifact-metadata`, planned PR #106, based on
+  PR #105 merge `adbf7ed`.
+- **Objective:** refresh official model/runtime metadata for the GPU batch and clean
+  up only the temporary images downloaded by the previous local validator.
+- **Research commands:** `gh api repos/vllm-project/vllm/releases/latest` still
+  returned v0.34.0, published 2026-11-16. `docker buildx imagetools inspect` returned
+  the recorded vLLM image index and AMD64 digests. Hugging Face's revision and file-tree
+  APIs returned the pinned Qwen SHA, Apache-2.0, Qwen2ForCausalLM, BF16, weight size
+  3,087,467,144 bytes, and LFS SHA-256 from the manifest. No model file or image layer
+  was downloaded by these metadata checks.
+- **Local storage action:** read-only `docker ps -a` showed no containers. Removed
+  exactly the four images pulled by the preceding observability validation:
+  Prometheus, Alertmanager, Tempo, and OpenTelemetry Collector, using their image IDs.
+  Other images/containers were untouched. Host `df -h` still reported 2.3 GiB free;
+  the image deletion did not visibly reclaim host filesystem space.
+- **Documentation:** refreshed the research date, GPU batch runbook and host manifest;
+  added ticket #106 and linked the metadata evidence. Package-index candidate research
+  remains dated 2026-11-28 and signatures still need verification on Ubuntu.
+- **AWS / GPU / cost:** no AWS call, Terraform plan/apply, project resource, model
+  download, GPU hour, or project spend.
+- **Next:** validate the documentation changes, open PR #106, and keep the goal active.
+
 ## 2026-11-29 14:04 UTC — PR #104 merge and non-GPU readiness validation
 
 - **Phase:** Phase 2 remains static launch readiness; GPU phases remain prepared but
