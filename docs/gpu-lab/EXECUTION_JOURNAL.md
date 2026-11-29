@@ -1,3 +1,12 @@
+## 2026-11-29 14:49 UTC — PR #107 merge and non-GPU handoff status
+
+- **Phase:** Phase 2 static readiness; GPU execution remains unstarted.
+- **Branch / PR:** `codex/reconcile-package-refresh-merge`, planned PR #108, based on PR #107 merge `056ccff`.
+- **Verified state:** GitHub confirmed PR #107 merged at 14:48:20 UTC. All six required checks passed in run `46274253321`; no review submissions or inline review comments were present. After confirming merge, removed its local and remote source branches. The isolated worktree is clean and detached at current `origin/main`.
+- **Handoff:** repository implementation and static preparation is largely complete. The remote state, lock table, project Budget and private alert recipient, exact current plan/cost review, independent expiry/cleanup check, and separate apply authorization are outstanding live AWS gates. No product GPU deployment was started; the owner directed the later product deployment to use DavDeploy.
+- **AWS / GPU / cost:** no AWS mutation, Terraform plan/apply, package/model download, GPU hour, or spend.
+- **Next:** publish this status reconciliation, then establish whether the remaining AWS controls are prerequisites for the owner-directed DavDeploy handoff.
+
 ## 2026-11-29 14:39 UTC — Recheck pinned host package indexes
 
 - **Phase:** Phase 1 research refresh and Phase 2 static readiness; no GPU execution.
