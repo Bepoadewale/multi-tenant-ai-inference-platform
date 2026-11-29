@@ -1,9 +1,11 @@
 # GPU Lab Implementation Status
 
-**Updated:** 2026-11-29 10:07 UTC. PRs #30–#91 are merged, and GitHub shows no open
-PRs. PR #91 merged as `d79c610` after all six required checks passed in run
-`46249906071`; review found no issues and no threads remained. The full backend-disabled
-Terraform validation passed all three roots and 12 GPU-root mock tests. Phase 2 remains
+**Updated:** 2026-11-29 10:25 UTC. PRs #30–#92 are merged. PR #93 is open. An earlier
+revision passed all six checks in run `46252350610`; the latest documentation update
+awaits fresh CI/review. PR #92
+merged as `95567bc` at 10:17:50 UTC after all six required checks passed in run
+`46251075930`. PR #91's full backend-disabled Terraform validation passed all
+three roots and 12 GPU-root mock tests. Phase 2 remains
 static-only; the bootstrap teardown guard
 has not been run against AWS. No AWS resource, GPU host, or project spend exists.
 
@@ -16,7 +18,7 @@ remote-state plan review, independent expiry/cleanup verification, and separate 
 authorization remain. The $25 ceiling remains.
 
 The detailed phase table below is a historical preparation snapshot; it predates the
-final merges through PR #91. Use the current summary above and the linked goal, tickets,
+final merges through PR #92. Use the current summary above and the linked goal, tickets,
 validation entries, and execution journal for present status. Historical incident
 details remain in their incident reports; old CI state is not current CI state.
 
@@ -41,7 +43,7 @@ details remain in their incident reports; old CI state is not current CI state.
 - Local Compose and historical clean-room evidence use CPU ONNX. The current repository does not demonstrate GPU execution.
 - Existing Terraform root is an EKS and managed-services contract; existing Kubernetes vLLM manifests are not the EC2 deployment.
 - Gateway vLLM response accounting and token estimation need direct tests and design review before GPU integration.
-- Baseline on `main` reported 84 advisory records across seven transitive packages and failed `make verify`. PR #31 adds shared minimum-version constraints; local full verification, image build, clean-room evidence, and all four required GitHub check names across two workflow runs passed. Human review/merge remains outstanding. See ticket #31 and `docs/governance/VALIDATION.md`.
+- Baseline on `main` reported 84 advisory records across seven transitive packages and failed `make verify`. PR #31 added shared minimum-version constraints and is merged as `17879ae`; local verification, image build, clean-room evidence, and required GitHub checks passed. See ticket #31 and `docs/governance/VALIDATION.md`.
 - Historical validation is documented in `docs/governance/VALIDATION.md`; this session's local results are not GPU evidence.
 - The prior CPU baseline has two recorded clean-room cycles. This GPU goal requires one successful end-to-end clean-room reproduction; rerun only to recover from a failure or verify a material fix.
 

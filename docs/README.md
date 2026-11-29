@@ -43,6 +43,7 @@ has run locally, and what the AWS plan reviewed.
 | reconcile current quota, PR, and Phase 2 state after PR #90 | [ticket 91](tickets/ticket91.md) · [persistent goal](goals/SINGLE_L4_GPU_INFRASTRUCTURE_GOAL.md) |
 | record PR #91's merge and full Terraform static-validation results | [PR 92](https://github.com/Bepoadewale/multi-tenant-ai-inference-platform/pull/92) · [ticket 92](tickets/ticket92.md) · [validation record](gpu-lab/VALIDATION.md) |
 | reconcile stale goal/status snapshots and current launch gates | [ticket 91](tickets/ticket91.md) · [persistent goal](goals/SINGLE_L4_GPU_INFRASTRUCTURE_GOAL.md) |
+| reconcile PR #92's verified merge and current Phase 2 launch gates | [ticket 93](tickets/ticket93.md) · [persistent goal](goals/SINGLE_L4_GPU_INFRASTRUCTURE_GOAL.md) · [GPU lab status](gpu-lab/IMPLEMENTATION_STATUS.md) |
 | how the authenticated GPU gateway benchmark is prepared | [gateway benchmark ticket](tickets/ticket60.md) |
 | why a major technical choice was made | [ADRs](adr/) |
 | fundamental AI, GPU, inference, performance, and reliability concepts | [AI infrastructure handbook](gpu-lab/AI_INFRASTRUCTURE_HANDBOOK.md) |

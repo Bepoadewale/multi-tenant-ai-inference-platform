@@ -1,5 +1,13 @@
 # GPU Lab Validation Record
 
+## 2026-11-29 — PR #92 current-head CI and merge
+
+- **PR/head:** PR #92 merged as `95567bc` at 10:17:50 UTC.
+- **CI:** all six required jobs passed in run `46251075930`.
+- **Validation scope:** documentation status/evidence updates only. The Terraform
+  validation described below was run for PR #91 and remains static/backend-disabled.
+- **Limits:** no AWS plan/apply, resource provisioning, GPU execution, or spend.
+
 This file records execution specific to the single-L4 project. Historical local CPU validation remains in [`../governance/VALIDATION.md`](../governance/VALIDATION.md). Do not treat this record as GPU evidence until a real L4 execution is recorded.
 
 ## 2026-11-29 — Full Terraform static validation
