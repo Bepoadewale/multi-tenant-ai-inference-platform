@@ -26,6 +26,7 @@ has run locally, and what the AWS plan reviewed.
 | latest AWS quota, capacity, and project-resource reconciliation | [implementation status](gpu-lab/IMPLEMENTATION_STATUS.md) · [cost report](gpu-lab/COST_REPORT.md) · [ticket 73](tickets/ticket73.md) |
 | guardrails for creating the project's remote Terraform state | [bootstrap guide](../infrastructure/terraform/bootstrap/README.md) · [ticket 74](tickets/ticket74.md) |
 | the AI and GPU concepts used throughout this project | [AI infrastructure handbook](gpu-lab/AI_INFRASTRUCTURE_HANDBOOK.md) · [ticket 75](tickets/ticket75.md) |
+| validate relative links in the project goal, GPU guide, and lab documents | [`make gpu-docs-validate`](../Makefile) · [ticket 76](tickets/ticket76.md) |
 | how the authenticated GPU gateway benchmark is prepared | [gateway benchmark ticket](tickets/ticket60.md) |
 | why a major technical choice was made | [ADRs](adr/) |
 | fundamental AI, GPU, inference, performance, and reliability concepts | [AI infrastructure handbook](gpu-lab/AI_INFRASTRUCTURE_HANDBOOK.md) |

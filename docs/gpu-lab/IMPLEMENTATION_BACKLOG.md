@@ -66,11 +66,10 @@ Old quota-denial statements below are dated historical snapshots, not current st
   invocation, data-transfer allowance, tax contingency, and a reserve. It still
   requires exact AMI, price, egress, tax-profile, and state-retention confirmation;
   it is not permission to apply.
-- **Current queue snapshot (2026-11-29):** PRs #30–#74 are merged; 10 PRs remain
-  open (#75–#84). PR #75 targets `main` and is being rebased onto the #74 merge; PRs
-  #76–#84 must be reconciled against live GitHub bases before their parents merge.
-  PR #74 review corrections passed all six required jobs in run `46213472525` and
-  merged as `1c33086`. PR #75 requires fresh CI after this rebase. Historical package
+- **Current queue snapshot (2026-11-29):** PRs #30–#75 are merged; 9 PRs remain
+  open (#76–#84). PR #76 is rebased onto `main`; PRs #77–#84 must be reconciled
+  against live GitHub bases before their parents merge. PR #75 passed all six required
+  jobs in run `46214268281` and merged as `fce4bc5`. PR #76 requires fresh CI. Historical package
   notes below are evidence at their stated dates, not current queue status. PR #53
   code head `e623b75` passed all five checks in `46023306230`, including a Linux AMD64
   gateway image build and CPU end-to-end. PR #56 head `852c873` passed all five checks

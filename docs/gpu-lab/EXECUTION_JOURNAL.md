@@ -2473,3 +2473,22 @@ The PR #66 source now includes the project-state and evidence-manifest update ma
   or image download, and no project spend.
 - **Next:** verify the full diff, push with an exact lease, inspect GitHub review state,
   and wait for the single fresh PR check run before merge consideration.
+
+
+## 2026-11-29 — Merge handbook and restack documentation-link CI PR #76
+
+- **Time:** 02:17 UTC.
+- **Phase:** Phase 1 documentation and non-billable readiness work.
+- **PR #75:** all six checks passed in run `46214268281`; no unresolved threads;
+  merged as `fce4bc5` at 02:14 UTC.
+- **PR #76:** original base was PR #75's old source head `76325be`. Replayed its four
+  PR-specific commits onto the #75 merge. Updated only the documentation index conflict
+  with the #76 checker entry; retained current-main goal, status, and journal instead of
+  stale historical snapshots.
+- **Validation:** `make gpu-docs-validate` checked 27 documents; three focused tests
+  passed; Ruff passed for checker and tests; `git diff --check` passed. Fresh PR CI is
+  pending after push.
+- **Cloud state/cost:** no AWS mutation, GPU instance, model/image download, or project
+  spend.
+- **Next:** exact-lease push PR #76, monitor its single CI run, then review/merge only
+  after all required jobs pass and review threads are resolved.
