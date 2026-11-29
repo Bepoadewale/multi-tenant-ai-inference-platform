@@ -51,17 +51,16 @@ The per-package PR-state notes below are historical snapshots; use this current-
 - **Local clean-room constraint:** the single designated GPU-goal clean-room run has
   already been completed in prior CI evidence. Do not repeat it unless a failed or
   materially changed implementation requires it.
-- **Owner's handoff direction:** finish the non-GPU repository and readiness work, then
-  notify the owner; the owner plans to use DavDeploy for the later GPU deployment. This
-  supersedes the earlier no-DavDeploy instruction for that later deployment only. Do
-  not claim the GPU phases complete at handoff.
-- **Handoff:** repository-side non-GPU preparation is ready. The [DavDeploy handoff
-  checklist](DAVDEPLOY_HANDOFF.md) limits DavDeploy to product deployment on a
-  Terraform-managed host. The provider integration has not been tested.
-- **Next:** tell the owner repository-side preparation is ready and identify the remaining AWS setup gates before any GPU deployment. If the project
-  Terraform path is selected, resolve the private Budget recipient and missing state/
-  lock/Budget prerequisites under explicit authorization. Do not create cloud resources
-  without exact-plan review and separate owner authorization.
+- **Owner's current direction:** complete the project end to end with the repository's
+  own Terraform, Ansible, Session Manager, and Compose workflows. DavDeploy is not used
+  or required. Historical references remain only in prior journal/ticket entries.
+- **Deployment path:** `make gpu-ec2-configure` and `make gpu-ec2-deploy` call the guarded
+  host-action script. This path is statically prepared but has not yet been executed on
+  a real EC2 L4 host.
+- **Next:** resolve the private Budget recipient and missing remote-state/lock/Budget
+  prerequisites, then refresh the exact price/capacity estimate and saved plan. Do not
+  create cloud resources without exact-plan review, expiry/cleanup verification, and
+  separate owner authorization.
 
 PR #95's Budget preflight is merged as `e66a6cf`. It rejects Budget filters,
 filter expressions/parameters, and custom billing views that could omit GPU charges;

@@ -1,3 +1,28 @@
+## 2026-11-29 — Remove DavDeploy from the active deployment path
+
+- **Phase:** Phase 2 static launch readiness; no cloud mutation.
+- **Branch / planned PR:** `codex/remove-davdeploy-native-gpu-deploy`, based on merged
+  PR #118 commit `f065b0d`; ticket #119. GitHub showed no open PR before this change.
+- **Starting state:** the repository already had guarded Make targets for host
+  configuration and deployment, but README, goal, backlog, status, and the docs index
+  still instructed the owner to hand deployment to DavDeploy.
+- **Objective and inspection:** follow the owner's updated direction and verify the
+  repository-native deployment interface. `make gpu-ec2-configure` and
+  `make gpu-ec2-deploy` call `scripts/gpu-ec2-host-action.sh`; configuration requires
+  confirmation and runs the pinned Ansible playbook, while deployment checks root
+  access, L4 identity, environment preflight, Compose configuration, startup timeout,
+  and readiness. This confirms source behavior only; it has not run on EC2.
+- **Changes planned:** point current goal/status/navigation to the repository-owned
+  workflow, mark the existing DavDeploy handoff file deprecated, retain earlier
+  journal/ticket entries as historical records, and document this reconciliation.
+- **Validation:** pending documentation-link and whitespace checks plus GitHub CI.
+- **AWS / GPU / cost:** no AWS calls, Terraform operation, resource change, model or
+  image download, GPU execution, or spend. The $25 cap and private Budget, exact-plan,
+  expiry, cleanup, and apply-authorization gates remain unchanged.
+- **Next:** validate and publish this focused PR, then continue launch-readiness tasks
+  that do not require GPU. Do not start paid infrastructure until every existing gate
+  passes and the exact reviewed plan is separately authorized.
+
 ## 2026-11-29 17:21–17:22 UTC — Refresh the guarded AWS preflight
 
 - **Phase:** Phase 2 read-only launch readiness. No Terraform plan/apply/destroy or
