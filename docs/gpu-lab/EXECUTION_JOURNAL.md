@@ -1,3 +1,18 @@
+## 2026-11-29 23:07 UTC — PR #125 merged; launch gates remain
+
+- **Phase:** Phase 2 static launch readiness; no cloud mutation.
+- **PR and commit:** PR #125 merged as `d4c257e` from `64e6826`. All six required CI
+  jobs passed in run `46320915356`, including local end-to-end; automated review found
+  no issues. GitHub confirmed merge and branch removal; the local branch was removed
+  after switching to detached `origin/main`.
+- **Changes:** reconciled PR #124 and recorded ticket #126.
+- **AWS / environment:** the latest AWS inventory remains the read-only 22:21 UTC
+  check in ticket #121. The private Budget-recipient variable is unset. No AWS
+  mutation, Terraform operation, GPU run, or spend occurred.
+- **Next:** await the private Budget recipient and bounded run window before generating
+  the exact bootstrap plan. Review plan/cost/expiry controls and obtain separate apply
+  authorization before any mutation.
+
 ## 2026-11-29 22:58 UTC — PR #124 merged; private launch input still absent
 
 - **Phase:** Phase 2 static launch readiness; no cloud mutation.
