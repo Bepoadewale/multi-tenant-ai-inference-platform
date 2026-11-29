@@ -1,7 +1,8 @@
 # GPU Lab Implementation Status
 
-**Updated:** 2026-11-29 11:53 UTC. PRs #30–#96 are merged. PR #96 merged as `ab6e537`;
-all six jobs passed in run `46258606831`. PR #95 merged as `e66a6cf`; its final head
+**Updated:** 2026-11-29 12:04 UTC. PRs #30–#97 are merged. PR #97 merged as `fbc0b34`;
+all six jobs passed in run `46259586889`. PR #96 merged as `ab6e537`; all six jobs
+passed in run `46258606831`. PR #95 merged as `e66a6cf`; its final head
 `d9e7032` passed all six jobs in run `46257728942` and both review threads were resolved.
 PR #94 merged
 as `061ad28` at 10:57:11 UTC after all six
@@ -21,7 +22,7 @@ envelope is still a provisional estimate, not an exact plan or apply approval. E
 remote-state plan review, independent expiry/cleanup verification, and separate apply
 authorization remain. The $25 ceiling remains.
 
-**Read-only AWS reconciliation (2026-11-29 11:52 UTC):** the configured CLI identity
+**Read-only AWS reconciliation (2026-11-29 12:03 UTC):** the configured CLI identity
 matched the expected account without printing its number. The approved quota reads
 4.0 vCPUs. Exact project-tag queries found no tagged EC2 instances or resource-group
 resources; exact-name queries found no Terraform state bucket, lock table, or project

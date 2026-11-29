@@ -4578,3 +4578,27 @@ The PR #66 source now includes the project-state and evidence-manifest update ma
 - **Next:** publish the verified inventory and current launch gates in a focused PR;
   continue non-billable Phase 2 work. The missing private Budget recipient and remote
   state remain external setup gates, and separate apply authorization remains required.
+
+## 2026-11-29 12:04 UTC — Correct the targeted DynamoDB pricing evidence
+
+- **Phase:** Phase 2 cost readiness; PR #98 worktree based on `fbc0b34` (PR #97 merge).
+- **Starting state:** primary checkout remains dirty on an unrelated branch and was not
+  changed. PR #97 is merged; the open-PR list was empty before this package.
+- **AWS reconciliation:** read-only CLI calls again matched the expected account without
+  printing its identifier, confirmed 4.0 On-Demand G/VT vCPUs, and found no exact-tag
+  active EC2 instance, named state-bucket prefix, named lock table, or project Budget.
+- **Pricing research:** a targeted AWS Price List API lookup at 12:04 UTC matched both
+  DynamoDB `ReadRequestUnits` and `WriteRequestUnits`, catalog version
+  `20261125150209`, published 2026-11-25 and effective 2026-11-01. The rates are $0.125
+  and $0.625 per million units respectively. The earlier report's claim that the 2026-11-29
+  query had no match was inaccurate; a broad filter lacked the exact usage type.
+- **Failed attempt:** the first local formatter for the product JSON used the wrong loop
+  variable and raised `TypeError`. The CLI response itself was intact. The formatter was
+  corrected and the exact read/write filters returned one matching SKU each.
+- **Cost interpretation:** 1,000 read plus 1,000 write units cost an estimated $0.00075
+  at those terms. The existing $0.01 DynamoDB allowance remains conservative. This is a
+  price calculation, not measured usage or a settled invoice.
+- **AWS/cost:** no AWS resource was changed; no plan, apply, destroy, GPU hour, model
+  download, or project spend occurred. The $25 ceiling and separate apply gate remain.
+- **Next:** validate docs and publish the corrected pricing evidence with current Phase 2
+  state in a focused PR. Recheck every cost line before the exact saved plan.

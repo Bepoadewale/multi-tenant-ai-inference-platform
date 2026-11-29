@@ -13,14 +13,12 @@ remote-state plan, updated price/AZ-capacity review, independent expiry check, a
 separate apply authorization remain required. The user-set $25 total ceiling remains.
 Old quota-denial statements below are dated historical snapshots, not current state.
 
-**Latest PR state (2026-11-29 11:53 UTC):** PR #96 merged as `ab6e537`; all six checks
-passed in run `46258606831`. PR #95 merged as `e66a6cf`; all six final-head checks passed
-in run `46257728942` and both review threads were resolved. PR #97 records current AWS
-readiness. The Budget guard validates amount, alerts/subscribers, and absence of filters.
-No AWS plan or mutation was performed. No cloud/GPU behavior is proven by these checks.
-`575c1a6`. PR #91's full backend-disabled Terraform validation passed all three roots
-and 12 GPU-root mocked cases. No AWS plan or mutation was performed. No cloud/GPU
-behavior is proven by these checks.
+**Latest PR state (2026-11-29 12:04 UTC):** PR #97 merged as `fbc0b34`; all six checks
+passed in run `46259586889`. The latest read-only inventory found quota of 4.0 vCPUs
+and no active exact-tag instance or named state, lock, or Budget resource. PR #98
+corrects the targeted DynamoDB price lookup record; no AWS plan or mutation was
+performed. No cloud/GPU behavior is proven by these checks. The Budget guard validates
+amount, alerts/subscribers, and absence of filters.
 
 **Historical PR state (10:25 UTC):** PR #92 merged as `95567bc` at 10:17:50
 UTC; all six required checks passed in run `46251075930`. PR #93 was then open; an earlier

@@ -2,8 +2,8 @@
 
 **Status: ACTIVE — Phase 2, isolated EC2 infrastructure (static preparation only)**
 **Source of truth:** this document, the linked execution journal, pull requests, and evidence records.  
-**Last updated:** 2026-11-29 11:53 UTC
-**Current PR state (2026-11-29 11:53 UTC):** PRs #30–#96 are merged. PR #96 merged as `ab6e537`; its six required checks passed in run `46258606831`. PR #95 merged as `e66a6cf`; its final head `d9e7032` passed all six checks in run `46257728942` and both review threads were resolved. This Phase 2 readiness reconciliation is PR #97. Earlier review-thread follow-ups for #81–#84 are recorded in the journal.
+**Last updated:** 2026-11-29 12:04 UTC
+**Current PR state (2026-11-29 12:04 UTC):** PRs #30–#97 are merged. PR #97 merged as `fbc0b34`; all six checks passed in run `46259586889`. The latest read-only AWS inventory reconfirmed 4.0 G/VT vCPUs and no project EC2, state bucket, lock table, or Budget. PR #98 refreshes the targeted DynamoDB pricing evidence and corrects a stale statement in the cost report. Earlier review-thread follow-ups for #81–#84 are recorded in the journal.
 **Registration PR:** [#30 — docs: register single-L4 GPU infrastructure goal](https://github.com/Bepoadewale/multi-tenant-ai-inference-platform/pull/30) merged as `2800181`. **Phase 2 PR:** [#32 — guarded single-L4 EC2 foundation](https://github.com/Bepoadewale/multi-tenant-ai-inference-platform/pull/32) merged as `e59d198`.
 **Baseline repair PR:** [#31 — fix: apply audited dependency constraints](https://github.com/Bepoadewale/multi-tenant-ai-inference-platform/pull/31) merged as `17879ae`.
 **GPU quota:** the latest read-only CLI check confirms the existing request is `CASE_CLOSED` with desired value 4.0 and applied On-Demand G/VT quota is 4.0 vCPUs in `us-east-1`, sufficient numerically for one `g6.xlarge`. This does not reserve AZ capacity or authorize provisioning. Do not submit another quota request.
@@ -104,7 +104,7 @@ Plan for at most 8–12 cumulative GPU instance hours where feasible. Bundle GPU
 
 ## Current project state
 
-**Current update (2026-11-29 11:53 UTC):** PR #95 merged as `e66a6cf` and PR #96 merged as `ab6e537`; all required checks passed on their final heads. The Budget preflight checks the USD amount, alert subscribers, and absence of filters that could exclude GPU charges. Fresh read-only AWS inventory at 11:52 UTC found no active project-tagged EC2 instances, no named state bucket, lock table, or Budget, and confirmed 4.0 quota. Phase 2 remains static-only; no GPU or project spend exists. See tickets #86–#97 and the execution journal.
+**Current update (2026-11-29 12:04 UTC):** PR #97 merged as `fbc0b34`; all six required checks passed in run `46259586889`. Read-only AWS inventory at 12:03 UTC confirmed the expected account without printing its identifier, 4.0 quota, no active EC2 instance with the exact project tag, and no named project state bucket, lock table, or Budget. A targeted Price List API query at 12:04 UTC matched DynamoDB read/write rates; the cost report corrects a prior query-description error and retains its conservative allowance. Phase 2 remains static-only; no project GPU use or resources exist. See tickets #86–#98 and the execution journal.
 
 
 - **Active phase:** Phase 2 — isolated EC2 launch readiness. The 4-vCPU L4 quota is approved; no paid infrastructure apply is eligible until budget, remote-state, exact-plan, cost, expiry, and separate authorization gates pass.
@@ -119,6 +119,8 @@ Plan for at most 8–12 cumulative GPU instance hours where feasible. Bundle GPU
 - **Final completion:** all essential phase gates above genuinely executed; local CPU/EKS contracts preserved; actual single-L4 AWS, CUDA, vLLM, tenant, telemetry, benchmark, evaluation, release, incident, reproducibility, teardown, cost, and educational-document evidence cross-checked; all PRs resolved; no secrets in history; final resource absence and limitations recorded.
 
 ## Change log
+
+- 2026-11-29: PR #97 merged as `fbc0b34`; all six checks passed in run `46259586889`. Fresh read-only AWS inventory found no active tagged project instance or named bootstrap resources. A targeted AWS Price List API lookup matched the current DynamoDB On-Demand read/write rates and corrects a stale no-match statement in the cost report. No mutation or GPU operation occurred.
 
 - 2026-11-29: read-only AWS reconciliation at 11:52 UTC reconfirmed expected account identity, 4.0 G/VT vCPU quota, no active EC2 instances tagged for this project, and absence of the named project state bucket, lock table, and Budget. PR #96 merged as `ab6e537`; its six required checks passed in run `46258606831`. No AWS mutations or GPU operations occurred.
 
