@@ -4337,3 +4337,43 @@ The PR #66 source now includes the project-state and evidence-manifest update ma
   download, or project spend.
 - **Next:** use one final-head CI watcher, resolve any review issue, merge after all
   checks pass, and remove source branches after verifying the merge.
+## 2026-11-29 09:00 UTC — Merge PR #90 and reconcile current goal state
+
+- **Phase:** Phase 2 static readiness; PR #90.
+- **Merge evidence:** PR #90 final head `e0f3f0b` passed all six required jobs in run
+  `46244732794`; the review bot found no issues and no review threads remained. GitHub
+  merged it at 08:59 UTC as `9c9a7a4`.
+- **Cleanup:** GitHub deleted the remote source branch. After verifying `MERGED`, the
+  local branch was removed after detaching the retained worktree at the merge commit.
+- **Current GitHub state:** read-only `gh pr list --state open` returned no open PRs.
+- **Changes prepared:** correcting the goal and status page's stale PR #90-open state,
+  quota-denial summary, old PR inventory, and expired next actions; preserving those
+  early facts as clearly dated historical events. The already-passing local clean-room
+  cycle is not to be repeated without a failure or material fix.
+- **Validation/evidence:** PR #90's six CI checks and run are recorded in
+  `VALIDATION.md` and `EVIDENCE_MANIFEST.md`. This is documentation/local CI evidence.
+- **AWS/cost:** no AWS mutation, Terraform cloud plan/apply/destroy, GPU execution, or
+  project spend occurred. The 4.0-vCPU quota and approximately `$18.52` provisional
+  envelope remain unchanged; no capacity reservation or apply authorization exists.
+- **Next:** publish these current-state corrections as PR #91, pass docs and CI checks,
+  then continue non-billable launch preparation while the verified private Budget
+  recipient is outstanding.
+## 2026-11-29 09:00 UTC — Open PR #91 for current-state reconciliation
+
+- **Phase and branch:** Phase 2 status maintenance; branch `codex/current-phase2-status`,
+  isolated worktree `/private/tmp/multi-tenant-ai-inference-platform-pr91`.
+- **Starting state:** PR #90 was verified merged as `9c9a7a4`; all six required checks
+  passed and GitHub showed no open PRs at 09:00 UTC.
+- **Changes:** reconciled stale quota, PR, next-action, and phase-summary statements;
+  preserved earlier quota and CI outcomes as history; marked the old phase table as a
+  dated preparation snapshot. Added ticket91 and linked it in the docs index.
+- **Validation:** `make gpu-docs-validate` passed across 41 Markdown files;
+  `git diff --check` passed. `make gpu-ec2-validate` also passed Terraform formatting,
+  configuration validation, and all 12 mocked tests covering expiry, input constraints,
+  network rules, and tags. It initialized with `-backend=false`; no AWS plan or API
+  mutation occurred.
+- **Publication:** [PR #91](https://github.com/Bepoadewale/multi-tenant-ai-inference-platform/pull/91)
+  opened from head `50f1344`; current-head checks/review are pending.
+- **AWS/cost:** no AWS mutation, Terraform cloud operation, GPU operation, or spend.
+- **Next:** wait on one final-head CI watcher, resolve review findings, merge after all
+  required checks pass, and clean branches only after verifying merge.
