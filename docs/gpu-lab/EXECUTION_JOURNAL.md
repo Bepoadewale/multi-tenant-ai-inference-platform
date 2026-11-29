@@ -1,3 +1,16 @@
+## 2026-11-29 23:35 UTC — PR #128 merged and verified
+
+- **Phase:** Phase 2 static launch readiness; no cloud mutation.
+- **PR and commit:** PR #128 merged as `cf78523` from `f7bc8c2`. All six CI jobs passed
+  in run `46323397056`, including local end-to-end; automated review found no issues.
+  GitHub confirmed source-branch removal and local branch cleanup is complete.
+- **Changes:** reconciled PR #127 in the current goal, status, backlog, journal, and
+  ticket #129.
+- **AWS / GPU / cost:** no AWS mutation, Terraform operation, GPU run, or spend. The
+  latest inventory remains the scoped read-only 22:21 UTC evidence in ticket #121.
+- **Next:** obtain the private Budget recipient and bounded run window; only then build
+  the bootstrap plan. Preserve the $25 ceiling and separate apply authorization.
+
 ## 2026-11-29 23:25 UTC — PR #127 merged and verified
 
 - **Phase:** Phase 2 static launch readiness; no cloud mutation.

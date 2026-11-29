@@ -71,6 +71,7 @@ has run locally, and what the AWS plan reviewed.
 | reconcile PR #125 merge and current launch blockers | [ticket 126](tickets/ticket126.md) · [persistent goal](goals/SINGLE_L4_GPU_INFRASTRUCTURE_GOAL.md) · [execution journal](gpu-lab/EXECUTION_JOURNAL.md) |
 | reconcile PR #126 merge and current project readiness | [ticket 127](tickets/ticket127.md) · [persistent goal](goals/SINGLE_L4_GPU_INFRASTRUCTURE_GOAL.md) · [execution journal](gpu-lab/EXECUTION_JOURNAL.md) |
 | reconcile PR #127 merge and AWS launch gates | [ticket 128](tickets/ticket128.md) · [implementation status](gpu-lab/IMPLEMENTATION_STATUS.md) · [evidence manifest](gpu-lab/EVIDENCE_MANIFEST.md) |
+| record PR #128 merge and persistent AWS gate status | [ticket 129](tickets/ticket129.md) · [persistent goal](goals/SINGLE_L4_GPU_INFRASTRUCTURE_GOAL.md) · [execution journal](gpu-lab/EXECUTION_JOURNAL.md) |
 | reconcile PR #126 merge and current project readiness | [ticket 127](tickets/ticket127.md) · [persistent goal](goals/SINGLE_L4_GPU_INFRASTRUCTURE_GOAL.md) · [execution journal](gpu-lab/EXECUTION_JOURNAL.md) |
 | record repository-side non-GPU handoff readiness and remaining AWS/GPU gates | [ticket 110](tickets/ticket110.md) · [implementation status](gpu-lab/IMPLEMENTATION_STATUS.md) · [persistent goal](goals/SINGLE_L4_GPU_INFRASTRUCTURE_GOAL.md) |
 | reconcile PR #110 merge state and record missing exact launch inputs | [ticket 111](tickets/ticket111.md) · [implementation status](gpu-lab/IMPLEMENTATION_STATUS.md) · [execution journal](gpu-lab/EXECUTION_JOURNAL.md) |
