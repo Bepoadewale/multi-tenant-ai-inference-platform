@@ -6,6 +6,8 @@ execution. A document that describes a proposed component is not proof that it r
 
 ## Evidence entries
 
+| PR #100 merge and Scheduler catalog discovery | 2026-11-29 12:46 UTC | Phase 2 cost readiness / PR #101, based on merge `b55afad` | GitHub PR/check state and read-only AWS Price List `describe-services` CLI output | PR #100 merged after six passing checks in run `46263304085`; 273 service definitions were listed, without an EventBridge/Scheduler service code/name. The `$0.01` Scheduler allowance remains provisional. | Does not establish a Scheduler price of zero, a current exact Scheduler quote, actual billing, a live Budget, resource readiness, GPU provisioning, or apply authorization. No AWS mutation or spend. Account and credentials omitted. |
+
 | Item | Captured | Phase / PR / commit | Type | Demonstrates | Does not demonstrate |
 | --- | --- | --- | --- | --- | --- |
 | Targeted US East internet-egress pricing | 2026-11-29 | Phase 2 cost / PR #100 | AWS Price List API CLI query, read-only; local Decimal calculation | Catalog version `20261119105841`, SKU `HQEH3ZWJVT46JHRG`, first-tier rate `$0.09/GB`; converts 1 GiB to 1.073741824 decimal GB and recalculates the conservative envelope to `$18.602286602`. | Does not establish the account's free-tier balance/tax, actual transfer volume, settled cost, or apply authorization. |

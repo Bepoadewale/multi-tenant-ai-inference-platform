@@ -83,6 +83,27 @@
 
 # GPU Lab Execution Journal
 
+## 2026-11-29 12:46 UTC — Reconcile PR #100 and Scheduler pricing discovery
+
+- **Phase:** Phase 2 static cost and launch readiness; no AWS provisioning.
+- **Branch / PR:** `codex/record-cost-readiness-after-pr100`, preparing PR #101 on
+  `b55afad`, the PR #100 merge commit.
+- **PR #100 outcome:** GitHub reports merge commit `b55afad` at 12:44:35 UTC. All six
+  required jobs passed in run `46263304085`; the source branch was deleted and the
+  worktree is detached at the merge commit.
+- **Pricing research:** read-only AWS CLI `pricing describe-services` in `us-east-1`
+  returned 273 service definitions. Searching these results for EventBridge, Scheduler,
+  and CloudWatch Events found no matching service code or name. This is a service-catalog
+  discovery limit, not proof that Scheduler is free. The estimate keeps its `$0.01`
+  provisional allowance and records a fresh official-price-source check as a launch gate.
+- **Troubleshooting:** the current Price List catalog API does not expose a separately
+  named Scheduler service entry in this response. No unsupported zero-cost conclusion is
+  drawn; another official pricing source is needed before exact-plan review.
+- **AWS / cost:** read-only reconciliation only. No plan, mutation, resource, GPU hour,
+  or spend occurred.
+- **Next:** validate this documentation update, publish PR #101, review its checks and
+  comments, merge when clear, and continue non-billable launch readiness.
+
 ## 2026-11-28 — Rebase authenticated release planning onto approval-integrity fix
 
 - **Phase:** Phase 9 static model-release preparation; quota-gated GPU validation remains pending.

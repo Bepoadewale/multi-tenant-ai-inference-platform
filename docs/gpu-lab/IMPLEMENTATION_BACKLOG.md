@@ -13,11 +13,12 @@ remote-state plan, updated price/AZ-capacity review, independent expiry check, a
 separate apply authorization remain required. The user-set $25 total ceiling remains.
 Old quota-denial statements below are dated historical snapshots, not current state.
 
-**Latest PR state (2026-11-29 12:31 UTC):** PR #99 merged as `5abaad1`; all six checks
-passed in run `46261891889`. Targeted AWS Price List records cover DynamoDB, S3 Standard
-requests, and internet data transfer. PR #100 corrects the transfer-rate filter and
-GiB-to-GB calculation, updating the provisional envelope to `$18.60` with `$6.40`
-headroom under the `$25` ceiling. Scheduler pricing and account-level free transfer
+**Latest PR state (2026-11-29 12:46 UTC):** PR #100 merged as `b55afad`; all six checks
+passed in run `46263304085`. Targeted AWS Price List records cover DynamoDB, S3 Standard
+requests, and internet data transfer. The corrected provisional envelope is `$18.60`
+with `$6.40` headroom under the `$25` ceiling. A Price List service-catalog lookup did
+not return an EventBridge/Scheduler service entry; keep the `$0.01` reserve provisional
+and verify through another current official pricing source. Account-level free transfer
 balance remain to be verified before a plan. No AWS plan or mutation was performed.
 No cloud/GPU behavior is proven by these checks.
 

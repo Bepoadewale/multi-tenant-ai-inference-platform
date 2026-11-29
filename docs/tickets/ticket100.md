@@ -67,3 +67,7 @@ ceiling remains.
 - [x] Decimal arithmetic passed; `make gpu-docs-validate` passed across 50 Markdown
       files and `git diff --check` passed.
 - [ ] PR #100 checks pass and the PR merges.
+
+## Merge outcome
+
+PR #100 merged as `b55afad` at 2026-11-29 12:44:35 UTC. All six required checks passed in run `46263304085`; its source branch was deleted. PR #101 records this outcome and the Scheduler price-catalog discovery limit.

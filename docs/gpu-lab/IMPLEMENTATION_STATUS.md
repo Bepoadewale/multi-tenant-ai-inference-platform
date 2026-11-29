@@ -1,6 +1,6 @@
 # GPU Lab Implementation Status
 
-**Updated:** 2026-11-29 12:31 UTC. PRs #30–#99 are merged. PR #99 merged as
+**Updated:** 2026-11-29 12:46 UTC. PRs #30–#100 are merged. PR #100 merged as `b55afad` at 12:44:35 UTC; all six jobs passed in run `46263304085`, and its source branch was deleted. PRs #30–#99 are merged. PR #99 merged as
 `5abaad1`; all six jobs passed in run `46261891889`. PR #98 merged as `9fb9f4f`;
 all six jobs passed in run `46260773682`. PR #97 merged as `fbc0b34`; all six jobs
 passed in run `46259586889`. PR #96 merged as `ab6e537`; all six jobs
@@ -36,7 +36,10 @@ query matched US East internet egress at `$0.09/GB` for the first tier beyond th
 shared free allowance. PR #100 converts the reserved 1 GiB to 1.073741824 decimal GB
 and updates the provisional 12-hour estimate to `$18.60`, with about `$6.40` headroom.
 The final plan, account-level free-transfer balance and tax treatment, and Scheduler
-rate remain unverified.
+rate remain unverified. A read-only AWS Price List service-catalog search returned 273
+services but no EventBridge/Scheduler entry. This does not prove zero cost; retain the
+`$0.01` provisional reserve and verify a current official price source before the exact
+saved plan.
 
 The detailed phase table below is a historical preparation snapshot; it predates the
 final merges through PR #94. Use the current summary above and the linked goal, tickets,
