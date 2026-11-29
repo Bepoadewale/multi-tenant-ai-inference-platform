@@ -1,3 +1,30 @@
+## 2026-11-29 16:09 UTC — Verify PR #112 merge and preserve current goal state
+
+- **Phase:** Phase 2 — isolated EC2 readiness; all live GPU work remains pending.
+- **Branch and PR:** PR #112 merged as `e4a9444` at 16:08:34 UTC. All six required CI
+  checks passed in run `46281712756`, automated review found no issues, and source
+  branches were deleted after merge confirmation. No PR was open before PR #113.
+- **Objective:** reconcile PR #112's final validation state and carry the current AWS
+  gate status into the persistent records.
+- **Starting AWS evidence:** the 15:58 UTC read-only inventory in ticket #112 is the
+  latest live check. It confirmed the configured identity and 4.0-vCPU quota, listed
+  five `g6.xlarge` AZ offerings, and found zero exact-name/tag project instances,
+  state buckets, lock tables, and Budgets. It did not inspect untagged resources or
+  confirm capacity reservation. No AWS call was repeated for this merge record.
+- **Changes:** updated ticket #112 with its completed docs validation and CI result;
+  added ticket #113; refreshed the goal, status, journal, evidence manifest, docs
+  index, and Makefile ticket list.
+- **Validation:** PR #112's `make gpu-docs-validate` passed for 63 Markdown files and
+  `git diff --check` passed. Its six GitHub CI jobs, including local end-to-end,
+  passed. The current PR #113 documentation changes are pending local validation and
+  PR CI.
+- **Cloud and cost:** no new AWS request or mutation, Terraform plan/apply/destroy,
+  GPU runtime, model download, or spend occurred. The $25 ceiling and prior $18.60
+  estimate do not authorize provisioning.
+- **Next:** validate and merge PR #113, then stop at the missing owner inputs and
+  separate cloud-apply authorization. Preserve Phase 2 as static-only until those
+  gates are explicitly satisfied.
+
 ## 2026-11-29 15:59 UTC — Refresh scoped AWS launch prerequisites
 
 - **Phase:** Phase 2 — isolated EC2 launch readiness; no AWS apply or GPU execution.
