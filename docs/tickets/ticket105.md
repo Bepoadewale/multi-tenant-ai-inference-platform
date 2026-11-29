@@ -54,6 +54,10 @@ the full tests then passed.
 ## Security, cost, and evidence limits
 
 - The AWS query was read-only. No Terraform plan or apply was run.
+- After validation completed, the four pinned observability images downloaded by the
+  validator were removed by their exact image IDs; there were no project containers.
+  Host disk availability still read 2.3 GiB, so Docker image deletion did not visibly
+  recover space in the host filesystem.
 - No project AWS resource, GPU host, model download, GPU hour, or project spend was
   created by this package.
 - The $18.60 experiment estimate remains provisional under the $25 ceiling. It is not

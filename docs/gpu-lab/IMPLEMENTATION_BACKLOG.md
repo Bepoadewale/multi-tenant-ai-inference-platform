@@ -13,17 +13,19 @@ remote-state plan, updated price/AZ-capacity review, independent expiry check, a
 separate apply authorization remain required. The user-set $25 total ceiling remains.
 Old quota-denial statements below are dated historical snapshots, not current state.
 
-**Latest PR and validation state (2026-11-29 14:04 UTC):** PR #104 merged as `21c8b2a`;
-all six CI jobs passed in run `46268454308` with zero annotations. There are no open PRs.
+**Latest PR and validation state (2026-11-29 14:20 UTC):** PR #105 merged as `adbf7ed`;
+all six CI jobs passed. There were no open PRs at this capture.
 The approved 4.0-vCPU quota is sufficient by quota for one `g6.xlarge`, but does not
 reserve capacity or authorize spend. Local validation on the merged source passed 285
 tests (2 skipped), audit, Compose, observability, benchmark/evaluation/CUDA/Triton dry
 runs, docs links (54 files), cloud-delivery contracts, and all Terraform roots (12 GPU
 mock tests). Ansible validation passed in CI; the executable is not installed locally.
 The latest recorded AWS inventory found no state bucket, lock table, or project Budget.
-The private recipient and separate apply authorization remain unresolved. The `$18.60`
+CLI metadata checks reconfirmed the Qwen license/revision/weight digest and vLLM release
+and image digest; runtime compatibility remains unproven. The private recipient and
+separate apply authorization remain unresolved. The `$18.60`
 estimate is provisional with `$6.40` headroom under the `$25` ceiling. No cloud mutation,
-instance, GPU hour, or spend occurred. Details are in ticket #105.
+instance, GPU hour, or spend occurred. Details are in tickets #105–#106.
 
 **Historical PR state (10:25 UTC):** PR #92 merged as `95567bc` at 10:17:50
 UTC; all six required checks passed in run `46251075930`. PR #93 was then open; an earlier
@@ -45,7 +47,7 @@ behavior is proven by these checks.
 
 ## Current state
 
-The per-package PR-state notes below are historical snapshots; use this current-state block and the persistent goal for present status. PRs #30–#104 are merged.
+The per-package PR-state notes below are historical snapshots; use this current-state block and the persistent goal for present status. PRs #30–#105 are merged.
 
 - **Active phase:** Phase 2 static launch readiness. The approved quota is 4 On-Demand
   G/VT vCPUs in `us-east-1`, enough by quota for one `g6.xlarge`; quota is not capacity

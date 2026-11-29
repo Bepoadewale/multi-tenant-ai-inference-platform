@@ -56,6 +56,7 @@ has run locally, and what the AWS plan reviewed.
 | review current AWS launch blockers and the non-GPU-to-GPU handoff boundary | [ticket 103](tickets/ticket103.md) · [GPU lab status](gpu-lab/IMPLEMENTATION_STATUS.md) · [execution journal](gpu-lab/EXECUTION_JOURNAL.md) |
 | update deprecated GitHub Actions JavaScript runtimes | [ticket 104](tickets/ticket104.md) · [CI workflow](../.github/workflows/ci.yml) |
 | reconcile PR #104 and verify current non-GPU readiness | [ticket 105](tickets/ticket105.md) · [GPU lab status](gpu-lab/IMPLEMENTATION_STATUS.md) · [evidence manifest](gpu-lab/EVIDENCE_MANIFEST.md) |
+| refresh GPU model/runtime metadata and record local image cleanup | [ticket 106](tickets/ticket106.md) · [research notes](gpu-lab/RESEARCH_NOTES.md) · [GPU batch runbook](gpu-lab/GPU_BATCH_RUNBOOK.md) |
 | how the authenticated GPU gateway benchmark is prepared | [gateway benchmark ticket](tickets/ticket60.md) |
 | why a major technical choice was made | [ADRs](adr/) |
 | fundamental AI, GPU, inference, performance, and reliability concepts | [AI infrastructure handbook](gpu-lab/AI_INFRASTRUCTURE_HANDBOOK.md) |

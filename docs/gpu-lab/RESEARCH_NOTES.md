@@ -1,6 +1,6 @@
 # GPU Lab Research Notes
 
-Research was started on 2026-11-26 and updated on 2026-11-28. This remains a Phase 1 design record, not a final compatibility matrix. Recheck sources immediately before implementation because prices, quota, software releases, and model artifacts change.
+Research was started on 2026-11-26 and updated on 2026-11-29. This remains a Phase 1 design record, not a final compatibility matrix. Recheck sources immediately before implementation because prices, quota, software releases, and model artifacts change.
 
 **Latest quota observation (2026-11-28):** the owner reports AWS approved the request,
 and the applied On-Demand G/VT quota reads `4.0` vCPUs. The read-only request-history
@@ -8,6 +8,24 @@ query now reports `CASE_CLOSED` with desired value `4.0`; earlier `CASE_OPENED` 
 zero-quota records below are historical. EC2 lists `g6.xlarge` in five us-east-1 AZs;
 this does not reserve launch capacity. The state bucket, lock table, and project Budget
 are absent; see the cost and readiness records before planning any apply.
+
+**Metadata-only runtime and model refresh (2026-11-29):** the official vLLM GitHub
+release API still identifies `v0.34.0` as latest, published 2026-11-16. Docker Hub's
+manifest inspection returned the same OCI index digest
+`sha256:20fdb089454afbb324efa4110a2c025ff7b27cc1a086e07aa580b18df8ad1ce1` and the
+same Linux AMD64 child digest
+`sha256:cf5b2fdd087eb4f6d261736967cc5cde974bd22ff4df50365f8fa419b6b4c484`. The pinned
+Hugging Face revision remains `989aa7980e4cf806f80c7fef2b1adb7bc71aa306`; its Hub API
+reports Apache-2.0, `Qwen2ForCausalLM`, BF16 weights, and a `model.safetensors` file
+of 3,087,467,144 bytes with LFS SHA-256
+`dd924a11b4c220f385b51ffa522daea7c9f3d850e31b162bb5661df483c6d3ee`. These metadata
+checks downloaded no image layers or model weights and do not prove runtime
+compatibility, artifact integrity after download, or L4 inference. The CUDA, driver,
+Docker, Toolkit, and PyTorch candidate indexes remain the 2026-11-28 review; recheck
+them and verify repository signatures immediately before the authorized host session.
+Commands used: `gh api repos/vllm-project/vllm/releases/latest`,
+`docker buildx imagetools inspect vllm/vllm-openai:v0.34.0`, and Hugging Face's
+revision and file-tree JSON API for the exact commit.
 
 ## AWS hardware, region and quota
 
