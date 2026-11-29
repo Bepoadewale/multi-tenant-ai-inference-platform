@@ -14,8 +14,8 @@ separate apply authorization remain required. The user-set $25 total ceiling rem
 Old quota-denial statements below are dated historical snapshots, not current state.
 
 **Latest PR state (2026-11-29):** PR #84 merged as `efc71dd`; PR #85 merged as
-`612c650` after all six required checks passed in run `46236510098`. PR #86 is being
-prepared locally for bootstrap-state teardown guards; it is not published yet. No AWS
+`612c650` after all six required checks passed in run `46236510098`. PR #86 is open for bootstrap-state teardown guards; current-head CI and review are
+in progress. No AWS
 or GPU behavior is demonstrated by these checks.
 
 ## Current state
@@ -40,9 +40,8 @@ or GPU behavior is demonstrated by these checks.
 - **Local clean-room constraint:** the single designated GPU-goal clean-room run has
   already been completed in prior CI evidence. Do not repeat it unless a failed or
   materially changed implementation requires it.
-- **Next:** finish PR #86's focused tests, Ruff/shell/Terraform/docs checks and review;
-  open the PR, let one CI watcher run, resolve all review threads, and merge only when
-  the required checks pass. Then continue non-billable Phase 2 launch readiness.
+- **Next:** finish PR #86 review; wait for its required checks, resolve all review threads, and
+  merge only when the required checks pass. Then continue non-billable Phase 2 launch readiness.
 
 ## Ordered implementation packages
 

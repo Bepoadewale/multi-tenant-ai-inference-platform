@@ -1,6 +1,6 @@
 # Ticket 86 — Safe Terraform bootstrap-state teardown
 
-**Status:** In progress; local PR #86 preparation only. No PR has been opened yet.
+**Status:** PR #86 is open; current-head CI and review are in progress.
 
 ## Objective
 
@@ -57,7 +57,8 @@ alone does not remove the shared project's versioned state bucket, DynamoDB lock
       and diff checks.
 - [x] Review/update status, backlog, journal, and validation records.
 - [x] Add the final commit reference to the evidence manifest (`9d1fe09`).
-- [ ] Publish PR #86 and run CI once.
+- [x] Publish PR #86.
+- [ ] Wait for current-head CI, resolve review threads, and merge only when all checks pass.
 - [ ] Resolve all review threads, then merge only if required checks pass.
 
 ## Acceptance criteria

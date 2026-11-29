@@ -105,9 +105,10 @@ Plan for at most 8–12 cumulative GPU instance hours where feasible. Bundle GPU
 
 **Current update (2026-11-29):** PR #84 merged as `efc71dd`; PR #85 merged as
 `612c650`, and its six required checks passed in run `46236510098`. At the start of
-PR #86 preparation, GitHub showed no open PRs. PR #86 is being prepared in an isolated
-worktree to safely migrate and tear down the project's versioned remote Terraform
-bootstrap state; it has not been published or applied. Phase 2 remains static-only,
+PR #86 preparation, GitHub showed no open PRs. PR #86 is open at
+https://github.com/Bepoadewale/multi-tenant-ai-inference-platform/pull/86 from an
+isolated worktree to safely migrate and tear down the project's versioned remote
+Terraform bootstrap state; CI/review are in progress and it has not been applied. Phase 2 remains static-only,
 with no AWS mutation, GPU host, or project spend. See `docs/tickets/ticket86.md` and
 the execution journal for current validation.
 
@@ -125,7 +126,7 @@ the execution journal for current validation.
 
 ## Change log
 
-- 2026-11-29: PR #85 merged as `612c650`; run `46236510098` passed all six required checks. Started PR #86 preparation for exact-key, version-aware bootstrap-state teardown. No AWS mutation or GPU spend.
+- 2026-11-29: PR #85 merged as `612c650`; run `46236510098` passed all six required checks. Opened PR #86 for exact-key, version-aware bootstrap-state teardown after focused local validation. No AWS mutation or GPU spend.
 
 - 2026-11-29: PR #84 merged as `efc71dd` after current-head CI run `46235630097` passed all six required jobs. Its pinned-provider route expression fix closes the remaining topology finding; all reviewed threads on #81, #83, and #84 were then checked and resolved. PRs #30–#84 are merged and no PR is open. Phase 2 remains static-only and the state/Budget/recipient/plan/expiry/capacity/apply gates remain. No AWS write or GPU use.
 - 2026-11-26: Registered the persistent goal and began the source audit. No AWS resource was changed.

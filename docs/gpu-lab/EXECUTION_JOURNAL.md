@@ -4128,6 +4128,23 @@ The PR #66 source now includes the project-state and evidence-manifest update ma
 - **Cloud/cost/evidence:** no AWS API call, Terraform cloud plan/apply/destroy, GPU,
   model download, or spend. Only local mocked/static validation exists; this does not
   prove the teardown against AWS.
-- **Outstanding:** complete final diff review, publish the PR, watch one CI run, resolve
-  all review threads, and merge only after required checks pass. No destructive wrapper
-  was executed.
+- **Outstanding:** review current-head CI and the exact PR diff, resolve all review
+  threads, and merge only after required checks pass. No destructive wrapper was executed.
+
+
+## 2026-11-29 — Open PR #86 for bootstrap teardown safeguards
+
+- **Phase and branch:** Phase 2 static bootstrap lifecycle; PR #86,
+  `codex/gpu-bootstrap-teardown`, isolated worktree.
+- **Starting state:** local implementation head `9d1fe09` and evidence update
+  `94f39e8`; PR #85 is merged and GitHub showed no other open PRs.
+- **Publication:** pushed the focused branch and opened
+  [PR #86](https://github.com/Bepoadewale/multi-tenant-ai-inference-platform/pull/86).
+  Current PR checks and review are pending.
+- **Validation:** current code head passes 68 focused tests, Ruff, Python and Bash
+  syntax, the 12-case GPU Terraform test suite, bootstrap Terraform fmt/validate, 36-file
+  docs link validation, and `git diff --check`.
+- **Cloud/cost:** no AWS API operation or Terraform apply/destroy; no resources, GPU
+  hours, model download, or project spend.
+- **Next:** wait with one PR-check watcher, inspect all review threads, make any required
+  fixes, and merge only after checks pass and all threads are resolved.
