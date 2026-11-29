@@ -2,14 +2,14 @@
 
 **Status: ACTIVE — Phase 2, isolated EC2 infrastructure (static preparation only)**
 **Source of truth:** this document, the linked execution journal, pull requests, and evidence records.  
-**Last updated:** 2026-11-29 02:38 UTC
-**Current branch:** PRs #30–#78 have merged. PR #78 passed all six required jobs in run `46216217424`, had no unresolved review threads, and merged as `55ceba6`. PR #79 is rebased locally onto current `main`; five mocked Terraform tests pass and fresh CI is pending.
+**Last updated:** 2026-11-29 02:46 UTC
+**Current branch:** PRs #30–#79 have merged. PR #79 passed all six required jobs in run `46216816107`, had no unresolved review threads, and merged as `c754a3c`. PR #80 is rebased locally onto current `main`; twelve mocked Terraform cases pass and fresh CI is pending.
 **Registration PR:** [#30 — docs: register single-L4 GPU infrastructure goal](https://github.com/Bepoadewale/multi-tenant-ai-inference-platform/pull/30) merged as `2800181`. **Phase 2 PR:** [#32 — guarded single-L4 EC2 foundation](https://github.com/Bepoadewale/multi-tenant-ai-inference-platform/pull/32) merged as `e59d198`.
 **Baseline repair PR:** [#31 — fix: apply audited dependency constraints](https://github.com/Bepoadewale/multi-tenant-ai-inference-platform/pull/31) merged as `17879ae`.
 **GPU quota:** the latest read-only CLI check confirms the existing request is `CASE_CLOSED` with desired value 4.0 and applied On-Demand G/VT quota is 4.0 vCPUs in `us-east-1`, sufficient numerically for one `g6.xlarge`. This does not reserve AZ capacity or authorize provisioning. Do not submit another quota request.
 **Launch gates still open:** exact project remote state and locking, a valid private Budget-alert recipient and project Budget, exact saved-plan/cost review, fresh regional capacity validation, independent expiry verification, and a separate explicit apply authorization. No GPU instance or other project AWS resources exist.
 
-**Latest progress (2026-11-29):** PRs #77 and #78 merged as `59b67ee` and `55ceba6`. There are 6 open PRs, #79–#84. PR #79 is rebased onto `main` and fresh CI is pending. Phase 2 remains static-only: the approved 4.0 On-Demand G/VT vCPU quota is not a capacity reservation or apply approval; project remote state, locking, a verified Budget recipient and project Budget, exact saved-plan/cost review, expiry verification, regional capacity confirmation, and separate apply authorization remain open. The single selected local CPU clean-room record remains the only manually initiated integrated cycle. No AWS resource, GPU hour, or project spend was used.
+**Latest progress (2026-11-29):** PRs #78 and #79 merged as `55ceba6` and `c754a3c`. There are 5 open PRs, #80–#84. PR #80 is rebased onto `main` and fresh CI is pending. Phase 2 remains static-only: the approved 4.0 On-Demand G/VT vCPU quota is not a capacity reservation or apply approval; project remote state, locking, a verified Budget recipient and project Budget, exact saved-plan/cost review, expiry verification, regional capacity confirmation, and separate apply authorization remain open. The single selected local CPU clean-room record remains the only manually initiated integrated cycle. No AWS resource, GPU hour, or project spend was used.
 
 ## Project objective
 

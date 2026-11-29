@@ -45,8 +45,8 @@ but the complete $25 cost gate and exact saved-plan review remain separately req
 
 ## Acceptance status
 
-On refreshed local head `a81c4ca`, Terraform formatting, validation, all 12 mocked
-cases, `make gpu-docs-validate` across 31 Markdown files, and `git diff --check` pass.
-The older remote PR #80 head `cf25f6d` passed all six jobs in run `46139054282`; that
-run does not cover the refreshed branch. Publication and fresh CI are pending. This is
+On the current-main rebase, Terraform formatting, validation, all 12 mocked cases,
+`make gpu-docs-validate` across 31 Markdown files, and `git diff --check` pass. The older
+remote PR #80 head `cf25f6d` passed all six jobs in run `46139054282`; that run does not
+cover this rebase. Fresh CI is pending. This is
 static/local evidence only; no AWS or GPU behavior is claimed.
