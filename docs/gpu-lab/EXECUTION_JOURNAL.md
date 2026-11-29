@@ -1,3 +1,33 @@
+## 2026-11-29 17:21–17:22 UTC — Refresh the guarded AWS preflight
+
+- **Phase:** Phase 2 read-only launch readiness. No Terraform plan/apply/destroy or
+  resource mutation.
+- **Branch:** `codex/refresh-gpu-preflight`, based on `19bde0d` after PR #117.
+- **Objective:** refresh exact preflight inputs and project state/lock/Budget checks
+  before any future saved plan.
+- **Identity and AMI:** the configured `ai-platform-pilot-key` profile matched the
+  expected project account without printing the account ID. AWS returned Canonical
+  Ubuntu 24.04 amd64 candidate `ami-0b9493369813fed42`, created at
+  `2026-11-29T10:50:29Z`.
+- **Failed attempt:** the first local wrapper parsed the AWS CLI's flat three-item AMI
+  result as a nested array, passed only the string's first character (`a`), and the
+  local preflight rejected it before making AWS API calls. This was an orchestration
+  bug, not an AWS failure. The query result was parsed correctly for the next attempt.
+- **Corrected preflight:** used `us-east-1c` and a ten-hour expiry candidate explicitly
+  labeled unapproved. Identity, AMI ownership/name/architecture/state, 4-vCPU quota,
+  zone offering, and exact-tag active-instance checks passed. `HeadBucket` returned
+  `404 Not Found` for the exact project state bucket; preflight stopped there before
+  Terraform initialization or planning.
+- **Exact-name inventory:** separate read-only queries confirmed zero project state
+  buckets, zero lock tables, and zero Budgets. The missing Budget means its subscriber
+  cannot be verified. An offering does not reserve capacity; exact-tag/name queries
+  do not rule out untagged/differently named resources.
+- **Validation:** `make gpu-docs-validate` and `git diff --check` are pending for the
+  documentation package. No Terraform plan, apply, destroy, instance, model download,
+  GPU hour, or project spend occurred.
+- **Next:** publish the factual preflight record. Obtain a private Budget recipient,
+  approved run window, and exact-plan review/apply authorization before any mutation.
+
 ## 2026-11-29 17:09 UTC — Reconcile PR #116 and preserve AWS gate evidence
 
 - **Phase:** Phase 1 audit accuracy and Phase 2 non-GPU launch readiness; documentation.
