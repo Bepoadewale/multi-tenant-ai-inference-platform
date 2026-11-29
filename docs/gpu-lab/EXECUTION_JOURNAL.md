@@ -1,3 +1,41 @@
+## 2026-11-29 15:42 UTC — Reconcile PR #110 and inspect current handoff inputs
+
+- **Phase:** Phase 2 — isolated EC2 launch readiness; static only.
+- **Branch and PR:** started from merged `main` commit `fc0ec1f` in the isolated
+  `multi-tenant-ai-inference-platform-gpu-handoff` worktree. PR #110 is merged as
+  `fc0ec1f`; its six CI jobs passed in run `46278993003`, review completed without
+  findings, and GitHub confirmed branch cleanup. Open PR inventory was empty before
+  opening PR #111.
+- **Starting AWS evidence:** the latest verified live inventory is PR #109, not a new
+  read in this session. That inventory found the exact project backend bucket, lock
+  table, and Budget absent and no active project-tagged GPU instance. It did not rule
+  out untagged resources.
+- **Objective:** reconcile PR #110 in the persistent state documents and check whether
+  the guarded launch preflight has enough exact inputs to run safely.
+- **Commands and outcomes:** `make gpu-ec2-preflight` first stopped locally because
+  `EXPECTED_AWS_ACCOUNT_ID` was unset. Retrying with the configured expected account,
+  key profile, and region stopped locally because `GPU_EC2_AZ` was unset. The script
+  checks these inputs before its first AWS command, so neither attempt queried AWS.
+  No guessed AZ, AMI, or future expiry was supplied. `command -v` found `aws`,
+  `terraform`, and `docker`, but not `davdeploy` or `ansible-playbook`; tool discovery
+  found no connected DavDeploy tool.
+- **Changes:** added ticket #111; reconciled PR #110 merge state in the goal/status;
+  indexed the merge and local preflight attempt; added this journal entry.
+- **Failures and troubleshooting:** the launch preflight was unavailable because its
+  required exact inputs were missing. The safe result is a local stop before cloud
+  access; choosing a placeholder AZ or expiry would falsely imply owner approval.
+- **Validation:** documentation link validation, whitespace checks, and PR CI are
+  pending for PR #111. No implementation test or clean-room run was appropriate for
+  this documentation-only update.
+- **Cloud and cost:** no AWS API call, Terraform plan/apply/destroy, resource change,
+  GPU runtime, model download, or project spend occurred. The existing planning
+  estimate is not a current quote or billed amount.
+- **Decision:** keep the GPU goal active in Phase 2; do not use DavDeploy or Terraform
+  to mutate cloud resources until the exact launch controls and separate approval
+  gates are satisfied. DavDeploy compatibility remains unverified.
+- **Next:** validate this docs-only change, open PR #111, review its CI and feedback,
+  then continue non-billable preparation or reconcile the owner-supplied launch inputs.
+
 ## 2026-11-29 15:29 UTC — PR #109 merged and non-GPU handoff ready
 
 - **Phase:** Phase 2 static launch readiness; no GPU execution.
