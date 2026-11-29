@@ -1,7 +1,8 @@
 # GPU Lab Implementation Status
 
-**Updated:** 2026-11-29 12:04 UTC. PRs #30–#97 are merged. PR #97 merged as `fbc0b34`;
-all six jobs passed in run `46259586889`. PR #96 merged as `ab6e537`; all six jobs
+**Updated:** 2026-11-29 12:19 UTC. PRs #30–#98 are merged. PR #98 merged as `9fb9f4f`;
+all six jobs passed in run `46260773682`. PR #97 merged as `fbc0b34`; all six jobs
+passed in run `46259586889`. PR #96 merged as `ab6e537`; all six jobs
 passed in run `46258606831`. PR #95 merged as `e66a6cf`; its final head
 `d9e7032` passed all six jobs in run `46257728942` and both review threads were resolved.
 PR #94 merged
