@@ -13,7 +13,7 @@ remote-state plan, updated price/AZ-capacity review, independent expiry check, a
 separate apply authorization remain required. The user-set $25 total ceiling remains.
 Old quota-denial statements below are dated historical snapshots, not current state.
 
-**Latest PR and validation state (2026-11-29):** PR #119 merged as `4d718b7`; all six checks passed in run `46315448007`, including local end-to-end, and automated review found no issues. The active deployment path is repository-managed; DavDeploy is not used. The latest guarded AWS preflight reached the project state-bucket check and stopped with 404 after identity, AMI, quota, AZ-offering, and no-active-instance checks passed. Exact-name state bucket, lock-table, and Budget counts are zero. No AWS mutation or GPU execution occurred. Private Budget recipient, approved run window, exact saved plan/cost, expiry/cleanup verification, and separate apply authorization remain. See tickets #118–#120.
+**Latest PR and validation state (2026-11-29):** PR #120 merged as `a62d7ad`; all six checks passed in run `46316459065`, including local end-to-end, and automated review found no issues. A 22:21 UTC read-only AWS inventory matched the expected account and found no exact-name state bucket, lock table, or Budget, and no active project-tagged EC2 instances. The active deployment path is repository-managed; DavDeploy is not used. No AWS mutation or GPU execution occurred. Private Budget recipient, approved run window, exact saved plan/cost, expiry/cleanup verification, and separate apply authorization remain. See tickets #118–#121.
 
 **Historical PR state (10:25 UTC):** PR #92 merged as `95567bc` at 10:17:50
 UTC; all six required checks passed in run `46251075930`. PR #93 was then open; an earlier
@@ -35,12 +35,12 @@ behavior is proven by these checks.
 
 ## Current state
 
-The per-package PR-state notes below are historical snapshots; use this current-state block and the persistent goal for present status. PRs #30–#119 are merged; GitHub showed no open PRs at the 2026-11-29 22:08 UTC reconciliation.
+The per-package PR-state notes below are historical snapshots; use this current-state block and the persistent goal for present status. PRs #30–#120 are merged; GitHub showed no open PRs at the 2026-11-29 22:18 UTC reconciliation.
 
 - **Active phase:** Phase 2 static launch readiness. The approved quota is 4 On-Demand
   G/VT vCPUs in `us-east-1`, enough by quota for one `g6.xlarge`; quota is not capacity
   or spending authorization.
-- **Latest scoped AWS inventory (2026-11-29 16:57 UTC, ticket #116):** identity matched and the On-Demand quota was 4.0 G/VT vCPUs; five `g6.xlarge` AZ offerings were listed. Exact-name checks found no project instance, state bucket, lock table, or Budget. These reads do not reserve capacity or rule out differently tagged resources. The older 15:01 preflight stopped at the missing state bucket.
+- **Latest scoped AWS inventory (2026-11-29 22:21 UTC, ticket #121):** identity matched; exact-name checks found no project state bucket, lock table, or Budget, and the project tag matched zero active EC2 instances. The 17:22 quota/AZ/AMI preflight remains the latest evidence for those inputs. These reads do not rule out untagged resources or reserve capacity. The preflight stopped at the missing state bucket.
 - **Open launch gates:** project state bucket/locking, Budget and verified private
   recipient, live capacity, exact remote-state plan, final cost/tax/free-allowance review,
   independent expiry and teardown verification, and the owner's separate apply
