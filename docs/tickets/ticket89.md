@@ -1,6 +1,6 @@
 # Ticket 89 — Record PR #88 merge and current Phase 2 gates
 
-**Status:** Documentation-only PR #89 in progress.
+**Status:** PR #89 is open at `efe099a`; required CI/review are pending.
 
 ## Objective
 

@@ -4288,3 +4288,20 @@ The PR #66 source now includes the project-state and evidence-manifest update ma
   preparation without provisioning until the verified private Budget recipient,
   exact remote-state plan, full cost/capacity review, independent expiry/teardown
   checks, and separate apply authorization are ready.
+## 2026-11-29 08:41 UTC — Open PR #89 to record PR #88 merge
+
+- **Phase and branch:** Phase 2 docs/status maintenance; branch
+  `codex/gpu-cost-refresh-merge-record`, isolated worktree
+  `/private/tmp/multi-tenant-ai-inference-platform-pr89`.
+- **Starting state:** PR #88 was confirmed merged as `87d5e04`; its six CI checks
+  passed, review bot reported no findings, and source branches were cleaned.
+- **Changes:** reconciled the goal, status, backlog, validation/evidence records,
+  journal and ticket88. Added ticket89 and included it in documentation-link checks.
+- **Validation:** `make gpu-docs-validate` passed across 39 Markdown files;
+  `git diff --check` passed.
+- **Publication:** [PR #89](https://github.com/Bepoadewale/multi-tenant-ai-inference-platform/pull/89)
+  opened at `efe099a`; current-head CI/review are pending.
+- **AWS/cost:** no AWS mutation, Terraform cloud operation, GPU operation, model
+  download, or project spend.
+- **Next:** run one final-head CI watcher, resolve any review issue, merge after all
+  required checks pass, and remove source branches after verifying merge.
