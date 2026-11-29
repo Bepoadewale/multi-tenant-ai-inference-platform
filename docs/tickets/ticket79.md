@@ -35,9 +35,8 @@ mutation was performed to confirm tag propagation in a live account.
 
 The earlier implementation head `2e92165` passed all six CI jobs in run
 `46137645356`; that result is historical after restacking. The intermediate head
-`faf024a` passed all six jobs, including local-e2e, in run `46169103723`. The branch is
-now restacked on PR #78 head `cbf07ef`, which itself includes the PR #77 cancellation
-demo follow-up. On this refreshed stack, GPU-root formatting and `terraform validate` pass, and
+`faf024a` passed all six jobs, including local-e2e, in run `46169103723`. PR #78 has since passed all six current-head jobs in run `46216217424` and merged as `55ceba6`. This branch
+is now rebased onto that current `main`. On this refreshed stack, GPU-root formatting and `terraform validate` pass, and
 `terraform test -no-color` passes all five cases: three expiry tests, one network
 test, and the resource-tag case. `make gpu-docs-validate` checks the project Markdown
 set and `git diff --check` passes. The tests use the provider mock and make no AWS API
@@ -64,4 +63,5 @@ were involved.
 Local evidence is static and mocked; it does not establish AWS tag propagation or
 absence of untagged resources. [PR #79](https://github.com/Bepoadewale/multi-tenant-ai-inference-platform/pull/79)
 is open; intermediate head `faf024a` passed run `46169103723` before this restack.
-Current local validation passes, and fresh CI is pending.
+On the current-main rebase, formatting, validation, all five mocked Terraform tests,
+30-document link validation, and `git diff --check` pass. Fresh CI is pending.

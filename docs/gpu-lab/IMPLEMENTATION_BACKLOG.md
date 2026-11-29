@@ -74,10 +74,10 @@ cases pass through `make gpu-ec2-validate`. Its fresh CI is pending.
   invocation, data-transfer allowance, tax contingency, and a reserve. It still
   requires exact AMI, price, egress, tax-profile, and state-retention confirmation;
   it is not permission to apply.
-- **Current queue snapshot (2026-11-29):** PRs #30–#77 are merged; 7 PRs remain
-  open (#78–#84). PR #78 is rebased onto `main`; PRs #79–#84 must be reconciled
-  against live GitHub bases before their parents merge. PR #77 passed all six required
-  jobs in run `46215616764` and merged as `59b67ee`. PR #78 requires fresh CI. Historical package
+- **Current queue snapshot (2026-11-29):** PRs #30–#78 are merged; 6 PRs remain
+  open (#79–#84). PR #79 is rebased onto `main`; PRs #80–#84 must be reconciled
+  against live GitHub bases before their parents merge. PR #78 passed all six required
+  jobs in run `46216217424` and merged as `55ceba6`. PR #79 requires fresh CI. Historical package
   notes below are evidence at their stated dates, not current queue status. PR #53
   code head `e623b75` passed all five checks in `46023306230`, including a Linux AMD64
   gateway image build and CPU end-to-end. PR #56 head `852c873` passed all five checks
