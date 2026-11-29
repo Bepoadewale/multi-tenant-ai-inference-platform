@@ -17,6 +17,10 @@ Old quota-denial statements below are dated historical snapshots, not current st
 `2f2456d` run `46168201575` is in progress. PR #77 expiry guardrails are rebased on
 current PR #76 and need fresh CI. The three mocked Terraform expiry tests pass locally.
 
+PR #77 current head `7ee48eb` run `46168512412` is in progress. PR #78 network
+guardrail tests are locally rebased on #77 at `c8c8eb3`; all four mocked expiry and
+network cases pass through `make gpu-ec2-validate`. Fresh CI for #78 is pending.
+
 ## Current state
 
 - Phase 1 design gate is complete. The repository audit and candidate architecture are recorded in
@@ -70,10 +74,10 @@ current PR #76 and need fresh CI. The three mocked Terraform expiry tests pass l
   invocation, data-transfer allowance, tax contingency, and a reserve. It still
   requires exact AMI, price, egress, tax-profile, and state-retention confirmation;
   it is not permission to apply.
-- **Current queue snapshot (2026-11-29):** PRs #30–#76 are merged; 8 PRs remain
-  open (#77–#84). PR #77 is rebased onto `main`; PRs #78–#84 must be reconciled
-  against live GitHub bases before their parents merge. PR #76 passed all six required
-  jobs in run `46214947295` and merged as `5c67569`. PR #77 requires fresh CI. Historical package
+- **Current queue snapshot (2026-11-29):** PRs #30–#77 are merged; 7 PRs remain
+  open (#78–#84). PR #78 is rebased onto `main`; PRs #79–#84 must be reconciled
+  against live GitHub bases before their parents merge. PR #77 passed all six required
+  jobs in run `46215616764` and merged as `59b67ee`. PR #78 requires fresh CI. Historical package
   notes below are evidence at their stated dates, not current queue status. PR #53
   code head `e623b75` passed all five checks in `46023306230`, including a Linux AMD64
   gateway image build and CPU end-to-end. PR #56 head `852c873` passed all five checks
