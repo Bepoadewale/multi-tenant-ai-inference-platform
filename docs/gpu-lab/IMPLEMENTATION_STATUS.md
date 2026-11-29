@@ -1,8 +1,8 @@
 # GPU Lab Implementation Status
 
-**Updated:** 2026-11-29 06:53 UTC. PRs #81–#83 are merged: #81 `4fa8d97`, #82 `aaa2c88`, and #83 `0f93064`; each passed six required checks on its merged head. PR #84 is the sole open PR. Its local rebased head contains a provider-accurate Terraform route-expression guard and passes 60 focused tests, Ruff, all 12 mocked Terraform tests, documentation validation (35 files), and diff checks. Fresh CI is pending.
+**Updated:** 2026-11-29 07:03 UTC. PR #84 merged as `efc71dd`; current-head run `46235630097` passed all six required checks. PRs #30–#84 are merged and GitHub reported no open PRs. Review threads on #81, #83, and #84 are resolved after verification against merged code. No AWS operation occurred.
 
-**Overall:** ACTIVE — Phase 2 remains static-only. The applied quota is 4.0 On-Demand G/VT vCPUs, but project remote state, locking, a verified Budget recipient and project Budget, exact-plan review, expiry verification, capacity check, and separate apply authorization remain open. PR #81's expiry review is resolved by #83; its network review remains open pending #84. Existing CPU ONNX behavior and evidence remain intact. No AWS GPU host has been provisioned.
+**Overall:** ACTIVE — Phase 2 remains static-only. The applied quota is 4.0 On-Demand G/VT vCPUs, but project remote state, locking, a verified Budget recipient and project Budget, exact-plan review, fresh capacity check, independent expiry/teardown verification, and separate apply authorization remain open. Existing CPU ONNX behavior and evidence remain intact. No AWS GPU host has been provisioned.
 
 **Latest Phase 6 evidence:** PR #58 head `56a0493` passed all six checks in run
 `46065078837`, including its automatic local E2E job. The signed-tenant API test
@@ -70,10 +70,9 @@ unit-tested; the profile has not run on an L4.
 
 ## Current Next Actions
 
-1. Keep PRs #56–#58 open for review, finish their updated CI, and resolve review threads. Do not merge without owner authorization.
-2. Keep AWS work read-only until the exact project state/lock and Budget alert recipient are established, the exact saved plan and cost fit under $25, expiry safeguards are checked, and separate apply authorization is recorded.
-3. Continue non-billable research and deployment preparation without claiming host execution; the 2026-11-27 CLI check found all currently pinned NVIDIA and Docker package candidates in official vendor package indexes, and the documented signing-key/keyring hashes matched downloaded vendor artifacts. Recheck versions before any paid batch; manual NVIDIA setup still precedes running Ansible.
-4. Recheck signed package indexes, image digest, model revision/license/hash, capacity, current prices, and exact bounded plan immediately before any authorized GPU batch.
-5. Obtain human review for the open PR chain. Nothing has been merged; no direct changes to `main` were made.
+1. Continue non-billable Phase 2 work: review the Terraform backend/bootstrap and saved-plan/teardown controls against the $25 ceiling, and document a concrete launch checklist with exact inputs and stop conditions.
+2. Resolve the missing verified Budget recipient through the approved private process; the exact project Budget and remote state/locking are absent. Do not print or commit recipient details.
+3. Before any apply, recheck account/permissions, quota and live AZ capacity, prices, exact saved plan, expiry behavior, and teardown. Separate apply authorization remains necessary.
+4. Keep GPU work unstarted until those gates pass. The 4.0-vCPU quota is not a capacity reservation or spending authorization; no AWS resource, GPU hour, or project spend has been used.
 
 Update this table and the detailed goal after each implementation package. A phase is complete only when its acceptance gate has actual evidence.

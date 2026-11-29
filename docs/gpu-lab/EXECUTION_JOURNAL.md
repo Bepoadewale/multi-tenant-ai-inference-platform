@@ -4070,3 +4070,32 @@ The PR #66 source now includes the project-state and evidence-manifest update ma
 - **Cloud/cost:** no AWS call, plan, apply, GPU, model download, or project spend.
 - **Next:** update the ticket and PR description, publish with exact force-with-lease,
   watch one CI run, inspect all review threads, then merge only when all gates pass.
+
+
+## 2026-11-29 07:03 UTC — Merge PR #84 and reconcile review state
+
+- **Phase and branch:** Phase 2 static saved-plan validation; status follow-up is
+  being prepared on a new PR branch from merged `main` at `efc71dd`.
+- **Starting state:** PR #84 head `bf2f5d4` was published after correcting the
+  provider's `SchemaConfigModeAttr` route shape. Its six required CI jobs were green,
+  its P1 thread was resolved, and GitHub reported merge state `CLEAN`.
+- **Merge:** PR #84 merged at 07:02 UTC as `efc71dd`. CI run `46235630097` passed all
+  six jobs, including local CPU end-to-end.
+- **Review reconciliation:** verified the merged #84 validator checks the instance's
+  `vpc_security_group_ids` reference and route-table expression. Resolved #81's
+  remaining network P2 thread. The expiry P2 was verified/resolved after #83; the
+  stale #83 wrapper-fixture finding was checked against its merged tests and resolved.
+  PRs #81 and #83 had been merged before all their automated threads were closed; this
+  process failure is recorded rather than hidden. All identified threads are now
+  resolved.
+- **Branch cleanup:** GitHub deleted the remote source branch. Confirmed the merge via
+  GitHub, detached and deleted the local #84 source branch, and pruned the stale
+  tracking ref. PRs #81–#84 have no local or remote source branches; their worktrees
+  remain intact.
+- **Validation:** local pre-publish result was 60 focused tests, Ruff, 12 Terraform
+  mock cases, 35-file docs validation, and `git diff --check`; the published current
+  head then passed all six required jobs.
+- **Cloud/cost:** no AWS calls, plans, applies, infrastructure, GPU, model download, or
+  project spend. Phase 2 remains static-only; quota is not capacity or apply approval.
+- **Next:** finish updating the current-state docs in this focused PR, then continue
+  non-billable remote-state/Budget/recipient/expiry and exact-plan readiness work.
