@@ -1,6 +1,6 @@
 # Ticket 83 — Bind the GPU expiry schedule to this project
 
-**Status:** Implementation is prepared on `codex/gpu-expiry-binding-review`, restacked on PR #82 head `0164511`. The combined suite passes 39 tests after restacking, Ruff passes, and the docs checker validates 34 files. PR publication and current-head CI are pending. No AWS operation.
+**Status:** PR #82 passed all six jobs in current-head run `46233420211` and merged as `aaa2c88`. PR #83 was reopened after GitHub closed it with the deleted stacked base, retargeted to `main`, and rebased from its exact prior base. The combined suite passes 39 tests and Ruff passes; current-head CI is pending. No AWS operation.
 
 ## Objective
 
@@ -74,9 +74,10 @@ instance expressions as Terraform's documented plan JSON. The combined saved-pla
 and wrapper suites then passed **39 tests**; PR CI must rerun on the corrected commit
 before acceptance.
 
-After restacking on PR #82 head `0164511`, the combined suite again passed 39 tests,
-Ruff passed, and `make gpu-docs-validate` checked 34 Markdown files. Current-head CI
-and live-provider plan JSON verification remain outstanding.
+After rebasing onto current `main`, the combined suite again passed 39 tests and
+Ruff passed. PR #83 now directly addresses the saved-plan expiry target/role/instance
+binding finding from #81; PR #84 addresses the remaining instance/security-group
+binding finding. The current-head CI and live-provider plan JSON check remain outstanding.
 
 ## Security, cost, and evidence limits
 

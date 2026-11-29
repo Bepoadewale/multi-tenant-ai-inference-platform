@@ -2605,3 +2605,27 @@ The PR #66 source now includes the project-state and evidence-manifest update ma
   model/image download, or project spend.
 - **Next:** update PR #82 status, exact-lease push, inspect fresh CI and all review threads;
   continue #83/#84 to close the two identified findings.
+
+
+## 2026-11-29 — Merge expiry target fix and recover binding PR #83
+
+- **Time:** 06:33 UTC.
+- **Phase:** Phase 2 saved-plan validation.
+- **PR #82:** all six current-head jobs passed in run `46233420211`; zero unresolved
+  threads; merged as `aaa2c88` at 06:32 UTC.
+- **PR #83 recovery:** its base branch was #82's deleted source at old head `0164511`,
+  so GitHub auto-closed it. Restored that exact base ref, reopened #83, retargeted it
+  to `main`, deleted the temporary base ref, then rebased its three unique commits
+  onto the #82 merge.
+- **Review follow-up:** #81 had two unresolved P2 findings at merge: expiry target did
+  not bind its action/input/role to this instance, and the instance was not tied to the
+  reviewed security group. #83's source and tests bind the expiry role, input, and IAM
+  policy to the exact GPU instance. #84's source and tests bind the network topology.
+  These are not considered resolved until corrective PRs merge.
+- **Validation:** 39 focused saved-plan/wrapper tests and Ruff pass on the #83 rebase;
+  fresh PR CI pending. Separate checks on the pending #84 branch passed 67 focused
+  tests before its current-main restack.
+- **Cloud state/cost:** no AWS mutation, GPU host, model/image download, or project
+  spend.
+- **Next:** exact-lease push #83, inspect fresh checks/reviews, then rebase #84 onto its
+  merged parent; resolve #81 threads only after both fixes merge.
