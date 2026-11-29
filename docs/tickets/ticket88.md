@@ -1,6 +1,7 @@
 # Ticket 88 — Refresh Phase 2 cost and quota readiness
 
-**Status:** In progress — documentation-only PR; no AWS mutation or GPU execution.
+**Status:** PR #88 is open at `f6257bf`; required CI and review are pending. No AWS
+mutation or GPU execution.
 
 ## Objective
 

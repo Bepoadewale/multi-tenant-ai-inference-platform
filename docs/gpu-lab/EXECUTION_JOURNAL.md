@@ -4255,3 +4255,21 @@ The PR #66 source now includes the project-state and evidence-manifest update ma
   reach terminal state, resolve review
   feedback, merge only after all required checks pass, and clean its source branch
   after GitHub confirms merge.
+
+## 2026-11-29 08:30 UTC — Open PR #88
+
+- **Phase and branch:** Phase 2 non-billable cost/readiness; `codex/gpu-cost-refresh-readiness`,
+  worktree `/private/tmp/multi-tenant-ai-inference-platform-pr88`.
+- **PR:** [#88 — docs: refresh GPU lab cost readiness](https://github.com/Bepoadewale/multi-tenant-ai-inference-platform/pull/88),
+  head `f6257bf`, based on merged PR #87 (`e808c2d`).
+- **Changes:** cost input/date refresh, current PR state, validation and evidence
+  records, ticket88, documentation index, malformed evidence-manifest repair, and
+  inclusion of ticket88 in the docs-link validation target.
+- **Validation:** `make gpu-docs-validate` passed for 38 files and `git diff --check`
+  passed on the pre-publication content. The follow-up current-state update is docs-only
+  and will be rechecked before the final CI watcher.
+- **Publication:** PR #88 is open; final-head GitHub checks and review are pending.
+- **AWS/cost:** no AWS mutation, Terraform plan/apply/destroy, GPU operation, model
+  download, or project spend. No credentials or account number are recorded.
+- **Next:** validate the PR-state follow-up, push it, run one final-head CI watcher,
+  resolve all review feedback, and merge only after required checks pass.
