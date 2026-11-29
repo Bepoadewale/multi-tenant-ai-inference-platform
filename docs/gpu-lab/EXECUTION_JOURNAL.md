@@ -4472,3 +4472,72 @@ The PR #66 source now includes the project-state and evidence-manifest update ma
 - **AWS/cost:** zero resources and GPU hours; no model download or project spend.
 - **Next:** run the full local/static checks relevant to the change, open PR #94, and
   resolve current-head CI/review before merge.
+
+## 2026-11-29 11:03 UTC — Reconcile AWS state and improve Budget preflight
+
+- **Phase:** Phase 2 static readiness; isolated worktree
+  `/private/tmp/multi-tenant-ai-inference-platform-pr95`.
+- **Starting state:** PR #94 merged as `061ad28` at 10:57:11 UTC; all six checks passed
+  in run `46254295684`; GitHub showed no open PRs. The primary checkout remains separate
+  and dirty state was not edited.
+- **Read-only cloud checks:** the configured AWS identity matched the expected account
+  (number not printed); G/VT quota was 4.0 vCPUs; project-tag EC2 and Resource Groups
+  queries found no resources; exact-name Terraform bucket, lock table, and Budget were
+  absent. No local Terraform state files were present in either checked worktree. These
+  checks cannot rule out untagged/differently named resources. No AWS writes occurred.
+- **Review finding:** EC2 preflight checked only for one Budget name. That did not prove
+  the monthly USD limit was at most $25, the 50/80/100 actual-cost alerts existed, or
+  each alert had an email subscriber.
+- **Changes:** added a read-only helper that validates the live budget and alerts and
+  checks for exactly one valid email subscriber per alert. It keeps recipient addresses
+  out of command arguments and output. Preflight now invokes this helper before allowing
+  subsequent Terraform planning.
+- **Failed validation attempt:** the first final Ruff command included the Bash script,
+  so Ruff reported Python parse errors for valid Bash syntax. Corrected the command to
+  run Ruff only on Python files and `bash -n` on the shell script.
+- **Validation:** final focused preflight tests passed 24 cases; Ruff passed on both
+  changed Python files; `bash -n scripts/gpu-ec2-preflight.sh` passed; docs validation
+  passed across 45 Markdown files; `git diff --check` passed.
+- **AWS/cost:** the named project Budget and state resources do not exist; no GPU hours,
+  model downloads, or spend.
+- **Next:** complete local validation, open PR #95, monitor one current-head workflow,
+  resolve findings, and merge after required checks/review are clear.
+
+## 2026-11-29 11:22 UTC — Address PR #95 review findings
+
+- **Phase:** Phase 2 static readiness; PR #95 worktree. PRs #30–#94 are merged; PR #95
+  remains open on remote head `0cd7acd`.
+- **Review:** automated review asked for (1) clean-room command evidence and (2) refusal
+  of Budgets that filter away GPU charges. The initial PR CI run `46255752169` passed
+  all six jobs and its local-E2E job ran install, local bootstrap, smoke, flagship demo,
+  verify, and scoped cleanup. That run predates this follow-up.
+- **Changes:** documented the clean-room run and its CPU-only limits in the governance
+  validation record. Budget validation now rejects `CostFilters`, `FilterExpression`,
+  `FilterParameters`, and `BillingViewArn`; three negative fixtures include an S3-only
+  filter, a filter expression, and a billing view.
+- **Validation:** 27 focused tests passed; Ruff, Bash syntax, `make gpu-docs-validate`
+  (45 Markdown files), and `git diff --check` passed. A trailing-whitespace issue in the
+  newly added Markdown metadata was found and corrected. No new clean-room cycle was
+  started; the one successful project clean-room cycle is sufficient.
+- **AWS/cost:** no AWS calls or mutations in this follow-up; no GPU runtime or spend.
+  Current named Budget, state bucket, and lock table remain absent per the earlier
+  read-only inventory. No Budget recipient or separate apply authorization is recorded.
+- **Next:** finish local checks, publish a focused PR update, run one current-head CI
+  watcher, resolve review, then merge only if required checks and review are clear.
+
+## 2026-11-29 11:30 UTC — Verify updated Budget guard on PR CI
+
+- **Phase:** Phase 2 static readiness; PR #95 head `80b5242`.
+- **Validation:** all six jobs passed in run `46257055057`, including the project-scoped
+  local E2E job in 4m58s. The focused local suite passed 27 tests; Ruff, Bash syntax,
+  docs validation over 45 files, and whitespace validation passed.
+- **Review:** the prior review findings are addressed in code and documented. A new
+  `@codex review` request was submitted for the updated head. At journal time, the review
+  system had not yet posted a result; both original line threads remained open.
+- **Changes:** current goal, implementation status, ticket, and evidence manifest record
+  the updated head and run. No new clean-room run was performed beyond CI's project
+  local E2E step; this remains the one designated GPU-goal clean-room evidence run.
+- **AWS/cost:** no AWS calls, infrastructure, GPU runtime, model downloads, or spend.
+  The live Budget and remote state remain absent, so cloud launch stays blocked.
+- **Next:** confirm the updated review, resolve findings with the recorded fixes, and
+  merge PR #95 only after current CI and review state are clear.

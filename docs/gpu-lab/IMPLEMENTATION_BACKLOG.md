@@ -13,9 +13,10 @@ remote-state plan, updated price/AZ-capacity review, independent expiry check, a
 separate apply authorization remain required. The user-set $25 total ceiling remains.
 Old quota-denial statements below are dated historical snapshots, not current state.
 
-**Latest PR state (2026-11-29 10:47 UTC):** PR #93 merged as `575c1a6` at 10:44:04
-UTC; all six required checks passed in run `46253239603`. PR #92 remains merged as
-`95567bc`. PR #91's full backend-disabled Terraform validation passed all three roots
+**Latest PR state (2026-11-29 11:18 UTC):** PR #94 merged as `061ad28` at 10:57:11
+UTC; all six required checks passed in run `46254295684`. PR #95 is open; its review
+findings were addressed locally and updated-head CI is pending. PR #93 remains merged as
+`575c1a6`. PR #91's full backend-disabled Terraform validation passed all three roots
 and 12 GPU-root mocked cases. No AWS plan or mutation was performed. No cloud/GPU
 behavior is proven by these checks.
 
@@ -61,6 +62,18 @@ behavior is proven by these checks.
 `gateway/tests/test_gpu_ec2_bootstrap_scripts.py`; a review found its numeric conversion
 accepted `50.5` as `50`. PR #94 tightens the accepted Budget thresholds and adds tests for
 alert, S3, lock-table, and teardown-plan boundaries. These remain local/static checks.
+
+**Current static follow-up:** read-only AWS checks reconfirmed the 4-vCPU quota and
+absence of the project state bucket, lock table, Budget, and tagged resources. The
+read-only EC2 preflight previously checked only for a Budget name; PR #95 prepares a
+check of the monthly USD amount, exact actual-cost alert thresholds, and one valid email
+subscriber per threshold without exposing addresses.
+
+PR #95 review also identified Budget filters that could omit GPU spending. The helper
+now refuses all `CostFilters`, `FilterExpression`, `FilterParameters`, and custom
+`BillingViewArn` values. Three negative fixtures cover those cases. The prior PR run
+provides the single project-scoped local clean-room cycle, documented in governance
+validation.
 
 ## Ordered implementation packages
 

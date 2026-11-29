@@ -11,9 +11,40 @@ from pathlib import Path
 
 import pytest
 
+from scripts.gpu_ec2_budget_guard import validate_budget
+
 REPO_ROOT = Path(__file__).resolve().parents[2]
 EXPECTED_ACCOUNT = "654654474502"
 PROJECT = "multi-tenant-ai-inference-platform"
+
+
+def _budget_guard_payloads() -> tuple[dict[str, object], dict[str, object], list[dict[str, object]]]:
+    budget = {
+        "Budgets": [
+            {
+                "BudgetName": f"{PROJECT}-pilot-monthly-cost",
+                "BudgetType": "COST",
+                "BudgetLimit": {"Amount": "10", "Unit": "USD"},
+                "TimeUnit": "MONTHLY",
+            }
+        ]
+    }
+    notifications = {
+        "Notifications": [
+            {
+                "NotificationType": "ACTUAL",
+                "ComparisonOperator": "GREATER_THAN",
+                "ThresholdType": "PERCENTAGE",
+                "Threshold": threshold,
+            }
+            for threshold in (50, 80, 100)
+        ]
+    }
+    subscribers = [
+        {"Subscribers": [{"SubscriptionType": "EMAIL", "Address": "billing@example.com"}]}
+        for _ in range(3)
+    ]
+    return budget, notifications, subscribers
 
 
 def _safe_plan_json(ami: str, az: str, expiry: str) -> str:
@@ -248,14 +279,16 @@ def _fake_cli_bin(tmp_path: Path) -> tuple[Path, Path, Path]:
     _write_executable(
         bin_dir / "aws",
         "#!/usr/bin/env python3\n"
-        "import os, pathlib, sys\n"
+        "import json, os, pathlib, sys\n"
         f"pathlib.Path({str(aws_log)!r}).open('a').write(os.getenv('AWS_PROFILE', '<unset>') + ' ' + ' '.join(sys.argv[1:]) + '\\n')\n"
         "args = sys.argv[1:]\n"
         f"if args[:2] == ['sts', 'get-caller-identity']: print(os.getenv('FAKE_AWS_ACCOUNT', {EXPECTED_ACCOUNT!r}))\n"
         "elif args[:2] == ['ec2', 'describe-images']: print(os.getenv('FAKE_AMI_METADATA', '099720109477 ubuntu/images/hvm-ssd-gp3/ubuntu-noble-24.04-amd64-server-20261120 x86_64 available'))\n"
         "elif args[:2] == ['service-quotas', 'get-service-quota']: print(os.getenv('FAKE_AWS_QUOTA', '4'))\n"
         "elif args[:2] == ['ec2', 'describe-instance-type-offerings']: print('g6.xlarge')\n"
-        "elif args[:2] == ['budgets', 'describe-budgets']: print('1')\n"
+        "elif args[:2] == ['budgets', 'describe-budgets']: print(os.environ['FAKE_BUDGETS_JSON'])\n"
+        "elif args[:2] == ['budgets', 'describe-notifications-for-budget']: print(os.environ['FAKE_BUDGET_NOTIFICATIONS_JSON'])\n"
+        "elif args[:2] == ['budgets', 'describe-subscribers-for-notification']: print(os.environ['FAKE_BUDGET_SUBSCRIBERS_JSON'])\n"
         "elif args[:2] == ['dynamodb', 'describe-table']: print('ACTIVE')\n"
         "elif args[:2] == ['iam', 'list-roles'] or args[:2] == ['iam', 'list-instance-profiles']: print('0')\n"
         "elif args[:2] == ['scheduler', 'list-schedule-groups']: print('0')\n"
@@ -287,6 +320,10 @@ def _subprocess_env(bin_dir: Path) -> dict[str, str]:
     env["FAKE_TERRAFORM_PLAN_JSON"] = _safe_plan_json(
         env["GPU_EC2_UBUNTU_AMI_ID"], env["GPU_EC2_AZ"], env["GPU_EC2_EXPIRES_AT"]
     )
+    budgets, notifications, subscribers = _budget_guard_payloads()
+    env["FAKE_BUDGETS_JSON"] = json.dumps(budgets)
+    env["FAKE_BUDGET_NOTIFICATIONS_JSON"] = json.dumps(notifications)
+    env["FAKE_BUDGET_SUBSCRIBERS_JSON"] = json.dumps(subscribers[0])
     return env
 
 
@@ -395,6 +432,102 @@ def test_preflight_stops_before_other_aws_calls_for_wrong_account(tmp_path: Path
     assert result.returncode != 0
     assert "authenticated account does not match" in result.stderr
     assert len(aws_log.read_text(encoding="utf-8").splitlines()) == 1
+    assert not terraform_log.exists()
+
+
+def test_live_budget_guard_accepts_private_monthly_cost_alerts() -> None:
+    budget, notifications, subscribers = _budget_guard_payloads()
+    validate_budget(
+        budget,
+        notifications,
+        subscribers,
+        expected_name=f"{PROJECT}-pilot-monthly-cost",
+    )
+
+
+@pytest.mark.parametrize(
+    ("part", "mutation", "message"),
+    [
+        ("budget", lambda value: value["Budgets"][0]["BudgetLimit"].update(Amount="25.01"), "at most USD 25"),
+        ("budget", lambda value: value["Budgets"][0].update(TimeUnit="DAILY"), "monthly cost"),
+        (
+            "budget",
+            lambda value: value["Budgets"][0].update(CostFilters={"Service": ["Amazon Simple Storage Service"]}),
+            "must not filter out EC2",
+        ),
+        (
+            "budget",
+            lambda value: value["Budgets"][0].update(FilterExpression={"Dimensions": {"Key": "SERVICE"}}),
+            "must not filter out EC2",
+        ),
+        (
+            "budget",
+            lambda value: value["Budgets"][0].update(BillingViewArn="arn:aws:billing::123456789012:billingview/example"),
+            "must not filter out EC2",
+        ),
+        ("notifications", lambda value: value["Notifications"][0].update(Threshold=50.5), "50, 80, and 100"),
+        ("notifications", lambda value: value["Notifications"][0].update(NotificationType="FORECASTED"), "actual-cost"),
+        ("subscribers", lambda value: value[0].update(Subscribers=[]), "exactly one subscriber"),
+        (
+            "subscribers",
+            lambda value: value[0]["Subscribers"][0].update(Address="not-an-email"),
+            "valid email subscriber",
+        ),
+    ],
+)
+def test_live_budget_guard_rejects_invalid_live_configuration(part: str, mutation, message: str) -> None:
+    budget, notifications, subscribers = _budget_guard_payloads()
+    targets = {"budget": budget, "notifications": notifications, "subscribers": subscribers}
+    mutation(targets[part])
+
+    with pytest.raises(ValueError, match=message):
+        validate_budget(
+            budget,
+            notifications,
+            subscribers,
+            expected_name=f"{PROJECT}-pilot-monthly-cost",
+        )
+
+
+def test_preflight_rejects_over_ceiling_budget_without_echoing_email(tmp_path: Path) -> None:
+    bin_dir, aws_log, terraform_log = _fake_cli_bin(tmp_path)
+    env = _subprocess_env(bin_dir)
+    budget = json.loads(env["FAKE_BUDGETS_JSON"])
+    budget["Budgets"][0]["BudgetLimit"]["Amount"] = "26"
+    env["FAKE_BUDGETS_JSON"] = json.dumps(budget)
+
+    result = subprocess.run(
+        [str(REPO_ROOT / "scripts/gpu-ec2-preflight.sh")],
+        env=env,
+        text=True,
+        capture_output=True,
+        check=False,
+    )
+
+    assert result.returncode != 0
+    assert "at most USD 25" in result.stderr
+    assert "billing@example.com" not in result.stdout + result.stderr
+    assert "describe-subscribers-for-notification" in aws_log.read_text(encoding="utf-8")
+    assert not terraform_log.exists()
+
+
+def test_preflight_checks_each_budget_subscriber_without_exposing_email(tmp_path: Path) -> None:
+    bin_dir, aws_log, terraform_log = _fake_cli_bin(tmp_path)
+    env = _subprocess_env(bin_dir)
+
+    result = subprocess.run(
+        [str(REPO_ROOT / "scripts/gpu-ec2-preflight.sh")],
+        env=env,
+        text=True,
+        capture_output=True,
+        check=False,
+    )
+
+    calls = aws_log.read_text(encoding="utf-8")
+    assert result.returncode == 0, result.stderr
+    assert "three actual-cost email alerts; addresses hidden" in result.stdout
+    assert calls.count("describe-subscribers-for-notification") == 3
+    assert "billing@example.com" not in calls + result.stdout + result.stderr
     assert not terraform_log.exists()
 
 
