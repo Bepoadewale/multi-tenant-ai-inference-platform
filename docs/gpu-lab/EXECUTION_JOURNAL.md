@@ -2345,3 +2345,24 @@ The PR #66 source now includes the project-state and evidence-manifest update ma
 - **Next:** finish current status updates, run changed-file link/whitespace checks,
   publish #69 using an exact lease against `f5915e8`, update the PR description, and
   watch one current-head CI run.
+
+
+## 2026-11-29 — Merge PR #69 and recover/restack PR #70
+
+- **PR #69:** the restacked head passed all six required jobs in run `46208438814`;
+  no unresolved review threads remained. It merged as `375766f` at 2026-11-29 00:58
+  UTC.
+- **PR #70 recovery:** it was based on the deleted PR #69 source branch and auto-closed
+  when #69 merged. Reopen first required restoring the exact old base commit `f5915e8`
+  as a temporary remote branch. The PR was reopened and retargeted to `main`; then the
+  temporary ref was deleted and the PR remained open.
+- **PR #70 restack:** replayed five PR-specific architecture commits onto current
+  `origin/main` (`375766f`). Resolved the README conflict by keeping current ticket
+  links and adding ticket #70. Kept current-main goal/status/backlog/evidence/journal
+  state where older branch snapshots conflicted; historical architecture details
+  remain in ticket #70.
+- **AWS / GPU / cost:** no AWS API call or resource mutation, GPU operation, model
+  download, or spend.
+- **Next:** refresh current PR #70 state in the goal/status/evidence records, check
+  changed Markdown links and whitespace, publish using an exact lease against old
+  source `1679aa7`, update its PR description, and watch one fresh CI run.
