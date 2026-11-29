@@ -1,6 +1,6 @@
 # Ticket 86 — Safe Terraform bootstrap-state teardown
 
-**Status:** PR #86 is open; current-head CI and review are in progress.
+**Status:** Merged as `c5e4259`; all six required checks passed in run `46240405266`. Static package acceptance is complete; live AWS teardown remains untested and separately authorized.
 
 ## Objective
 
@@ -61,8 +61,8 @@ DynamoDB lock key in `lockWithDynamoDB`, and S3 lock acquisition/release in
 - Require a private, digest-bound Terraform destroy plan containing exactly seven
   deletes for expected project resources, including the correct bucket account and
   bucket controls.
-- Enumerate the full S3 version history and allow only the known bootstrap and GPU
-  state keys. Reject unknown keys, truncated inventories, duplicates, excessive
+- Enumerate the full S3 version history and allow only the two state keys and their two
+  exact `.tflock` keys. Reject unknown keys, truncated inventories, duplicates, excessive
   version counts, and incomplete delete responses.
 - Delete each reviewed key/version pair only after explicit teardown confirmation;
   verify the bucket is empty for those keys before applying Terraform destruction.
@@ -73,15 +73,15 @@ DynamoDB lock key in `lockWithDynamoDB`, and S3 lock acquisition/release in
 - [x] Add guarded migration and destroy-plan/apply wrappers.
 - [x] Add exact resource and object-key validation.
 - [x] Add mock tests for plan refusal and version inventory.
-- [x] Add empty GPU-key and complete delete-response regression tests.
+- [x] Add current GPU-state and complete delete-response regression tests.
 - [x] Run focused tests, Ruff, shell syntax, Terraform formatting/validation, docs links,
       and diff checks.
 - [x] Review/update status, backlog, journal, and validation records.
-- [x] Add the final commit reference to the evidence manifest (`9d1fe09`).
+- [x] Add merged code commit and CI result to the evidence manifest (`c5e4259`, run `46240405266`).
 - [x] Publish PR #86.
 - [x] Resolve the three P1 review findings in the current branch.
-- [ ] Wait for refreshed current-head CI, inspect all threads, and merge only when all checks pass.
-- [ ] Resolve all review threads, then merge only if required checks pass.
+- [x] Wait for refreshed current-head CI; all six required jobs passed.
+- [x] Resolve all three review threads and merge PR #86.
 
 ## Acceptance criteria
 
@@ -125,7 +125,4 @@ not authorize teardown.
 
 ## Evidence and acceptance status
 
-Only local mocked/static evidence exists so far. There is no AWS lifecycle evidence.
-This ticket is not accepted until the tests and static validation pass, PR CI passes,
-and review threads are resolved. Even then, real cleanup behavior remains unverified
-until a separately authorized teardown.
+Local mocked/static evidence and passing PR CI establish the source and tests only; there is no AWS lifecycle evidence. The static implementation package is accepted. Real state migration and cleanup remain unverified until a separately authorized teardown.
