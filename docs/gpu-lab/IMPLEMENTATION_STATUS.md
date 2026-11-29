@@ -1,10 +1,12 @@
 # GPU Lab Implementation Status
 
-**Updated:** 2026-11-29 14:49 UTC. PRs #30–#107 are merged; no PR is open. PR #107 merged as `056ccff` after all six checks passed. Phase 2 is static-only. The approved quota is 4.0 On-Demand G/VT vCPUs. The latest recorded AWS preflight stopped at the absent remote-state bucket; exact-name queries also found no lock table or project Budget. No project AWS resource, GPU host, or spend has been created.
+**Updated:** 2026-11-29 15:02 UTC. PRs #30–#108 are merged; no PR is open. PR #108 merged as `a2bf311` after all six checks passed. Phase 2 is static-only. A fresh read-only preflight passed identity, AMI, quota, zone offering, and no-active-instance checks, then stopped at the missing state bucket. Separate reads confirmed the exact lock table and Budget are absent, with zero Budget subscribers. No project AWS resource, GPU host, or spend has been created.
 
 **Non-GPU validation on merged source `21c8b2a` (2026-11-29):** Ruff passed; pytest passed 285 tests with 2 skipped; `pip-audit` found no known vulnerabilities; local and single-GPU Compose configs passed; GPU observability validation passed; benchmark, gateway benchmark, evaluation, CUDA, and Triton dry-runs passed; docs links passed for 54 files; cloud-delivery contract validation passed; bootstrap, existing AWS, and GPU Terraform roots validated, including 12 GPU-root tests. The Ansible command was absent from the workstation environment; the `ansible` CI job in run `46268454308` passed. A first test attempt in the clean worktree failed because generated ONNX fixtures were absent; the fixtures were generated with the repository script and the full test suite then passed. See ticket #105 and the journal for details.
 
 **Package-index refresh (2026-11-29):** exact NVIDIA CUDA, NVIDIA Container Toolkit, Docker, and PyTorch pins remain available in their official indexes, with matching recorded checksums. This is static metadata evidence only; signatures and installation remain unverified on Ubuntu. See ticket #107. PR #107 merge and current handoff gates are recorded in ticket #108.
+
+**Fresh launch preflight (2026-11-29 15:01 UTC):** the configured identity matched the expected account; the pinned Canonical AMI, 4-vCPU quota, `g6.xlarge` offering in `us-east-1c`, and no-active-project-instance guards passed. Preflight stopped with `HeadBucket` 404 for the exact state bucket. Independent exact-name calls confirmed the project lock table and Budget are absent, with zero subscribers. No AWS mutation occurred. See ticket #109.
 
 **Artifact metadata refresh (2026-11-29):** the current vLLM latest-release API still returns `v0.34.0`; Docker Registry metadata returns the same multi-platform and AMD64 digests already pinned in the host manifest. Hugging Face metadata for the exact Qwen commit still reports Apache-2.0 and the recorded BF16 weight size and SHA-256. These are metadata checks only; no weights or image layers were downloaded and no L4 compatibility was demonstrated. Four observability images pulled for local validation were removed after use; no containers remained. The host filesystem still reports 2.3 GiB free.
 
@@ -92,16 +94,18 @@ unit-tested; the profile has not run on an L4.
 
 ## Current Next Actions
 
-1. Finish the non-GPU handoff checklist and static documentation/version review; do
-   not repeat the designated clean-room run without a failed or materially changed
-   implementation.
-2. The owner must provide a private Budget-alert recipient outside Git if the
-   repository Terraform path is used. State, lock table, and Budget are absent in the
-   latest recorded exact-name inventory.
+1. Repository-side non-GPU code, configuration, static CI, package metadata, and the
+   designated local CPU clean-room evidence are prepared. The [DavDeploy handoff
+   checklist](DAVDEPLOY_HANDOFF.md) documents the product contract and provider
+   questions without claiming an integration or deployment. Do not repeat the clean
+   room run without a failed or materially changed implementation.
+2. The fresh read-only preflight found no project state bucket, lock table, Budget, or
+   Budget subscribers. If the repository Terraform path is used, the owner must supply
+   the private recipient outside Git and authorize the required AWS setup.
 3. Before any Terraform apply, refresh price and capacity, produce and review the
    exact saved plan, verify expiry and teardown safeguards, and obtain separate
    authorization. The $25 ceiling and approved quota are not apply authorization.
-4. After non-GPU readiness is complete, notify the owner for the planned DavDeploy
-   GPU handoff. No L4 execution is evidenced in this repository yet.
+4. The actual DavDeploy deployment, manual L4 driver/CUDA validation, and all GPU
+   acceptance checks remain unexecuted. Do not claim GPU completion at handoff.
 
 Update this table and the detailed goal after each implementation package. A phase is complete only when its acceptance gate has actual evidence.

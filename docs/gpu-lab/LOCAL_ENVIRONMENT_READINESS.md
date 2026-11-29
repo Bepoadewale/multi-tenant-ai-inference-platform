@@ -37,6 +37,15 @@ workstation as a substitute for L4 validation.
 
 ## AWS and spending state
 
+**Read-only refresh on 2026-11-29 15:01 UTC:** the repository's guarded preflight
+matched the configured AWS identity and accepted the reviewed Canonical Ubuntu AMI,
+the 4-vCPU On-Demand G/VT quota, the `g6.xlarge` offering in `us-east-1c`, and the
+no-active-project-instance check. It failed closed at `HeadBucket` with 404 because
+the exact project state bucket is absent. Separate exact-name CLI queries found no
+lock table or project Budget and zero Budget subscribers. No resource was changed.
+This is a fresh control-plane check, not a capacity reservation or spend approval.
+See [ticket 109](../tickets/ticket109.md).
+
 The local command-line tools were rechecked on 2026-11-27 at 19:20 UTC; AWS state was refreshed read-only on 2026-11-28: Python
 3.12.12, AWS CLI 2.32.6, Terraform 1.14.0, Docker client/server 29.0.1, and Compose
 2.40.3 are available. `ansible-playbook`, `nvcc`, `nvidia-smi`, and

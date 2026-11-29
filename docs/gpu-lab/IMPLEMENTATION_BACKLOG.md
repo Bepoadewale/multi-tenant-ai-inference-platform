@@ -13,19 +13,17 @@ remote-state plan, updated price/AZ-capacity review, independent expiry check, a
 separate apply authorization remain required. The user-set $25 total ceiling remains.
 Old quota-denial statements below are dated historical snapshots, not current state.
 
-**Latest PR and validation state (2026-11-29 14:20 UTC):** PR #105 merged as `adbf7ed`;
-all six CI jobs passed. There were no open PRs at this capture.
-The approved 4.0-vCPU quota is sufficient by quota for one `g6.xlarge`, but does not
-reserve capacity or authorize spend. Local validation on the merged source passed 285
-tests (2 skipped), audit, Compose, observability, benchmark/evaluation/CUDA/Triton dry
-runs, docs links (54 files), cloud-delivery contracts, and all Terraform roots (12 GPU
-mock tests). Ansible validation passed in CI; the executable is not installed locally.
-The latest recorded AWS inventory found no state bucket, lock table, or project Budget.
-CLI metadata checks reconfirmed the Qwen license/revision/weight digest and vLLM release
-and image digest; runtime compatibility remains unproven. The private recipient and
-separate apply authorization remain unresolved. The `$18.60`
-estimate is provisional with `$6.40` headroom under the `$25` ceiling. No cloud mutation,
-instance, GPU hour, or spend occurred. Details are in tickets #105–#106.
+**Latest PR and validation state (2026-11-29 15:02 UTC):** PR #108 merged as `a2bf311`;
+all six CI jobs passed. There are no open PRs at this capture. The approved 4-vCPU
+quota remains sufficient by quota for one `g6.xlarge`, but does not reserve capacity
+or authorize spend. Static validation passed on the implementation; the latest source
+test record is in ticket #105, and PRs #106–#108 add metadata and status documentation.
+A fresh read-only preflight accepted identity, AMI, quota, `g6.xlarge` zone offering,
+and no-active-instance checks, then stopped at the missing state bucket. Independent
+exact-name calls found no state bucket, lock table, Budget, or Budget subscribers.
+Runtime compatibility remains unproven. The `$18.60` estimate is provisional with
+`$6.40` headroom under the `$25` ceiling. No cloud mutation, instance, GPU hour, or spend
+occurred. Details are in tickets #105–#109.
 
 **Historical PR state (10:25 UTC):** PR #92 merged as `95567bc` at 10:17:50
 UTC; all six required checks passed in run `46251075930`. PR #93 was then open; an earlier
@@ -47,16 +45,16 @@ behavior is proven by these checks.
 
 ## Current state
 
-The per-package PR-state notes below are historical snapshots; use this current-state block and the persistent goal for present status. PRs #30–#105 are merged.
+The per-package PR-state notes below are historical snapshots; use this current-state block and the persistent goal for present status. PRs #30–#108 are merged.
 
 - **Active phase:** Phase 2 static launch readiness. The approved quota is 4 On-Demand
   G/VT vCPUs in `us-east-1`, enough by quota for one `g6.xlarge`; quota is not capacity
   or spending authorization.
-- **Current verified preflight:** the read-only preflight accepted the configured
-  identity, pinned Canonical Ubuntu AMI, quota, `g6.xlarge` offering in `us-east-1c`, and
-  no-active-project-instance guard. It stopped at `HeadBucket` with 404. Separate
-  exact-name list queries returned zero for the expected project state bucket, lock
-  table, and Budget. The private alert recipient is not configured or verified.
+- **Current verified preflight (2026-11-29 15:01 UTC):** the read-only preflight
+  accepted the configured identity, pinned Canonical Ubuntu AMI, quota, `g6.xlarge`
+  offering in `us-east-1c`, and no-active-project-instance guard. It stopped at
+  `HeadBucket` with 404. Independent exact-name list calls returned no project state
+  bucket, lock table, or Budget; the Budget has zero subscribers. See ticket #109.
 - **Open launch gates:** project state bucket/locking, Budget and verified private
   recipient, live capacity, exact remote-state plan, final cost/tax/free-allowance review,
   independent expiry and teardown verification, and the owner's separate apply
@@ -71,9 +69,10 @@ The per-package PR-state notes below are historical snapshots; use this current-
   notify the owner; the owner plans to use DavDeploy for the later GPU deployment. This
   supersedes the earlier no-DavDeploy instruction for that later deployment only. Do
   not claim the GPU phases complete at handoff.
-- **Next:** finish the non-GPU documentation/version review and handoff checklist, then
-  notify the owner. Keep the AWS Budget recipient private. Do not create cloud resources
-  without the exact plan and separate owner authorization.
+- **Next:** publish ticket #109 and the prepared [DavDeploy handoff checklist](DAVDEPLOY_HANDOFF.md),
+  then notify the owner that repository-side non-GPU preparation is ready. Resolve the
+  private Budget recipient and Terraform controls only if that path is selected. Do not
+  create cloud resources without exact-plan review and separate owner authorization.
 
 PR #95's Budget preflight is merged as `e66a6cf`. It rejects Budget filters,
 filter expressions/parameters, and custom billing views that could omit GPU charges;
@@ -188,18 +187,18 @@ available database.
 
 ### Package 0 — Goal charter and baseline gates
 
-**Status:** PR #30 and PR #31 ready for review.
+**Status:** complete; PRs #30 and #31 merged.
 
 - [x] Register the persistent objective, scope, financial boundary, acceptance gates,
   initial source audit, and open AWS blocker.
 - [x] Repair local/container package resolution for the known dependency audit.
 - [x] Run local install, clean bootstrap, smoke, full CPU/local demo, tests, audit,
   container build, and project-scoped cleanup.
-- [ ] Obtain review and merge through the PR workflow; do not push to `main` directly.
+- [x] Obtain review and merge through the PR workflow; do not push to `main` directly.
 
 ### Package 1 — Complete Phase 1 source and cost audit
 
-**Status:** complete as a research/documentation gate; PR review remains open; no AWS mutation.
+**Status:** complete as a research/documentation gate; PR review is complete; no AWS mutation.
 
 - [x] Inspect the gateway, identity, model catalog, Redis admission, CPU ONNX, vLLM
   adapter, Terraform roots, Compose, observability, model lifecycle, tests, CI, and
@@ -223,9 +222,9 @@ phase exit does not authorize payment.
 
 ### Package 2 — Isolated EC2 Terraform and expiry controls
 
-**Status:** PR #32 is ready for review against PR #30; all four required jobs passed on
-head `da2567e` in run `45933749318`. Billable resources remain prohibited until every
-cost and quota gate passes.
+**Status:** static Terraform and guardrail implementation is merged in PR #32 and
+follow-up PRs. Billable resources remain gated by missing remote state/Budget and
+recipient, exact plan/cost review, expiry verification, and separate authorization.
 
 - [x] Create a separate Terraform root with account, region, type, project-tag, and
   IMDSv2 guards. One `aws_instance` resource and a quota/resource preflight limit the
@@ -267,7 +266,10 @@ and teardown/absence commands are ready.
 
 ### Package 3 — Manual Linux, NVIDIA, CUDA, Docker, and Ansible
 
-**Status:** PR #50 contains a non-billable ordered install manifest and hashed PyTorch lock. PR #57 adds a universal hash-locked Ansible 2.21.6 controller and local-host role for the dated Ubuntu/NVIDIA/CUDA/Docker candidate set. Its six checks, including one clean-room local run, passed on head `4795f12` in `46045068200`; PR #57 is ready for review. No GPU host has been configured; candidates are not runtime-verified.
+**Status:** the ordered install manifest, hash-locked PyTorch environment, and Ansible
+controller/host role are merged. PR #107 rechecked exact package-index availability;
+all configured pins remain listed. No package signature or installation has been
+verified on Ubuntu, and no GPU host has been configured.
 
 - [x] Select and pin a candidate standard Ubuntu 24.04 x86_64 AMI, R580.196.11 host
   driver, CUDA Toolkit 13.0.3, Docker Engine 29.9.3, NVIDIA Container Toolkit 1.20.2,
@@ -280,8 +282,9 @@ and teardown/absence commands are ready.
   `GPU_HOST_INSTALL_MANIFEST.md`.
 - [x] Resolve and hash-lock the standalone PyTorch 2.14.0 CUDA 13.0 dependencies for
   CPython 3.12 / Linux x86_64; keep the install separate from the vLLM image.
-- [ ] Recheck signed package indexes and exact package versions against the pinned AMI
-  and live Ubuntu kernel before launch; retain the reviewed package metadata.
+- [x] Recheck exact candidate package pins in official indexes and retain checksums
+  (PR #107 / ticket #107). Signed metadata, resolved dependencies, and exact kernel
+  compatibility still require verification on the actual Ubuntu host.
 - [x] Prepare install automation, CUDA/PyTorch/Triton experiments, bounded host
   commands, output capture, and recovery steps before paid compute; the commands are
   recorded in the host manifest, manual guide, and batch runbook.
@@ -337,9 +340,9 @@ requires live package/license/artifact/runtime verification before use.
 - [x] Prepare manual and Compose commands for download, cache, launch,
   health/readiness, inference, streaming, and teardown in the manual guide and GPU
   batch runbook. Commands are prospective, not executed.
-- [ ] Before the GPU batch, refresh the image digest and model license/revision,
-  confirm architecture and API compatibility, verify actual downloaded snapshot
-  digest, and check memory/context requirements against the L4.
+- [x] Refresh the image digest, model license/revision, architecture, and package pins
+  from official metadata (PRs #106–#107). Before loading on L4, verify downloaded
+  snapshot bytes and measure memory/context fit; metadata is not runtime evidence.
 - [ ] Start manually, verify real L4 inference and streaming, then reproduce with
   Docker Compose without publishing the endpoint or internal services.
 
@@ -348,10 +351,9 @@ startup, readiness, streaming, and clean shutdown are proven.
 
 ### Package 6 — Multi-tenant GPU gateway integration
 
-**Status:** non-billable gateway correctness work is in progress across PRs #33–#35.
-PR #33 covers stream usage/error accounting; PR #34 covers shared reservations and
-Redis lease recovery; PR #35 adds model-aware token bounds and admission renewal during
-tokenizer preflight. None has live GPU inference evidence.
+**Status:** gateway correctness and local failure-path work is merged in PRs #33–#35
+and #58. The pinned live vLLM contract and GPU-backed request behavior still require
+L4 execution.
 
 - [x] Cover final streaming usage, in-band errors, gateway estimates, and local
   cancellation/error accounting (mock/local backends only).
@@ -365,11 +367,10 @@ tokenizer preflight. None has live GPU inference evidence.
 - [x] Run `make demo-gateway-cancellation` through the local flagship flow. CI run
   `46066808334` cancelled ten streams across both CPU gateway processes and verified
   each active gauge and the shared Redis lease hash returned to zero.
-- [ ] Rerun `make demo-redis-outage` after the shared rollout-store fix. In CI run
-  `46066808334`, the first replica returned HTTP 500 instead of the expected 503;
-  `INCIDENT-LOCAL-REDIS-001.md` records the failure. The exit trap restarted Redis,
-  but gateway readiness after recovery was not tested because the assertion failed.
-  The local fix and focused tests are ready for the next PR workflow.
+- [x] Rerun the Redis outage drill after the shared rollout-store fix. CI run
+  `46068015904` verified both replicas return 503 while Redis is stopped, Redis
+  recovers, and both gateway readiness checks pass. The original HTTP 500 and its
+  investigation remain in `INCIDENT-LOCAL-REDIS-001.md` and ticket #58.
 - [ ] Verify the stream/admission contract against the pinned live vLLM runtime and
   route real GPU-backed requests.
 - [x] Preserve ONNX defaults and add vLLM as a separately configured single-target
@@ -405,7 +406,9 @@ captured and described with units and limits.
 
 ### Package 8 — Benchmarking, FinOps, evaluation, release, and rollback
 
-**Status:** PRs #47–#52 prepare static benchmarking, evaluation, private MLflow evidence, and sequential-release design. PR #52 head `55f4d59` passed all five checks in run `46020258170`. PR #60 adds an authenticated gateway benchmark with privacy-safe metadata and a strict L4 guard. Current rebased head `9a8bd28` passed focused tests locally and its fresh six-job CI is running. Actual GPU performance, live model evaluation, and release/rollback behavior remain outstanding.
+**Status:** static benchmarking, evaluation, private MLflow evidence, sequential-release
+design, and the authenticated gateway benchmark are merged and CI-validated. Actual GPU
+performance, live model evaluation, and release/rollback behavior remain outstanding.
 
 The existing ONNX release API still does not support the one-target vLLM profile. PR
 #52 adds a private MLflow tracking service and evaluator report publication, while PR
@@ -433,7 +436,9 @@ and rollback evidence exist and fit the budget.
 
 ### Package 9 — Controlled incident drills and recovery
 
-**Status:** not started. Prepare reversible drills, commands, and recovery steps first.
+**Status:** GPU-specific fault drills remain unexecuted. The repository already records
+a real local Redis failure and recovery in `INCIDENT-LOCAL-REDIS-001.md`; no L4 or AWS
+incident is claimed.
 
 - [ ] Cover representative GPU/container/model/admission/monitoring failures without
   destructive host changes.
@@ -445,12 +450,14 @@ is presented as an executed incident.
 
 ### Package 10 — Automation, clean-room reproduction, and teardown
 
-**Status:** not started.
+**Status:** static automation and one local CPU clean-room validation are complete;
+cloud/GPU recreation, evidence export, teardown, and final artifacts remain pending.
 
-- [ ] Complete Makefile/Ansible/Compose/CI automation; normal PR CI must never launch
-  paid AWS jobs.
-- [ ] Recreate from clean project state using only documented commands; capture exact
-  stack outputs and evidence.
+- [x] Complete static Makefile/Ansible/Compose/CI automation; ordinary PR CI does not
+  launch paid AWS jobs. Final-head CI and local validators pass.
+- [x] Run the one designated local CPU clean-room cycle with project-scoped commands;
+  see `docs/governance/VALIDATION.md` and PR #95 run `46255752169`. This does not prove
+  AWS or GPU clean-room reproduction.
 - [ ] Export sanitized evidence and charts before teardown. Destroy only the authorized
   GPU root, verify provider-side absence, and retain only documented state/evidence
   with known cost.
