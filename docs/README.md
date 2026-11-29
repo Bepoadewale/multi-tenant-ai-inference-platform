@@ -65,6 +65,7 @@ has run locally, and what the AWS plan reviewed.
 | record PR #119 merge, CI, review, and branch cleanup | [ticket 120](tickets/ticket120.md) · [persistent goal](goals/SINGLE_L4_GPU_INFRASTRUCTURE_GOAL.md) · [execution journal](gpu-lab/EXECUTION_JOURNAL.md) |
 | reconcile PR #120 merge and current launch gates | [ticket 121](tickets/ticket121.md) · [implementation status](gpu-lab/IMPLEMENTATION_STATUS.md) · [evidence manifest](gpu-lab/EVIDENCE_MANIFEST.md) |
 | record PR #121 merge and current launch readiness | [ticket 122](tickets/ticket122.md) · [persistent goal](goals/SINGLE_L4_GPU_INFRASTRUCTURE_GOAL.md) · [execution journal](gpu-lab/EXECUTION_JOURNAL.md) |
+| reconcile PR #122 merge state | [ticket 123](tickets/ticket123.md) · [implementation status](gpu-lab/IMPLEMENTATION_STATUS.md) · [evidence manifest](gpu-lab/EVIDENCE_MANIFEST.md) |
 | record repository-side non-GPU handoff readiness and remaining AWS/GPU gates | [ticket 110](tickets/ticket110.md) · [implementation status](gpu-lab/IMPLEMENTATION_STATUS.md) · [persistent goal](goals/SINGLE_L4_GPU_INFRASTRUCTURE_GOAL.md) |
 | reconcile PR #110 merge state and record missing exact launch inputs | [ticket 111](tickets/ticket111.md) · [implementation status](gpu-lab/IMPLEMENTATION_STATUS.md) · [execution journal](gpu-lab/EXECUTION_JOURNAL.md) |
 | refresh exact AWS quota, capacity offerings, and project resource gates | [ticket 112](tickets/ticket112.md) · [implementation status](gpu-lab/IMPLEMENTATION_STATUS.md) · [evidence manifest](gpu-lab/EVIDENCE_MANIFEST.md) |
