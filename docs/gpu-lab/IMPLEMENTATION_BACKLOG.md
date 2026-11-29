@@ -66,11 +66,11 @@ Old quota-denial statements below are dated historical snapshots, not current st
   invocation, data-transfer allowance, tax contingency, and a reserve. It still
   requires exact AMI, price, egress, tax-profile, and state-retention confirmation;
   it is not permission to apply.
-- **Current queue snapshot (2026-11-29):** PRs #30–#69 are merged; 15 PRs remain open
-  (#70–#84). PR #70 targets `main`; PRs #71–#84 are dependency-stacked and must be
+- **Current queue snapshot (2026-11-29):** PRs #30–#70 are merged; 14 PRs remain open
+  (#71–#84). PR #71 targets `main`; PRs #72–#84 are dependency-stacked and must be
   retargeted/restacked in order before their parents merge. Re-read live GitHub state
-  before acting. PR #69's current head passed all six jobs in run `46208438814` and
-  merged as `375766f`; PR #70's new head still needs fresh CI. Historical package notes
+  before acting. PR #70's current head passed all six jobs in run `46209218645` and
+  merged as `e7902be`; PR #71's new head still needs fresh CI. Historical package notes
   below are evidence at their stated dates, not current queue status. PR #53
   code head `e623b75` passed all five checks in `46023306230`, including a Linux AMD64
   gateway image build and CPU end-to-end. PR #56 head `852c873` passed all five checks
@@ -160,8 +160,12 @@ on head `b94fc27` in run `46033196309`. No AWS or GPU operation is involved.
 - [x] Persist the plan and both manifests in a shared SQLite volume for the two gateway
   containers on one host; enable WAL and a bounded busy wait.
 - [x] Keep the API unable to access Docker or restart vLLM.
-- [ ] Add host-side verification of current live champion and model file digests.
-- [ ] Implement sequential deployment, readiness checks, and rollback.
+- [x] Add host-side verification of current live champion and model file digests in
+  the dependent host controller (PR #56). Its 16 fake-based tests and CI pass prove
+  local control flow only; checking actual host state and model files remains open.
+- [x] Implement sequential deployment, readiness checks, transaction recovery, and
+  rollback in the dependent host controller (PR #56). Real vLLM rollout, gateway
+  inference, rollback, and interrupted-host recovery remain pending L4 execution.
 
 **Limit:** the champion and model artifact digest are still caller-supplied. This API
 records and checks them against evaluation metadata; it does not prove running state or

@@ -2366,3 +2366,18 @@ The PR #66 source now includes the project-state and evidence-manifest update ma
 - **Next:** refresh current PR #70 state in the goal/status/evidence records, check
   changed Markdown links and whitespace, publish using an exact lease against old
   source `1679aa7`, update its PR description, and watch one fresh CI run.
+
+
+## 2026-11-29 — Merge PR #70 and restack PR #71
+
+- **PR #70:** current head `bb917a2` passed all six jobs in run `46209218645`. No
+  unresolved review threads remained. It merged as `e7902be` at 2026-11-29 01:08 UTC.
+- **PR #71:** remained open because its base was already `main`. Replayed its eight
+  PR-specific release-backlog commits from former parent `1679aa7` onto current
+  `origin/main` (`e7902be`). Kept current README links and added the ticket #71 row;
+  preserved current-main status/evidence records when stale snapshots conflicted.
+- **AWS / GPU / cost:** no AWS command, resource mutation, GPU operation, model
+  download, or spend.
+- **Next:** update the goal/status/backlog/evidence records, run changed-file Markdown
+  link and whitespace checks, publish #71 with exact lease against old source
+  `127d0a8`, update its PR description, and watch one current-head CI run.
