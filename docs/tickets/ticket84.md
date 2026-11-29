@@ -1,6 +1,6 @@
 # Ticket 84 — Verify the single-L4 network topology in the saved plan
 
-**Status:** PRs #81–#83 have merged. PR #84 is locally rebased onto current `main`; a review P1 found that the validator modeled the pinned provider's `route` expression incorrectly. The validator and both fixtures now use the provider's attribute-expression shape. The combined focused suite passes 60 tests; Ruff, 12 mocked Terraform tests, 35-file documentation validation, and `git diff --check` pass. This fix is not yet published or covered by fresh CI. No AWS operation.
+**Status:** PR #84 merged as `efc71dd` at 2026-11-29 07:02 UTC after all six required CI jobs passed in run `46235630097`. Its pinned-provider route-expression P1 thread is resolved. The local validation before merge passed 60 focused tests, Ruff, 12 mocked Terraform tests, 35-file documentation validation, and `git diff --check`. No AWS operation.
 
 ## Objective
 
@@ -114,7 +114,21 @@ negative test rejects another gateway.
   all **12 mocked cases**; `make gpu-docs-validate` validates **35 files**; and
   `git diff --check` passes.
 - These are local static/fixture results. They do not validate a live AWS plan or
-  authorize provisioning. Fresh PR CI and review resolution remain outstanding.
+  authorize provisioning. The published head subsequently passed all six required CI
+  jobs; the PR merged as `efc71dd`.
+
+## Merge and review-thread follow-up (2026-11-29 07:02 UTC)
+
+Published head `bf2f5d4` passed all six required CI jobs in run `46235630097` and
+merged as `efc71dd`. The route-expression P1 was resolved. After confirming the
+merged validator binds the instance to `aws_security_group.gpu`, the remaining PR #81
+network P2 thread was resolved. PR #81's expiry binding was verified against the
+merged #83 code; #83's wrapper fixture was verified against its merged tests. Those
+PRs were merged before all automated review threads had been resolved; this process
+miss is documented in the execution journal. All identified threads on #81, #83, and
+#84 are now resolved. The #84 remote and local source branches were removed; its
+worktree was retained. No AWS calls, plan, apply, infrastructure, GPU, model download,
+or project spend occurred.
 
 The earlier restack history below is retained as historical evidence.
 

@@ -13,12 +13,11 @@ remote-state plan, updated price/AZ-capacity review, independent expiry check, a
 separate apply authorization remain required. The user-set $25 total ceiling remains.
 Old quota-denial statements below are dated historical snapshots, not current state.
 
-**Latest PR state (2026-11-29 06:53 UTC):** PRs #81–#83 are merged with six passing
-required jobs each; #81 is `4fa8d97`, #82 is `aaa2c88`, and #83 is `0f93064`. PR #84
-is the only open PR. Its rebased local head corrects a provider-specific route
-expression assumption and passes 60 focused tests, Ruff, 12 Terraform mock cases, and
-the 35-file docs check. A fresh published-head CI run and review resolution remain.
-These static checks do not demonstrate AWS or GPU behavior.
+**Latest PR state (2026-11-29 07:03 UTC):** PRs #30–#84 are merged; #84 merged as
+`efc71dd` after all six required jobs passed in run `46235630097`. The provider-shaped
+route-expression fix and its negative regression test are included. Review threads on
+#81, #83, and #84 were verified against merged code/tests and resolved. No PR is
+currently open. These checks do not demonstrate AWS or GPU behavior.
 
 ## Current state
 
@@ -73,18 +72,11 @@ These static checks do not demonstrate AWS or GPU behavior.
   invocation, data-transfer allowance, tax contingency, and a reserve. It still
   requires exact AMI, price, egress, tax-profile, and state-retention confirmation;
   it is not permission to apply.
-- **Current queue snapshot (2026-11-29):** PRs #30–#82 are merged; 2 PRs remain
-  open (#83–#84). PR #83 is rebased onto `main`; PR #84 must be reconciled against
-  live GitHub state before merge. PR #82 passed all six checks in run `46233420211`
-  and merged as `aaa2c88`. PR #81 left two unresolved P2 review findings, addressed
-  by #83 (expiry role/instance bindings) and #84 (network bindings). PR #83 requires
-  fresh CI; resolve the original review threads only after both fixes merge. Historical package
-  notes below are evidence at their stated dates, not current queue status. PR #53
-  code head `e623b75` passed all five checks in `46023306230`, including a Linux AMD64
-  gateway image build and CPU end-to-end. PR #56 head `852c873` passed all five checks
-  in `46040861818`; PR #57 Ansible head `4795f12` passed all six checks, including a
-  clean-room local end-to-end cycle, in `46045068200`. Neither host configuration nor
-  AWS deployment has run.
+- **Historical PR evidence:** PR #53 code head `e623b75` passed all five checks in
+  `46023306230`, including a Linux AMD64 gateway image build and CPU end-to-end. PR #56
+  head `852c873` passed all five checks in `46040861818`; PR #57 Ansible head `4795f12`
+  passed all six checks, including a local end-to-end cycle, in `46045068200`. These
+  historical results do not demonstrate host configuration or AWS deployment.
 - PR #58 adds named tenant identities and the manual guide. Run `46052092657` passed
   the checksum-verified Trivy scan and identified that owner-only token permissions
   prevented the local edge agents from registering. Commit `d759b8e` fixed the local
