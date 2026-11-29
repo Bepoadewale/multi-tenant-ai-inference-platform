@@ -2396,3 +2396,21 @@ The PR #66 source now includes the project-state and evidence-manifest update ma
 - **Next:** refresh the goal/status/backlog and ticket #72 with current state, check
   links and whitespace, publish the rebased PR using exact lease against old source
   `81cb61f`, update the PR description, and watch one fresh CI run.
+
+
+## 2026-11-29 — Merge PR #72 and restack PR #73
+
+- **PR #72:** rebased head `c9c1d13` passed all six required jobs in run
+  `46210654400`; no unresolved review threads remained. It merged as `1ab7e6a` at
+  2026-11-29 01:26 UTC.
+- **PR #73:** it was already targeting `main`. Replayed its two quota-reconciliation
+  commits from former parent `81cb61f` onto current `origin/main` (`1ab7e6a`). Kept
+  current README links and the ticket #73 row. Where quota notes conflicted, corrected
+  current text to `CASE_CLOSED`; retained earlier `CASE_OPENED` records only as dated
+  history.
+- **AWS / GPU / cost:** no AWS call or mutation, GPU operation, model download, or
+  spend in this restack. The prior read-only preflight stop at missing remote state is
+  recorded in ticket #73 and does not authorize backend creation.
+- **Next:** check changed Markdown links and whitespace, publish #73 using exact lease
+  against old source `4bdf624`, update the PR description, and watch one current-head
+  CI run.
