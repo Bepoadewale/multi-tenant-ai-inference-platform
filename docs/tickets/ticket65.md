@@ -153,3 +153,12 @@ compilation, `make gpu-triton-plan`, and `git diff --check` pass. The dry-run re
 zero network and GPU operations. Fresh CI is required for the current head. No extra
 manual clean-room run, AWS query/mutation, model download, GPU kernel, profiler, or
 spend occurred. The existing single integrated local CPU clean-room record is retained.
+
+
+## Final CI and merge record — 2026-11-28
+
+Restacked head `17e6a17` passed all six required jobs in run
+[46191038500](https://github.com/Bepoadewale/multi-tenant-ai-inference-platform/actions/runs/46191038500). No unresolved review threads remained. PR #65 merged as
+`e56c007`. The L4 kernel, profiler capture, and performance measurements remain
+pending an authorized GPU batch. The CI local end-to-end job does not count as an
+additional manual clean-room run.

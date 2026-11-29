@@ -2,14 +2,14 @@
 
 **Status: ACTIVE — Phase 2, isolated EC2 infrastructure (static preparation only)**
 **Source of truth:** this document, the linked execution journal, pull requests, and evidence records.  
-**Last updated:** 2026-11-28 21:17 UTC
-**Current branch:** PRs #30–#64 have merged. PR #64 head `8a6b5ab` passed all six CI jobs in run `46190038504` and merged as `57ef2be`. PR #65 is restacked onto current `main`; 12 focused tests, Ruff, shell syntax, Python compilation, a no-network Triton dry-run, and whitespace checks pass locally. Fresh CI is pending.
+**Last updated:** 2026-11-28 21:27 UTC
+**Current branch:** PRs #30–#65 have merged. PR #65 head `17e6a17` passed all six jobs in run `46191038500` and merged as `e56c007`. PR #66 is restacked onto current `main`; 71 relative links across its 12 changed Markdown files resolve, and fresh CI is pending.
 **Registration PR:** [#30 — docs: register single-L4 GPU infrastructure goal](https://github.com/Bepoadewale/multi-tenant-ai-inference-platform/pull/30) merged as `2800181`. **Phase 2 PR:** [#32 — guarded single-L4 EC2 foundation](https://github.com/Bepoadewale/multi-tenant-ai-inference-platform/pull/32) merged as `e59d198`.
 **Baseline repair PR:** [#31 — fix: apply audited dependency constraints](https://github.com/Bepoadewale/multi-tenant-ai-inference-platform/pull/31) merged as `17879ae`.
 **GPU quota:** the latest read-only CLI check confirms the existing request is `CASE_CLOSED` with desired value 4.0 and applied On-Demand G/VT quota is 4.0 vCPUs in `us-east-1`, sufficient numerically for one `g6.xlarge`. This does not reserve AZ capacity or authorize provisioning. Do not submit another quota request.
 **Launch gates still open:** exact project remote state and locking, a valid private Budget-alert recipient and project Budget, exact saved-plan/cost review, fresh regional capacity validation, independent expiry verification, and a separate explicit apply authorization. No GPU instance or other project AWS resources exist.
 
-**Latest progress (2026-11-28):** PR #64 merged after all six required checks passed. Its first-boot guard now lets Ansible install the driver before any `nvidia-smi` check. PR #65 contains the bounded Triton preparation; 12 focused tests and its no-GPU dry-run pass locally, and fresh CI is pending. No Triton kernel, AWS resource, GPU hour, or project spend was used.
+**Latest progress (2026-11-28):** PR #65 merged after all six checks passed; its Triton path remains preparation and no kernel was run on an L4. PR #66 now contains quota, research, and evidence reconciliation on current `main`; 64 local relative-link checks pass; fresh CI is pending. The single integrated local CPU clean-room record remains the only manually selected clean-room cycle. No AWS resource, GPU hour, or project spend was used.
 
 ## Project objective
 

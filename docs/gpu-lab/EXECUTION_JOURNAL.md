@@ -2250,3 +2250,27 @@ Preserve earlier entries. Record actual actions and outcomes; never replace fail
 - **Validation:** 12 focused tests passed; Ruff, shell syntax, Python compilation, the zero-network/zero-GPU dry-run, and `git diff --check` passed. No extra manual clean-room run was started.
 - **AWS / GPU / cost:** no AWS call, host configuration, kernel launch, profiler capture, or spend.
 - **Next:** publish PR #65 with an exact lease against its old remote head `37b3b30`, update the PR summary, and watch fresh CI.
+
+
+## 2026-11-28 — Merge PR #65 and restack PR #66
+
+- **PR #65:** head `17e6a17` passed all six required checks in run `46191038500`, had no unresolved review threads, and merged as `e56c007`. Its source branch was deleted after merge.
+- **PR #66:** retargeted to `main` before the parent merge, then replayed five PR-specific commits from old PR #65 head `37b3b30` onto current main. The local compare is seven documentation files.
+- **Clean-room boundary:** no extra manual clean-room run was launched. The single selected local CPU record remains in `docs/governance/VALIDATION.md`.
+- **AWS / GPU / cost:** no AWS query or mutation, GPU operation, model download, or spend.
+- **Next:** recheck changed-file Markdown links and whitespace, publish #66 with an exact lease against old head `846b5cf`, update the PR summary, and watch one fresh CI run.
+
+
+## 2026-11-28 — Record PR #65 merge and refresh PR #66 facts
+
+- **PR #65:** head `17e6a17` passed all six CI jobs in run `46191038500` and merged as `e56c007`.
+- **PR #66:** rebased five documentation commits from former PR #65 head `37b3b30` onto current `main`. Its diff contains seven documentation files.
+- **Validation:** 64 relative links across those files resolve; `git diff --check` passes. The current AWS quota facts derive from earlier read-only evidence; this turn made no AWS call.
+- **Clean-room boundary:** no extra local clean-room run; the one selected CPU record remains the only manually initiated integrated cycle.
+- **AWS / GPU / cost:** no AWS query/mutation, GPU operation, model download, or spend.
+- **Next:** push PR #66 with exact lease against old head `846b5cf`, update PR text, watch fresh checks, and review the final compare.
+
+
+## 2026-11-28 — Final PR #66 compare validation
+
+The PR #66 source now includes the project-state and evidence-manifest update made after the initial restack record. Its final compare contains 12 Markdown files. Rechecked 71 relative links; all targets exist, and `git diff --check` passes. No AWS or GPU action occurred. Fresh CI for the current source remains pending.
