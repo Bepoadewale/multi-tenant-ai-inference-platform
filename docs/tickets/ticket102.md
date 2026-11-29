@@ -30,8 +30,9 @@ at the merge commit.
 - [x] Check Price List usage-type discovery through the AWS CLI.
 - [x] Retrieve and inspect the official EventBridge pricing page through the command line.
 - [x] Reconcile the current goal, status, backlog, validation record, evidence manifest, and journal.
-- [ ] Run documentation-link validation and `git diff --check`.
-- [ ] Publish the focused documentation changes as a PR and review its checks/comments.
+- [x] Run documentation-link validation and `git diff --check`.
+- [x] Publish PR #102; all six required checks passed and review returned no comments.
+- [x] Merge PR #102 as `eb7c446` at 2026-11-29 13:08:18 UTC; delete source branches.
 
 ## Security and cost
 
@@ -43,3 +44,7 @@ sensitive data were written. No Terraform plan or mutation, GPU run, or spend oc
 The project Budget and private recipient, remote Terraform state/locking, exact plan and
 current capacity review, independently tested expiry and teardown safeguards, and
 separate apply authorization remain outstanding. GPU phases have not been executed.
+
+## Merge outcome
+
+PR #102 merged as `eb7c446` at 2026-11-29 13:08:18 UTC after all six CI jobs passed. Its source branch was deleted and the worktree is detached at the merge commit.

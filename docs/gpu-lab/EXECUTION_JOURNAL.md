@@ -83,6 +83,39 @@
 
 # GPU Lab Execution Journal
 
+## 2026-11-29 13:10 UTC — Reconcile PR #102 and run guarded preflight
+
+- **Phase:** Phase 2 static launch readiness; no AWS writes.
+- **Branch / PR:** `codex/readiness-preflight-and-davdeploy-handoff`, preparing PR #103
+  on PR #102 merge `eb7c446`.
+- **Starting state:** PR #102 merged at 13:08:18 UTC as `eb7c446`; all six required
+  checks passed in run `46265236921` and there were no open project PRs. The scheduler rate and Free Tier
+  are now documented from AWS’s official EventBridge pricing page; account usage remains
+  unknown and the `$0.01` reserve is kept.
+- **Identity:** a read-only AWS STS check matched the configured key-profile account to
+  the expected project account. The output recorded only a boolean match, not the ID.
+- **Read-only preflight:** ran `make gpu-ec2-preflight` with the reviewed Canonical AMI,
+  `us-east-1c`, the approved account, and a six-hour future expiry. The script passed
+  identity, Ubuntu AMI owner/name/architecture/state, 4-vCPU quota, instance offering,
+  and no-active-project-instance checks, then stopped when `HeadBucket` returned 404 for
+  the expected remote-state bucket. The failure prevented the later lock/Budget guard.
+- **Independent inventory:** exact-name S3 bucket, DynamoDB lock table, and project Budget
+  list queries each returned zero. This confirms those named project resources are absent
+  in the checked region/account.
+- **Failure / interpretation:** the preflight exit is expected because bootstrap has not
+  been applied. The 404 alone is not treated as proof of absence; separate exact-name
+  list queries returned zero. No attempt was made to create the bucket, table, Budget, or
+  EC2 instance.
+- **Owner direction:** complete non-GPU repository/readiness work first, then notify the
+  owner. The owner plans to use DavDeploy for the later GPU deployment. This updates the
+  earlier no-DavDeploy boundary only for the future handoff; no DavDeploy activity has
+  started and GPU phases remain unverified.
+- **Cost / resources:** read-only calls only. No plan, mutation, resource, GPU hour, or
+  spend occurred.
+- **Next:** validate and publish this status/evidence/handoff update as PR #103. Continue
+  non-billable work and identify any remaining owner inputs before declaring the handoff ready.
+
+
 ## 2026-11-29 12:59 UTC — Verify Scheduler pricing and reconcile PR #101
 
 - **Phase:** Phase 2 static cost readiness; no AWS provisioning.
