@@ -2322,3 +2322,26 @@ The PR #66 source now includes the project-state and evidence-manifest update ma
 - **Next:** refresh PR #68's current status evidence, check its changed Markdown links
   and whitespace, publish using exact lease against old head `ff88165`, update its PR
   description, and watch one current-head CI run.
+
+
+## 2026-11-29 — Merge PR #68 and recover/restack PR #69
+
+- **PR #68:** published its restacked branch at `cf6b1f9`; 69 relative links across
+  seven changed Markdown files resolved and `git diff --check` passed. All six jobs
+  passed in run `46207652245`. There were no unresolved review threads; PR #68 merged
+  as `ab2a733` at 2026-11-29 00:48 UTC.
+- **PR #69 recovery:** it was still based on `codex/gpu-ci-automation-readiness`, so
+  GitHub closed it when that merged source branch was deleted. The first reopen failed
+  because the base ref no longer existed. Restored the exact old base commit `ff88165`
+  as a temporary remote branch, reopened PR #69, retargeted it to `main`, verified it
+  remained open, then deleted the temporary branch.
+- **PR #69 restack:** replayed its five PR-specific cost-documentation commits onto
+  current `origin/main` (`ab2a733`). The README conflict was resolved by preserving
+  current ticket links and adding ticket #69. Stale goal/status/backlog/evidence/journal
+  snapshots were kept from current `main`; history remains in the ticket and journal.
+- **AWS / GPU / cost:** no Price List or other AWS API call in this session, no
+  resource mutation, no GPU operation, and no spend. Cost inputs in the ticket reflect
+  the prior read-only research and still require recheck before any paid batch.
+- **Next:** finish current status updates, run changed-file link/whitespace checks,
+  publish #69 using an exact lease against `f5915e8`, update the PR description, and
+  watch one current-head CI run.

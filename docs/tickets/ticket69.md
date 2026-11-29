@@ -42,7 +42,7 @@ clear.
 - [x] Update the persistent goal, status, backlog, journal, evidence manifest, and docs
   index.
 - [x] Run local documentation, arithmetic, and diff checks.
-- [ ] Pass required PR checks and leave the PR open for human review.
+- [ ] Pass required checks on the current PR head, review the merge state, and merge if no unresolved review feedback remains.
 
 ## Validation and evidence
 
@@ -54,11 +54,13 @@ below the $25 ceiling under the stated assumptions. These rates and the estimate
 be refreshed against the exact plan before any billable operation. The ticket stores
 no account identity, credential, or private value.
 
-The original PR #69 checks do not validate the current rebased head. PR #66 refreshed
-run `46164644804` passed all six jobs; PR #67 run `46164896175` and PR #68 run
-`46165126075` were still running at this snapshot. PR #69 needs its own fresh CI after
-publication. On the current rebase, 64 relative links across five changed Markdown
-files resolve and `git diff --check` passes.
+PR #68 passed all six jobs in run `46207652245`, had no unresolved review threads,
+and merged as `ab2a733` at 2026-11-29 00:48 UTC. GitHub auto-closed PR #69 because
+its base was the deleted PR #68 source branch. The exact old base ref `ff88165` was
+temporarily restored, PR #69 reopened and retargeted to `main`, and the temporary
+remote ref was removed. PR #69's five specific commits are now rebased on current
+`main`; fresh CI is required. Changed-file relative-link and whitespace checks remain
+to be run before publication.
 
 ## Security and financial considerations
 
@@ -70,7 +72,6 @@ apply authorization.
 
 ## Outstanding work
 
-Human PR review remains open. The final remote-state plan, validated budget recipient,
-explicit bounded apply authorization, and all real L4 execution remain outstanding.
-- PR #69 is rebased onto current PR #68 head `ff88165`; its refreshed head needs to be
-  published and receive fresh CI. Historical PR #69 checks do not validate this base.
+The final remote-state plan, validated budget recipient, explicit bounded apply
+authorization, and all real L4 execution remain outstanding. The current PR head has
+not yet been published or CI-validated; historical checks do not validate this rebase.
