@@ -2454,3 +2454,22 @@ The PR #66 source now includes the project-state and evidence-manifest update ma
 - **Next:** finish documentation link/whitespace checks, publish the review fix with
   exact lease against old head `54fb9fe`, resolve both review threads after the fixes
   are visible, then watch one fresh CI run.
+
+
+## 2026-11-29 — Restack AI infrastructure handbook PR #75
+
+- **Time:** 02:06 UTC.
+- **Phase:** Phase 1 documentation and non-billable readiness work.
+- **Branch/PR:** `codex/gpu-infrastructure-handbook`, PR #75.
+- **Starting state:** PRs #30–#74 had merged; #75's parent was the former PR #74 source head.
+- **Work:** rebased the six PR-specific documentation commits onto the current #74
+  merge (`1c33086`). Preserved the expanded AI/GPU handbook, ticket, README links, and
+  quota correction; retained current-main goal/status/journal/backlog content where
+  the incoming snapshot was stale. Recorded this rebase attempt and the review history
+  without changing runtime behavior.
+- **Validation:** `git diff --check` passed. Fresh PR CI and a final Markdown-link
+  check remain pending after publication.
+- **Cloud state/cost:** no AWS calls that mutate resources, no GPU instance, no model
+  or image download, and no project spend.
+- **Next:** verify the full diff, push with an exact lease, inspect GitHub review state,
+  and wait for the single fresh PR check run before merge consideration.

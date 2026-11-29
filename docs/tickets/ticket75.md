@@ -29,8 +29,7 @@ handbook labels the architecture as proposed and points readers to current evide
 - Correct the manual reproduction guide's stale quota note: the owner confirmed
   approval; the latest recorded applied quota is 4.0 vCPUs and request history is
   `CASE_CLOSED`. Other cloud launch gates remain open.
-- Refresh the implementation backlog's open-PR inventory using live GitHub metadata,
-  including the successful #74 CI result and the pending #75 run.
+- Refresh the implementation backlog with the live open-PR inventory and current #74/#75 status.
 
 ## Evidence and limitations
 
