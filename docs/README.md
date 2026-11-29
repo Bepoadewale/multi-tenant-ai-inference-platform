@@ -50,6 +50,7 @@ has run locally, and what the AWS plan reviewed.
 | reconcile current AWS inventory, quota, and remaining Phase 2 gates | [ticket 97](tickets/ticket97.md) · [persistent goal](goals/SINGLE_L4_GPU_INFRASTRUCTURE_GOAL.md) · [evidence manifest](gpu-lab/EVIDENCE_MANIFEST.md) |
 | correct the latest targeted DynamoDB cost lookup in the GPU estimate | [ticket 98](tickets/ticket98.md) · [cost report](gpu-lab/COST_REPORT.md) |
 | correct the S3 request pricing source and allowance | [ticket 99](tickets/ticket99.md) · [cost report](gpu-lab/COST_REPORT.md) |
+| refresh internet-egress pricing and the GiB-to-GB cost calculation | [ticket 100](tickets/ticket100.md) · [cost report](gpu-lab/COST_REPORT.md) |
 | how the authenticated GPU gateway benchmark is prepared | [gateway benchmark ticket](tickets/ticket60.md) |
 | why a major technical choice was made | [ADRs](adr/) |
 | fundamental AI, GPU, inference, performance, and reliability concepts | [AI infrastructure handbook](gpu-lab/AI_INFRASTRUCTURE_HANDBOOK.md) |

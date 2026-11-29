@@ -1,6 +1,7 @@
 # GPU Lab Implementation Status
 
-**Updated:** 2026-11-29 12:19 UTC. PRs #30–#98 are merged. PR #98 merged as `9fb9f4f`;
+**Updated:** 2026-11-29 12:31 UTC. PRs #30–#99 are merged. PR #99 merged as
+`5abaad1`; all six jobs passed in run `46261891889`. PR #98 merged as `9fb9f4f`;
 all six jobs passed in run `46260773682`. PR #97 merged as `fbc0b34`; all six jobs
 passed in run `46259586889`. PR #96 merged as `ab6e537`; all six jobs
 passed in run `46258606831`. PR #95 merged as `e66a6cf`; its final head
@@ -18,7 +19,7 @@ has not been run against AWS. No AWS resource, GPU host, or project spend exists
 **Current launch gates:** Phase 2 remains static-only. The approved 4.0 On-Demand G/VT
 quota is enough by quota for one `g6.xlarge`, and AWS lists the type in five us-east-1
 zones, but this is not reserved capacity. Project state/locking and the project Budget
-do not exist; a private Budget recipient is not verified. The current `$18.52` cost
+do not exist; a private Budget recipient is not verified. The current `$18.60` cost
 envelope is still a provisional estimate, not an exact plan or apply approval. Exact
 remote-state plan review, independent expiry/cleanup verification, and separate apply
 authorization remain. The $25 ceiling remains.
@@ -29,6 +30,13 @@ matched the expected account without printing its number. The approved quota rea
 resources; exact-name queries found no Terraform state bucket, lock table, or project
 Budget. No local Terraform state files were found in the primary checkout or isolated
 PR worktree. Untagged or differently named resources are not ruled out.
+
+**Cost-input update (2026-11-29 12:30 UTC):** a targeted `AWSDataTransfer` catalog
+query matched US East internet egress at `$0.09/GB` for the first tier beyond the
+shared free allowance. PR #100 converts the reserved 1 GiB to 1.073741824 decimal GB
+and updates the provisional 12-hour estimate to `$18.60`, with about `$6.40` headroom.
+The final plan, account-level free-transfer balance and tax treatment, and Scheduler
+rate remain unverified.
 
 The detailed phase table below is a historical preparation snapshot; it predates the
 final merges through PR #94. Use the current summary above and the linked goal, tickets,

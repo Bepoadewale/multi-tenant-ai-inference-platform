@@ -13,12 +13,13 @@ remote-state plan, updated price/AZ-capacity review, independent expiry check, a
 separate apply authorization remain required. The user-set $25 total ceiling remains.
 Old quota-denial statements below are dated historical snapshots, not current state.
 
-**Latest PR state (2026-11-29 12:19 UTC):** PR #98 merged as `9fb9f4f`; all six checks
-passed in run `46260773682`. The AWS Price List API now has targeted DynamoDB and S3
-request terms recorded. PR #99 corrects the S3 request SKU attribution. Data-transfer
-costs and current Scheduler pricing remain to be refreshed. No AWS plan or mutation was
-performed. No cloud/GPU behavior is proven by these checks. The Budget guard validates
-amount, alerts/subscribers, and absence of filters.
+**Latest PR state (2026-11-29 12:31 UTC):** PR #99 merged as `5abaad1`; all six checks
+passed in run `46261891889`. Targeted AWS Price List records cover DynamoDB, S3 Standard
+requests, and internet data transfer. PR #100 corrects the transfer-rate filter and
+GiB-to-GB calculation, updating the provisional envelope to `$18.60` with `$6.40`
+headroom under the `$25` ceiling. Scheduler pricing and account-level free transfer
+balance remain to be verified before a plan. No AWS plan or mutation was performed.
+No cloud/GPU behavior is proven by these checks.
 
 **Historical PR state (10:25 UTC):** PR #92 merged as `95567bc` at 10:17:50
 UTC; all six required checks passed in run `46251075930`. PR #93 was then open; an earlier
@@ -59,7 +60,7 @@ behavior is proven by these checks.
 - **Local clean-room constraint:** the single designated GPU-goal clean-room run has
   already been completed in prior CI evidence. Do not repeat it unless a failed or
   materially changed implementation requires it.
-- **Next:** continue non-billable Phase 2 readiness. A private Budget recipient is still required before a Budget plan can be prepared; refreshed catalogue prices still need an exact resource-by-resource plan, and live AZ capacity, expiry, teardown, and apply gates must all pass before provisioning. The latest cost envelope remains provisional at about $18.52 under the $25 ceiling.
+- **Next:** continue non-billable Phase 2 readiness. A private Budget recipient is still required before a Budget plan can be prepared; the refreshed `$18.60` envelope needs an exact resource-by-resource plan and account-level tax/free-transfer review. Scheduler pricing, live AZ capacity, expiry, teardown, and separate apply gates must also pass before provisioning.
 
 PR #95's Budget preflight is merged as `e66a6cf`. It rejects Budget filters,
 filter expressions/parameters, and custom billing views that could omit GPU charges;

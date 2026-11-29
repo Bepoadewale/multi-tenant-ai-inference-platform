@@ -64,5 +64,6 @@ authorization are still required before paid work. The $25 ceiling is unchanged.
 - [x] The cost report separates storage and request SKUs and recalculates the allowance.
 - [x] The `$0.01` allowance is retained and actual/settled cost is not claimed.
 - [x] No AWS resource mutation, Terraform action, or GPU operation occurred.
-- [ ] `make gpu-docs-validate` and `git diff --check` pass.
-- [ ] PR #99 checks pass and the PR merges.
+- [x] `make gpu-docs-validate` passed across 49 Markdown files; `git diff --check` passed.
+- [x] PR #99 passed all six checks in run `46261891889` and merged as `5abaad1` at
+      2026-11-29 12:28:34 UTC.
