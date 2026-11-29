@@ -1,8 +1,8 @@
 # GPU Lab Implementation Status
 
-**Updated:** 2026-11-29. The quota is approved at 4.0 On-Demand G/VT vCPUs; project remote state and Budget controls are absent, and no apply is authorized. PRs #30–#66 are merged. PR #66 passed all six required jobs in run `46191880349` after retrying its initially failing local end-to-end job, then merged as `79d0750`. PR #67 is restacked on current `main` and needs fresh CI.
+**Updated:** 2026-11-29. The quota is approved at 4.0 On-Demand G/VT vCPUs; project remote state and Budget controls are absent, and no apply is authorized. PRs #30–#67 are merged. PR #67 passed all six jobs in run `46206754173` and merged as `b80e480`. PR #68 is restacked on current `main` and needs fresh CI.
 
-**Overall:** ACTIVE — Phase 2 remains static-only. The applied quota is 4.0 On-Demand G/VT vCPUs, but project remote state, locking, a verified Budget recipient and project Budget, exact-plan review, expiry verification, capacity check, and separate apply authorization remain open. PRs #30–#66 are merged; PR #67 is being validated. Existing CPU ONNX behavior and evidence remain intact. No AWS GPU host has been provisioned.
+**Overall:** ACTIVE — Phase 2 remains static-only. The applied quota is 4.0 On-Demand G/VT vCPUs, but project remote state, locking, a verified Budget recipient and project Budget, exact-plan review, expiry verification, capacity check, and separate apply authorization remain open. PRs #30–#67 are merged; PR #68 is being validated. Existing CPU ONNX behavior and evidence remain intact. No AWS GPU host has been provisioned.
 
 **Latest Phase 6 evidence:** PR #58 head `56a0493` passed all six checks in run
 `46065078837`, including its automatic local E2E job. The signed-tenant API test

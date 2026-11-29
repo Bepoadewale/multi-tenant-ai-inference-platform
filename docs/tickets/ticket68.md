@@ -22,9 +22,10 @@ AWS/host execution clearly separate.
 - PR #65 current head `37b3b30` passed all six jobs in run `46164362977`. Its earlier
   head `49076a5` contains the designated local CPU clean-room run documented in
   `docs/governance/VALIDATION.md`; this is not GPU/cloud reproduction evidence.
-- PR #66 current head `846b5cf` has run `46164644804` active. PR #67 current head
-  `5dc225f` has run `46164896175` active. PR #68 is rebased on #67 head `5dc225f`;
-  its current local head is not yet published.
+- PR #66 merged as `79d0750`; PR #67 head `691fb7f` passed six jobs in run
+  `46206754173`, had no unresolved review threads, and merged as `b80e480`.
+- PR #68's four PR-specific commits have been replayed onto current `origin/main`
+  (`b80e480`). Its new head has not yet been published or CI-validated.
 - The remote plan is blocked by absent shared state/locking and Budget controls, not
   quota. The $25 ceiling and separate apply authorization remain.
 
@@ -45,9 +46,9 @@ AWS/host execution clearly separate.
 - [x] Update the backlog and implementation status to mark automation source ready,
   with host/AWS execution still outstanding.
 - [x] Add this ticket to the documentation index, goal, journal, and evidence manifest.
-- [x] Rebase PR #68 on PR #67 head `5dc225f`.
+- [x] Rebase PR #68's four PR-specific commits onto current `main` after PR #67 merged.
 - [ ] Publish rebased PR #68 and pass current required CI.
-- [ ] Obtain human review; do not merge without owner authorization.
+- [ ] Review the current PR diff and merge state; merge after required checks pass and no unresolved review feedback remains.
 
 ## Validation
 
