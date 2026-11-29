@@ -1,6 +1,6 @@
 # Ticket 73 — Reconcile current AWS quota and launch readiness
 
-**Pull request:** [#73](https://github.com/Bepoadewale/multi-tenant-ai-inference-platform/pull/73), stacked on PR #72.
+**Pull request:** [#73](https://github.com/Bepoadewale/multi-tenant-ai-inference-platform/pull/73), targeting `main`.
 
 ## Objective
 
@@ -9,6 +9,11 @@ recorded quota denial, then correct current-state documentation without changing
 AWS resource.
 
 ## Findings
+
+- PR #72 passed all six required jobs in run `46210654400`, had no unresolved review
+  threads, and merged as `1ab7e6a` at 2026-11-29 01:26 UTC. PR #73's two
+  PR-specific commits are now restacked onto current `main`; the new head has not yet
+  been published or CI-validated.
 
 - The key profile's caller identity matched the expected project account. The account
   number is omitted from public documentation.
@@ -36,8 +41,8 @@ AWS resource.
   README. Older journal and validation entries remain unchanged as historical evidence.
 - Recorded the read-only results and preflight stop condition in the execution journal
   and evidence manifest.
-- PR #72's six checks passed at `ef1f5e3` in run `46124118809`; that was before the
-  latest rebase and is historical only.
+- Earlier PR #72 checks are historical. The current merged head's result is run
+  `46210654400`; PR #73 requires fresh CI after publication.
 
 ## Validation and evidence limits
 
