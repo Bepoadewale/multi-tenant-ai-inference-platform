@@ -2274,3 +2274,31 @@ Preserve earlier entries. Record actual actions and outcomes; never replace fail
 ## 2026-11-28 — Final PR #66 compare validation
 
 The PR #66 source now includes the project-state and evidence-manifest update made after the initial restack record. Its final compare contains 12 Markdown files. Rechecked 71 relative links; all targets exist, and `git diff --check` passes. No AWS or GPU action occurred. Fresh CI for the current source remains pending.
+
+
+## 2026-11-29 — Merge PR #66 and restack PR #67
+
+- **Starting state:** PR #66 head `2b7d9eb` targeted `main`; PR #67 was open with a
+  long inherited history and targeted `main`. No AWS resources or active GPU work.
+- **PR #66 CI:** run `46191880349` passed all six required jobs. Its first local
+  end-to-end attempt exited with error 4 and did not print the failing assertion. I
+  retried only the failed job; the retry passed in 5m57s. This is a CI retry result,
+  not a second manually started clean-room cycle.
+- **Merge:** PR #66 had no unresolved review threads and was clean to merge. It merged
+  as `79d0750` at 2026-11-29 00:06 UTC; GitHub deleted its remote source branch.
+- **PR #67 restack:** its six PR-specific commits were replayed onto current
+  `origin/main` (`79d0750`). A stale README conflict was resolved by preserving the
+  current-main links and adding ticket #67. Older conflicts in the goal, status,
+  backlog, evidence manifest, and journal were kept from current `main`; historical
+  status remains in the ticket, labeled by capture time. The current compare before
+  this follow-up is three files, limited to the documentation index, evidence
+  manifest, and ticket.
+- **Documentation update:** recorded the PR #66 merge and retry, current open queue
+  (#67–#84, 18 PRs), current PR #67 restack, and current Phase 2 launch gates in the
+  goal/status/backlog/evidence records.
+- **AWS / GPU / cost:** no AWS CLI call, resource mutation, GPU operation, model
+  download, or spend.
+- **Next:** run changed-file link and whitespace checks, publish PR #67 using an exact
+  lease against old remote head `5dc225f`, update its PR description, and watch one
+  current-head CI run. Review and merge when checks pass and no unresolved feedback
+  remains, then continue to PR #68.
