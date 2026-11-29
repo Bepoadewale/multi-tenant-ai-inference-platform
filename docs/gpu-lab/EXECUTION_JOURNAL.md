@@ -1,3 +1,25 @@
+## 2026-11-29 17:09 UTC — Reconcile PR #116 and preserve AWS gate evidence
+
+- **Phase:** Phase 1 audit accuracy and Phase 2 non-GPU launch readiness; documentation.
+- **Branch:** `codex/reconcile-pr116-merge`, based on `148bd7c` after GitHub confirmed
+  PR #116 merged.
+- **Merge evidence:** PR #116 merged at 17:07:43 UTC. All six required CI jobs passed
+  in run `46287234169`, including local end-to-end. Automated review found no issues;
+  the source branch was removed locally and remotely.
+- **AWS state:** preserve the 16:57 UTC read-only inventory from ticket #116: expected
+  identity matched; On-Demand G/VT quota was 4.0 vCPUs; AWS listed five `g6.xlarge`
+  AZs; exact-name state bucket, lock table, and Budget counts were zero; exact-tag
+  active project instance count was zero. These scoped checks do not reserve capacity
+  or rule out untagged resources. The absent Budget prevented recipient verification.
+- **Changes:** updated ticket #116 with its final CI/merge result; refreshed goal,
+  implementation status, backlog, evidence manifest, docs index, and Makefile. Added
+  ticket #117 and this entry.
+- **Cloud/cost:** no additional AWS calls, Terraform operations, resource changes, GPU
+  execution, model download, or project spend.
+- **Next:** validate and merge this focused reconciliation. Then continue non-billable
+  readiness; exact private Budget contact, launch window/expiry, current price/capacity,
+  saved-plan review, independent expiry checks, and separate apply authorization remain.
+
 ## 2026-11-29 16:56 UTC — Correct current gateway baseline claims
 
 - **Phase:** Phase 1 audit accuracy and Phase 2 non-GPU preparation; documentation only.

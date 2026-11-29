@@ -35,9 +35,7 @@ queries do not reserve capacity or rule out untagged or differently named resour
 ## Validation and limits
 
 `make gpu-docs-validate` passed for 67 Markdown files and `git diff --check` passed.
-PR checks remain pending. Existing gateway evidence is local tests and CI only; no live
-vLLM or L4 behavior is claimed. AWS queries were read-only. No resource mutations, GPU
-usage, or spending occurred.
+PR [#116](https://github.com/Bepoadewale/multi-tenant-ai-inference-platform/pull/116) merged as `148bd7c` at 2026-11-29 17:07:43 UTC. All six required checks passed in run `46287234169`, including local end-to-end, and automated review found no issues. GitHub confirmed merge before the local and remote source branches were removed. Existing gateway evidence is local tests and CI only; no live vLLM or L4 behavior is claimed. AWS queries were read-only. No resource mutations, GPU usage, or spending occurred.
 
 ## Security and cost
 
@@ -46,5 +44,4 @@ $25 ceiling, missing Budget recipient, and separate apply authorization remain u
 
 ## Acceptance
 
-Complete when the status and current gateway explanation are linked from `docs/README.md`,
-the documentation validator passes, the PR checks pass, and the focused PR is merged.
+Accepted: the status and current gateway explanation are linked from `docs/README.md`; the documentation validator, all six PR checks, and automated review passed; PR #116 merged. This does not clear AWS launch gates or prove GPU behavior.
