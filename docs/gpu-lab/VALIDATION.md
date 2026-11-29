@@ -39,6 +39,18 @@ This file records execution specific to the single-L4 project. Historical local 
 - **Limits:** this validates documentation and repository CI only. It is not an AWS
   plan/apply, GPU run, cost settlement, or permission to create resources.
 
+## 2026-11-29 — PR #89 final CI and merge
+
+- **PR/head:** #89, final head `d17d64af728166df14543fd525964f2e021fbee0`, merged as
+  `5aaf421ceecdab1559d0845d6dcf716acf97342a`.
+- **CI:** all six required jobs passed in run `46243872616`, including local CPU
+  end-to-end. The review bot found no issues and GitHub reported no unresolved threads.
+- **Merge/cleanup:** GitHub confirmed merge at 2026-11-29 08:48 UTC. GitHub removed the
+  remote source branch; after verifying merge, the local source branch was deleted and
+  the worktree retained detached at the merge commit.
+- **Limits:** documentation and local CPU CI only. No AWS plan/apply, GPU use,
+  resource creation, billing, or spend authorization is demonstrated.
+
 ## 2026-11-26 — Baseline repository and read-only AWS preflight
 
 - **Repository SHA:** `c8f02ed` baseline; subsequent implementation and validation entries identify their own branch and commit.

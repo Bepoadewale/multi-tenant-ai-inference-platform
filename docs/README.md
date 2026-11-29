@@ -39,6 +39,7 @@ has run locally, and what the AWS plan reviewed.
 | reconcile the latest merge, review, CI, and launch-gate status | [ticket 87](tickets/ticket87.md) · [GPU lab status](gpu-lab/IMPLEMENTATION_STATUS.md) |
 | track the 2026-11-29 price/quota refresh and provisional $25 cost envelope | [PR 88](https://github.com/Bepoadewale/multi-tenant-ai-inference-platform/pull/88) · [ticket 88](tickets/ticket88.md) · [cost report](gpu-lab/COST_REPORT.md) |
 | reconcile PR #88's CI, merge, and current launch gates | [PR 89](https://github.com/Bepoadewale/multi-tenant-ai-inference-platform/pull/89) · [ticket 89](tickets/ticket89.md) · [GPU lab status](gpu-lab/IMPLEMENTATION_STATUS.md) |
+| record PR #89's verified merge and outstanding AWS launch gates | [PR 90](https://github.com/Bepoadewale/multi-tenant-ai-inference-platform/pull/90) · [ticket 90](tickets/ticket90.md) · [GPU lab status](gpu-lab/IMPLEMENTATION_STATUS.md) |
 | how the authenticated GPU gateway benchmark is prepared | [gateway benchmark ticket](tickets/ticket60.md) |
 | why a major technical choice was made | [ADRs](adr/) |
 | fundamental AI, GPU, inference, performance, and reliability concepts | [AI infrastructure handbook](gpu-lab/AI_INFRASTRUCTURE_HANDBOOK.md) |

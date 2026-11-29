@@ -4305,3 +4305,35 @@ The PR #66 source now includes the project-state and evidence-manifest update ma
   download, or project spend.
 - **Next:** run one final-head CI watcher, resolve any review issue, merge after all
   required checks pass, and remove source branches after verifying merge.
+## 2026-11-29 08:49 UTC — Merge PR #89 and clean its source branch
+
+- **Phase:** Phase 2 static status reconciliation; PR #89.
+- **Result:** PR #89 final head `d17d64a` passed all six required checks in run
+  `46243872616`. Review reported no findings and GitHub showed no unresolved threads.
+  It merged at 08:48 UTC as `5aaf421`.
+- **Cleanup:** GitHub deleted the remote source branch. After verifying the merge, the
+  local source branch was deleted after detaching the retained worktree at the merge
+  commit.
+- **AWS/cost:** no AWS mutation, Terraform cloud operation, GPU operation, or project
+  spend occurred.
+- **Next:** record the merge and continue non-billable Phase 2 launch preparation. The
+  verified private Budget recipient, remote state/Budget setup, exact cost/plan review,
+  live capacity check, independent expiry/teardown verification, and separate apply
+  authorization remain outstanding.
+## 2026-11-29 08:52 UTC — Open PR #90 to reconcile PR #89 merge
+
+- **Phase and branch:** Phase 2 docs/status maintenance; `codex/gpu-cost-merge-record-final`,
+  isolated worktree `/private/tmp/multi-tenant-ai-inference-platform-pr90`.
+- **Starting state:** PR #89 was confirmed merged as `5aaf421`; its six required CI
+  checks passed and review reported no findings. The local and remote source branches
+  were deleted after confirming merge.
+- **Changes:** reconciled the goal, status, backlog, validation, evidence manifest,
+  journal, and ticket89. Added ticket90 and linked it from the docs index.
+- **Validation:** `make gpu-docs-validate` passed across 40 Markdown files;
+  `git diff --check` passed.
+- **Publication:** [PR #90](https://github.com/Bepoadewale/multi-tenant-ai-inference-platform/pull/90)
+  opened at `fdc88ce`; current-head checks/review are pending.
+- **AWS/cost:** no AWS mutation, Terraform cloud operation, GPU operation, model
+  download, or project spend.
+- **Next:** use one final-head CI watcher, resolve any review issue, merge after all
+  checks pass, and remove source branches after verifying the merge.

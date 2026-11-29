@@ -1,6 +1,7 @@
 # Ticket 89 — Record PR #88 merge and current Phase 2 gates
 
-**Status:** PR #89 is open at `efe099a`; required CI/review are pending.
+**Status:** Accepted — PR #89 merged as `5aaf421`; all six required checks passed and
+review reported no findings.
 
 ## Objective
 

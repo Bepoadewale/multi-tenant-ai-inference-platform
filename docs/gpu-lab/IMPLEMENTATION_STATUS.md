@@ -1,9 +1,9 @@
 # GPU Lab Implementation Status
 
-**Updated:** 2026-11-29 08:41 UTC. PR #86 merged as `c5e4259`, PR #87 as `e808c2d`,
-and PR #88 as `87d5e04`; all six required checks passed on #88 and the review bot
-reported no findings. PR #89 is open at `efe099a`; its final-head checks/review are
-pending. Phase 2 remains static-only; the bootstrap teardown guard
+**Updated:** 2026-11-29 08:52 UTC. PR #86 merged as `c5e4259`, PR #87 as `e808c2d`,
+PR #88 as `87d5e04`, and PR #89 as `5aaf421`; six required checks passed on #89 and
+review reported no findings. PR #90 is open at `fdc88ce`; current-head checks/review
+are pending. Phase 2 remains static-only; the bootstrap teardown guard
 has not been run against AWS. No AWS resource, GPU host, or project spend exists.
 
 **Current launch gates:** Phase 2 remains static-only. The approved 4.0 On-Demand G/VT
