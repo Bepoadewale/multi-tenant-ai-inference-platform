@@ -13,11 +13,12 @@ remote-state plan, updated price/AZ-capacity review, independent expiry check, a
 separate apply authorization remain required. The user-set $25 total ceiling remains.
 Old quota-denial statements below are dated historical snapshots, not current state.
 
-**Latest PR state (2026-11-29 08:30 UTC):** PR #86 merged as `c5e4259`; all six
+**Latest PR state (2026-11-29 08:41 UTC):** PR #86 merged as `c5e4259`; all six
 required checks passed and all three review threads were resolved. PR #87 merged as
-`e808c2d`; all six required checks passed. PR #88 is open at `f6257bf` with current-head
-CI/review pending. The static bootstrap teardown guard has not been executed against
-AWS. No cloud/GPU behavior is proven by these checks.
+`e808c2d`; all six required checks passed. PR #88 merged as `87d5e04` after all six
+required checks passed and the review bot reported no findings. PR #89 is open at
+`efe099a`, with final-head CI/review pending. The static bootstrap teardown guard has
+not been executed against AWS. No cloud/GPU behavior is proven by these checks.
 
 ## Current state
 
