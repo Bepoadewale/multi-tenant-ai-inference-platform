@@ -13,16 +13,17 @@ remote-state plan, updated price/AZ-capacity review, independent expiry check, a
 separate apply authorization remain required. The user-set $25 total ceiling remains.
 Old quota-denial statements below are dated historical snapshots, not current state.
 
-**Latest PR state (2026-11-29 13:25 UTC):** PR #103 merged as `d5571e8` at 13:23:54 UTC;
-all six checks passed in run `46266609652`. PR #104 updates all workflow actions to verified Node.js 24 runtimes pinned by
-upstream commit SHA. Its official EventBridge pricing-page verification confirms 14
-million Scheduler invocations per month in the Free Tier and `$1` per million above it.
-The account-wide allowance is unknown, so the `$0.01` reserve remains. The provisional
-envelope is `$18.60` with `$6.40` headroom under the `$25` ceiling. A read-only AWS
-preflight accepted identity, AMI, quota, AZ offering, and the no-existing-instance check,
-then stopped at the missing state bucket. Exact-name queries found no state bucket, lock
-table, or project Budget. No AWS plan or mutation occurred; these checks do not prove
-cloud/GPU behavior.
+**Latest PR and validation state (2026-11-29 14:04 UTC):** PR #104 merged as `21c8b2a`;
+all six CI jobs passed in run `46268454308` with zero annotations. There are no open PRs.
+The approved 4.0-vCPU quota is sufficient by quota for one `g6.xlarge`, but does not
+reserve capacity or authorize spend. Local validation on the merged source passed 285
+tests (2 skipped), audit, Compose, observability, benchmark/evaluation/CUDA/Triton dry
+runs, docs links (54 files), cloud-delivery contracts, and all Terraform roots (12 GPU
+mock tests). Ansible validation passed in CI; the executable is not installed locally.
+The latest recorded AWS inventory found no state bucket, lock table, or project Budget.
+The private recipient and separate apply authorization remain unresolved. The `$18.60`
+estimate is provisional with `$6.40` headroom under the `$25` ceiling. No cloud mutation,
+instance, GPU hour, or spend occurred. Details are in ticket #105.
 
 **Historical PR state (10:25 UTC):** PR #92 merged as `95567bc` at 10:17:50
 UTC; all six required checks passed in run `46251075930`. PR #93 was then open; an earlier
@@ -44,7 +45,7 @@ behavior is proven by these checks.
 
 ## Current state
 
-The per-package PR-state notes below are historical snapshots; use this current-state block and the persistent goal for present status. PRs #30–#103 are merged.
+The per-package PR-state notes below are historical snapshots; use this current-state block and the persistent goal for present status. PRs #30–#104 are merged.
 
 - **Active phase:** Phase 2 static launch readiness. The approved quota is 4 On-Demand
   G/VT vCPUs in `us-east-1`, enough by quota for one `g6.xlarge`; quota is not capacity
@@ -68,10 +69,9 @@ The per-package PR-state notes below are historical snapshots; use this current-
   notify the owner; the owner plans to use DavDeploy for the later GPU deployment. This
   supersedes the earlier no-DavDeploy instruction for that later deployment only. Do
   not claim the GPU phases complete at handoff.
-- **Next:** continue non-billable readiness: close documentation and static-validation
-  gaps, make the private Budget-recipient prerequisite explicit, and prepare a truthful
-  handoff checklist. Do not create cloud resources without the exact plan and separate
-  owner authorization.
+- **Next:** finish the non-GPU documentation/version review and handoff checklist, then
+  notify the owner. Keep the AWS Budget recipient private. Do not create cloud resources
+  without the exact plan and separate owner authorization.
 
 PR #95's Budget preflight is merged as `e66a6cf`. It rejects Budget filters,
 filter expressions/parameters, and custom billing views that could omit GPU charges;
