@@ -1,3 +1,24 @@
+## 2026-11-29 22:18 UTC — PR #120 merged and verified
+
+- **Phase:** Phase 2 static launch readiness; no cloud mutation.
+- **PR and commit:** PR #120 merged as `a62d7ad` from `4617f32`. All six required jobs
+  passed in run `46316459065`, including local end-to-end; automated review found no
+  issues. GitHub confirmed merge and remote branch removal. The local source branch was
+  deleted after switching to detached `origin/main`.
+- **Changes:** recorded PR #119's merge, CI, review, and native deployment direction in
+  the persistent goal, status, backlog, evidence index, and tickets #120 and #121.
+- **Fresh AWS read:** at 22:21 UTC, the configured key profile matched the expected
+  account. Exact-name reads found zero project state buckets, lock tables, and Budgets;
+  the exact project EC2 tag matched zero active instances. This did not inspect untagged
+  resources or refresh quota/AZ capacity. No credentials or account number were shown.
+- **Validation:** 69-file GPU documentation check, direct Markdown-link validation,
+  and `git diff --check` passed before publication; all six CI jobs passed.
+- **AWS / GPU / cost:** AWS reads only; no resource mutation, Terraform operation, GPU
+  instance, model download, GPU execution, or spend occurred.
+- **Next:** continue static launch readiness. Remote state, lock table, Budget, private
+  Budget recipient, exact plan/cost approval, expiry/cleanup verification, and separate
+  apply authorization remain mandatory before provisioning.
+
 ## 2026-11-29 22:08 UTC — PR #119 merged and verified
 
 - **Phase:** Phase 2 static launch readiness; no cloud mutation.
