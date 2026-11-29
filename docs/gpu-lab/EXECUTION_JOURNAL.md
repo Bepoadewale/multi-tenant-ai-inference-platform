@@ -83,6 +83,26 @@
 
 # GPU Lab Execution Journal
 
+## 2026-11-29 12:59 UTC — Verify Scheduler pricing and reconcile PR #101
+
+- **Phase:** Phase 2 static cost readiness; no AWS provisioning.
+- **Branch / PR:** `codex/record-scheduler-price-and-pr101-merge`, preparing PR #102 on
+  merge `00121bb`.
+- **Starting state:** PR #101 merged at 12:56:24 UTC as `00121bb`; all six CI checks
+  passed, its remote source branch was deleted, and no PR was open.
+- **Research:** a Price List `AmazonCloudWatch` usage-type query returned no Scheduler
+  entry. A command-line fetch of AWS’s official EventBridge pricing page states a
+  monthly Free Tier of 14 million Scheduler invocations and `$1` per million above it.
+  The account’s shared allowance remains unknown.
+- **Cost decision:** keep the existing `$0.01` allowance, equal to 10,000 billed
+  invocations at the published rate; do not lower the `$18.60` envelope based on an
+  unknown account Free Tier balance.
+- **Limitations:** this is public pricing, not account-specific usage or settled billing.
+  No Terraform plan, AWS mutation, resource, GPU hour, or spend occurred.
+- **Next:** validate and publish the price clarification/status reconciliation as PR #102;
+  continue other non-billable launch gates.
+
+
 ## 2026-11-29 12:46 UTC — Reconcile PR #100 and Scheduler pricing discovery
 
 - **Phase:** Phase 2 static cost and launch readiness; no AWS provisioning.

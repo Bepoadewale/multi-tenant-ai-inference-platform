@@ -13,13 +13,13 @@ remote-state plan, updated price/AZ-capacity review, independent expiry check, a
 separate apply authorization remain required. The user-set $25 total ceiling remains.
 Old quota-denial statements below are dated historical snapshots, not current state.
 
-**Latest PR state (2026-11-29 12:46 UTC):** PR #100 merged as `b55afad`; all six checks
-passed in run `46263304085`. Targeted AWS Price List records cover DynamoDB, S3 Standard
-requests, and internet data transfer. The corrected provisional envelope is `$18.60`
-with `$6.40` headroom under the `$25` ceiling. A Price List service-catalog lookup did
-not return an EventBridge/Scheduler service entry; keep the `$0.01` reserve provisional
-and verify through another current official pricing source. Account-level free transfer
-balance remain to be verified before a plan. No AWS plan or mutation was performed.
+**Latest PR state (2026-11-29 12:59 UTC):** PR #101 merged as `00121bb` at 12:56:24 UTC;
+all six checks passed. AWS’s official EventBridge pricing page lists 14 million monthly
+Scheduler invocations in the Free Tier and `$1` per million above it. The account-wide
+free-tier balance is unknown, so keep the `$0.01` reserve. Targeted AWS Price List records
+cover EC2, public IPv4, gp3, S3, DynamoDB, and internet transfer. The planning envelope
+remains `$18.60` with `$6.40` headroom under the `$25` ceiling. Account-level data-transfer
+balance remains to be verified before a plan. No AWS plan or mutation was performed.
 No cloud/GPU behavior is proven by these checks.
 
 **Historical PR state (10:25 UTC):** PR #92 merged as `95567bc` at 10:17:50

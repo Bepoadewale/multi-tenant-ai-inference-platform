@@ -81,11 +81,12 @@ totals use full precision.
 The 2026-11-29 refresh matched the instance, public IPv4, gp3, and S3 storage
 catalog rows below. Targeted DynamoDB and S3 API-request queries matched read, write,
 Tier 1, and Tier 2 terms. A targeted `AWSDataTransfer` query also matched the
-US East (N. Virginia) internet-egress product. Earlier broad filters lacked exact usage
-types; their no-match results were not evidence that no products existed. The current
-Scheduler price has not been refreshed, and the effective account-level data-transfer
-free allowance is not known. These limits remain explicit planning assumptions, not a
-settled bill; repeat all prices and review account usage before a billable plan.
+US East (N. Virginia) internet-egress product. AWS Price List service discovery did not
+return a distinct Scheduler service definition; a command-line retrieval of AWS’s
+official EventBridge pricing page confirmed the Scheduler rate and Free Tier below. The
+account-wide Scheduler and data-transfer Free Tier usage are unknown. These limits
+remain planning assumptions, not a settled bill; repeat all prices and review usage before
+a billable plan.
 
 - On 2026-11-29, read-only AWS Price List API queries for `us-east-1` returned
   `$0.8048/Hrs` for the `g6.xlarge` `BoxUsage` On-Demand term (Linux, no preinstalled
@@ -145,11 +146,15 @@ settled bill; repeat all prices and review account usage before a billable plan.
   measured usage or a settled bill; inspect the actual requests and latest terms before
   the final plan.
 - AWS says notification-only budgets are free ([AWS Budgets pricing](https://aws.amazon.com/aws-cost-management/aws-budgets/pricing/)). The bootstrap plan creates a `$10` monthly account-alert budget as an early warning; that figure is not the project's `$25` ceiling and does not stop an instance. Confirm this account's currently active budget count before apply.
-- The AWS Price List API returned Scheduler pricing of `$0` for the first 14 million
-  scheduled invocations and `$1` per million above that in `us-east-1` on 2026-11-28.
-  The report reserves `$0.01` rather than relying on unused allowance; the
-  [EventBridge pricing page](https://aws.amazon.com/eventbridge/pricing/) describes
-  the schedule pricing model.
+- AWS’s official [EventBridge pricing page](https://aws.amazon.com/eventbridge/pricing/)
+  was retrieved with `curl` on 2026-11-29 after the Price List API did not return a
+  Scheduler product. It lists a 14-million monthly invocation Free Tier and `$1` per
+  million scheduled invocations beyond that allowance. AWS describes Free Tier usage as
+  aggregated monthly across Regions other than GovCloud. The account’s remaining shared
+  allowance is unknown. The existing `$0.01` reserve covers 10,000 invocations at the
+  published rate if the free allowance is exhausted; it is retained as a conservative
+  estimate rather than treating unknown account usage as free. Recheck usage and the
+  official price before the final plan.
 - AWS's [global infrastructure FAQ](https://aws.amazon.com/about-aws/global-infrastructure/global-network/faqs/)
   describes a shared 100 GB/month internet data-transfer-out allowance across
   eligible services and regions. This estimate does not assume that allowance is
@@ -218,7 +223,7 @@ not run the lab.
   applied quota. Five AZ offerings were returned, but this does not guarantee capacity. Refresh all values
   immediately before any plan/apply.
 - Refresh every Price List input, the current tax profile, state retention, EBS size,
-  data-transfer rate/aggregation, and Scheduler charges.
+  data-transfer rate/aggregation, Scheduler rate, and account Free Tier consumption.
 - Prepare and inspect one saved Terraform plan: exact resource count, tags, account,
   region, type, storage, public address, security rules, IAM scope, expiry, and
   teardown. Keep it out of Git.
