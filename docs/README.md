@@ -64,6 +64,7 @@ has run locally, and what the AWS plan reviewed.
 | record repository-side non-GPU handoff readiness and remaining AWS/GPU gates | [ticket 110](tickets/ticket110.md) · [implementation status](gpu-lab/IMPLEMENTATION_STATUS.md) · [persistent goal](goals/SINGLE_L4_GPU_INFRASTRUCTURE_GOAL.md) |
 | reconcile PR #110 merge state and record missing exact launch inputs | [ticket 111](tickets/ticket111.md) · [implementation status](gpu-lab/IMPLEMENTATION_STATUS.md) · [execution journal](gpu-lab/EXECUTION_JOURNAL.md) |
 | refresh exact AWS quota, capacity offerings, and project resource gates | [ticket 112](tickets/ticket112.md) · [implementation status](gpu-lab/IMPLEMENTATION_STATUS.md) · [evidence manifest](gpu-lab/EVIDENCE_MANIFEST.md) |
+| record PR #112 merge and its verified documentation/CI results | [ticket 113](tickets/ticket113.md) · [implementation status](gpu-lab/IMPLEMENTATION_STATUS.md) · [execution journal](gpu-lab/EXECUTION_JOURNAL.md) |
 | how the authenticated GPU gateway benchmark is prepared | [gateway benchmark ticket](tickets/ticket60.md) |
 | why a major technical choice was made | [ADRs](adr/) |
 | fundamental AI, GPU, inference, performance, and reliability concepts | [AI infrastructure handbook](gpu-lab/AI_INFRASTRUCTURE_HANDBOOK.md) |

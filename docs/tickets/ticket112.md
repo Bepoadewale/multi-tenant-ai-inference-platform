@@ -29,7 +29,10 @@ readiness without mutating cloud resources.
   counts. No account identifier, credentials, or subscriber address was printed.
 - Earlier `make gpu-ec2-preflight` invocations stopped locally on missing required
   inputs, before any AWS API call; see ticket #111.
-- Documentation checks and PR validation for this ticket are pending.
+- `make gpu-docs-validate` passed for 63 Markdown files and `git diff --check` passed.
+- PR #112 merged as `e4a9444`; all six checks passed in run `46281712756`, including
+  local end-to-end. Automated review completed without findings. The local and remote
+  source branches were deleted after GitHub confirmed merge.
 
 ## Security and financial boundaries
 
@@ -50,5 +53,5 @@ Terraform-managed host. All GPU phases remain incomplete.
 
 ## Acceptance status
 
-Read-only launch-gate refresh complete. Phase 2 remains static-only and the overall
-goal remains active.
+Read-only launch-gate refresh complete and merged in PR #112. Phase 2 remains
+static-only and the overall goal remains active.
