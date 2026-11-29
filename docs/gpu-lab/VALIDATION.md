@@ -2,6 +2,18 @@
 
 This file records execution specific to the single-L4 project. Historical local CPU validation remains in [`../governance/VALIDATION.md`](../governance/VALIDATION.md). Do not treat this record as GPU evidence until a real L4 execution is recorded.
 
+## 2026-11-29 — PR #90 final CI and merge
+
+- **PR/head:** #90 final head `e0f3f0bbb3937f5aefe768a34762c98ca0d10331`, merged as
+  `9c9a7a4dbfe138538f0daed69ef308f3721b54d9`.
+- **CI:** all six required jobs passed in run `46244732794`, including local CPU
+  end-to-end. The review bot reported no issues and GitHub showed no unresolved threads.
+- **Merge/cleanup:** GitHub confirmed merge at 2026-11-29 08:59 UTC. The remote source
+  branch was removed; the local branch was deleted after confirmation, and its
+  worktree was retained detached at the merge commit.
+- **Limits:** documentation and local CI only. This is not an AWS plan/apply, GPU
+  execution, resource creation, billing evidence, or authorization to spend.
+
 ## 2026-11-29 — Read-only AWS cost and quota refresh (PR #88)
 
 - **Scope:** read-only identity, Service Quotas, EC2 offering, and AWS Price List API

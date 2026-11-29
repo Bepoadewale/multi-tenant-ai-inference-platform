@@ -1,6 +1,7 @@
 # Ticket 90 — Record PR #89 merge and Phase 2 launch gates
 
-**Status:** PR #90 is open at `fdc88ce`; current-head CI/review are pending.
+**Status:** Accepted — PR #90 merged as `9c9a7a4`; all six required checks passed and
+review found no issues.
 
 ## Objective
 

@@ -4337,3 +4337,24 @@ The PR #66 source now includes the project-state and evidence-manifest update ma
   download, or project spend.
 - **Next:** use one final-head CI watcher, resolve any review issue, merge after all
   checks pass, and remove source branches after verifying the merge.
+## 2026-11-29 09:00 UTC — Merge PR #90 and reconcile current goal state
+
+- **Phase:** Phase 2 static readiness; PR #90.
+- **Merge evidence:** PR #90 final head `e0f3f0b` passed all six required jobs in run
+  `46244732794`; the review bot found no issues and no review threads remained. GitHub
+  merged it at 08:59 UTC as `9c9a7a4`.
+- **Cleanup:** GitHub deleted the remote source branch. After verifying `MERGED`, the
+  local branch was removed after detaching the retained worktree at the merge commit.
+- **Current GitHub state:** read-only `gh pr list --state open` returned no open PRs.
+- **Changes prepared:** correcting the goal and status page's stale PR #90-open state,
+  quota-denial summary, old PR inventory, and expired next actions; preserving those
+  early facts as clearly dated historical events. The already-passing local clean-room
+  cycle is not to be repeated without a failure or material fix.
+- **Validation/evidence:** PR #90's six CI checks and run are recorded in
+  `VALIDATION.md` and `EVIDENCE_MANIFEST.md`. This is documentation/local CI evidence.
+- **AWS/cost:** no AWS mutation, Terraform cloud plan/apply/destroy, GPU execution, or
+  project spend occurred. The 4.0-vCPU quota and approximately `$18.52` provisional
+  envelope remain unchanged; no capacity reservation or apply authorization exists.
+- **Next:** publish these current-state corrections as PR #91, pass docs and CI checks,
+  then continue non-billable launch preparation while the verified private Budget
+  recipient is outstanding.

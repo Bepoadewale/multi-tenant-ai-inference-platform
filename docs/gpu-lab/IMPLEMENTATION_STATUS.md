@@ -1,9 +1,9 @@
 # GPU Lab Implementation Status
 
-**Updated:** 2026-11-29 08:52 UTC. PR #86 merged as `c5e4259`, PR #87 as `e808c2d`,
-PR #88 as `87d5e04`, and PR #89 as `5aaf421`; six required checks passed on #89 and
-review reported no findings. PR #90 is open at `fdc88ce`; current-head checks/review
-are pending. Phase 2 remains static-only; the bootstrap teardown guard
+**Updated:** 2026-11-29 09:00 UTC. PRs #30–#90 are merged, and GitHub shows no open
+PRs. PR #90 merged as `9c9a7a4` after all six required checks passed in run
+`46244732794`; review found no issues and no threads remained. Phase 2 remains
+static-only; the bootstrap teardown guard
 has not been run against AWS. No AWS resource, GPU host, or project spend exists.
 
 **Current launch gates:** Phase 2 remains static-only. The approved 4.0 On-Demand G/VT
@@ -14,24 +14,10 @@ envelope is still a provisional estimate, not an exact plan or apply approval. E
 remote-state plan review, independent expiry/cleanup verification, and separate apply
 authorization remain. The $25 ceiling remains.
 
-The detailed phase table and older notes below are historical snapshots. Use this current summary, the goal's latest change log, and per-PR tickets for present-day status.
-
-
-**Overall:** ACTIVE — Phase 2 remains static-only. The applied quota is 4.0 On-Demand G/VT vCPUs, but project remote state, locking, a verified Budget recipient and project Budget, exact-plan review, a live capacity check, independent expiry/teardown verification, and separate apply authorization remain open. Existing CPU ONNX behavior and evidence remain intact. No AWS GPU host has been provisioned.
-
-**Latest Phase 6 evidence:** PR #58 head `56a0493` passed all six checks in run
-`46065078837`, including its automatic local E2E job. The signed-tenant API test
-denies a customer-support request for engineering-only `embeddings`, even when the
-request supplies `X-Tenant: internal-engineering`. Follow-up head `6f73e42` passed
-the cancellation drill across both local gateways, but its outage check caught an
-HTTP 500 instead of 503; five jobs passed and local E2E failed in run `46066808334`.
-The fix maps shared rollout read/write failures to 503 and persists weights before
-local mutation. Ten focused API/rollout tests and Ruff pass locally; this fix awaits
-the next PR run.
-
-**Learning handbook:** draft PR #59 adds `AI_INFRASTRUCTURE_HANDBOOK.md` and links
-it from the documentation index. Local whitespace and relative-link checks passed;
-PR #59 CI is outstanding. The handbook explicitly labels GPU execution as pending.
+The detailed phase table below is a historical preparation snapshot; it predates the
+final merges through PR #90. Use the current summary above and the linked goal, tickets,
+validation entries, and execution journal for present status. Historical incident
+details remain in their incident reports; old CI state is not current CI state.
 
 | Phase | Status | Evidence / next gate |
 | --- | --- | --- |
@@ -85,9 +71,15 @@ unit-tested; the profile has not run on an L4.
 
 ## Current Next Actions
 
-1. Complete review and CI for docs-only PR #87, then continue non-billable Phase 2 readiness: get the Budget alert recipient through the private process, then make a current exact plan and cost review. No apply is authorized yet.
-2. Resolve the missing verified Budget recipient through the approved private process; the exact project Budget and remote state/locking are absent. Do not print or commit recipient details.
-3. Before any apply, recheck account/permissions, quota and live AZ capacity, prices, exact saved plan, expiry behavior, and teardown. Separate apply authorization remains necessary.
-4. Keep GPU work unstarted until those gates pass. The 4.0-vCPU quota is not a capacity reservation or spending authorization; no AWS resource, GPU hour, or project spend has been used.
+1. Continue non-billable Phase 2 work while awaiting the private Budget-recipient
+   handoff. Do not record the address in Git.
+2. Finish local/static checks of the bootstrap and GPU roots, including the exact
+   saved-plan validator and independently scoped expiry/cleanup paths.
+3. When the recipient and remote state are available, recheck identity, permissions,
+   quota, live AZ capacity, full prices, the exact saved plan, expiry behavior, and
+   teardown. A separate apply authorization is still required.
+4. Keep GPU work unstarted until all launch gates pass. The 4-vCPU quota does not
+   reserve capacity or authorize spend; no project AWS resource, GPU hour, or spend
+   has been recorded.
 
 Update this table and the detailed goal after each implementation package. A phase is complete only when its acceptance gate has actual evidence.
