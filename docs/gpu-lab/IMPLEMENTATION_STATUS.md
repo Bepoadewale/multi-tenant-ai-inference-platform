@@ -1,21 +1,22 @@
 # GPU Lab Implementation Status
 
-**Updated:** 2026-11-29 08:10 UTC. PR #86 merged as `c5e4259`; refreshed run
-`46240405266` passed all six required checks, and all three review threads were
-resolved. PRs #30–#86 are merged; docs-only PR #87 is open to record the current state. The
-bootstrap teardown guard is static code only; it has not been run against AWS. No AWS
-resource, GPU host, or project spend exists.
+**Updated:** 2026-11-29 08:30 UTC. PR #86 merged as `c5e4259` and PR #87 merged as
+`e808c2d`; both have passing required checks and no unresolved review threads. PR #88
+is open at `f6257bf`; current-head CI and review are pending. Phase 2 remains static-only; the bootstrap teardown guard
+has not been run against AWS. No AWS resource, GPU host, or project spend exists.
 
 **Current launch gates:** Phase 2 remains static-only. The approved 4.0 On-Demand G/VT
-quota is enough by quota for one `g6.xlarge`, but project state/locking and the project
-Budget do not exist; a private Budget recipient is not verified; current full-cost and
-AZ capacity checks, exact saved-plan review, independent expiry/cleanup verification,
-and separate apply authorization remain. The $25 ceiling remains.
+quota is enough by quota for one `g6.xlarge`, and AWS lists the type in five us-east-1
+zones, but this is not reserved capacity. Project state/locking and the project Budget
+do not exist; a private Budget recipient is not verified. The current `$18.52` cost
+envelope is still a provisional estimate, not an exact plan or apply approval. Exact
+remote-state plan review, independent expiry/cleanup verification, and separate apply
+authorization remain. The $25 ceiling remains.
 
 The detailed phase table and older notes below are historical snapshots. Use this current summary, the goal's latest change log, and per-PR tickets for present-day status.
 
 
-**Overall:** ACTIVE — Phase 2 remains static-only. The applied quota is 4.0 On-Demand G/VT vCPUs, but project remote state, locking, a verified Budget recipient and project Budget, exact-plan review, fresh capacity check, independent expiry/teardown verification, and separate apply authorization remain open. Existing CPU ONNX behavior and evidence remain intact. No AWS GPU host has been provisioned.
+**Overall:** ACTIVE — Phase 2 remains static-only. The applied quota is 4.0 On-Demand G/VT vCPUs, but project remote state, locking, a verified Budget recipient and project Budget, exact-plan review, a live capacity check, independent expiry/teardown verification, and separate apply authorization remain open. Existing CPU ONNX behavior and evidence remain intact. No AWS GPU host has been provisioned.
 
 **Latest Phase 6 evidence:** PR #58 head `56a0493` passed all six checks in run
 `46065078837`, including its automatic local E2E job. The signed-tenant API test

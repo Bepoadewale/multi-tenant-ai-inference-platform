@@ -2,6 +2,30 @@
 
 This file records execution specific to the single-L4 project. Historical local CPU validation remains in [`../governance/VALIDATION.md`](../governance/VALIDATION.md). Do not treat this record as GPU evidence until a real L4 execution is recorded.
 
+## 2026-11-29 — Read-only AWS cost and quota refresh (PR #88)
+
+- **Scope:** read-only identity, Service Quotas, EC2 offering, and AWS Price List API
+  checks. The expected AWS identity was verified without recording its account number.
+- **Quota and offering:** On-Demand G/VT quota is 4.0 vCPUs. EC2 lists
+  `g6.xlarge` in `us-east-1a`, `1b`, `1c`, `1d`, and `1f`. An offering does not
+  guarantee available capacity.
+- **Matched Price List rows:** shared Linux On-Demand `g6.xlarge` `$0.8048/hour`
+  (SKU `TPKUC6XYSUQ3VFK2`, effective 2026-11-01); in-use public IPv4 `$0.005/hour`
+  (SKU `4GQUNXTFWVSGPUZK`, effective 2026-11-17); gp3 storage `$0.08/GB-month`
+  (SKU `JG3KUJMBRGHV3N8G`, effective 2026-11-01); first-tier S3 Standard storage
+  `$0.023/GB-month` (SKU `WP9ANXZGBYYSGJEA`, effective 2026-11-01).
+- **Unmatched lookups:** DynamoDB and internet data-transfer filters returned no
+  product. Their previous planning allowances were retained and remain provisional;
+  no new value is claimed.
+- **Cost result:** applying the matched rates to the existing bounded assumptions
+  leaves the estimate at `$18.51932705` (rounded `$18.52`) against the `$25` ceiling.
+  This is not an exact Terraform plan, a guarantee of billing, or apply authorization.
+- **Failures and correction:** the first Price List command repeated a filter option;
+  the next attempt did not pass the selected profile into its subprocess. Both were
+  CLI invocation/configuration errors, not AWS service failures. Corrected read-only
+  calls returned the values above. No AWS mutation, Terraform cloud plan/apply/destroy,
+  GPU operation, or spend occurred.
+
 ## 2026-11-26 — Baseline repository and read-only AWS preflight
 
 - **Repository SHA:** `c8f02ed` baseline; subsequent implementation and validation entries identify their own branch and commit.

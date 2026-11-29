@@ -1,7 +1,7 @@
 # GPU Lab Cost Report — Preliminary Estimate
 
 **Status:** planning estimate only; no cloud resources have been created.  
-**Pricing research date:** 2026-11-28 (AWS Price List API refresh; recheck before any plan or apply).
+**Pricing research date:** 2026-11-29 (AWS Price List API refresh; recheck before any plan or apply).
 **Hard initial ceiling:** USD $25 for this project's AWS usage.  
 **Current measured spend:** $0; GPU instance hours: 0.
 
@@ -47,8 +47,8 @@ no inbound service rules. One public IPv4 address is billed while allocated.
 
 | Resource / assumption | Formula | Planning amount |
 | --- | --- | ---: |
-| Linux shared `g6.xlarge`, 12 hours | 12 × $0.8048/hour (AWS Price List API lookup, 2026-11-28) | $9.6576 |
-| In-use public IPv4, 12 hours | 12 × $0.005/hour (AWS Price List API lookup, 2026-11-28) | $0.0600 |
+| Linux shared `g6.xlarge`, 12 hours | 12 × $0.8048/hour (AWS Price List API lookup, 2026-11-29) | $9.6576 |
+| In-use public IPv4, 12 hours | 12 × $0.005/hour (AWS Price List API lookup, 2026-11-29) | $0.0600 |
 | 100 GiB `gp3`, 12 hours | $0.08/GB-month × 107.3742 GB × 12/(24×30), converting 100 GiB to decimal GB | $0.1432 |
 | State bucket and versions, up to 1 GiB-month | $0.023/GB-month × 1.0737 GB for 1 GiB; first S3 Standard tier | $0.0247 |
 | S3 state/lock requests | Up to 1,000 write/list requests at $0.005/1,000; GET allowance | $0.0100 |
@@ -76,10 +76,16 @@ The table rounds individual values to four decimal places; totals use full preci
 
 ## Pricing sources and limitations
 
-- On 2026-11-28, read-only AWS Price List API queries for `us-east-1` returned
+The 2026-11-29 refresh matched the instance, public IPv4, gp3, and S3 storage
+catalog rows below. It did not return matching DynamoDB or data-transfer products, and
+the Scheduler price was not queried again. Those older allowances remain conservative
+planning assumptions, not refreshed rates. Therefore the report date does not mean every
+line item was independently repriced; repeat the missing lookups before a billable plan.
+
+- On 2026-11-29, read-only AWS Price List API queries for `us-east-1` returned
   `$0.8048/Hrs` for the `g6.xlarge` `BoxUsage` On-Demand term (Linux, no preinstalled
   software, shared tenancy, US East (N. Virginia)); the term's effective date is
-  `2026-11-01T00:00:00Z`. The same query returned separate unused-capacity-reservation
+  `2026-11-01T00:00:00Z` (SKU `TPKUC6XYSUQ3VFK2`). The same query returned separate unused-capacity-reservation
   terms, which are not the instance run-rate used here. The API reports one GPU and
   24 GB GPU memory. This catalog record is not a capacity guarantee or settled bill.
   Refresh it with the same filters before every billable plan; the
@@ -91,22 +97,25 @@ The table rounds individual values to four decimal places; totals use full preci
   that rate for one GB; account-wide free allowance may already be consumed, and the
   live regional rate still must be confirmed.
 - The AWS Price List API returned `USE1-PublicIPv4:InUseAddress` at `$0.005/Hrs` on
-  2026-11-28. AWS's [VPC pricing page](https://aws.amazon.com/vpc/pricing/) says
+  2026-11-29 (SKU `4GQUNXTFWVSGPUZK`, effective 2026-11-17). AWS's [VPC pricing page](https://aws.amazon.com/vpc/pricing/) says
   in-use public IPv4 is billed in seconds with a 60-second minimum.
 - The AWS Price List API returned `EBS:VolumeUsage.gp3` with the `GB-Mo` unit at
-  `$0.08/GB-Mo` on 2026-11-28. AWS's [EBS pricing page](https://aws.amazon.com/ebs/pricing/)
+  `$0.08/GB-Mo` on 2026-11-29 (SKU `JG3KUJMBRGHV3N8G`, effective 2026-11-01). AWS's [EBS pricing page](https://aws.amazon.com/ebs/pricing/)
   describes provisioned volume storage billing by time. The estimate converts the
   Terraform size of 100 GiB to 107.3742 decimal GB before applying the catalog unit;
   confirm the billing quantity and actual retained duration against the final plan.
-- On 2026-11-28, the AWS Price List API returned S3 Standard storage at `$0.023/GB-Mo`
+- On 2026-11-29, the AWS Price List API returned S3 Standard storage at `$0.023/GB-Mo`
   for the first 50 TB in `us-east-1`. One GiB is 1.0737 decimal GB, so the report
   reserves `$0.0247` for 1 GiB-month. The same API returned `$0.005` per 1,000 S3
-  PUT/COPY/POST/LIST requests and `$0.0004` per 1,000 GET and other requests. The
-  report keeps a `$0.01` request allowance. Versioned buckets retain old state
+  PUT/COPY/POST/LIST requests and `$0.0004` per 1,000 GET and other requests (storage
+  SKU `WP9ANXZGBYYSGJEA`, effective 2026-11-01). The 2026-11-29 request-price filter
+  returned no matching product, so the earlier `$0.01` request allowance remains
+  provisional. Versioned buckets retain old state
   versions until explicitly cleaned up; keep the bucket short-lived and count them.
-- The AWS Price List API returned DynamoDB on-demand rates of `$0.625` per million
-  write request units and `$0.125` per million read request units in `us-east-1` on
-  2026-11-28. One thousand of each is about `$0.00075`; the report retains a `$0.01`
+- The 2026-11-29 DynamoDB Price List API query returned no matching products. The
+  prior 2026-11-28 lookup returned on-demand rates of `$0.625` per million
+  write request units and `$0.125` per million read request units in `us-east-1`.
+  One thousand of each is about `$0.00075`; the report retains a `$0.01`
   allowance for lock operations and small related charges. These quantities depend on
   item size and actual requests; inspect final use and current catalog terms.
 - AWS says notification-only budgets are free ([AWS Budgets pricing](https://aws.amazon.com/aws-cost-management/aws-budgets/pricing/)). The bootstrap plan creates a `$10` monthly account-alert budget as an early warning; that figure is not the project's `$25` ceiling and does not stop an instance. Confirm this account's currently active budget count before apply.
@@ -203,7 +212,7 @@ value 4.0.
 ## Current outcome
 
 The applied quota satisfies the one-instance vCPU requirement, but the cost/plan gate
-is not passed: the `$18.5193` estimate is provisional, the exact remote-state Terraform
+is not passed: the refreshed `$18.5193` estimate is provisional, the exact remote-state Terraform
 plan does not exist, and the project Budget and its alert recipient are absent. No Billing
 alternate contact exists, so a valid private recipient remains required. Request history
 reports `CASE_CLOSED` with desired value `4.0`, matching the applied quota. This does

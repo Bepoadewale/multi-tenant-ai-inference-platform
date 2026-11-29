@@ -4214,3 +4214,62 @@ The PR #66 source now includes the project-state and evidence-manifest update ma
   model download, and no project spend.
 - **Next:** monitor one PR #87 check watcher and resolve any review feedback. Then return
   to the non-billable Phase 2 launch gates.
+## 2026-11-29 08:24 UTC — Refresh cost and quota readiness (PR #88)
+
+- **Phase and branch:** Phase 2 non-billable cost/launch readiness; branch
+  `codex/gpu-cost-refresh-readiness`, isolated worktree
+  `/private/tmp/multi-tenant-ai-inference-platform-pr88`, based on merged PR #87
+  (`e808c2d`).
+- **Starting state:** PRs #86 and #87 were merged; a fresh GitHub query showed no open
+  PRs. The previous cost report was dated 2026-11-28 and current-facing status still
+  described #87 as open. No project AWS resources or spend are recorded.
+- **Read-only checks:** verified the configured AWS identity without recording the
+  account number; Service Quotas returned 4.0 On-Demand G/VT vCPUs; the EC2 offering
+  query returned `g6.xlarge` in `us-east-1a`, `1b`, `1c`, `1d`, and `1f`. These are
+  offerings, not capacity guarantees.
+- **Price List results:** shared Linux On-Demand `g6.xlarge` remains `$0.8048/hour`
+  (SKU `TPKUC6XYSUQ3VFK2`, effective 2026-11-01); in-use public IPv4 `$0.005/hour`
+  (SKU `4GQUNXTFWVSGPUZK`, effective 2026-11-17); gp3 `$0.08/GB-month` (SKU
+  `JG3KUJMBRGHV3N8G`, effective 2026-11-01); first-tier S3 Standard `$0.023/GB-month`
+  (SKU `WP9ANXZGBYYSGJEA`, effective 2026-11-01). DynamoDB and internet data-transfer
+  filters matched no product. Existing conservative allowances remain provisional;
+  no new prices were inferred. Current estimates remain `$18.51932705` with `$6.4807`
+  headroom under the $25 ceiling.
+- **Failed attempts retained:** one Price List command repeated an option and was
+  rejected by the CLI; a following lookup subprocess did not inherit the selected
+  profile. Corrected read-only invocations succeeded. No AWS service failure or
+  resource change occurred.
+- **Changes:** refreshed the cost estimate source dates/SKUs; recorded the actual
+  lookups and limits; reconciled current PR state and launch gates; added ticket88;
+  repaired the evidence manifest's malformed heading/intro and stale #87 row.
+- **Local validation:** `make gpu-docs-validate` passed across 38 Markdown files after
+  adding ticket88 to the Make target; `git diff --check` passed. Commit `fb9de96`
+  contains this docs-only package.
+- **AWS/cost:** no AWS mutation, Terraform cloud plan/apply/destroy, GPU operation,
+  model download, or spend. No credentials, account identifier, or private email is
+  recorded.
+- **Outstanding:** a verified private Budget recipient is still required. Remote
+  state/Budget setup, exact plan, live AZ capacity, independent expiry/teardown checks,
+  and separate apply authorization remain gates.
+- **Next:** inspect the complete patch, publish one docs-only PR, let one CI watcher
+  reach terminal state, resolve review
+  feedback, merge only after all required checks pass, and clean its source branch
+  after GitHub confirms merge.
+
+## 2026-11-29 08:30 UTC — Open PR #88
+
+- **Phase and branch:** Phase 2 non-billable cost/readiness; `codex/gpu-cost-refresh-readiness`,
+  worktree `/private/tmp/multi-tenant-ai-inference-platform-pr88`.
+- **PR:** [#88 — docs: refresh GPU lab cost readiness](https://github.com/Bepoadewale/multi-tenant-ai-inference-platform/pull/88),
+  head `f6257bf`, based on merged PR #87 (`e808c2d`).
+- **Changes:** cost input/date refresh, current PR state, validation and evidence
+  records, ticket88, documentation index, malformed evidence-manifest repair, and
+  inclusion of ticket88 in the docs-link validation target.
+- **Validation:** `make gpu-docs-validate` passed for 38 files and `git diff --check`
+  passed on the pre-publication content. The follow-up current-state update is docs-only
+  and will be rechecked before the final CI watcher.
+- **Publication:** PR #88 is open; final-head GitHub checks and review are pending.
+- **AWS/cost:** no AWS mutation, Terraform plan/apply/destroy, GPU operation, model
+  download, or project spend. No credentials or account number are recorded.
+- **Next:** validate the PR-state follow-up, push it, run one final-head CI watcher,
+  resolve all review feedback, and merge only after required checks pass.

@@ -37,6 +37,7 @@ has run locally, and what the AWS plan reviewed.
 | bind saved GPU plans to one VPC, subnet, route, and security group | [ticket 84](tickets/ticket84.md) |
 | safely migrate and retire the project's remote Terraform bootstrap state | [ticket 86](tickets/ticket86.md) · [bootstrap teardown guide](../infrastructure/terraform/bootstrap/README.md) |
 | reconcile the latest merge, review, CI, and launch-gate status | [ticket 87](tickets/ticket87.md) · [GPU lab status](gpu-lab/IMPLEMENTATION_STATUS.md) |
+| track the 2026-11-29 price/quota refresh and provisional $25 cost envelope | [PR 88](https://github.com/Bepoadewale/multi-tenant-ai-inference-platform/pull/88) · [ticket 88](tickets/ticket88.md) · [cost report](gpu-lab/COST_REPORT.md) |
 | how the authenticated GPU gateway benchmark is prepared | [gateway benchmark ticket](tickets/ticket60.md) |
 | why a major technical choice was made | [ADRs](adr/) |
 | fundamental AI, GPU, inference, performance, and reliability concepts | [AI infrastructure handbook](gpu-lab/AI_INFRASTRUCTURE_HANDBOOK.md) |

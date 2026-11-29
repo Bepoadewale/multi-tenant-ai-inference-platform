@@ -1,6 +1,6 @@
 # Ticket 87 — Record PR #86 merge and Phase 2 gates
 
-**Status:** PR #87 is open; documentation-only CI/review is pending.
+**Status:** Accepted — PR #87 merged as `e808c2d`; all six required checks passed.
 
 ## Objective
 
@@ -10,7 +10,7 @@ gates easy to find without changing any previously recorded failure history.
 
 ## Current state
 
-- PRs #30–#86 are merged; PR #86 merged as `c5e4259`.
+- PRs #30–#87 are merged; PR #86 merged as `c5e4259` and PR #87 as `e808c2d`.
 - Its latest CI run `46240405266` passed all six required jobs.
 - All three P1 review findings were corrected and resolved.
 - No AWS mutation, GPU runtime, or project spend occurred.
@@ -20,7 +20,8 @@ gates easy to find without changing any previously recorded failure history.
 ## Changes
 
 - PR #86 merged as `c5e4259`; refreshed CI run `46240405266` passed all six jobs.
-- PR #87 is open at https://github.com/Bepoadewale/multi-tenant-ai-inference-platform/pull/87.
+- PR #87 merged after six required checks passed; its source branch was removed after
+  GitHub confirmed the merge.
 
 - Update the persistent goal and status to reflect the merge and no-open-PR snapshot.
 - Update PR #86's ticket, validation record, evidence entry, and risk register.
@@ -35,6 +36,6 @@ gates easy to find without changing any previously recorded failure history.
 
 ## Acceptance
 
-This ticket is accepted when all current-state records agree on PR #86's merge SHA,
-CI run, review status, no-AWS-evidence boundary, and remaining Phase 2 gates. No cloud
-or spending authorization is requested or implied.
+This ticket is accepted. PR #87 reconciled PR #86's merge SHA, CI run, review status,
+the no-AWS-evidence boundary, and remaining Phase 2 gates. It does not request or imply
+cloud or spending authorization.
