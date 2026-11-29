@@ -1,8 +1,8 @@
 # GPU Lab Implementation Status
 
-**Updated:** 2026-11-29. The quota is approved at 4.0 On-Demand G/VT vCPUs; project remote state and Budget controls are absent, and no apply is authorized. PRs #30–#80 are merged. PR #80 passed all six required jobs in run `46217506347` and merged as `2951630`. PR #81 is rebased onto current `main`; fresh CI is pending.
+**Updated:** 2026-11-29 06:53 UTC. PRs #81–#83 are merged: #81 `4fa8d97`, #82 `aaa2c88`, and #83 `0f93064`; each passed six required checks on its merged head. PR #84 is the sole open PR. Its local rebased head contains a provider-accurate Terraform route-expression guard and passes 60 focused tests, Ruff, all 12 mocked Terraform tests, documentation validation (35 files), and diff checks. Fresh CI is pending.
 
-**Overall:** ACTIVE — Phase 2 remains static-only. The applied quota is 4.0 On-Demand G/VT vCPUs, but project remote state, locking, a verified Budget recipient and project Budget, exact-plan review, expiry verification, capacity check, and separate apply authorization remain open. PRs #30–#82 are merged; PR #83 is being validated. Two saved-plan validation gaps remain under corrective PRs #83 and #84. Existing CPU ONNX behavior and evidence remain intact. No AWS GPU host has been provisioned.
+**Overall:** ACTIVE — Phase 2 remains static-only. The applied quota is 4.0 On-Demand G/VT vCPUs, but project remote state, locking, a verified Budget recipient and project Budget, exact-plan review, expiry verification, capacity check, and separate apply authorization remain open. PR #81's expiry review is resolved by #83; its network review remains open pending #84. Existing CPU ONNX behavior and evidence remain intact. No AWS GPU host has been provisioned.
 
 **Latest Phase 6 evidence:** PR #58 head `56a0493` passed all six checks in run
 `46065078837`, including its automatic local E2E job. The signed-tenant API test

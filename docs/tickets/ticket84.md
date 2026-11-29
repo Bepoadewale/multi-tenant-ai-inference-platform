@@ -1,6 +1,6 @@
 # Ticket 84 — Verify the single-L4 network topology in the saved plan
 
-**Status:** [PR #84](https://github.com/Bepoadewale/multi-tenant-ai-inference-platform/pull/84) is restacked on refreshed PR #83 head `142d0f3`. Published head `5ba4470` passed all six CI jobs in run `46175433425`. The branch passes 67 focused tests, 12 mocked Terraform cases, Ruff, documentation validation across 35 files, and `git diff --check`. Owner review remains pending. No AWS operation.
+**Status:** PRs #81–#83 have merged. PR #84 is locally rebased onto current `main`; a review P1 found that the validator modeled the pinned provider's `route` expression incorrectly. The validator and both fixtures now use the provider's attribute-expression shape. The combined focused suite passes 60 tests; Ruff, 12 mocked Terraform tests, 35-file documentation validation, and `git diff --check` pass. This fix is not yet published or covered by fresh CI. No AWS operation.
 
 ## Objective
 
@@ -12,11 +12,16 @@ and security group.
 ## Research and design
 
 HashiCorp's official [Terraform JSON output format](https://developer.hashicorp.com/terraform/internals/json-format)
-shows planned resource values and parsed configuration expressions. Resource IDs are
-often unknown until apply, so the validator checks known network settings in planned
-values and exact resource references in configuration expressions. The existing
-guard already checks that the security group has no ingress and only TCP 80/443
-egress; this ticket closes the separate topology-binding gap.
+shows planned resource values and parsed configuration expressions. For this project,
+AWS provider 5.100.0 declares `aws_route_table.route` as `SchemaConfigModeAttr`; in
+Terraform 1.10 JSON configuration it is serialized as one expression object whose
+`references` identify the internet gateway. The provider's
+[`vpc_route_table.go`](https://github.com/hashicorp/terraform-provider-aws/blob/v5.100.0/internal/service/ec2/vpc_route_table.go)
+and Terraform's
+[`expression.go`](https://github.com/hashicorp/terraform/blob/v1.10.0/internal/command/jsonconfig/expression.go)
+confirm that shape. The validator checks known route values in the plan and the
+provider-specific expression references in configuration. The existing guard checks
+the security group's ingress/egress rules; this ticket closes the separate topology-binding gap.
 
 ## Implementation
 
@@ -92,6 +97,26 @@ The remaining gates are a valid private notification recipient, reviewed bootstr
 saved plan, remote state and lock, exact GPU-root saved plan, refreshed total cost and
 capacity, expiry and teardown review, and separate apply authorization. This note is
 read-only evidence and does not authorize cloud spending.
+
+## Current review correction (2026-11-29 06:53 UTC)
+
+The pinned provider serializes `aws_route_table.route` with a single expression
+object, not a list of route objects. The previous fixture used a guessed nested-list
+shape and would reject a real saved plan. The validator now compares references on
+the actual expression object and fails closed if it is absent or points to a different
+gateway. Both plan-summary and wrapper fixtures use this provider shape, and a
+negative test rejects another gateway.
+
+- The two focused plan-summary and wrapper suites pass: **45 tests**.
+- The broader plan, wrapper, benchmark, evaluation, and model-artifact suites pass:
+  **60 tests**.
+- Ruff passes; `make gpu-ec2-validate` passes Terraform formatting, validation, and
+  all **12 mocked cases**; `make gpu-docs-validate` validates **35 files**; and
+  `git diff --check` passes.
+- These are local static/fixture results. They do not validate a live AWS plan or
+  authorize provisioning. Fresh PR CI and review resolution remain outstanding.
+
+The earlier restack history below is retained as historical evidence.
 
 ## Restack validation (2026-11-28 17:32 UTC)
 

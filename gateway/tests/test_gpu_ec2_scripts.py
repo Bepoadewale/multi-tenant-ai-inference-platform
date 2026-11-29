@@ -140,17 +140,12 @@ def _safe_plan_json(ami: str, az: str, expiry: str) -> str:
                             "mode": "managed",
                             "expressions": {
                                 "vpc_id": {"references": ["aws_vpc.gpu.id", "aws_vpc.gpu"]},
-                                "route": [
-                                    {
-                                        "cidr_block": {"constant_value": "0.0.0.0/0"},
-                                        "gateway_id": {
-                                            "references": [
-                                                "aws_internet_gateway.gpu.id",
-                                                "aws_internet_gateway.gpu",
-                                            ]
-                                        },
-                                    }
-                                ],
+                                "route": {
+                                    "references": [
+                                        "aws_internet_gateway.gpu.id",
+                                        "aws_internet_gateway.gpu",
+                                    ]
+                                },
                             },
                         },
                         {

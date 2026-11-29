@@ -4041,3 +4041,32 @@ The PR #66 source now includes the project-state and evidence-manifest update ma
   second manual clean-room cycle. No AWS/GPU operation or spend occurred.
 - **Next:** continue non-billable readiness work; wait for the owner's Budget recipient
   response before building a concrete Budget bootstrap plan.
+
+
+## 2026-11-29 06:53 UTC — Correct pinned-provider route expression in PR #84
+
+- **Phase and branch:** Phase 2 static plan validation; PR #84, branch
+  `codex/gpu-network-plan-review`; working in its isolated PR worktree.
+- **Starting state:** PRs #81–#83 had merged. PR #84 was the sole open PR and its
+  published head was still based on an older main. GitHub review found a P1: the
+  validator expected `aws_route_table.route` as a list, while AWS provider 5.100.0
+  exposes it through `SchemaConfigModeAttr`.
+- **Research:** checked the pinned provider's `vpc_route_table.go`, Terraform 1.10
+  JSON configuration expression implementation, and the official JSON-format docs.
+  The route configuration is represented as one expression object containing
+  references to the gateway.
+- **Changes:** changed the validator to check that expression object's exact gateway
+  references; updated both plan and wrapper fixtures; added a negative case that
+  rejects a reference to another gateway. Rebased PR #84 onto current `main`,
+  preserving unique journal and evidence history and taking newer current-state
+  snapshots from main.
+- **Validation:** 45 focused plan/wrapper tests pass; broader plan, wrapper, benchmark,
+  evaluation, and model-artifact suites pass (**60 tests**); Ruff passes;
+  `make gpu-ec2-validate` passes format, validate, and 12 mocked Terraform tests;
+  `make gpu-docs-validate` checks 35 files; `git diff --check` passes.
+- **Review/CI:** PR #84 has not yet been pushed at this local revision; fresh CI and
+  review-thread reinspection are pending. PR #81's network P2 remains unresolved
+  until the merged #84 correction is independently verified.
+- **Cloud/cost:** no AWS call, plan, apply, GPU, model download, or project spend.
+- **Next:** update the ticket and PR description, publish with exact force-with-lease,
+  watch one CI run, inspect all review threads, then merge only when all gates pass.

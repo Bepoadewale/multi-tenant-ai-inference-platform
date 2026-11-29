@@ -139,17 +139,12 @@ def _plan() -> dict:
                         "mode": "managed",
                         "expressions": {
                             "vpc_id": {"references": ["aws_vpc.gpu.id", "aws_vpc.gpu"]},
-                            "route": [
-                                {
-                                    "cidr_block": {"constant_value": "0.0.0.0/0"},
-                                    "gateway_id": {
-                                        "references": [
-                                            "aws_internet_gateway.gpu.id",
-                                            "aws_internet_gateway.gpu",
-                                        ]
-                                    },
-                                }
-                            ],
+                            "route": {
+                                "references": [
+                                    "aws_internet_gateway.gpu.id",
+                                    "aws_internet_gateway.gpu",
+                                ]
+                            },
                         },
                     },
                     {
@@ -452,6 +447,16 @@ def test_rejects_network_bindings_to_other_resources(
     _expressions(plan, address)[argument] = {"references": references}
 
     with pytest.raises(ValueError, match=message):
+        _validate(plan)
+
+
+def test_rejects_internet_route_bound_to_another_gateway() -> None:
+    plan = _plan()
+    _expressions(plan, "aws_route_table.gpu")["route"] = {
+        "references": ["aws_internet_gateway.other.id", "aws_internet_gateway.other"]
+    }
+
+    with pytest.raises(ValueError, match="internet route must use the project internet gateway"):
         _validate(plan)
 
 

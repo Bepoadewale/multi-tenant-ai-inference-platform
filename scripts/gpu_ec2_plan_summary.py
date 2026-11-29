@@ -227,10 +227,10 @@ def validate(
             )
 
     route_expressions = _resource_expressions(plan, "aws_route_table.gpu").get("route")
-    if not isinstance(route_expressions, list) or len(route_expressions) != 1:
-        raise ValueError("saved plan must configure exactly one internet route")
-    route_gateway = route_expressions[0].get("gateway_id")
-    if _references(route_gateway) != {"aws_internet_gateway.gpu.id", "aws_internet_gateway.gpu"}:
+    if _references(route_expressions) != {
+        "aws_internet_gateway.gpu.id",
+        "aws_internet_gateway.gpu",
+    }:
         raise ValueError("saved plan internet route must use the project internet gateway")
 
     schedule = after["aws_scheduler_schedule.expiry"]

@@ -13,15 +13,12 @@ remote-state plan, updated price/AZ-capacity review, independent expiry check, a
 separate apply authorization remain required. The user-set $25 total ceiling remains.
 Old quota-denial statements below are dated historical snapshots, not current state.
 
-**Latest PR checks (2026-11-28):** PR #77 follow-up passed all six jobs in
-`46169578415` after its earlier local cancellation-demo failure. PR #78 and #79 passed
-all six jobs on their refreshed heads in `46170127067` and `46170178018`. PR #80 run
-`46170356996` has five jobs passed and local-e2e pending. PR #81 run `46170595453` has
-three jobs passed, with Python, local-e2e, and supply-chain pending. PR #82 run
-`46170895199` has three jobs passed, with Python, local-e2e, and supply-chain pending.
-PR #83 local head `c0cd127` passes 39 focused tests, Ruff, and the 34-file docs check;
-publication and fresh CI are pending. These static checks do not demonstrate AWS or
-GPU behavior.
+**Latest PR state (2026-11-29 06:53 UTC):** PRs #81–#83 are merged with six passing
+required jobs each; #81 is `4fa8d97`, #82 is `aaa2c88`, and #83 is `0f93064`. PR #84
+is the only open PR. Its rebased local head corrects a provider-specific route
+expression assumption and passes 60 focused tests, Ruff, 12 Terraform mock cases, and
+the 35-file docs check. A fresh published-head CI run and review resolution remain.
+These static checks do not demonstrate AWS or GPU behavior.
 
 ## Current state
 
