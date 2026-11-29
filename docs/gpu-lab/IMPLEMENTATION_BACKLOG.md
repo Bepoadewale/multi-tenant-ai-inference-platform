@@ -13,7 +13,7 @@ remote-state plan, updated price/AZ-capacity review, independent expiry check, a
 separate apply authorization remain required. The user-set $25 total ceiling remains.
 Old quota-denial statements below are dated historical snapshots, not current state.
 
-**Latest PR and validation state (2026-11-29 17:09 UTC):** PR #116 merged as `148bd7c`; all six CI jobs passed in run `46287234169`, including local end-to-end, and automated review found no issues. The PR corrected the current gateway summary and preserved the historical audit. The latest AWS refresh is the read-only 16:57 check in ticket #116: 4-vCPU quota, five listed `g6.xlarge` AZs, and zero exact-tag project instances or exact-name state buckets, lock tables, and Budgets. No GPU behavior is proven. The private Budget recipient, exact plan/cost and launch inputs, expiry verification, and separate apply authorization remain. Refresh pricing/capacity before planning; see tickets #112–#117.
+**Latest PR and validation state (2026-11-29 17:22 UTC):** PR #117 merged as `19bde0d`; all six checks passed in run `46288183849`, including local end-to-end, and automated review found no issues. The current guarded AWS preflight reached the project state-bucket check and stopped with 404 after identity, AMI, quota, AZ-offering, and no-active-instance checks passed. Exact-name state bucket, lock-table, and Budget counts are zero. No AWS mutation or GPU execution occurred. Private Budget recipient, approved run window, exact saved plan/cost, expiry/cleanup verification, and separate apply authorization remain. See ticket #118.
 
 **Historical PR state (10:25 UTC):** PR #92 merged as `95567bc` at 10:17:50
 UTC; all six required checks passed in run `46251075930`. PR #93 was then open; an earlier
