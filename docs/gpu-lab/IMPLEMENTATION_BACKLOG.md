@@ -13,17 +13,18 @@ remote-state plan, updated price/AZ-capacity review, independent expiry check, a
 separate apply authorization remain required. The user-set $25 total ceiling remains.
 Old quota-denial statements below are dated historical snapshots, not current state.
 
-**Latest PR and validation state (2026-11-29 15:02 UTC):** PR #108 merged as `a2bf311`;
+**Latest PR and validation state (2026-11-29 15:29 UTC):** PR #109 merged as `15c28e5`;
 all six CI jobs passed. There are no open PRs at this capture. The approved 4-vCPU
 quota remains sufficient by quota for one `g6.xlarge`, but does not reserve capacity
 or authorize spend. Static validation passed on the implementation; the latest source
-test record is in ticket #105, and PRs #106–#108 add metadata and status documentation.
+test record is in ticket #105, and PRs #106–#109 add metadata, status, and handoff
+documentation.
 A fresh read-only preflight accepted identity, AMI, quota, `g6.xlarge` zone offering,
 and no-active-instance checks, then stopped at the missing state bucket. Independent
 exact-name calls found no state bucket, lock table, Budget, or Budget subscribers.
 Runtime compatibility remains unproven. The `$18.60` estimate is provisional with
 `$6.40` headroom under the `$25` ceiling. No cloud mutation, instance, GPU hour, or spend
-occurred. Details are in tickets #105–#109.
+occurred. Details are in tickets #105–#110.
 
 **Historical PR state (10:25 UTC):** PR #92 merged as `95567bc` at 10:17:50
 UTC; all six required checks passed in run `46251075930`. PR #93 was then open; an earlier
@@ -45,7 +46,7 @@ behavior is proven by these checks.
 
 ## Current state
 
-The per-package PR-state notes below are historical snapshots; use this current-state block and the persistent goal for present status. PRs #30–#108 are merged.
+The per-package PR-state notes below are historical snapshots; use this current-state block and the persistent goal for present status. PRs #30–#109 are merged.
 
 - **Active phase:** Phase 2 static launch readiness. The approved quota is 4 On-Demand
   G/VT vCPUs in `us-east-1`, enough by quota for one `g6.xlarge`; quota is not capacity
@@ -69,10 +70,13 @@ The per-package PR-state notes below are historical snapshots; use this current-
   notify the owner; the owner plans to use DavDeploy for the later GPU deployment. This
   supersedes the earlier no-DavDeploy instruction for that later deployment only. Do
   not claim the GPU phases complete at handoff.
-- **Next:** publish ticket #109 and the prepared [DavDeploy handoff checklist](DAVDEPLOY_HANDOFF.md),
-  then notify the owner that repository-side non-GPU preparation is ready. Resolve the
-  private Budget recipient and Terraform controls only if that path is selected. Do not
-  create cloud resources without exact-plan review and separate owner authorization.
+- **Handoff:** repository-side non-GPU preparation is ready. The [DavDeploy handoff
+  checklist](DAVDEPLOY_HANDOFF.md) limits DavDeploy to product deployment on a
+  Terraform-managed host. The provider integration has not been tested.
+- **Next:** notify the owner that repository-side preparation is ready. If the project
+  Terraform path is selected, resolve the private Budget recipient and missing state/
+  lock/Budget prerequisites under explicit authorization. Do not create cloud resources
+  without exact-plan review and separate owner authorization.
 
 PR #95's Budget preflight is merged as `e66a6cf`. It rejects Budget filters,
 filter expressions/parameters, and custom billing views that could omit GPU charges;
