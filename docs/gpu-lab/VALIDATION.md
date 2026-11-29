@@ -96,12 +96,15 @@ This file records execution specific to the single-L4 project. Historical local 
   (SKU `4GQUNXTFWVSGPUZK`, effective 2026-11-17); gp3 storage `$0.08/GB-month`
   (SKU `JG3KUJMBRGHV3N8G`, effective 2026-11-01); first-tier S3 Standard storage
   `$0.023/GB-month` (SKU `WP9ANXZGBYYSGJEA`, effective 2026-11-01).
-- **Unmatched lookups:** DynamoDB and internet data-transfer filters returned no
-  product. Their previous planning allowances were retained and remain provisional;
-  no new value is claimed.
-- **Cost result:** applying the matched rates to the existing bounded assumptions
-  leaves the estimate at `$18.51932705` (rounded `$18.52`) against the `$25` ceiling.
-  This is not an exact Terraform plan, a guarantee of billing, or apply authorization.
+- **Filter follow-up:** the initial broad DynamoDB and internet data-transfer filters
+  returned no product. Later targeted filters matched DynamoDB read/write terms (PR #98),
+  S3 request tiers (PR #99), and internet egress (PR #100). Those initial results were
+  query limitations, not evidence that no catalog prices exist. Scheduler pricing is
+  still from the earlier lookup and must be refreshed before apply.
+- **Cost result:** converting the reserved 1 GiB egress to 1.073741824 decimal GB and
+  applying the conservative 10× rate gives `$18.602286602` (rounded `$18.60`) against
+  the `$25` ceiling. This is not an exact Terraform plan, settled billing, or apply
+  authorization. The former `$18.51932705` estimate is superseded.
 - **Failures and correction:** the first Price List command repeated a filter option;
   the next attempt did not pass the selected profile into its subprocess. Both were
   CLI invocation/configuration errors, not AWS service failures. Corrected read-only

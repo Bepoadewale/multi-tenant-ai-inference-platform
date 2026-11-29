@@ -4624,3 +4624,36 @@ The PR #66 source now includes the project-state and evidence-manifest update ma
   This research does not reflect actual request volume or settled billing.
 - **Next:** validate links and arithmetic, publish ticket/report updates, run CI, and
   merge when checks and review are clear. Recheck all prices before final saved plan.
+
+## 2026-11-29 12:31 UTC — Match internet-egress pricing and correct the estimate
+
+- **Phase:** Phase 2 cost readiness; PR #100 worktree based on PR #99 merge
+  `5abaad1`.
+- **PR state:** PR #99 merged at 12:28:34 UTC; all six checks passed in run
+  `46261891889`. Its source branch was removed; its worktree remains detached at the
+  merge commit.
+- **Research:** a first search in `AmazonEC2` did not find internet egress because the
+  Price List product is in service `AWSDataTransfer`. A targeted query for `Data
+  Transfer`, `fromRegionCode=us-east-1`, `toLocation=External`, and `transferType=AWS
+  Outbound` returned one product: SKU `HQEH3ZWJVT46JHRG`, version `20261119105841`,
+  published 2026-11-19 10:58:41 UTC, effective 2026-11-01. The first 10 TB/month beyond
+  the global free tier costs `$0.09/GB`; published higher tiers are `$0.085`, `$0.07`,
+  and `$0.05/GB` at the catalog ranges.
+- **Cost correction:** the estimate reserves ten times the first-tier rate (`$0.90/GB`)
+  for 1 GiB, but the previous table had not converted GiB to decimal GB. The corrected
+  reserve is `1.073741824 GB × $0.90 = $0.9663676416`. The pre-tax subtotal becomes
+  `$10.8818292816`; 25% tax placeholder is `$2.7204573204`; with the `$5` contingency,
+  the envelope is `$18.6022866020`, leaving `$6.3977133980` under the `$25` cap.
+- **Other cost gates:** Scheduler pricing still uses the 2026-11-28 lookup. The account's
+  shared free-transfer balance and tax profile remain unknown. The exact plan, live
+  Budget/recipient, remote state, expiry check, and separate apply authorization remain
+  required.
+- **Failures and troubleshooting:** a JMESPath filter that called `contains()` on a null
+  service name failed; a read-only Python filter over service definitions corrected it.
+  The first data-transfer lookup used the wrong service code; the exact AWSDataTransfer
+  product filters resolved the rate. These were local query/filter issues, not AWS
+  service failures.
+- **AWS/cost:** catalog and prior inventory calls were read-only. No AWS resource,
+  Terraform state, GPU hour, model download, or project spend was created.
+- **Next:** verify Decimal arithmetic, validate docs, publish PR #100, run CI, and merge
+  after review. Recheck Scheduler, tax, and account use before any saved plan.

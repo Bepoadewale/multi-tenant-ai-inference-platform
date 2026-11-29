@@ -1,7 +1,7 @@
 # GPU Lab Cost Report — Preliminary Estimate
 
 **Status:** planning estimate only; no cloud resources have been created.  
-**Pricing research date:** 2026-11-29 (AWS Price List API; targeted DynamoDB and S3 request lookups were repeated on this date; recheck every rate before any plan or apply).
+**Pricing research date:** 2026-11-29 (AWS Price List API; targeted DynamoDB, S3 request, and data-transfer lookups were repeated on this date; recheck every rate before any plan or apply).
 **Hard initial ceiling:** USD $25 for this project's AWS usage.  
 **Current measured spend:** $0; GPU instance hours: 0.
 
@@ -55,35 +55,37 @@ no inbound service rules. One public IPv4 address is billed while allocated.
 | DynamoDB lock requests | Small allowance for GPU-root lock requests against the repository's existing table; no second table | $0.0100 |
 | EventBridge Scheduler expiry | Reserve one invocation even if account free tier applies | $0.0100 |
 | AWS Budgets notification | Alert-only monthly cost budget with no action | $0.0000 |
-| Internet data transfer out | Reserve 1 GiB at $0.90/GB, ten times the current $0.09/GB first-tier published rate; account aggregation and current rate must be checked | $0.9000 |
-| **Estimated pre-tax subtotal** | Sum of listed items before display rounding | **$10.8155** |
-| Tax contingency | 25% of full-precision subtotal; conservative placeholder, not a tax determination | $2.7039 |
+| Internet data transfer out | 1 GiB × 1.073741824 decimal GB/GiB × $0.90/GB (10× the $0.09/GB first-tier rate) | $0.9664 |
+| **Estimated pre-tax subtotal** | Sum of listed items before display rounding | **$10.8818** |
+| Tax contingency | 25% of full-precision subtotal; conservative placeholder, not a tax determination | $2.7205 |
 | General contingency | Fixed reserve for price changes and small unmodeled usage | $5.0000 |
-| **Planning envelope** | Full-precision subtotal + tax + general reserve | **$18.5193** |
-| **Headroom under $25** | $25 − envelope | **$6.4807** |
+| **Planning envelope** | Full-precision subtotal + tax + general reserve | **$18.6023** |
+| **Headroom under $25** | $25 − envelope | **$6.3977** |
 
 The 12-hour runtime is a ceiling for all GPU instance time, not a planned target.
 This estimate covers neither an authorization nor a promise that every requested
 phase fits in 12 hours. Do not lengthen the run or add resources to use the headroom.
-For a concise project-status summary, this estimate rounds to `$18.52`; retain the
+For a concise project-status summary, this estimate rounds to `$18.60`; retain the
 unrounded arithmetic above when comparing it with the `$25` ceiling.
 
-The exact storage quantities used before rounding are 107.3741824 decimal GB for
-100 GiB and 1.073741824 decimal GB for 1 GiB. Applying those values gives a pre-tax
-subtotal of `$10.81546164`, a 25% tax reserve of `$2.70386541`, a total envelope of
-`$18.51932705` including the `$5` general reserve, and `$6.48067295` of headroom.
-The table rounds individual values to four decimal places; totals use full precision.
+The exact storage and transfer quantities used before rounding are 107.3741824 decimal
+GB for 100 GiB and 1.073741824 decimal GB for 1 GiB. The transfer reserve applies
+10 × `$0.09/GB` to that decimal quantity, or `$0.9663676416`. Applying those values
+gives a pre-tax subtotal of `$10.8818292816`, a 25% tax reserve of `$2.7204573204`, a
+total envelope of `$18.6022866020` including the `$5` general reserve, and
+`$6.3977133980` of headroom. The table rounds individual values to four decimal places;
+totals use full precision.
 
 ## Pricing sources and limitations
 
 The 2026-11-29 refresh matched the instance, public IPv4, gp3, and S3 storage
-catalog rows below. Targeted DynamoDB and S3 API-request queries also matched the read,
-write, Tier 1, and Tier 2 terms. Earlier broad filters lacked exact usage types; their
-no-match results were not evidence that no products existed. The data-transfer lookup
-still did not return a matching product, and the Scheduler price was not queried again.
-Those allowances remain conservative planning assumptions, not refreshed rates. The
-report date does not mean every line item was independently repriced; repeat the
-remaining queries before a billable plan.
+catalog rows below. Targeted DynamoDB and S3 API-request queries matched read, write,
+Tier 1, and Tier 2 terms. A targeted `AWSDataTransfer` query also matched the
+US East (N. Virginia) internet-egress product. Earlier broad filters lacked exact usage
+types; their no-match results were not evidence that no products existed. The current
+Scheduler price has not been refreshed, and the effective account-level data-transfer
+free allowance is not known. These limits remain explicit planning assumptions, not a
+settled bill; repeat all prices and review account usage before a billable plan.
 
 - On 2026-11-29, read-only AWS Price List API queries for `us-east-1` returned
   `$0.8048/Hrs` for the `g6.xlarge` `BoxUsage` On-Demand term (Linux, no preinstalled
@@ -94,11 +96,16 @@ remaining queries before a billable plan.
   Refresh it with the same filters before every billable plan; the
   [EC2 On-Demand pricing page](https://aws.amazon.com/ec2/pricing/on-demand/)
   explains the pricing model but does not promise this instance rate.
-- AWS's [EC2 On-Demand pricing page](https://aws.amazon.com/ec2/pricing/on-demand/)
-  currently lists $0.09/GB for the first data-transfer-out tier after its shared
-  100-GB monthly allowance. The planning line above deliberately reserves ten times
-  that rate for one GB; account-wide free allowance may already be consumed, and the
-  live regional rate still must be confirmed.
+- The AWS Price List API returned service `AWSDataTransfer`, SKU
+  `HQEH3ZWJVT46JHRG`, published 2026-11-19 10:58:41 UTC and effective 2026-11-01, for
+  US East (N. Virginia) outbound internet transfer. The first 10 TB/month beyond the
+  global free tier costs `$0.09/GB`; the next 40 TB costs `$0.085/GB`, the next 100 TB
+  `$0.07/GB`, and usage above 150 TB `$0.05/GB`. The plan uses only one instance and
+  reserves one GiB at 10 times the first-tier rate, then converts GiB to decimal GB for
+  billing arithmetic. The account's remaining shared free-transfer allowance is
+  unknown, so the estimate does not depend on it. The AWS [EC2 On-Demand pricing
+  page](https://aws.amazon.com/ec2/pricing/on-demand/) describes the shared free-tier
+  context; recheck the Price List and account usage before the final plan.
 - The AWS Price List API returned `USE1-PublicIPv4:InUseAddress` at `$0.005/Hrs` on
   2026-11-29 (SKU `4GQUNXTFWVSGPUZK`, effective 2026-11-17). AWS's [VPC pricing page](https://aws.amazon.com/vpc/pricing/) says
   in-use public IPv4 is billed in seconds with a 60-second minimum.
@@ -231,8 +238,8 @@ value 4.0.
 ## Current outcome
 
 The applied quota satisfies the one-instance vCPU requirement, but the cost/plan gate
-is not passed: the refreshed `$18.5193` estimate is provisional, the exact remote-state Terraform
-plan does not exist, and the project Budget and its alert recipient are absent. No Billing
+is not passed: the refreshed `$18.6023` estimate is provisional, the exact remote-state
+Terraform plan does not exist, and the project Budget and its alert recipient are absent. No Billing
 alternate contact exists, so a valid private recipient remains required. Request history
 reports `CASE_CLOSED` with desired value `4.0`, matching the applied quota. This does
 not reserve instance capacity or authorize provisioning. AWS spend recorded for this
