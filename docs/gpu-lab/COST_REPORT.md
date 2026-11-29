@@ -29,7 +29,7 @@ This estimate models one `g6.xlarge` in `us-east-1` for no more than 12 cumulati
 hours, one temporary public IPv4 address, one encrypted 100 GiB `gp3` volume, a
 short-lived Terraform state bucket, one expiry schedule invocation, and 1 GiB of
 internet data transfer out. It does not include any EKS, database, cache, NAT
-Gateway, load balancer, managed monitoring, or DavDeploy resources.
+Gateway, load balancer, managed monitoring, or external deployment-service resources.
 
 The GPU Compose profile keeps vLLM model cache, Redis data, MLflow's temporary
 SQLite/artifact volume, and the shared gateway release-plan SQLite volume on the

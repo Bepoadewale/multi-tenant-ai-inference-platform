@@ -1,6 +1,10 @@
 # GPU Lab Implementation Status
 
-**Updated:** 2026-11-29 17:22 UTC. PRs #30–#117 are merged; PR #117 merged as `19bde0d` at 17:17:36 UTC and GitHub showed no open PRs before this package. Its six checks passed in run `46288183849`, including local end-to-end, and automated review found no issues. A fresh read-only preflight at 17:21–17:22 matched identity, checked a current Canonical Ubuntu 24.04 amd64 AMI candidate, 4-vCPU quota, the `us-east-1c` G6 offering, and zero exact-tag active project instances; it stopped at the absent state bucket (`404`). Exact name counts for state bucket, lock table, and Budget were zero. No cloud resources or GPU runtime exist. The private Budget recipient, approved run window, exact plan/cost review, independent expiry/cleanup verification, and separate apply authorization remain.
+**Updated:** 2026-11-29. PRs #30–#118 are merged; PR #118 merged as `f065b0d` after all six CI jobs passed, including local end-to-end, and automated review found no issues. The current project direction is to finish with repository-managed Terraform, Ansible, AWS Systems Manager Session Manager, and Docker Compose; DavDeploy is not used or required. Latest read-only AWS preflight matched identity, checked a current Canonical Ubuntu 24.04 amd64 AMI candidate, 4-vCPU quota, the `us-east-1c` G6 offering, and zero exact-tag active project instances; it stopped at the absent state bucket (`404`). Exact-name counts for state bucket, lock table, and Budget were zero. No cloud resources or GPU runtime exist. The private Budget recipient, approved run window, exact plan/cost review, independent expiry/cleanup verification, and separate apply authorization remain.
+
+**Current deployment implementation:** `make gpu-ec2-configure` and `make gpu-ec2-deploy` invoke `scripts/gpu-ec2-host-action.sh`. That script requires explicit per-action confirmation, verifies the host identity and L4, runs the pinned Ansible playbook, validates deployment configuration, then builds and starts the checked-in Compose profile with bounded timeouts and readiness checks. This is repository code, not evidence that it has run on EC2 or an L4. See the [GPU batch runbook](GPU_BATCH_RUNBOOK.md), [Ansible host guide](../../infrastructure/ansible/README.md), and [single-GPU profile](../../deployments/single-gpu/README.md).
+
+**Owner direction update (2026-11-29):** finish the project without DavDeploy. The earlier handoff instruction is superseded. `DAVDEPLOY_HANDOFF.md` is deprecated and points to the repository-owned deployment instructions. No AWS infrastructure or GPU phase is claimed complete by this change.
 
 **Non-GPU validation on merged source `21c8b2a` (2026-11-29):** Ruff passed; pytest passed 285 tests with 2 skipped; `pip-audit` found no known vulnerabilities; local and single-GPU Compose configs passed; GPU observability validation passed; benchmark, gateway benchmark, evaluation, CUDA, and Triton dry-runs passed; docs links passed for 54 files; cloud-delivery contract validation passed; bootstrap, existing AWS, and GPU Terraform roots validated, including 12 GPU-root tests. The Ansible command was absent from the workstation environment; the `ansible` CI job in run `46268454308` passed. A first test attempt in the clean worktree failed because generated ONNX fixtures were absent; the fixtures were generated with the repository script and the full test suite then passed. See ticket #105 and the journal for details.
 
@@ -8,7 +12,7 @@
 
 **Fresh launch preflight (2026-11-29 15:01 UTC):** the configured identity matched the expected account; the pinned Canonical AMI, 4-vCPU quota, `g6.xlarge` offering in `us-east-1c`, and no-active-project-instance guards passed. Preflight stopped with `HeadBucket` 404 for the exact state bucket. Independent exact-name calls confirmed the project lock table and Budget are absent, with zero subscribers. No AWS mutation occurred. See ticket #109. PR #109's merge and non-GPU handoff status are in ticket #110.
 
-**PR #110 merge (2026-11-29 15:39 UTC):** PR #110 merged as `fc0ec1f`; all six CI jobs passed in run `46278993003`, including local end-to-end, and the automated review completed with no findings. The source branch was deleted locally and remotely after GitHub confirmed the merge. There are no open PRs at the 15:42 UTC pre-PR #111 state capture. A fresh invocation of `make gpu-ec2-preflight` stopped before AWS calls: first the approved expected-account value was unset; after setting it with the existing profile and region, the script required an exact AZ before continuing. No arbitrary expiry was supplied, no AWS request or mutation occurred, and no GPU instance or spend was created. DavDeploy is not installed as a local command and no DavDeploy tool is connected in this environment; compatibility remains unverified.
+**PR #110 merge (2026-11-29 15:39 UTC):** PR #110 merged as `fc0ec1f`; all six CI jobs passed in run `46278993003`, including local end-to-end, and the automated review completed with no findings. The source branch was deleted locally and remotely after GitHub confirmed the merge. A fresh invocation of `make gpu-ec2-preflight` stopped before AWS calls: first the approved expected-account value was unset; after setting it with the existing profile and region, the script required an exact AZ before continuing. No arbitrary expiry was supplied, no AWS request or mutation occurred, and no GPU instance or spend was created. This is a historical tool-discovery record, not a deployment requirement.
 
 **Read-only AWS reconciliation (2026-11-29 15:58 UTC):** the authenticated account matched the configured project account without printing its identifier. The On-Demand G/VT quota remained 4.0 vCPUs, and AWS listed `g6.xlarge` in `us-east-1a`, `1b`, `1c`, `1d`, and `1f`. Exact project-tag filters returned zero active GPU instances. Exact-name queries returned zero project state buckets, lock tables, and Budgets. This is scoped inventory and does not rule out untagged resources. The live budget-alert subscriber could not be checked because the Budget is absent. These were read-only calls; no plan, apply, AWS mutation, GPU use, or spend occurred. See ticket #112.
 
@@ -100,19 +104,17 @@ unit-tested; the profile has not run on an L4.
 
 ## Current Next Actions
 
-1. Repository-side non-GPU code, configuration, static CI, package metadata, and the
-   designated local CPU clean-room evidence are prepared. The [DavDeploy handoff
-   checklist](DAVDEPLOY_HANDOFF.md) documents the product contract and provider
-   questions without claiming an integration or deployment. Do not repeat the clean
-   room run without a failed or materially changed implementation.
-2. The fresh read-only preflight found no project state bucket, lock table, Budget, or
-   Budget subscribers. If the repository Terraform path is used, the owner must supply
-   the private recipient outside Git and authorize the required AWS setup.
-3. Before any Terraform apply, refresh price and capacity, produce and review the
+1. Continue Phase 2 launch readiness using the repository-managed AWS path. Current
+   exact-name inventory found no state bucket, lock table, or Budget. A private Budget
+   recipient and authorized run window are still needed before the guarded bootstrap.
+2. Before any Terraform apply, refresh price and AZ capacity, produce and review the
    exact saved plan, verify expiry and teardown safeguards, and obtain separate
    authorization. The $25 ceiling and approved quota are not apply authorization.
-4. The actual DavDeploy deployment, manual L4 driver/CUDA validation, and all GPU
-   acceptance checks remain unexecuted. The DavDeploy application must run on a host
-   managed by this project's Terraform. Do not claim GPU completion at handoff.
+3. Once those gates are satisfied, run one bounded GPU batch using the manual host
+   steps first, then Ansible and the Compose profile. The actual L4, CUDA, vLLM, tenant,
+   observability, benchmark, evaluation, incident, recovery, and teardown evidence
+   remains unexecuted. Do not mark those phases complete based on source or CI alone.
+4. Do not repeat the designated local CPU clean-room run unless a failed or materially
+   changed implementation requires it.
 
 Update this table and the detailed goal after each implementation package. A phase is complete only when its acceptance gate has actual evidence.
