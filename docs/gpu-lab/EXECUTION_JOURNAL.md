@@ -2414,3 +2414,23 @@ The PR #66 source now includes the project-state and evidence-manifest update ma
 - **Next:** check changed Markdown links and whitespace, publish #73 using exact lease
   against old source `4bdf624`, update the PR description, and watch one current-head
   CI run.
+
+
+## 2026-11-29 — Merge PR #73 and recover/restack PR #74
+
+- **PR #73:** head `a0e72e4` passed all six required jobs in run `46211404758`; no
+  unresolved review threads remained. It merged as `5372e86` at 2026-11-29 01:44 UTC.
+- **PR #74 recovery:** its base was the deleted PR #73 source branch, so GitHub
+  auto-closed it. The first recovery restored exact old base `a0e72e4` as a temporary
+  remote branch; the PR reopened and was retargeted to `main`. The temporary remote
+  branch was then removed and the PR remained open.
+- **PR #74 restack:** replayed its three bootstrap-specific commits from old parent
+  `4bdf624` onto current `origin/main` (`5372e86`). Kept current ticket links and added
+  ticket #74. The first rebase attempt used the wrong historical parent and was
+  aborted before any changes were published; the correct old parent was confirmed
+  from commit ancestry before replaying the three intended commits.
+- **AWS / GPU / cost:** no AWS call, infrastructure mutation, Terraform plan/apply,
+  GPU operation, model download, or spend occurred in the restack.
+- **Next:** update the current goal/status/backlog, check links and whitespace, publish
+  PR #74 with exact lease against old head `3cf1eec`, update the PR description, and
+  watch one fresh current-head CI run.

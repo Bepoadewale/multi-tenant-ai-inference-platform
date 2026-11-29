@@ -9,6 +9,12 @@ plan and state handling need explicit safeguards before any cloud apply.
 
 ## Current state
 
+PR #73 head `a0e72e4` passed all six required jobs in run `46211404758`, had no
+unresolved review threads, and merged as `5372e86` at 2026-11-29 01:44 UTC. PR #74's
+three PR-specific commits are restacked onto current `main`; its new head has not been
+published or CI-validated. The cloud bootstrap, Terraform plan, apply, and state
+migration remain unexecuted.
+
 The bootstrap Terraform root defines seven resources: one project state bucket and
 its four security/versioning controls, one DynamoDB lock table, and one monthly AWS
 Budget alert. Earlier work had a static preview helper, but did not provide a private
