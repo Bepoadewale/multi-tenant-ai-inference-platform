@@ -103,6 +103,15 @@ Plan for at most 8–12 cumulative GPU instance hours where feasible. Bundle GPU
 
 ## Current project state
 
+**Current update (2026-11-29):** PR #84 merged as `efc71dd`; PR #85 merged as
+`612c650`, and its six required checks passed in run `46236510098`. At the start of
+PR #86 preparation, GitHub showed no open PRs. PR #86 is being prepared in an isolated
+worktree to safely migrate and tear down the project's versioned remote Terraform
+bootstrap state; it has not been published or applied. Phase 2 remains static-only,
+with no AWS mutation, GPU host, or project spend. See `docs/tickets/ticket86.md` and
+the execution journal for current validation.
+
+
 - **Active phase:** Phase 2 — isolated EC2 launch readiness. The 4-vCPU L4 quota is approved; no paid infrastructure apply is eligible until budget, remote-state, exact-plan, cost, expiry, and separate authorization gates pass.
 - **Current task:** prepare the bounded Phase 2 launch controls. The 4.0 applied On-Demand G/VT vCPU quota is recorded, but the project state bucket/lock table and project Budget are absent, and a valid private Budget recipient is not verified. Build and locally validate the bootstrap and full GPU plan path, reconcile a verified recipient through the approved private process, refresh price and AZ capacity immediately before any potential run, independently check expiry/teardown, and review the exact saved plan. Separate apply authorization remains required. No project resources or GPU hours exist; the $25 ceiling remains.
 - **Completed:** source audit and initial proposed architecture with AWS, Linux/GPU stack, request/security/admission/inference/observability/model-release/provision/teardown diagrams; risk/research/status/journal and prioritized implementation backlog; README/docs index links; read-only AWS identity and exact project-tag inventory checks; G6 offerings and zero quota checks; initial Price List lookup; both existing Terraform roots passed backend-disabled validation; baseline local lint, 50 tests, Compose configuration, and cloud-delivery validation passed. In dependency PR #31, shared minimum constraints were applied to local and container installs; `make install`, a local image build, Ruff, 50 tests, the audit, Compose config, smoke, and the cumulative CPU/local demo passed. Two successful local clean-room cycles and project-scoped cleanup are documented there. No AWS resource was changed.
@@ -115,6 +124,8 @@ Plan for at most 8–12 cumulative GPU instance hours where feasible. Bundle GPU
 - **Final completion:** all essential phase gates above genuinely executed; local CPU/EKS contracts preserved; actual single-L4 AWS, CUDA, vLLM, tenant, telemetry, benchmark, evaluation, release, incident, reproducibility, teardown, cost, and educational-document evidence cross-checked; all PRs resolved; no secrets in history; final resource absence and limitations recorded.
 
 ## Change log
+
+- 2026-11-29: PR #85 merged as `612c650`; run `46236510098` passed all six required checks. Started PR #86 preparation for exact-key, version-aware bootstrap-state teardown. No AWS mutation or GPU spend.
 
 - 2026-11-29: PR #84 merged as `efc71dd` after current-head CI run `46235630097` passed all six required jobs. Its pinned-provider route expression fix closes the remaining topology finding; all reviewed threads on #81, #83, and #84 were then checked and resolved. PRs #30–#84 are merged and no PR is open. Phase 2 remains static-only and the state/Budget/recipient/plan/expiry/capacity/apply gates remain. No AWS write or GPU use.
 - 2026-11-26: Registered the persistent goal and began the source audit. No AWS resource was changed.

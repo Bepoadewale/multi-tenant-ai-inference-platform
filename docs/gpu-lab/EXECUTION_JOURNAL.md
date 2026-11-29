@@ -4099,3 +4099,35 @@ The PR #66 source now includes the project-state and evidence-manifest update ma
   project spend. Phase 2 remains static-only; quota is not capacity or apply approval.
 - **Next:** finish updating the current-state docs in this focused PR, then continue
   non-billable remote-state/Budget/recipient/expiry and exact-plan readiness work.
+
+
+## 2026-11-29 — Prepare version-aware bootstrap teardown controls (PR #86)
+
+- **Phase and branch:** Phase 2 static bootstrap lifecycle; branch
+  `codex/gpu-bootstrap-teardown`, isolated worktree
+  `/private/tmp/multi-tenant-ai-inference-platform-pr86`.
+- **Starting state:** PR #85 had merged as `612c650`; its six required checks passed in
+  run `46236510098`. GitHub showed no open PRs. The remote S3 backend, DynamoDB lock
+  table, and project Budget have not been created.
+- **Research:** checked HashiCorp's official backend migration guidance and AWS S3
+  versioned-object deletion docs, plus pinned AWS provider 5.100.0 source. Migration
+  must preserve a private recovery copy; bucket teardown must remove every version and
+  delete marker by exact key and version ID. `force_destroy` would be broader than the
+  intended project cleanup and remains false.
+- **Changes:** added local-state migration, exact seven-resource deletes-only plan
+  validation, private plan digest checks, idle-lock and clean-GPU-root gates, a strict
+  allowlist for the two expected Terraform state keys, and version-aware delete and
+  verification helpers. Updated operator docs and added mocked tests. The local backup
+  is permission-restricted, not described as encrypted.
+- **Validation so far:** first targeted run caught a test fixture `NameError`; fixed it.
+  The next targeted run passed 65 tests. Two additional regression tests were then
+  added for GPU-state-key emptiness and complete S3 deletion responses; the refreshed
+  focused suite passes **68 tests**. Ruff, Python compilation, Bash syntax, the 12-case
+  `make gpu-ec2-validate` suite, bootstrap Terraform validation, documentation links
+  (36 files), and `git diff --check` pass. No real AWS operation was run.
+- **Cloud/cost/evidence:** no AWS API call, Terraform cloud plan/apply/destroy, GPU,
+  model download, or spend. Only local mocked/static validation exists; this does not
+  prove the teardown against AWS.
+- **Outstanding:** complete final diff review, publish the PR, watch one CI run, resolve
+  all review threads, and merge only after required checks pass. No destructive wrapper
+  was executed.

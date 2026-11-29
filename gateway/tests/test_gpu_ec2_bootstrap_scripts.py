@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 
-from scripts.gpu_ec2_bootstrap_plan_summary import validate
+from scripts.gpu_ec2_bootstrap_plan_summary import validate, validate_destroy
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 EXPECTED_ACCOUNT = "123456789012"
@@ -72,20 +72,24 @@ def _plan(email: str = RECIPIENT) -> dict[str, object]:
             },
         },
         "aws_s3_bucket_ownership_controls.terraform_state": {
+            "bucket": f"multi-tenant-ai-inference-platform-tfstate-{EXPECTED_ACCOUNT}",
             "rule": [{"object_ownership": "BucketOwnerEnforced"}]
         },
         "aws_s3_bucket_public_access_block.terraform_state": {
+            "bucket": f"multi-tenant-ai-inference-platform-tfstate-{EXPECTED_ACCOUNT}",
             "block_public_acls": True,
             "block_public_policy": True,
             "ignore_public_acls": True,
             "restrict_public_buckets": True,
         },
         "aws_s3_bucket_server_side_encryption_configuration.terraform_state": {
+            "bucket": f"multi-tenant-ai-inference-platform-tfstate-{EXPECTED_ACCOUNT}",
             "rule": [
                 {"apply_server_side_encryption_by_default": [{"sse_algorithm": "AES256"}]}
             ]
         },
         "aws_s3_bucket_versioning.terraform_state": {
+            "bucket": f"multi-tenant-ai-inference-platform-tfstate-{EXPECTED_ACCOUNT}",
             "versioning_configuration": [{"status": "Enabled"}]
         },
     }
@@ -276,6 +280,84 @@ def test_bootstrap_plan_summary_rejects_unexpected_actions_and_resources() -> No
     changed["resource_changes"][0]["change"]["actions"] = ["update"]
     with pytest.raises(ValueError, match="creates only"):
         validate(changed, EXPECTED_ACCOUNT)
+
+
+def _destroy_plan() -> dict[str, object]:
+    plan = _plan()
+    for item in plan["resource_changes"]:
+        item["change"] = {
+            "actions": ["delete"],
+            "before": item["change"]["after"],
+            "after": None,
+        }
+    return plan
+
+
+def test_bootstrap_destroy_summary_accepts_exact_project_resources() -> None:
+    assert len(validate_destroy(_destroy_plan(), EXPECTED_ACCOUNT)) == 7
+
+
+def test_bootstrap_destroy_summary_rejects_create_or_replacement() -> None:
+    plan = _destroy_plan()
+    plan["resource_changes"][0]["change"]["actions"] = ["delete", "create"]
+
+    with pytest.raises(ValueError, match="deletes only"):
+        validate_destroy(plan, EXPECTED_ACCOUNT)
+
+
+def test_bootstrap_destroy_summary_rejects_another_state_bucket() -> None:
+    plan = _destroy_plan()
+    bucket = next(
+        item["change"]["before"]
+        for item in plan["resource_changes"]
+        if item["address"] == "aws_s3_bucket.terraform_state"
+    )
+    bucket["bucket"] = "shared-bucket"
+
+    with pytest.raises(ValueError, match="state bucket identity"):
+        validate_destroy(plan, EXPECTED_ACCOUNT)
+
+
+def test_bootstrap_destroy_requires_confirmation_before_cloud_tools(tmp_path: Path) -> None:
+    bin_dir, aws_log, terraform_log = _fake_tools(tmp_path)
+    env = _env(tmp_path, bin_dir)
+
+    result = subprocess.run(
+        [str(REPO_ROOT / "scripts/gpu-ec2-bootstrap-destroy-apply.sh")],
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+
+    assert result.returncode != 0
+    assert "after reviewing the exact plan" in result.stderr
+    assert not aws_log.exists()
+    assert not terraform_log.exists()
+
+
+def test_bootstrap_destroy_rejects_wrong_digest_before_cloud_tools(tmp_path: Path) -> None:
+    bin_dir, aws_log, terraform_log = _fake_tools(tmp_path)
+    env = _env(tmp_path, bin_dir)
+    workspace = Path(env["GPU_EC2_BOOTSTRAP_ARTIFACT_DIR"]) / "gpu-ec2-bootstrap-20261128T120000Z"
+    workspace.mkdir(parents=True)
+    plan_file = workspace / "bootstrap-destroy.tfplan"
+    plan_file.write_bytes(b"reviewed fake destroy plan")
+    env["GPU_EC2_BOOTSTRAP_CONFIRM"] = "destroy"
+    env["GPU_EC2_BOOTSTRAP_DESTROY_PLAN_SHA256"] = "0" * 64
+
+    result = subprocess.run(
+        [str(REPO_ROOT / "scripts/gpu-ec2-bootstrap-destroy-apply.sh")],
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+
+    assert result.returncode != 0
+    assert "SHA-256 does not match" in result.stderr
+    assert not aws_log.exists()
+    assert not terraform_log.exists()
 
 
 def test_bootstrap_plan_summary_requires_provider_inherited_bucket_tags() -> None:

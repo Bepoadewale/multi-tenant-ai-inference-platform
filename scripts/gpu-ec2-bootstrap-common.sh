@@ -131,3 +131,99 @@ bootstrap_assert_local_state_empty() {
     return 1
   }
 }
+
+bootstrap_verify_local_state_empty() {
+  local actual
+  actual="$(terraform -chdir="$GPU_BOOTSTRAP_WORKDIR" state list 2>"$GPU_BOOTSTRAP_WORKDIR/state-list.log")" || {
+    echo "refusing: cannot verify empty private bootstrap state; inspect its local log" >&2
+    return 1
+  }
+  [[ -z "$actual" ]] || {
+    echo "refusing: bootstrap state still contains managed resources after destroy" >&2
+    return 1
+  }
+}
+
+bootstrap_assert_no_lock_items() {
+  local inventory
+  inventory="$GPU_BOOTSTRAP_WORKDIR/lock-table-inventory.json"
+  aws dynamodb scan --table-name "$GPU_BOOTSTRAP_TABLE" --region "$AWS_REGION" \
+    --consistent-read --select COUNT --no-paginate --output json >"$inventory" || {
+    echo "refusing: cannot verify the project lock table is idle" >&2
+    return 1
+  }
+  python3 - "$inventory" <<'PY'
+import json
+import pathlib
+import sys
+
+try:
+    result = json.loads(pathlib.Path(sys.argv[1]).read_text(encoding="utf-8"))
+except (OSError, json.JSONDecodeError) as exc:
+    raise SystemExit("refusing: lock-table inventory is malformed") from exc
+if result.get("LastEvaluatedKey"):
+    raise SystemExit("refusing: lock-table inventory is paginated; inspect it before teardown")
+if result.get("Count") != 0:
+    raise SystemExit("refusing: the project lock table contains items; do not delete active lock state")
+PY
+}
+
+bootstrap_verify_gpu_state_empty() {
+  local inventory helper
+  inventory="$GPU_BOOTSTRAP_WORKDIR/state-version-inventory.json"
+  helper="$GPU_BOOTSTRAP_REPO_ROOT/scripts/gpu_ec2_bootstrap_state_versions.py"
+  aws s3api list-object-versions --bucket "$GPU_BOOTSTRAP_BUCKET" \
+    --expected-bucket-owner "$EXPECTED_AWS_ACCOUNT_ID" --region "$AWS_REGION" \
+    --output json >"$inventory" || {
+      echo "refusing: cannot inspect the remote GPU Terraform state key" >&2
+      return 1
+    }
+  python3 "$helper" \
+    --allowed-key "bootstrap/us-east-1/terraform.tfstate" \
+    --allowed-key "gpu-ec2/us-east-1/terraform.tfstate" \
+    --assert-key-empty "gpu-ec2/us-east-1/terraform.tfstate" <"$inventory" >/dev/null || return 1
+  "$GPU_BOOTSTRAP_REPO_ROOT/scripts/gpu-ec2-verify-clean.sh" \
+    >"$GPU_BOOTSTRAP_WORKDIR/gpu-resource-inventory.log" 2>&1 || {
+      echo "refusing: the independent GPU resource inventory is not clean; inspect the private log" >&2
+      return 1
+    }
+}
+
+bootstrap_verify_state_bucket_keys() {
+  local inventory_file helper
+  inventory_file="$GPU_BOOTSTRAP_WORKDIR/state-version-inventory.json"
+  helper="$GPU_BOOTSTRAP_REPO_ROOT/scripts/gpu_ec2_bootstrap_state_versions.py"
+  aws s3api list-object-versions --bucket "$GPU_BOOTSTRAP_BUCKET" \
+    --expected-bucket-owner "$EXPECTED_AWS_ACCOUNT_ID" --region "$AWS_REGION" \
+    --output json >"$inventory_file" || {
+      echo "refusing: cannot inspect versioned project state objects" >&2
+      return 1
+    }
+  python3 "$helper" \
+    --allowed-key "bootstrap/us-east-1/terraform.tfstate" \
+    --allowed-key "gpu-ec2/us-east-1/terraform.tfstate" <"$inventory_file"
+}
+
+bootstrap_verify_local_backend() {
+  python3 - "$GPU_BOOTSTRAP_WORKDIR/versions.tf" \
+    "$GPU_BOOTSTRAP_WORKDIR/versions.tf.s3" \
+    "$GPU_BOOTSTRAP_WORKDIR/.terraform/terraform.tfstate" <<'PY'
+import json
+import pathlib
+import sys
+
+local_config, s3_config, metadata = map(pathlib.Path, sys.argv[1:])
+local_text = local_config.read_text(encoding="utf-8")
+s3_text = s3_config.read_text(encoding="utf-8")
+if local_text.count('backend "local" { path = "terraform.tfstate" }') != 1:
+    raise SystemExit("refusing: bootstrap working copy is not configured for private local state")
+if s3_text.count('backend "s3" {}') != 1:
+    raise SystemExit("refusing: the reviewed S3 backend configuration copy is missing")
+try:
+    backend = json.loads(metadata.read_text(encoding="utf-8"))["backend"]["type"]
+except (OSError, json.JSONDecodeError, KeyError, TypeError) as exc:
+    raise SystemExit("refusing: cannot verify Terraform's initialized backend type") from exc
+if backend != "local":
+    raise SystemExit("refusing: Terraform is still initialized against the remote backend")
+PY
+}
