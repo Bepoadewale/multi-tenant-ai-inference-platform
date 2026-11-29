@@ -13,12 +13,11 @@ remote-state plan, updated price/AZ-capacity review, independent expiry check, a
 separate apply authorization remain required. The user-set $25 total ceiling remains.
 Old quota-denial statements below are dated historical snapshots, not current state.
 
-**Latest PR state (2026-11-29 11:40 UTC):** PR #95 merged as `e66a6cf` at 11:39:04
-UTC. Its final head passed all six jobs in run `46257728942`, and both review threads
-were resolved. The Budget guard validates the USD cap, alert configuration/subscribers,
-and absence of filters; the one designated local clean-room cycle is recorded. PR #94 is
-merged as `061ad28`. PR #96 is a documentation-only merge/status reconciliation. No AWS
-plan or mutation was performed. No cloud/GPU behavior is proven by these checks.
+**Latest PR state (2026-11-29 11:53 UTC):** PR #96 merged as `ab6e537`; all six checks
+passed in run `46258606831`. PR #95 merged as `e66a6cf`; all six final-head checks passed
+in run `46257728942` and both review threads were resolved. PR #97 records current AWS
+readiness. The Budget guard validates amount, alerts/subscribers, and absence of filters.
+No AWS plan or mutation was performed. No cloud/GPU behavior is proven by these checks.
 `575c1a6`. PR #91's full backend-disabled Terraform validation passed all three roots
 and 12 GPU-root mocked cases. No AWS plan or mutation was performed. No cloud/GPU
 behavior is proven by these checks.

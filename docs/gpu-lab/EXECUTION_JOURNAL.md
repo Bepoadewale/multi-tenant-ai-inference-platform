@@ -4560,3 +4560,21 @@ The PR #66 source now includes the project-state and evidence-manifest update ma
 - **Next:** reconcile the current merge in goal, status, backlog, evidence, and ticket
   records through PR #96. Continue safe non-billable Phase 2 preparation; a private
   Budget-recipient value and project state/Budget setup remain gates.
+
+## 2026-11-29 11:53 UTC — Reconcile current AWS readiness after PR #96
+
+- **Phase:** Phase 2 static readiness; primary checkout left untouched because it is
+  dirty on an unrelated branch. New work is isolated in PR #97 worktree.
+- **GitHub:** PR #96 merged as `ab6e537` at 11:49:35 UTC; its six required checks passed
+  in run `46258606831`. It records PR #95's verified merge as `e66a6cf`.
+- **Read-only AWS:** `ai-platform-pilot-key` identity matched the expected project
+  account; the account number was not printed. In `us-east-1`, On-Demand G/VT quota is
+  4.0 vCPUs. Exact `Project=multi-tenant-ai-inference-platform` EC2 filtering found no
+  active instances. The matching state-bucket prefix, named GPU lock table, and project
+  Budget were absent. These checks do not rule out differently tagged resources.
+- **Failures:** none. All calls were read-only; no Terraform state was changed and no
+  duplicate or uncertain cloud mutation exists.
+- **Cost:** no GPU runtime, model download, AWS resource creation, or project spend.
+- **Next:** publish the verified inventory and current launch gates in a focused PR;
+  continue non-billable Phase 2 work. The missing private Budget recipient and remote
+  state remain external setup gates, and separate apply authorization remains required.

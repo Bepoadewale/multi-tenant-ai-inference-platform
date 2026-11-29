@@ -44,5 +44,6 @@ separate explicit apply authorization remain required before any paid apply.
 - [x] PR #95 review threads, source-branch cleanup, and retained detached worktree
       recorded accurately.
 - [x] Mocked/local evidence is not described as live AWS or GPU behavior.
-- [ ] Documentation validation and PR #96 checks pass.
-- [ ] PR #96 merges through the repository workflow.
+- [x] Documentation validation and all six PR #96 checks pass.
+- [x] PR #96 merged as `ab6e537`; source branch was deleted and the worktree retained
+      detached at its merge commit.
