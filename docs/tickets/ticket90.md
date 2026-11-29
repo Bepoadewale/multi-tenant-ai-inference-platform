@@ -1,6 +1,6 @@
 # Ticket 90 — Record PR #89 merge and Phase 2 launch gates
 
-**Status:** Documentation-only PR #90 in progress.
+**Status:** PR #90 is open at `fdc88ce`; current-head CI/review are pending.
 
 ## Objective
 
