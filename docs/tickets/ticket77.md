@@ -56,7 +56,7 @@ ONNX fixtures were absent; generating the normal tiny fixtures with
 `scripts/create_model.py` resolved the setup issue. This was not a clean-room run.
 The mocked apply creates no AWS resources. The official HashiCorp documentation says
 provider mocking requires Terraform 1.7 or later; this root already requires
-Terraform 1.10 or later. PR CI results will be recorded before acceptance.
+Terraform 1.10 or later. Fresh PR CI for this rebased head remains pending and will be recorded before acceptance.
 
 The current-head CI run `46168512412` failed in the local flagship end-to-end job
 after `demo-local` and `demo-overload` passed. The cancellation drill received HTTP

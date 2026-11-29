@@ -2492,3 +2492,20 @@ The PR #66 source now includes the project-state and evidence-manifest update ma
   spend.
 - **Next:** exact-lease push PR #76, monitor its single CI run, then review/merge only
   after all required jobs pass and review threads are resolved.
+
+
+## 2026-11-29 — Merge link checker and restack expiry tests PR #77
+
+- **Time:** 02:23 UTC.
+- **Phase:** Phase 2 static infrastructure guardrails.
+- **PR #76:** all six required checks passed in run `46214947295`; no unresolved review
+  threads; merged as `5c67569` at 02:22 UTC.
+- **PR #77:** original base was PR #76's old source head `2f2456d`. Replayed four
+  PR-specific commits onto the #76 merge. Kept current-main goal/status/journal content
+  where incoming snapshots conflicted and added the #77 ticket link.
+- **Validation:** `make terraform-validate` validates the three Terraform roots; the
+  GPU root's mocked `terraform test` reports three passing expiry tests. `git diff
+  --check` passed. Fresh PR CI is pending after push.
+- **Cloud state/cost:** tests use mocked AWS resources; no AWS API mutation, GPU host,
+  model/image download, or project spend.
+- **Next:** exact-lease push PR #77 and monitor one current-head CI run.
