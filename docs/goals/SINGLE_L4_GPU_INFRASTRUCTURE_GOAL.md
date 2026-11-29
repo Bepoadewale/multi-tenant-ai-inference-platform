@@ -2,14 +2,14 @@
 
 **Status: ACTIVE — Phase 2, isolated EC2 infrastructure (static preparation only)**
 **Source of truth:** this document, the linked execution journal, pull requests, and evidence records.  
-**Last updated:** 2026-11-29 01:20 UTC
-**Current branch:** PRs #30–#70 have merged. PR #70 head `bb917a2` passed all six required jobs in run `46209218645`, had no unresolved review threads, and merged as `e7902be`. PR #71 is restacked onto current `main`; its eight PR-specific commits are replayed, and current-head CI is still required.
+**Last updated:** 2026-11-29 01:32 UTC
+**Current branch:** PRs #30–#71 have merged. PR #71 head `e26dbb9` passed all six required jobs in run `46209887106`, had no unresolved review threads, and merged as `967c264`. PR #72 is restacked onto current `main`; its four PR-specific commits are replayed, and current-head CI is still required.
 **Registration PR:** [#30 — docs: register single-L4 GPU infrastructure goal](https://github.com/Bepoadewale/multi-tenant-ai-inference-platform/pull/30) merged as `2800181`. **Phase 2 PR:** [#32 — guarded single-L4 EC2 foundation](https://github.com/Bepoadewale/multi-tenant-ai-inference-platform/pull/32) merged as `e59d198`.
 **Baseline repair PR:** [#31 — fix: apply audited dependency constraints](https://github.com/Bepoadewale/multi-tenant-ai-inference-platform/pull/31) merged as `17879ae`.
 **GPU quota:** the latest read-only CLI check confirms the existing request is `CASE_CLOSED` with desired value 4.0 and applied On-Demand G/VT quota is 4.0 vCPUs in `us-east-1`, sufficient numerically for one `g6.xlarge`. This does not reserve AZ capacity or authorize provisioning. Do not submit another quota request.
 **Launch gates still open:** exact project remote state and locking, a valid private Budget-alert recipient and project Budget, exact saved-plan/cost review, fresh regional capacity validation, independent expiry verification, and a separate explicit apply authorization. No GPU instance or other project AWS resources exist.
 
-**Latest progress (2026-11-29):** PR #69 merged as `375766f`; PR #70 passed current-head CI and merged as `e7902be`. There are 14 open PRs, #71–#84, with #71 at the head of the dependency queue. Phase 2 remains static-only: the approved 4.0 On-Demand G/VT vCPU quota is not a capacity reservation or apply approval; project remote state, locking, a verified Budget recipient and project Budget, exact saved-plan/cost review, expiry verification, regional capacity confirmation, and separate apply authorization remain open. The single selected local CPU clean-room record remains the only manually initiated integrated cycle. No AWS resource, GPU hour, or project spend was used.
+**Latest progress (2026-11-29):** PR #70 merged as `e7902be`; PR #71 passed current-head CI and merged as `967c264`. There are 13 open PRs, #72–#84, with #72 at the head of the dependency queue. Phase 2 remains static-only: the approved 4.0 On-Demand G/VT vCPU quota is not a capacity reservation or apply approval; project remote state, locking, a verified Budget recipient and project Budget, exact saved-plan/cost review, expiry verification, regional capacity confirmation, and separate apply authorization remain open. The single selected local CPU clean-room record remains the only manually initiated integrated cycle. No AWS resource, GPU hour, or project spend was used.
 
 ## Project objective
 
@@ -168,3 +168,18 @@ Plan for at most 8–12 cumulative GPU instance hours where feasible. Bundle GPU
 - 2026-11-27: PR #55 documentation head `de4c6e7` passed all five required jobs in run `46034523863`. Prepared PR #56's host-side sequential release controller: it checks active champion state, the live container image/arguments/cache volume, the full pinned model snapshot digest, and vLLM plus both loopback gateway readiness ports; it writes a private transaction journal and attempts to restore the prior model on failure. Wiring review found and fixed a mismatch between host checks and Compose ports; vLLM is mapped to loopback only. Fifteen focused tests passed; full `make verify` passed Ruff, 143 tests (2 skipped), dependency audit, Compose/monitoring validation, and benchmark/evaluation/CUDA dry runs. Relative Markdown links and `git diff --check` passed. PR #56 CI remains pending publication. No AWS resource, model/image pull, GPU hour, or cost occurred. The owner has manually submitted the existing quota appeal; AWS confirmation is still absent and applied quota remains zero. Next: publish the controller through PR #56 and run one CI clean-room cycle.
 - 2026-11-27: Published draft PR #56 at `70a0227`, stacked on PR #55. All local verification is complete; the single required GitHub check workflow, including its local end-to-end clean-room job, is pending. No cloud mutation occurred.
 - 2026-11-27: PR #56 initial head `ad10699` passed all five required jobs, including one fresh-runner clean-room local end-to-end cycle, in run `46039778508`. A subsequent source review caught that `tensor_parallel_size: 1.0` passed numeric equality despite the vLLM command requiring an integer. Added strict integer validation and a regression test, then reran full local validation: Ruff passed, 144 tests passed, 2 skipped, audit was clean, Compose and monitoring files validated, and GPU benchmark/evaluation/CUDA targets remained dry runs. The host runbook now explains root access for Docker through Session Manager. This material follow-up requires CI revalidation; no AWS, GPU, model download, or cost occurred.
+
+## Latest non-billable progress (2026-11-28)
+
+The report-learning package expands the pre-GPU report's teaching sections for AI
+fundamentals, GPU/CUDA layers, request admission, vLLM KV cache, logical tenancy,
+observability, and reliability; it adds a glossary and ticket72. See the execution
+journal for the branch, validation, and evidence limits. This does not change the
+quota or cloud authorization gates. The report remains a pre-GPU draft. The next
+action is to review the docs-only PR #72, then continue other independently useful
+non-billable readiness work while the existing AWS appeal is pending. Do not repeat
+the designated local clean-room run.
+
+PR #72 initial head `c01fbca` passed all six required GitHub CI jobs in run
+`46123579368`; the routine PR local end-to-end job is not a second project-level
+clean-room run. The PR remains open and unmerged for owner review.
