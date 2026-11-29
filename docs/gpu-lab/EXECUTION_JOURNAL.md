@@ -4541,3 +4541,22 @@ The PR #66 source now includes the project-state and evidence-manifest update ma
   The live Budget and remote state remain absent, so cloud launch stays blocked.
 - **Next:** confirm the updated review, resolve findings with the recorded fixes, and
   merge PR #95 only after current CI and review state are clear.
+
+## 2026-11-29 11:40 UTC — Merge Budget guard and preserve state
+
+- **Phase:** Phase 2 static readiness. PR #95 merged as `e66a6cf` at 11:39:04 UTC.
+- **PR evidence:** final head `d9e7032` passed all six jobs in run `46257728942`;
+  code-bearing head `80b5242` passed all six in run `46257055057`. The two review
+  threads were resolved after documenting the Budget-filter fix and clean-room run.
+- **Cleanup:** GitHub confirmed the PR merged; the remote and local source branch were
+  deleted. The isolated PR #95 worktree remains available, detached at merge commit
+  `e66a6cf`. The primary checkout was not changed.
+- **Validation:** no additional tests or cloud operations were run during merge cleanup.
+  The single designated project clean-room cycle remains run `46255752169`; later
+  local-e2e jobs were standard CI after the source and documentation changed.
+- **AWS/cost:** no resource mutation, GPU use, or spend. The most recent AWS inventory
+  in this journal is the 11:03 UTC read-only check; it found the state bucket, lock
+  table, and Budget absent and 4.0-vCPU quota. This is not a fresh post-merge AWS check.
+- **Next:** reconcile the current merge in goal, status, backlog, evidence, and ticket
+  records through PR #96. Continue safe non-billable Phase 2 preparation; a private
+  Budget-recipient value and project state/Budget setup remain gates.
