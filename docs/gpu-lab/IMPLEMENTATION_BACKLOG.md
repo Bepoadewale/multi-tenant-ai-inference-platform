@@ -13,7 +13,7 @@ remote-state plan, updated price/AZ-capacity review, independent expiry check, a
 separate apply authorization remain required. The user-set $25 total ceiling remains.
 Old quota-denial statements below are dated historical snapshots, not current state.
 
-**Latest PR and validation state (2026-11-29 17:22 UTC):** PR #117 merged as `19bde0d`; all six checks passed in run `46288183849`, including local end-to-end, and automated review found no issues. The current guarded AWS preflight reached the project state-bucket check and stopped with 404 after identity, AMI, quota, AZ-offering, and no-active-instance checks passed. Exact-name state bucket, lock-table, and Budget counts are zero. No AWS mutation or GPU execution occurred. Private Budget recipient, approved run window, exact saved plan/cost, expiry/cleanup verification, and separate apply authorization remain. See ticket #118.
+**Latest PR and validation state (2026-11-29):** PR #119 merged as `4d718b7`; all six checks passed in run `46315448007`, including local end-to-end, and automated review found no issues. The active deployment path is repository-managed; DavDeploy is not used. The latest guarded AWS preflight reached the project state-bucket check and stopped with 404 after identity, AMI, quota, AZ-offering, and no-active-instance checks passed. Exact-name state bucket, lock-table, and Budget counts are zero. No AWS mutation or GPU execution occurred. Private Budget recipient, approved run window, exact saved plan/cost, expiry/cleanup verification, and separate apply authorization remain. See tickets #118–#120.
 
 **Historical PR state (10:25 UTC):** PR #92 merged as `95567bc` at 10:17:50
 UTC; all six required checks passed in run `46251075930`. PR #93 was then open; an earlier
@@ -35,7 +35,7 @@ behavior is proven by these checks.
 
 ## Current state
 
-The per-package PR-state notes below are historical snapshots; use this current-state block and the persistent goal for present status. PRs #30–#115 are merged; GitHub showed no open PRs at the 2026-11-29 16:52 UTC reconciliation.
+The per-package PR-state notes below are historical snapshots; use this current-state block and the persistent goal for present status. PRs #30–#119 are merged; GitHub showed no open PRs at the 2026-11-29 22:08 UTC reconciliation.
 
 - **Active phase:** Phase 2 static launch readiness. The approved quota is 4 On-Demand
   G/VT vCPUs in `us-east-1`, enough by quota for one `g6.xlarge`; quota is not capacity

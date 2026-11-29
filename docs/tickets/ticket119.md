@@ -48,9 +48,12 @@ does not mean the host or runtime has been tested.
 
 ## Commands and validation
 
-Pending local documentation validation and GitHub Actions. The source inspection
-covered `Makefile` and `scripts/gpu-ec2-host-action.sh`. Do not run local Docker builds
-or download images; the workstation has limited disk space and this change is docs-only.
+`make gpu-docs-validate` passed for 69 Markdown files. The direct documentation check
+including ticket119 passed for 26 files. `git diff --check` passed. PR #119's six CI
+jobs passed in run `46315448007`, including local end-to-end; the automated review
+reported no findings. PR #119 merged as `4d718b7` at 22:08 UTC, and GitHub confirmed
+the source branch was removed. The source inspection covered `Makefile` and
+`scripts/gpu-ec2-host-action.sh`. No local Docker builds or image downloads were run.
 
 ## Security and cost
 
@@ -61,9 +64,9 @@ spend occurred.
 
 ## Evidence and limitations
 
-This ticket proves source/documentation alignment only. It does not demonstrate Terraform
+This ticket proves source/documentation alignment and CI only. It does not demonstrate Terraform
 apply, Ubuntu host setup, NVIDIA drivers, CUDA, GPU containers, PyTorch, vLLM, inference,
-or teardown. Evidence is indexed in `docs/gpu-lab/EVIDENCE_MANIFEST.md` after validation.
+or teardown. Evidence is indexed in `docs/gpu-lab/EVIDENCE_MANIFEST.md`.
 
 ## Outstanding work
 

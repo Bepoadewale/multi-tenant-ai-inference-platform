@@ -1,3 +1,26 @@
+## 2026-11-29 22:08 UTC — PR #119 merged and verified
+
+- **Phase:** Phase 2 static launch readiness; no cloud mutation.
+- **PR and commit:** PR #119 merged as `4d718b7` from `9bf3bdc`. All six CI jobs passed
+  in run `46315448007`, including local end-to-end; automated review reported no
+  findings. GitHub confirmed merge, and the remote source branch was removed. The
+  local source branch was removed after switching this worktree to detached
+  `origin/main`; the squash merge was verified through PR state because the source
+  commit is not an ancestor of the merge commit.
+- **Changes:** active project guidance no longer requires DavDeploy and directs users
+  to the repository's guarded Terraform/Ansible/Session Manager/Compose path. The old
+  handoff document is marked deprecated, and prior journal/ticket entries remain
+  historical. See ticket #119.
+- **Validation:** 69-file GPU docs check, direct link/heading check including ticket
+  #119, and `git diff --check` passed before publication. CI passed as above.
+- **AWS / GPU / cost:** no AWS request or mutation, Terraform operation, instance,
+  model/image download, GPU execution, or spend occurred. The $25 ceiling and launch
+  gates remain.
+- **Next:** continue repository-side launch readiness. The absent remote-state bucket,
+  lock table, Budget, and verified private Budget recipient prevent a saved plan today;
+  exact cost/expiry review and separate apply authorization are still required before
+  any billable action.
+
 ## 2026-11-29 — Remove DavDeploy from the active deployment path
 
 - **Phase:** Phase 2 static launch readiness; no cloud mutation.
