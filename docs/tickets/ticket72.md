@@ -1,6 +1,6 @@
 # Ticket 72 — Expand the pre-GPU project report foundations
 
-**Pull request:** [#72](https://github.com/Bepoadewale/multi-tenant-ai-inference-platform/pull/72), open and stacked on PR #71.
+**Pull request:** [#72](https://github.com/Bepoadewale/multi-tenant-ai-inference-platform/pull/72), open and targeting `main`.
 
 ## Objective
 
@@ -16,9 +16,11 @@ not reserve capacity or authorize an apply. No lab instance or GPU execution has
 occurred. See the persistent goal, execution journal, and evidence manifest for the
 latest operational state.
 
-PR #72 is now rebased onto refreshed PR #71 head `127d0a8`; its current local head
-is `0b1f4df` and requires fresh CI after publication. Earlier PR #72 CI on head
-`c01fbca` is historical and does not validate this restacked head.
+PR #71 head `e26dbb9` passed all six jobs in run `46209887106`, had no unresolved
+review threads, and merged as `967c264` at 2026-11-29 01:16 UTC. PR #72's four
+PR-specific commits are now restacked on current `main`; its new head has not been
+published or CI-validated. Earlier PR #72 CI on head `c01fbca` is historical and does
+not validate this restacked head.
 
 ## Research and design
 
@@ -47,10 +49,10 @@ authorized GPU batch.
 
 ## Commands and validation
 
-- `git diff --check` — passed.
+- `git diff --check` and changed-file Markdown link checks — pending after current rebase.
 - Report word count — increased from approximately 2,700 to 4,500 words.
 - No tests or GPU commands were run; this is documentation-only work.
-- PR #72 CI passed all six jobs at initial head `c01fbca` in run
+- Earlier PR #72 CI passed all six jobs at initial head `c01fbca` in run
   [46123579368](https://github.com/Bepoadewale/multi-tenant-ai-inference-platform/actions/runs/46123579368),
   including the repository's ordinary local end-to-end job. This was routine PR CI,
   not a second project-designated clean-room run.
