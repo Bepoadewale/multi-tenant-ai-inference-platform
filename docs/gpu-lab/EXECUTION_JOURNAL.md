@@ -1,3 +1,37 @@
+## 2026-11-29 16:56 UTC — Correct current gateway baseline claims
+
+- **Phase:** Phase 1 audit accuracy and Phase 2 non-GPU preparation; documentation only.
+- **Branch:** `codex/reconcile-gateway-current-state`, based on `3d8456f` after PR #115.
+- **Finding:** the persistent goal's “current repository baseline” still described the
+  original `c8f02ed` behavior: word-count reservations for vLLM, chunk-count token
+  accounting, fixed TTFT, and missing stream outcomes. The dated audit snapshot is
+  historically correct, but this summary was stale.
+- **Source review:** the current gateway uses vLLM `/tokenize` after request/concurrency
+  admission, checks tenant/context limits, reserves prompt count plus output cap, and
+  uses actual vLLM usage for reconciliation when reported. Stream TTFT is measured at
+  first content; non-stream TTFT is left unavailable. Errors and cancellations record
+  outcomes; leases bound stale concurrency after a process/Redis problem. CPU/mock
+  fallback estimates still use whitespace words. PR #114 carries finish reasons through
+  completion and stream responses.
+- **Evidence:** relevant limiter, backend, and gateway implementations plus tests were
+  inspected. PR #114's final-head CI passed all six jobs in run `46284977204`, including
+  local end-to-end. No local runtime or live vLLM/GPU behavior is claimed.
+- **Changes:** clarify the goal and add a current gateway contract to the repository
+  audit while preserving the historical initial snapshot. Add ticket #116 and update
+  current PR #115 merge records.
+- **AWS refresh (16:57 UTC):** using the configured key profile, identity matched the
+  expected account without printing its identifier. Quota remained 4.0 G/VT vCPUs;
+  `g6.xlarge` remained listed in five `us-east-1` AZs; exact-tag active project
+  instances and exact-name state bucket, lock table, and Budget counts were all zero.
+  This is scoped read-only evidence and does not reserve capacity or rule out untagged
+  resources. No Budget recipient could be verified because the Budget is absent.
+- **Cost/security:** no dependency install, Docker pull, Terraform operation, GPU work,
+  resource mutation, or spend. The only AWS calls were read-only inventory. Workstation
+  free space remains about 3.4 GiB.
+- **Next:** validate and publish this focused documentation correction. Then continue
+  non-billable readiness work; live state/Budget, recipient, exact launch inputs, and
+  apply authorization remain external gates.
+
 ## 2026-11-29 16:43 UTC — Verify PR #114 merge and reconcile status records
 
 - **Phase:** Phase 2 non-GPU implementation and AWS launch readiness; no cloud mutation.

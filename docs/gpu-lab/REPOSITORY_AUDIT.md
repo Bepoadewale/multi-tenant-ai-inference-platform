@@ -51,17 +51,44 @@ See [`../governance/VALIDATION.md`](../governance/VALIDATION.md) for exact resul
 
 This pass audited the request/admission/stream path and principal cloud contracts but is not a line-by-line security review of every unrelated service. Current AWS/NVIDIA/PyTorch/vLLM docs provide a candidate Ubuntu 24.04/driver/CUDA route, not a tested compatible pin; see [`RESEARCH_NOTES.md`](RESEARCH_NOTES.md). Initial official references for Triton, DCGM, observability, Redis, MLflow, and evaluation are now recorded; verify exact product versions and artifacts immediately before each implementation. The preliminary full-resource estimate is in [`COST_REPORT.md`](COST_REPORT.md); refresh exact rates, tax profile, account-wide transfer, and Terraform plan before any cloud authorization. A read-only AWS quota refresh on 2026-11-28 returned 4.0 applied On-Demand G/VT vCPUs and `CASE_CLOSED` request history with desired value 4.0. Do not create a duplicate request. The numeric quota check is sufficient on paper for one `g6.xlarge`, but it does not reserve capacity or authorize a launch.
 
-## Follow-up source inspection — streaming usage package
+## Historical follow-up source inspection — streaming usage package
 
-The baseline observations above were rechecked while preparing the gateway's LLM
-integration. The current working branch makes the vLLM adapter request its documented
-final streaming usage chunk, passes that measured usage to the gateway, returns a
-usage-only OpenAI-compatible chunk only when the client requested it, and measures
-time to first content rather than using a fixed value. It records whether tokens came
-from the backend or a gateway word estimate. A controlled local cancellation test
-confirms one terminal cancellation record and local in-memory concurrency release.
+At the PR #33 implementation point, the baseline observations above were rechecked
+while preparing the gateway's LLM integration. That package made the vLLM adapter
+request its final streaming usage chunk, passed measured usage to the gateway, emitted
+a usage-only OpenAI-compatible chunk only when requested, and measured time to first
+content. Later packages added tokenizer preflight, usage reconciliation, and finish
+reason propagation; see the current-state section below.
 
 This is local software evidence only. It does not prove real vLLM compatibility,
-tokenizer-accurate estimates for non-vLLM backends, shared Redis lease recovery, or
-GPU execution. Those remain explicit later tasks. See ticket #33 and the execution
-journal for the exact tests and remaining admission-control gaps.
+tokenizer-accurate estimates for non-vLLM backends, or GPU execution. See ticket #33
+and the execution journal for the original tests and remaining admission-control gaps.
+
+## Current gateway contract — source through PR #114
+
+The following supersedes the dated initial-audit gaps above for the current source:
+
+- When a model is configured for the vLLM runtime, the gateway admits request rate and
+  concurrency before calling the private vLLM `/tokenize` endpoint. It bounds request
+  size, checks the tenant input-token limit, checks prompt plus output cap against the
+  configured/server context limit, then reserves the measured prompt count plus
+  requested output tokens before inference. Tokenizer failure fails closed.
+- The CPU ONNX and mock paths keep a whitespace-word estimate. That is only a fallback
+  estimate; it is not equivalent to the model tokenizer.
+- vLLM's measured usage is carried through normal and streaming responses and
+  reconciled against the reservation once. If actual usage is unknown, the conservative
+  reservation remains in the quota window. Redis request leases bound stale active
+  concurrency after process failure; the Redis outage and recovery behaviors have
+  mocked and disposable-local-Redis test evidence.
+- Streaming time to first content is measured from the request start. Non-streaming
+  responses do not claim true time to first token. Stream errors and cancellation are
+  recorded as outcomes, and cleanup runs in `finally`.
+- PR #114 added backend completion and stream finish-reason fields. The gateway
+  forwards vLLM's reason and sends the final choice chunk before optional usage and
+  `[DONE]`; successful string-stream backends receive the `stop` fallback.
+
+These behaviors are covered by local tests and GitHub CI, including the single local
+clean-room workflow in PR #114. This does not prove compatibility with the pinned live
+vLLM release, real model tokenization, GPU execution, GPU memory behavior, or
+multi-tenant behavior under actual L4 load. Verify those during the authorized GPU
+batch. See tickets #33, #35, and #114.

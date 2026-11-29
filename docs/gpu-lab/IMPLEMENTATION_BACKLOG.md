@@ -13,7 +13,7 @@ remote-state plan, updated price/AZ-capacity review, independent expiry check, a
 separate apply authorization remain required. The user-set $25 total ceiling remains.
 Old quota-denial statements below are dated historical snapshots, not current state.
 
-**Latest PR and validation state (2026-11-29 16:43 UTC):** PR #114 merged as `d65b8a1`; all six CI jobs passed in run `46284977204`, including the single local clean-room workflow, and automated review found no issues. GitHub has no open PRs. The implementation now preserves upstream completion reasons and final streaming order; see ticket #114. The 4-vCPU quota remains sufficient by quota for one `g6.xlarge`, but does not reserve capacity or authorize spend. Exact project state, locking, Budget, and a private alert recipient remain absent; no AWS resources or GPU hours exist. The `$18.60` estimate remains provisional with about `$6.40` headroom under the `$25` ceiling. Refresh live AWS status and prices before any exact plan. See tickets #112–#114.
+**Latest PR and validation state (2026-11-29 16:56 UTC):** PR #115 merged as `3d8456f`; all six CI jobs passed in run `46285874290`, including the single local clean-room workflow, and automated review found no issues. PR #114 carries backend finish reasons through gateway responses. The baseline audit now distinguishes the initial repository snapshot from the current tokenizer, usage reconciliation, measured streaming timing, and failure cleanup behavior. These are repository/CI results, not live vLLM or GPU evidence. The 4-vCPU quota remains enough by quota for one `g6.xlarge`, but it does not reserve capacity or authorize spend. Project state, locking, Budget, and a private alert recipient remain absent. The `$18.60` estimate is provisional and must be refreshed before an exact plan. See tickets #112–#116.
 
 **Historical PR state (10:25 UTC):** PR #92 merged as `95567bc` at 10:17:50
 UTC; all six required checks passed in run `46251075930`. PR #93 was then open; an earlier
@@ -35,12 +35,12 @@ behavior is proven by these checks.
 
 ## Current state
 
-The per-package PR-state notes below are historical snapshots; use this current-state block and the persistent goal for present status. PRs #30–#114 are merged; GitHub shows no open PRs as of 2026-11-29 16:43 UTC.
+The per-package PR-state notes below are historical snapshots; use this current-state block and the persistent goal for present status. PRs #30–#115 are merged; GitHub showed no open PRs at the 2026-11-29 16:52 UTC reconciliation.
 
 - **Active phase:** Phase 2 static launch readiness. The approved quota is 4 On-Demand
   G/VT vCPUs in `us-east-1`, enough by quota for one `g6.xlarge`; quota is not capacity
   or spending authorization.
-- **Latest scoped AWS inventory (2026-11-29 15:58 UTC, ticket #112):** identity matched and the On-Demand quota was 4.0 G/VT vCPUs; five `g6.xlarge` AZ offerings were listed. Exact-name checks found no project instance, state bucket, lock table, or Budget. These reads do not reserve capacity or rule out differently tagged resources. The older 15:01 preflight stopped at the missing state bucket.
+- **Latest scoped AWS inventory (2026-11-29 16:57 UTC, ticket #116):** identity matched and the On-Demand quota was 4.0 G/VT vCPUs; five `g6.xlarge` AZ offerings were listed. Exact-name checks found no project instance, state bucket, lock table, or Budget. These reads do not reserve capacity or rule out differently tagged resources. The older 15:01 preflight stopped at the missing state bucket.
 - **Open launch gates:** project state bucket/locking, Budget and verified private
   recipient, live capacity, exact remote-state plan, final cost/tax/free-allowance review,
   independent expiry and teardown verification, and the owner's separate apply

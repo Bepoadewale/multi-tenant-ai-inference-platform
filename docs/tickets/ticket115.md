@@ -25,13 +25,17 @@ from 2026-11-29 15:58 UTC; it must be refreshed before planning.
 - [x] Update the persistent goal, implementation status, backlog, evidence manifest,
   README documentation index, and execution journal.
 - [x] Keep all GPU and AWS execution claims marked as unverified.
-- [ ] Run docs validation, publish this reconciliation as a focused PR, and merge after
+- [x] Run docs validation, publish this reconciliation as a focused PR, and merge after
   CI and review pass.
 
 ## Validation
 
-The documentation validation and PR checks for this reconciliation are pending. No AWS
-calls, Terraform operations, GPU execution, or resource mutations are included.
+`make gpu-docs-validate` passed for 66 Markdown files and `git diff --check` passed.
+PR [#115](https://github.com/Bepoadewale/multi-tenant-ai-inference-platform/pull/115)
+merged as `3d8456f` at 2026-11-29 16:52:41 UTC. All six required checks passed in run
+`46285874290`, including the single local clean-room workflow, and automated review
+found no issues. Its source branch was removed after GitHub confirmed the merge. No AWS
+calls, Terraform operations, GPU execution, or resource mutations were included.
 
 ## Financial and security notes
 
@@ -40,6 +44,6 @@ authorization. The goal records only sanitized account state and no contact deta
 
 ## Acceptance
 
-Complete when this focused documentation PR passes required checks and review, merges,
-and its source branch is removed. This reconciles records only; it does not clear AWS
+Accepted: the focused documentation PR passed required checks and review, merged, and
+its source branch was removed. This reconciles records only; it does not clear AWS
 launch gates or complete GPU-dependent project phases.
