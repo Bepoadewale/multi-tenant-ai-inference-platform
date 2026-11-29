@@ -1,3 +1,16 @@
+## 2026-11-29 15:01 UTC — Fresh read-only launch preflight
+
+- **Phase:** Phase 2 static launch readiness; no GPU execution.
+- **Branch / PR:** `codex/refresh-live-gpu-readiness`, planned PR #109, based on PR #108 merge `a2bf311`.
+- **Starting state:** clean isolated worktree at current `main`; no open PRs. No Terraform state file or active project GPU instance was reported in the latest merged records.
+- **Objective:** refresh AWS identity, AMI, quota, zone offering, instance guard, and exact remote-state/Budget prerequisites without mutation.
+- **Commands:** ran `scripts/gpu-ec2-preflight.sh` with the key-based AWS profile, `us-east-1`, the reviewed Ubuntu AMI, zone `us-east-1c`, and a future short expiry. It passed identity, AMI, 4-vCPU quota, `g6.xlarge` offering, and no-active-project-instance checks, then stopped at `HeadBucket` with AWS `404 Not Found` for the exact project state bucket. Independent AWS CLI list/describe calls checked the exact state bucket, lock table, Budget, and subscriber count without printing account or email values.
+- **Observed result:** state bucket absent; lock table absent; project Budget absent; zero Budget subscribers. No alternative or differently named resources are ruled out.
+- **Troubleshooting:** none required; the missing bucket is the expected fail-closed blocker. No retry or cloud mutation was performed.
+- **Evidence/documentation:** ticket #109, implementation status, persistent goal, backlog, local readiness record, and evidence manifest are updated. `DAVDEPLOY_HANDOFF.md` records the repository's host/runtime/security contract and provider questions; no DavDeploy operation was made.
+- **AWS / GPU / cost:** read-only requests only; no Terraform plan/apply, AWS resource creation, GPU hour, package/model/container download, or spend.
+- **Next:** finish the non-GPU handoff checklist and clarify whether the project Terraform controls are needed for the owner-selected DavDeploy deployment path. Do not create project resources without exact-plan review and separate authorization.
+
 ## 2026-11-29 14:49 UTC — PR #107 merge and non-GPU handoff status
 
 - **Phase:** Phase 2 static readiness; GPU execution remains unstarted.
