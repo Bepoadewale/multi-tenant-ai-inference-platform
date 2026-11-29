@@ -2414,3 +2414,43 @@ The PR #66 source now includes the project-state and evidence-manifest update ma
 - **Next:** check changed Markdown links and whitespace, publish #73 using exact lease
   against old source `4bdf624`, update the PR description, and watch one current-head
   CI run.
+
+
+## 2026-11-29 — Merge PR #73 and recover/restack PR #74
+
+- **PR #73:** head `a0e72e4` passed all six required jobs in run `46211404758`; no
+  unresolved review threads remained. It merged as `5372e86` at 2026-11-29 01:44 UTC.
+- **PR #74 recovery:** its base was the deleted PR #73 source branch, so GitHub
+  auto-closed it. The first recovery restored exact old base `a0e72e4` as a temporary
+  remote branch; the PR reopened and was retargeted to `main`. The temporary remote
+  branch was then removed and the PR remained open.
+- **PR #74 restack:** replayed its three bootstrap-specific commits from old parent
+  `4bdf624` onto current `origin/main` (`5372e86`). Kept current ticket links and added
+  ticket #74. The first rebase attempt used the wrong historical parent and was
+  aborted before any changes were published; the correct old parent was confirmed
+  from commit ancestry before replaying the three intended commits.
+- **AWS / GPU / cost:** no AWS call, infrastructure mutation, Terraform plan/apply,
+  GPU operation, model download, or spend occurred in the restack.
+- **Next:** update the current goal/status/backlog, check links and whitespace, publish
+  PR #74 with exact lease against old head `3cf1eec`, update the PR description, and
+  watch one fresh current-head CI run.
+
+
+## 2026-11-29 — Fix PR #74 bootstrap review findings
+
+- **Review findings:** two unresolved P1 comments identified that `terraform init
+  -backend=false` skips rather than selects a local backend, and that the plan
+  validator checked `tags` instead of provider-inherited `tags_all`.
+- **Fix:** the private bootstrap workspace now switches its copied backend to local
+  state for the first plan/apply, preserves the original S3 backend block privately,
+  and restores it only for the explicit migration. The validator now requires the
+  effective provider tags from `tags_all`.
+- **Regression coverage:** added tests for local backend initialization, S3 backend
+  restoration before migration, provider-inherited tags, and rejection of incorrect
+  inherited project tags. Eight focused tests passed; `bash -n` passed for all four
+  bootstrap shell scripts.
+- **AWS / cost:** fake AWS and Terraform tools only; no AWS query or mutation, no
+  remote state, plan, apply, or migration, no GPU/model operation, and no spend.
+- **Next:** finish documentation link/whitespace checks, publish the review fix with
+  exact lease against old head `54fb9fe`, resolve both review threads after the fixes
+  are visible, then watch one fresh CI run.
