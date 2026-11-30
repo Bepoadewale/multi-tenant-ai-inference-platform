@@ -124,6 +124,11 @@ and Ruff pass locally. The sanitized details are in the [live host evidence](../
   passed on PR #137 (run `46386515531`). Current-head run `46391282585` later passed all
   six required jobs, including `local-e2e`; the original failing command remains
   unknown, so no root cause is assigned.
+- After the real BF16 failure, the measured-limit correction was committed as `c669d58`.
+  The full local suite passed 291 tests with 2 skipped, focused CUDA tests passed 5,
+  Ruff passed, and documentation links validated 133 files. GitHub Actions run
+  `46401063363` passed all six required jobs on that head. The live corrected gate has
+  not yet been rerun.
 - The first full-suite attempt in this clean worktree failed at collection because the
   generated ONNX fixture files were absent. Running `scripts/create_model.py` with
   system Python first failed because that interpreter lacked NumPy. Re-running the

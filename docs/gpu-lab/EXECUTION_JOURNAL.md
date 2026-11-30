@@ -1,3 +1,41 @@
+## 2026-11-30 11:16 UTC — Record capacity failure and prepare a scoped AZ migration
+
+- **Phase / branch / PR:** Phases 2–4; `codex/fix-ansible-idempotency`, stacked PR
+  #139. Starting source commit `6484c87`; PR #139's current CI run `46404265213`
+  has five required jobs passing while its Ansible job remains pending.
+- **Starting AWS state:** the project L4 instance was stopped, with its one-time
+  EventBridge expiry schedule enabled for 17:30Z. No GPU compute was running.
+- **Objective:** resume the second validation batch after AWS reported no launch
+  capacity in the instance's current Availability Zone.
+- **Capacity failure:** after rechecking the expected AWS identity, project instance
+  type/state/expiry, and enabled termination schedule, `start-instances` returned
+  `InsufficientInstanceCapacity` in `us-east-1c`. No start succeeded. The instance
+  remains stopped, so this attempt added no GPU compute time. Read-only offerings
+  list `g6.xlarge` in `us-east-1a`, `1b`, `1c`, `1d`, and `1f`; this list does not
+  guarantee live capacity.
+- **Migration investigation:** the existing initial-create preflight and plan
+  validator deliberately reject an existing instance and permit create-only plans.
+  A migration therefore needs its own narrow contract: verify the one existing
+  project instance is stopped, permit only the expected instance/subnet/route
+  association replacements and expiry-resource updates, preserve all security and
+  cost controls, bind apply to the reviewed saved-plan digest, and retain expiry.
+  The previous private ad-hoc plan file was not found in this worktree; it will not be
+  reused. A new plan must be generated from the remote state after the validator is
+  implemented.
+- **CI/local issue:** `gh pr checks 139 --watch --interval 120` remains the sole
+  watcher for run `46404265213`; five jobs pass and Ansible is pending. An inspection
+  command was first run from the wrong worktree and could not find the ignored private
+  migration plan; no cloud operation ran. Continue from the right worktree and record
+  only a newly generated exact plan.
+- **Security/cost:** no Terraform mutation occurred in the alternate-zone
+  investigation. The instance is stopped, one L4 remains the limit, and the approved
+  project ceiling remains `$25` with no more than 12 cumulative GPU hours. The
+  independent scheduled expiry remains enabled at 17:30Z.
+- **Next:** complete the migration-only plan/apply guard through a focused stacked PR,
+  regenerate and review a remote-state plan for one offered alternate AZ, verify the
+  stopped source instance and expiry before mutation, apply through the run monitor,
+  then resume only the prepared GPU checks and export evidence before teardown.
+
 ## 2026-11-30 09:43 UTC — Finish offline deployment checks and reconcile runbooks
 
 - **Phase / branch / PR:** Phase 6 preparation; PR #138 worktree on branch
@@ -5714,3 +5752,105 @@ The PR #66 source now includes the project-state and evidence-manifest update ma
   same approved GPU environment only after checking its state, expiry, cost envelope,
   and remaining runtime. Continue with corrected timing, Compose, tenants, telemetry,
   evaluation, release/rollback, incident drills, evidence, and scoped teardown.
+
+## 2026-11-30 10:31 UTC — Prepare Ansible repeatability correction
+
+- **Phase / branch:** Phase 3 automation follow-up; branch
+  `codex/fix-ansible-idempotency`, based on the current PR #138 head `c669d58`.
+- **Starting state:** the previous PR #138 branch is committed and pushed. Its new CI
+  watcher is active. The GPU instance is confirmed stopped; no GPU host action was
+  performed in this work session.
+- **Objective:** diagnose and correct the three repeated Ansible changes observed on
+  the second live pass without weakening package, identity, or L4 validation.
+- **Source review:** the second run reported the NVIDIA CUDA apt metadata refresh and
+  both GPG key conversion tasks as changed. The metadata task uses
+  `cache_valid_time: 0`; each GPG command has `creates` but also custom `changed_when`
+  based on exit code. That override is a likely explanation for key tasks reporting
+  changed when their outputs already exist; confirm with the next actual run.
+- **Changes:** register the CUDA keyring package operation and refresh CUDA metadata
+  only when that package changes; remove the GPG commands' custom change overrides so
+  the built-in `creates` guard controls reporting; use `ansible_facts[...]` for kernel,
+  distribution, version, architecture, and distribution release.
+- **Validation:** syntax check passed with the pinned Ansible 2.21.6 executable
+  prepared in the PR #138 worktree; `git diff --check` passed. This branch has no local
+  Ansible environment yet; the exact reusable executable path is documented in
+  ticket #139. No AWS request or mutation, GPU execution, or spend occurred.
+- **Outstanding:** inspect final diff; run local tests and CI; publish focused PR #139;
+  after checks, start the existing stopped host only after verifying its expiry and
+  state; rerun configuration and require a zero-change recap. If it changes again,
+  capture the task names and update diagnosis before claiming idempotency.
+
+## 2026-11-30 10:31 UTC — Static validation for Ansible repeatability PR
+
+- **Branch:** `codex/fix-ansible-idempotency`, based on current PR #138 commit `c669d58`.
+- **Local starting issue:** the first full pytest attempt failed collection because this
+  worktree lacked generated `models/tiny-intent-classifier.onnx` and v2 fixtures. This
+  is the known clean-worktree setup requirement. The repository model generator was
+  run in this worktree with the existing Python 3.12 virtual environment; both models
+  were generated locally and ignored by Git. The full suite then passed: 291 passed,
+  2 skipped, with one existing Starlette/httpx deprecation warning. The failure and
+  recovery are recorded, not hidden.
+- **Source edits:** the CUDA keyring package operation now gates its metadata refresh;
+  GPG key conversion relies on the command module's `creates` semantics instead of
+  overriding change state; and GPU host facts now use `ansible_facts[...]`. Ticket #139
+  contains the diagnosis and acceptance criteria. The explanation for key import change
+  reporting remains a hypothesis until the host is rerun.
+- **Validation:** Ansible 2.21.6 syntax check passed using the executable from the
+  PR #138 worktree. GPU docs links passed for 134 files; `git diff --check` passed.
+  Ruff was invoked for the Ansible directory, which contains no Python files and thus
+  emitted only a no-files notice; this is not counted as a meaningful lint result.
+- **AWS / GPU / cost:** the L4 instance was confirmed stopped; no AWS request, host
+  mutation, GPU operation, deployment, or additional spend occurred in this session.
+- **Outstanding:** run the full local suite and static checks after all ticket/status
+  edits, commit/push the focused PR, inspect its CI/review, and perform the real
+  post-reboot idempotency rerun on the approved host. Do not claim zero-change behavior
+  until Ansible reports `changed=0` on the live host.
+
+## 2026-11-30 10:42 UTC — Recheck project cost attribution
+
+- **Phase:** cost tracking during the stopped-instance interval; PR #139 worktree.
+- **Read-only command:** AWS Cost Explorer `get-cost-and-usage` for November, filtered
+  by the activated `project` tag. The query returned an estimated zero total and no
+  service groups. The full account-wide service values remain in private ignored
+  `.local/cost-evidence/` output; no account total is copied into this public journal.
+- **Interpretation:** the tag-filter result does not demonstrate zero project spend.
+  Cost Explorer is delayed/estimated and project-tag reporting has not yet attributed
+  the current GPU batch. The account-level monthly estimate and forecast are not the
+  project total and are not evidence that the `$25` project ceiling is consumed.
+- **AWS / cost:** no resource or billing configuration changed; the L4 remains stopped.
+- **Next:** reconcile billing again after the GPU root has been destroyed and Cost
+  Explorer has had time to settle; retain runtime-based estimates as estimates.
+
+### PR checks completed
+
+PR #139 head `d5457928972c2d103d349c78af193ebaab6bba51` passed all six required jobs in
+GitHub Actions run `46402766486`. PR #138 head `c669d58ab31b47398cdf3658d175c90513e18636`
+passed all six required jobs in run `46401063363`. These are static/local CI results;
+neither run validates the outstanding L4 Ansible idempotency or corrected BF16 gate.
+
+## 2026-11-30 10:50 UTC — Investigate the guest-expiry template discrepancy
+
+- **Phase:** Phase 2 safety follow-up; PR #139 worktree, GPU instance stopped.
+- **Finding:** the live Terraform-created Ubuntu host initially had
+  `OnCalendar=2026-11-30 05:30:00 UTC` while the approved instance tag and AWS schedule
+  were set to `2026-11-30T17:30:00Z`. SSM replaced the guest timer with 17:30 UTC,
+  reloaded systemd, restarted the timer, and verified the next trigger at 17:30 UTC.
+  This live manual repair does not correct Terraform source or prove a clean-room run.
+- **Investigation:** source review found `formatdate("YYYY-MM-DD HH:mm:ss 'UTC'",
+  var.expires_at)` in the local and an expiry test that repeats the same expression.
+  A `terraform show` attempt from the environment path initially could not find the
+  private plan file. Running `terraform show` at the correct path then failed because
+  this worktree had no provider schema. `terraform init -backend=false` installed the
+  locked AWS provider locally without configuring the backend or contacting remote
+  state; the saved plan's JSON exposes `aws_instance.gpu.user_data` as a hash, so it
+  did not reveal the rendered line. No root cause is assigned.
+- **Safety status:** the separately scoped AWS schedule is configured and the guest
+  timer's live next-fire time is correct. The schedule has not yet been observed firing.
+  The host remains stopped and the 17:30Z expiry controls remain in place.
+- **AWS / cost:** no AWS mutation or GPU runtime occurred during this local
+  investigation. The Terraform initialization used only local provider cache/download.
+- **Next:** use a focused reproduction test that independently asserts a fixed input
+  such as `2026-11-30T17:30:00Z` renders `OnCalendar=2026-11-30 17:30:00 UTC`; inspect
+  the provider/plan/user-data path without printing secrets; correct source and add the
+  regression before the clean-room deployment is accepted. Keep the guest and
+  independent AWS expiry controls separate.
