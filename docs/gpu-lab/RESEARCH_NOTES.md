@@ -192,6 +192,24 @@ excludes vLLM block padding, allocator overhead, runtime workspaces, temporary
 activations, and other requests. It is a config-derived estimate, not an observed
 GPU memory measurement; measure actual cache use and concurrency on the L4.
 
+## Sequential 7B AWQ candidate check (2026-11-30)
+
+To progress beyond the stable 1.5B baseline without loading two models on the L4 at
+once, the official Hugging Face Hub API was queried for
+[`Qwen/Qwen2.5-7B-Instruct-AWQ`](https://huggingface.co/Qwen/Qwen2.5-7B-Instruct-AWQ).
+The API reports immutable revision
+`b25037543e9394b818fdfca67ab2a00ecc7dd641`, `apache-2.0`, text-generation, and 12
+files. Its two Safetensors weight shards total 5,570,829,760 bytes (about 5.19 GiB);
+the full repository file listing reports 5,582,400,357 bytes. The
+[vLLM 0.34.0 quantization guide](https://docs.vllm.ai/en/v0.34.0/features/quantization/)
+lists AWQ support for the pinned runtime. This makes the artifact a reasonable
+single-GPU trial candidate and suggests its download fits the 100-GiB root volume's
+remaining space. It does not prove L4 runtime compatibility, artifact integrity,
+model quality, or memory fit. Download and pin only this revision after the 1.5B
+benchmark; hash the complete snapshot, stop the 1.5B service before loading the 7B
+candidate, and keep the same one-GPU and $25/12-hour bounds. If startup or inference
+fails, record the real failure and return to the verified 1.5B model.
+
 ### Primary sources checked on 2026-11-27
 
 - [NVIDIA R580.196.11 release notes](https://docs.nvidia.com/datacenter/tesla/tesla-release-notes-580-196-11/index.html) and [driver/CUDA support matrix](https://docs.nvidia.com/datacenter/tesla/drivers/latest/supported-drivers-and-cuda-toolkit-versions.html).

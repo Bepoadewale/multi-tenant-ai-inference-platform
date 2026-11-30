@@ -6136,3 +6136,55 @@ neither run validates the outstanding L4 Ansible idempotency or corrected BF16 g
   export sanitized evidence; stop and destroy only this project's resources; verify
   project-resource absence; update reports, cost, manifest, goal, PR, and final static
   validation.
+
+## 2026-11-30 13:31 UTC — Merge the validated Compose fix and restack the numeric fix
+
+- **Phase / PR state:** live single-L4 validation continues. PR #137 was ready for
+  review after its fresh-host Compose, gateway, and real inference checks passed; all
+  six required CI jobs had passed. It was squash-merged as `33a39f259804fea0fc11071e2141cde962d8fc25`.
+- **Branch cleanup:** GitHub had already removed the remote source ref after merge.
+  Its local branch was checked out in the old `gpu-handoff` worktree, so that worktree
+  was moved to detached `origin/main` before the merged local source branch was
+  deleted. An unrelated untracked `uv.lock` in that worktree was preserved. No
+  worktree or local file was deleted.
+- **Merge blocker:** attempting to merge PR #138 initially failed because its old
+  stacked comparison included the already squash-merged #137 changes. GitHub reported
+  that a clean merge commit could not be created. We did not merge the conflicted PR or
+  change `main` directly.
+- **Recovery:** the #138 worktree was clean. Its six commits after the #137 head were
+  rebased onto current `origin/main` (now including merge commit `33a39f2`) and pushed
+  with `--force-with-lease` to the same PR source branch. The new source head is
+  `1435090f603c9b601fdb4aa8e4e8f6b43fbc19c0`; PR #138 remains open with fresh CI
+  running. Its live CUDA correctness evidence and comments were preserved. The PR
+  will be merged only after its new head passes CI.
+- **Next:** merge PR #138 after its fresh checks pass, then restack the Ansible and AZ
+  migration PRs as needed. Do not claim the PR chain is complete until GitHub confirms
+  each merge and the merged source branches are removed.
+
+## 2026-11-30 13:40–13:44 UTC — Merge CUDA fix and restack Ansible repeatability
+
+- PR #138's rebased head `1435090` passed all six required jobs in GitHub Actions run
+  `46429675599`. Its five focused CUDA numerical-gate tests and Ruff check also passed
+  locally. After confirming the GitHub merge, PR #138 was squash-merged as
+  `b0375e53d2e7df1387770cb34a4fa82b1d8bde6d`; its remote source ref had already been
+  removed by GitHub. The local branch was detached in its worktree and then deleted.
+  An unrelated untracked lock file in that worktree was retained.
+- PR #139 had been stacked on the old #138 head. Its worktree was clean, so the four
+  #139-specific commits were restacked onto the new `origin/main` after #138's merge,
+  then pushed with `--force-with-lease`. The new source head was `5ff2e9a` before the
+  final ticket update and is `18a811f` afterward. No `main` branch changes were pushed
+  directly.
+- The live Ansible result is now recorded in ticket #139: first pass
+  `ok=35 changed=5 failed=0`, second pass `ok=34 changed=0 failed=0`. The goal,
+  status, and ticket documents continue to distinguish host-specific idempotency from
+  universal kernel/AMI compatibility.
+- **Static validation:** the first `make gpu-ansible-validate` attempt in the PR #139
+  worktree stopped because that worktree has no Ansible executable; no playbook ran.
+  Reusing the already installed pinned Ansible 2.21.6 executable from the now-detached
+  PR #138 worktree, the PR #139 playbook syntax check passed. Documentation links
+  passed for 134 Markdown files; `git diff --check` passed. The new current-head CI
+  for PR #139 is running and must pass before merge.
+- **Current live run:** the official vLLM benchmark has completed 20 of its 33 planned
+  runs at the last check. Keep model evaluation, release tests, incidents, evidence
+  export, and teardown after this bounded benchmark, inside the existing expiry and
+  cumulative cost/runtime caps.
