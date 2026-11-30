@@ -33,6 +33,20 @@ not explain why the index retains those records, and no resource mutation was at
 
 The November month-to-date Cost Explorer result is marked `Estimated=true`.
 
+At 23:02 UTC, a read-only repeat query for the same November date range and project tag
+again reported `Estimated=true`, a total of `$0.942552`, and four service groups.
+This confirms the value had not changed in that query, but it does not mean billing has
+settled or that the tag captures all project costs.
+
+At the same preflight, the account identity was matched internally against the expected
+project account without printing the identifier. The project-named Budget is a `$10`
+USD cost Budget with no cost filters, filter expression, or billing view. It has actual
+cost notifications at 50%, 80%, and 100%; each has one email subscriber, and each
+subscriber matched the owner-provided address without printing it. All three
+notifications were in `ALARM` state. This confirms the configured recipients and
+thresholds, but does not make the Budget a spending stop or prove delivery from this
+particular read-only query. The address remains private.
+
 - Whole-account estimate: about `$25.02`, including usage unrelated to this project.
 - Project-tag filter: `$0.9426` estimated. The November 26–30 daily query showed this
   amount only on November 30 and zero for November 26–29.

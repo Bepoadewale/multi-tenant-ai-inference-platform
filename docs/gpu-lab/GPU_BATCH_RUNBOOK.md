@@ -53,19 +53,19 @@ All checks below must pass before the GPU root is applied.
    target is now 20 cumulative hours, but the current conservative 20-hour estimate is
    `$26.82`, which is `$1.82` above the hard **USD $25** project ceiling. No apply is
    allowed unless a refreshed estimate fits under `$25` or the owner changes that
-   spending ceiling. A 16-hour cumulative planning case estimates `$22.72` with `$2.28`
-   headroom; this remains an estimate and needs exact preflight.
+   spending ceiling. An 11-hour additional-work planning case estimates 17h 00m 38s
+   cumulative and `$23.7489`, leaving `$1.2511`; this allowance is unvalidated and
+   needs exact preflight.
    The `$10` AWS Budget is account-wide and alert-only, and its notices have fired; it
    is not a project-level hard limit or a stop mechanism. Cost Explorer is estimated;
-   the project-tag query currently returns no rows, which does not prove zero project
-   cost.
+   its latest November project-tag query returned `$0.9426`, which does not reconcile
+   with tracked compute and does not prove the full project cost.
 5. **Exact plan and expiry:** run the account/region/quota/AMI/availability preflight,
    save and review the exact remote-state plan, record its SHA-256, and independently
-   count resources. The remaining-work table below plans up to 10 more cumulative
-   L4 instance-hours. Current tracked use is 6h 00m 38s, so that plan would end at
-   16h 00m 38s, below the revised 20-hour target and within the current `$25` planning
-   envelope with limited headroom. This does not authorize apply while the exact 20-hour
-   estimate exceeds the project cap; refresh and review exact cost before provisioning.
+   count resources. The remaining-work table below is an unvalidated 11-hour planning
+   allowance. Current tracked use is 6h 00m 38s, so it would end at 17h 00m 38s, below
+   the revised 20-hour target. The modeled total is `$23.7489` with `$1.2511` headroom,
+   but this does not authorize apply; refresh and review exact cost before provisioning.
    Set each instance's exact expiry to the authorized work session, subject to Terraform's per-plan 12-hour
    guard. Verify the guest shutdown timer and separate one-time AWS scheduled-
    termination path. Record the run-monitor ID, root, PID, and log path for Terraform
@@ -142,11 +142,13 @@ instance lifecycles have used 6h 00m 38s; the remaining time to 20 hours is 13h 
 and teardown checks before launch.
 
 The conservative 20-hour all-in estimate is `$26.82`, above the `$25` ceiling. It is
-not safe to apply a 20-hour plan under the current financial authorization. Under the
-same assumptions, a 16h 00m 38s total runtime estimate is about `$22.72`, leaving
-`$2.28` headroom. The current work table therefore plans at most 10 additional hours
-and a total near 16 hours. Any increase needs a fresh full-cost review; do not use the
-20-hour runtime target as permission to exceed the spending ceiling.
+not safe to apply a 20-hour plan under the current financial authorization. The prior
+10-hour remaining-work table gave 16h 00m 38s cumulative and `$22.7218` modeled cost,
+but did not include time allowance for the three drills added later. Adding one hour
+for those three new drills gives an 11-hour planning case: 17h 00m 38s cumulative,
+`$23.7489` modeled total, and `$1.2511` below the ceiling. This one-hour allowance is
+unvalidated and does not establish that every remaining acceptance criterion will fit.
+The exact Terraform plan and refreshed full-cost review must still fit under `$25`.
 
 | Remaining work block | Planned ceiling | Required output |
 | --- | ---: | --- |
@@ -155,20 +157,20 @@ and a total near 16 hours. Any increase needs a fresh full-cost review; do not u
 | Model evaluation and sequential release/reject/rollback | 1.5 h | Candidate gate result and independently verified rollback; stop if provenance or quality gate fails |
 | GPU/inference observability, dashboard/trace evidence, scrape interruption and recovery | 0.75 h | Live metrics and trace evidence where supported; one real bounded scrape failure and recovery |
 | CUDA profiling / Triton experiments and telemetry join attempt | 1.5 h | Short bounded profile and actual outputs where compatible; record unsupported counters or failures |
-| Remaining GPU incident drills, including startup failure/restore, bounded GPU memory pressure, host reboot, container GPU visibility, bounded cache pressure, and retry amplification | 1.25 h baseline only | Sanitized incident reports with observed failure, fix, and verified recovery; added scenarios may require more time |
+| Remaining GPU incident drills, including startup failure/restore, bounded GPU memory pressure, host reboot, container GPU visibility, bounded cache pressure, and retry amplification | 2.25 h planning allowance; includes 1 extra hour for the three drills added by PR #150 | Sanitized incident reports with observed failure, fix, and verified recovery; allowance is unvalidated and does not guarantee all drills fit |
 | Evidence export, stop, destroy, and independent cleanup verification | 0.75 h | Sanitized evidence manifest, Terraform destroy record, scoped absence checks |
-| **Total remaining planned ceiling** | **10.0 h** | Stop early when required evidence is complete; leave the GPU off between sessions. |
+| **Total remaining planning ceiling** | **11.0 h** | Stop at the reviewed runtime/cost ceiling or earlier; leave the GPU off between sessions. |
 
 Several tasks share setup or recovery, so do not double-count them as separate runs.
-The table predates the three new drills and is no longer a validated estimate for the
-full remaining incident plan. The 10-hour total is a baseline planning ceiling, not a
-promise that every gate or added incident will fit. Prepare and validate the three new
-drills locally first, then refresh the exact time and cost estimate before including
-their GPU-backed checks. If work exceeds the reviewed plan or the cost reserve becomes insufficient, stop, export true partial
-evidence, destroy the resources, and leave incomplete phases open. Never hide failed
-attempts or skip evidence to meet the target. If the owner wants to use more of the
-20-hour runtime target, first produce an exact full-cost estimate within the `$25`
-ceiling or request a changed spending authorization.
+The revised 11-hour table is still a planning estimate, not a validated execution
+duration. Prepare and validate all incident drills locally first. At the current
+estimate it would use 17h 00m 38s cumulatively, under the 20-hour target, while modeling
+`$23.7489` and leaving `$1.2511` below the `$25` ceiling. Any GPU work still requires a
+fresh identity/state/capacity check, reviewed exact plan, runtime expiry, and complete
+cost estimate. If work exceeds the reviewed plan or the cost reserve becomes
+insufficient, stop, export genuine partial evidence, destroy the authorized GPU root,
+and leave incomplete phases open. Never hide failed attempts or skip evidence to meet
+the target. The 20-hour runtime target does not allow exceeding the spending ceiling.
 
 ## Before launch: stage locally
 

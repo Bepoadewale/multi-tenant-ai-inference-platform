@@ -44,7 +44,7 @@ behavior is proven by these checks.
 Use this block and the persistent goal for present status. Older PR-state notes below
 are historical snapshots. PR #146 merged as `dfa098c` after all six required CI jobs
 passed in run `46506884706`; PR #147 merged as `784f844`; PR #148 merged as `21ae1e0` after six required checks
-passed in run `46515311654`; PR #149 merged as `4b27fce` after all six required checks passed. Its source branch was deleted. PR #150 merged as `eade3a6` after all six checks passed in run `46519178357`; review found no issues and its source branch was deleted. PR #151 merged as `9b0c5d9`; PR #152 merged as `f55a4fd` after all six required checks passed in run `46527810380`. It records the read-only AWS cost and state checks, including an unresolved Tagging API / EC2 mismatch. The review summary found no issues; both source branches were removed.
+passed in run `46515311654`; PR #149 merged as `4b27fce` after all six required checks passed. Its source branch was deleted. PR #150 merged as `eade3a6` after all six checks passed in run `46519178357`; review found no issues and its source branch was deleted. PR #151 merged as `9b0c5d9`; PR #152 merged as `f55a4fd` after all six required checks passed in run `46527810380`. It records the read-only AWS cost and state checks, including an unresolved Tagging API / EC2 mismatch. PR #153 merged as `d362602` after all six required checks passed in run `46529632371`; its source branches were removed. PR #154 is open to replace the invalidated 10-hour work table with an 11-hour cost scenario that includes an unvalidated one-hour allowance for three added drills. Local documentation validation passed; required PR checks and review are pending.
 
 - **Active work:** non-billable documentation reconciliation; the overall goal remains
   active across the remaining Phase 4, 6–12 acceptance gates.
@@ -70,8 +70,10 @@ passed in run `46515311654`; PR #149 merged as `4b27fce` after all six required 
   evidence review, and PDF/Word output.
 - **Owner direction:** complete the project with repository-managed Terraform,
   Ansible, Session Manager, and Compose. Do not use DavDeploy.
-- **Next:** continue non-billable readiness. The 20-hour cost model exceeds `$25`; recheck
-  exact current cost and project billing before any GPU apply. Investigate two stale
+- **Next:** continue non-billable readiness. The conservative 20-hour cost model exceeds
+  `$25`; the 11-hour remaining-work scenario is `$23.7489` with `$1.2511` headroom, but
+  time coverage is unvalidated and exact preflight is still required. Recheck current
+  cost and project billing before any GPU apply. Investigate two stale
   project EC2 ARNs returned by Resource Groups Tagging API but not by EC2 instance/tag
   queries; do not treat the mismatch as a live host or as full inventory agreement.
   Prepare all GPU
@@ -82,9 +84,11 @@ passed in run `46515311654`; PR #149 merged as `4b27fce` after all six required 
 The three new incident scenarios are procedures only, not executed evidence. They add
 container GPU visibility failure, size-limited model-cache storage pressure, and retry
 amplification to the existing eight planned GPU drills, making eleven still planned.
-The old 10-hour batch estimate
-does not include validated time for these additions; refresh the runtime and full cost
-estimate before including them in a GPU batch.
+The original 10-hour batch estimate did not include a validated allowance for these
+additions. The revised runbook adds one planning hour for the three drills and estimates
+11 more instance-hours, 17h 00m 38s cumulative, and `$23.7489` total at current cost
+inputs. The extra hour and full work duration remain unvalidated; refresh the exact
+runtime and full cost estimate before any GPU batch.
 
 **Historical note — PR #95's initial preflight state:** the Budget preflight is merged as `e66a6cf`. It rejects Budget filters,
 filter expressions/parameters, and custom billing views that could omit GPU charges;
@@ -92,7 +96,10 @@ filter expressions/parameters, and custom billing views that could omit GPU char
 guard behavior only. At that time the project Budget was absent, so live configuration
 was not verified and the bootstrap plan could not proceed without the private recipient.
 The later PR #152 read-only inventory found the `$10` monthly account notification
-Budget present. This does not verify its exact recipient or all alert configuration.
+Budget present. That inventory did not verify its recipient. A follow-up for PR #154
+confirmed its 50/80/100% actual-cost notifications and one owner-matching email
+subscriber per threshold without recording the private address; all three were in
+`ALARM` state. The Budget remains notification-only.
 
 **Saved-plan validator follow-up:** the bootstrap validator already had tests in
 `gateway/tests/test_gpu_ec2_bootstrap_scripts.py`; a review found its numeric conversion

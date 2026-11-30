@@ -7046,3 +7046,44 @@ software or host configuration was changed.
   that status correction reviewable. Local documentation validation passed for 148
   Markdown files and `git diff --check` passed. Required PR checks and review remain
   pending; no AWS call or mutation occurred.
+
+
+## 2026-11-30 22:52 UTC — Merge current-state correction and refresh GPU cost scenario
+
+- **PR #153:** merged as `d362602803966e5ba67b21fa736f9667717abb4d` at 22:50:12 UTC.
+  All six CI jobs passed in run `46529632371`; the review summary found no issues.
+  GitHub confirmed the remote branch absent. The local source branch was deleted after
+  switching this worktree to the fast-forwarded `main`.
+- **Reason for next work:** the prior 10-hour remaining GPU table predates the three
+  incident drills added by PR #150. It cannot be presented as a validated complete plan.
+- **Recalculation:** using the current `$0.8048/hour` compute rate, `$0.005/hour`
+  public IPv4, the 100-GiB gp3 rate, fixed state/lock/scheduler allowances, 1 GiB
+  transfer reserve, 25% tax placeholder, and `$5` reserve, 11 additional hours after
+  6h 00m 38s existing use gives an estimated `$23.7489` total at 17h 00m 38s cumulative.
+  Modeled headroom is `$1.2511`. This is arithmetic, not a settled bill or Terraform
+  plan. One added hour is only a planning allowance for the three added drills and is
+  not validated by execution.
+- **AWS:** no calls or mutations occurred; the GPU root remains destroyed. No GPU
+  instance is running.
+- **PR #154 preparation:** update the GPU batch table, cost report, goal, status, and
+  backlog to reflect the conditional 11-hour planning case and latest `$0.9426`
+  estimated project-tag value. Local documentation validation and PR checks remain.
+
+- **PR #154:** opened at 22:58 UTC on `codex/refresh-cost-feasible-gpu-batch` at
+  `6e79c97`. Local link validation passed for 149 Markdown files and the whitespace
+  check passed. Required CI and review are pending. The GPU remains off and no AWS call
+  or mutation occurred.
+
+- **Cost Explorer recheck at 23:02 UTC:** the first CLI attempt used `Tag` as a filter
+  key and the AWS CLI rejected it during parameter validation. Correcting the filter
+  shape to `Tags` returned November project-tag total `$0.942552`, `Estimated=true`, and
+  four service groups. This remains an estimated and incomplete figure; no settled
+  invoice was available. The sanitized evidence and manifest now record both the
+  failed command shape and corrected query. No resource mutation occurred.
+
+- **Budget configuration recheck:** the account identity matched the expected project
+  account in memory. The `$10` Budget is type `COST`, has no cost filters or billing
+  view, and contains 50%, 80%, and 100% actual-cost notifications. Each threshold has
+  one email subscriber that matched the owner-provided address; the private address
+  was not printed or saved. All three are in `ALARM` state. This verifies configuration,
+  not a hard stop or delivery from this specific query. All calls were read-only.
