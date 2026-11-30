@@ -12,12 +12,23 @@
   value was not printed. Git remains free of the address.
 - **Changes:** this status record is prepared for PR #130; no application source,
   deployment configuration, or AWS resource changed.
-- **AWS / GPU / cost:** no AWS calls, Terraform operations, GPU instance, model download,
-  or spend. Remote state and the project Budget are still absent; recipient subscription
-  cannot be checked until the Budget exists.
-- **Next:** complete non-GPU source/documentation/static checks. Then review the exact
-  bootstrap plan and cost before requesting separate apply authorization. Select the
-  exact expiry at apply time; it is a hard resource lifetime, not a calendar appointment.
+- **Read-only preparation:** the configured AWS identity matched the expected project
+  account. Generated bootstrap plan `20261130T000619Z` using Terraform 1.14.0. Its
+  validator accepted exactly seven creates: the account-scoped state bucket with public
+  access blocked, encryption and versioning; the pay-per-request lock table; and the
+  $10/month actual-cost alert Budget. The recipient is hidden in the plan summary.
+- **Plan evidence:** SHA-256
+  `6fa2b6699ee24d97553447eb566ab17a0d1c2563c7a4f6faa86235590b3d65db`. The exact plan
+  and logs remain private in ignored `.local/`; do not commit them. The account and
+  resource read checks and Terraform plan were not AWS mutations.
+- **AWS / GPU / cost:** no resource was created or changed, no GPU instance or model
+  download ran, and no spend occurred. Remote state and the project Budget remain
+  absent; recipient subscription cannot be checked until the Budget exists. The Budget
+  alert amount is not a hard cap.
+- **Next:** finish remaining non-GPU source/documentation/static checks. Review this
+  exact bootstrap plan and the current cost before requesting separate apply
+  authorization. Select exact expiry at apply time; it is a hard resource lifetime, not
+  a calendar appointment.
 
 ## 2026-11-29 23:35 UTC — PR #128 merged and verified
 

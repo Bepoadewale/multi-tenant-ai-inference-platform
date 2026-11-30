@@ -34,15 +34,25 @@ non-GPU work while preserving the $25 ceiling and all AWS mutation gates.
 - A fresh `zsh -c` process verified the variable is non-empty; verification did not
   print the value.
 - Local file modes were set to `0600`.
-- No AWS CLI, Terraform, Docker, or GPU operation was performed for this change.
-- Documentation links and PR checks are to be recorded as this pull request runs.
+- Read-only account identity matched the expected project account; the account number
+  was not emitted to user-visible output.
+- Generated the non-mutating bootstrap Terraform plan `20261130T000619Z` with Terraform
+  1.14.0. Its validator accepted exactly seven creates: one private encrypted/versioned
+  state bucket, one pay-per-request lock table, one $10/month actual-cost alert Budget,
+  and the bucket controls. The summary hid the recipient.
+- Saved-plan SHA-256: `6fa2b6699ee24d97553447eb566ab17a0d1c2563c7a4f6faa86235590b3d65db`.
+  The raw saved plan and logs remain in the ignored, mode-700 `.local/` directory; they
+  are not committed because the plan contains the private Budget address.
+- `make gpu-docs-validate`, direct link validation for this ticket, and `git diff
+  --check` passed before the plan was generated. CI checks are recorded in the PR.
 
 ## Security and financial boundaries
 
 - The email value remains outside the repository and is not copied into the journal or
   evidence manifest.
-- No AWS resources were created or changed. The $25 project ceiling, exact saved-plan
-  review, per-apply expiry and cleanup checks, and separate apply authorization remain.
+- The plan made no AWS resource changes. The $25 project ceiling, current cost review,
+  per-apply expiry and cleanup checks, and separate apply authorization remain. The
+  $10 Budget is an alert threshold, not a hard spending limit.
 - The recipient cannot be checked against a live Budget until that Budget is created.
 
 ## Remaining work
@@ -56,6 +66,6 @@ non-GPU work while preserving the $25 ceiling and all AWS mutation gates.
 
 ## Acceptance status
 
-The recipient is configured locally and documented without exposing it. The overall
-ticket remains limited to configuration and status reconciliation; it does not approve
-or perform an AWS apply.
+The recipient is configured locally and documented without exposing it. The bootstrap
+plan is saved and validated, but not applied. Its exact resources still require owner
+review and separate apply authorization.
