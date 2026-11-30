@@ -635,3 +635,32 @@ GPU operation, or spend occurred.
   A refreshed CI run must confirm all deprecation warnings are removed.
 - **Limitations:** static workflow correction; it does not prove AWS OIDC provisioning or
   deployment. No cloud operation or GPU execution occurred.
+## 2026-11-30 — Authorized AWS bootstrap apply and follow-up verification
+
+- **Authorization:** the owner authorized all project AWS resource creation, including
+  GPU work, within the `$25` project ceiling and existing safety controls.
+- **Apply:** the exact private saved plan `20261130T000619Z` (SHA-256
+  `6fa2b6699ee24d97553447eb566ab17a0d1c2563c7a4f6faa86235590b3d65db`) completed with
+  seven creates, zero updates, and zero deletes. The private Terraform state contains
+  seven managed resources and one data-source entry. No GPU host was created.
+- **AWS checks:** account identity matched; S3 returned AES256 encryption, enabled
+  versioning, `BucketOwnerEnforced`, and all four public-access blocks enabled. The
+  DynamoDB lock table is ACTIVE and pay-per-request. Three Budget notifications have one
+  email subscriber each, and AWS delivered alerts for all three configured thresholds.
+- **Defect and fix:** the first wrapper returned before its success message because its
+  state verifier counted `data.aws_caller_identity.current` as a managed resource. A
+  `--dry-run` argument was also silently ignored by the apply script. No blind retry was
+  made. The verifier now excludes data-source addresses and the apply script rejects
+  positional arguments before calling AWS/Terraform.
+- **Tests:** focused bootstrap suite, 30 passed; `bash -n` passed for both modified shell
+  scripts; `git diff --check` passed.
+- **Billing:** Cost Explorer reported a non-zero account-wide month-to-date total with
+  `Estimated=true`. Exact details are private and excluded from this public repository.
+  Project-tag filtered cost had no rows, but that can reflect billing/tag delay. No
+  project GPU runtime exists, and no project-attributed settled cost is yet known.
+- **Cost allocation:** `project` and `cost_scope` were inactive when the first query ran.
+  AWS CLI activated those two Cost Explorer tags; a read-only follow-up confirmed both
+  Active. This changes reporting only, creates no resources, and may take time to appear
+  in billing results.
+- **Limits:** this does not prove remote-state migration, GPU operation, model inference,
+  or final project costs. The `$10` Budget is account-wide, alert-only, and not a cap.

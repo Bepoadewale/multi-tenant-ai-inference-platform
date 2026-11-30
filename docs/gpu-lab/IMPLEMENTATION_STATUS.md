@@ -1,6 +1,6 @@
 # GPU Lab Implementation Status
 
-**Updated:** 2026-11-30 00:53 UTC. PR #131 merged as `7a8fb31` after all six CI jobs passed in run `46330674074`; automated review found no issues on final head `55211c5`. PR #132 is open for review. The latest read-only AWS inventory at 22:21 UTC matched the expected account and found zero exact-name state buckets, lock tables, and Budgets, plus zero active project-tagged EC2 instances. No cloud resources or GPU runtime exist. The project direction is repository-managed Terraform, Ansible, AWS Systems Manager Session Manager, and Docker Compose; DavDeploy is not used or required. The private Budget-recipient variable is configured in the local zsh environment and verified present without printing its value; it is not stored in Git. A private Terraform plan previews exactly seven bootstrap creates; its digest and safe summary are in ticket #130. The plan is not applied. The project Budget and remote state remain absent. The `g6.xlarge` Price List rate rechecked at $0.8048/hour; the full $18.60 envelope remains provisional. Exact cost review, a per-apply expiry, independent cleanup verification, and separate apply authorization remain.
+**Updated:** 2026-11-30 05:47 UTC. PR #132 merged as `c3e2131`; PR #133 corrects the bootstrap post-apply verifier and records current AWS and billing evidence. The owner authorized all AWS resource creation, including GPU work, within the existing $25 project ceiling and safety controls. The authorized seven-resource bootstrap apply completed; private state contains seven managed resources plus one Terraform data source. S3 encryption, versioning, ownership controls, and public-access block are live; the lock table is ACTIVE and pay-per-request. The $10/month account-wide Budget has 50%, 80%, and 100% actual-cost notifications, and AWS delivered all three messages to its configured subscriber. Cost Explorer reports non-zero account-wide month-to-date costs, marked estimated. At the time of the first tag-filtered query, the `project` and `cost_scope` cost-allocation tags were inactive; both are now active, but tagged data may take time to appear. Exact account billing detail is held in a mode-600 local note, not this public repository. No active project GPU instance exists. Next: merge the state-verifier fix, migrate bootstrap state to the S3 backend, refresh the full GPU cost/capacity inputs, and build a fresh one-L4 plan with verified expiry safeguards.
 
 **Current deployment implementation:** `make gpu-ec2-configure` and `make gpu-ec2-deploy` invoke `scripts/gpu-ec2-host-action.sh`. That script requires explicit per-action confirmation, verifies the host identity and L4, runs the pinned Ansible playbook, validates deployment configuration, then builds and starts the checked-in Compose profile with bounded timeouts and readiness checks. This is repository code, not evidence that it has run on EC2 or an L4. See the [GPU batch runbook](GPU_BATCH_RUNBOOK.md), [Ansible host guide](../../infrastructure/ansible/README.md), and [single-GPU profile](../../deployments/single-gpu/README.md).
 
@@ -20,14 +20,16 @@
 
 **Artifact metadata refresh (2026-11-29):** the current vLLM latest-release API still returns `v0.34.0`; Docker Registry metadata returns the same multi-platform and AMD64 digests already pinned in the host manifest. Hugging Face metadata for the exact Qwen commit still reports Apache-2.0 and the recorded BF16 weight size and SHA-256. These are metadata checks only; no weights or image layers were downloaded and no L4 compatibility was demonstrated. Four observability images pulled for local validation were removed after use; no containers remained. The host filesystem still reports 2.3 GiB free.
 
-**Current launch gates:** Phase 2 remains static-only. The approved 4.0 On-Demand G/VT
-quota is enough by quota for one `g6.xlarge`, and AWS lists the type in five us-east-1
-zones, but this is not reserved capacity. Project state/locking and the project Budget
-do not exist; the recipient is configured locally but is not verified as a subscriber.
-The current `$18.60` cost
-envelope is still a provisional estimate, not an exact plan or apply approval. Exact
-remote-state plan review, independent expiry/cleanup verification, and separate apply
-authorization remain. The $25 ceiling remains.
+**Current launch gates:** Phase 2 has created the backend/Budget resources but has not
+created or run a GPU host. The approved 4.0 On-Demand G/VT quota is enough by quota for
+one `g6.xlarge`; it does not reserve capacity. The bootstrap state is still local and
+must be migrated to the encrypted S3 backend with locking. Refresh every Price List
+input and AZ offering, calculate the exact GPU plan cost against the `$25` project
+ceiling, and verify both independent expiry controls before launch. The `$18.60`
+envelope is an estimate, not settled project billing. Account-wide Cost Explorer spend
+is not an attribution source for this project. The current user authorization covers
+the planned AWS resource creation; stop if a fresh exact plan exceeds the existing
+ceiling or any scope guard fails.
 
 **Read-only AWS reconciliation (2026-11-29 12:03 UTC):** the configured CLI identity
 matched the expected account without printing its number. The approved quota reads

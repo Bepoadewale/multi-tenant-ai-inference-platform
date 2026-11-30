@@ -1,3 +1,64 @@
+## 2026-11-30 05:47 UTC — Authorized bootstrap apply, cost review, and state-check fix
+
+- **Phase / branch:** Phase 2; `codex/bootstrap-state-verification-and-billing-audit`,
+  based on `c3e2131`. PR #133 is being prepared.
+- **Starting state:** private saved plan run `20261130T000619Z` was unchanged at SHA-256
+  `6fa2b6699ee24d97553447eb566ab17a0d1c2563c7a4f6faa86235590b3d65db`; the exact
+  bucket, lock table, Budget, and GPU host had been absent. The owner explicitly
+  authorized all project resource creation, including GPU work, within the `$25` cap.
+- **AWS operation:** the repository bootstrap apply wrapper consumed that saved plan.
+  AWS's private apply log reports `Apply complete! Resources: 7 added, 0 changed, 0
+  destroyed.` The seven managed resources are the S3 state bucket and four security
+  controls, DynamoDB lock table, and `$10/month` Budget. No GPU host was created.
+- **Important failed approach:** the command included `--dry-run`, but the apply script
+  ignored positional arguments and still applied because the required confirmation and
+  plan digest were set. The owner had already authorized the exact seven-resource
+  bootstrap and all project resource creation. The script returned before its success
+  message because `terraform state list` included the data source
+  `data.aws_caller_identity.current`, while the verifier expected only seven managed
+  resources. No apply was repeated. The private state and AWS were reconciled directly.
+- **Fix:** the state verifier now excludes Terraform `data.*` addresses from the managed
+  resource comparison. The apply script rejects any positional argument before AWS or
+  Terraform calls. Its fake-tool test includes a data source and a negative `--dry-run`
+  case.
+- **AWS verification:** AWS identity matched the expected account, the quota reads 4.0
+  G/VT vCPUs, no GPU instance is active, S3 AES256/versioning/ownership/public-block
+  checks passed, and the table is ACTIVE/PAY_PER_REQUEST. The account-wide Budget has
+  one email subscriber at each of 50%, 80%, and 100%; three AWS alert messages arrived.
+- **Cost review:** AWS Cost Explorer's November account-wide query returned an estimated
+  non-zero total. A project-tag query returned no rows but cannot establish zero spend
+  because billing and cost-allocation tags can lag. Exact account totals and line items
+  are in mode-600 `.local/cost-evidence/aws-cost-explorer-20261130T0540Z.txt`; none are
+  committed to the public repository. No project GPU instance-hours exist.
+- **Cost attribution setup:** the read-only tag listing showed `project` and `cost_scope`
+  inactive. Enabled those two Cost Explorer reporting tags; the follow-up listing
+  confirmed both Active. This changes billing reporting only and creates no resources.
+  The new status may take time to appear in cost queries.
+- **Validation:** the focused bootstrap suite passes 30 tests using Python 3.12. The
+  `bash -n` and `git diff --check` checks pass. The actual private local state was checked
+  with the corrected verifier and contains exactly seven managed bootstrap resources.
+  Full `make verify` passed: Ruff, 287 tests with 2 skipped, dependency audit, Compose
+  validation, GPU observability validation, benchmark/evaluation/CUDA/Triton dry-runs,
+  and docs validation. `make gpu-docs-validate` now checks all ticket files and passed
+  for 128 Markdown files.
+  The first `.venv/bin/python` attempt found no environment; system Python had no pytest;
+  `uv run --python 3.12 --extra dev` created the local ignored environment and ran tests.
+  An initial Ruff command incorrectly included the Bash scripts and reported Python
+  parse errors; Ruff was rerun on the Python test file only, and Bash files were checked
+  with `bash -n`. The first Docker inventory parser treated line-delimited JSON as one
+  JSON document; a line-wise parser corrected this without changing Docker state.
+- **Local Docker cleanup:** observability validation pulled four pinned images. Once
+  validation finished, those exact images were removed under the owner's storage-cleanup
+  instruction. Final read-only inventory confirmed zero containers and zero images; no
+  volumes or unrelated resources were touched.
+- **Run monitoring:** repository search found no PID-based Terraform run monitor. The
+  apply ran synchronously; no PID was captured. The private apply log and private state
+  are retained locally. Future long-running Terraform mutations must record run ID,
+  root, PID, and log path.
+- **Next:** pass PR #133 review/CI and merge. Then migrate bootstrap state to S3 with
+  locking, verify the remote state and empty GPU state key, refresh all relevant prices
+  and capacity, and generate the exact single-L4 plan with independent expiry controls.
+
 ## 2026-11-30 00:53 UTC — PR #131 merged; bootstrap apply awaits owner approval
 
 - **Phase:** Phase 2 non-GPU AWS setup gate; no cloud mutation.

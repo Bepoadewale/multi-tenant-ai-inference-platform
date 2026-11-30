@@ -106,7 +106,8 @@ bootstrap_assert_resources_absent() {
 
 bootstrap_verify_local_state() {
   local actual expected
-  actual="$(terraform -chdir="$GPU_BOOTSTRAP_WORKDIR" state list 2>"$GPU_BOOTSTRAP_WORKDIR/state-list.log")" || {
+  actual="$(terraform -chdir="$GPU_BOOTSTRAP_WORKDIR" state list 2>"$GPU_BOOTSTRAP_WORKDIR/state-list.log" |
+    awk '$0 !~ /(^|[.])data[.]/')" || {
     echo "refusing: cannot read the private bootstrap state; inspect its local log" >&2
     return 1
   }

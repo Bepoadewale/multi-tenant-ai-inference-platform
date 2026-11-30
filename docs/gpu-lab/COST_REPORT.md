@@ -1,9 +1,30 @@
 # GPU Lab Cost Report — Preliminary Estimate
 
-**Status:** planning estimate only; no cloud resources have been created.  
-**Pricing research date:** 2026-11-29 (AWS Price List API; targeted DynamoDB, S3 request, and data-transfer lookups were repeated on this date; recheck every rate before any plan or apply).
+**Status:** the `$18.60` project envelope remains a planning estimate. Bootstrap state and alert resources were created on 2026-11-30; no GPU instance has been created.
+**Pricing research date:** 2026-11-30 for `g6.xlarge`; remaining targeted DynamoDB, S3 request, and data-transfer lookups were last matched on 2026-11-29. Refresh all inputs before the GPU plan.
 **Hard initial ceiling:** USD $25 for this project's AWS usage.  
-**Current measured spend:** $0; GPU instance hours: 0.
+**Current project-attributed spend:** not yet available from billing data; GPU instance hours: 0. Do not interpret this as a zero invoice.
+
+## Current AWS billing visibility
+
+On 2026-11-30, AWS Cost Explorer returned a non-zero November month-to-date total for
+the whole account and marked the period `Estimated=true`. Its service grouping includes
+charges outside this project and cannot prove which repository or deployment caused
+them. At the time of the first query, the `project` and `cost_scope` cost-allocation
+tags were inactive; they were activated on 2026-11-30 through the AWS CLI. Cost Explorer
+may need time to show those tags, so the earlier tag-filter query with no rows is not
+evidence that project usage costs zero. The exact account total and service breakdown
+are kept in a private local note and are not committed because this repository is
+public. The project GPU instance inventory was empty at the same check. The seven
+bootstrap resources were created that day, and their small usage may not yet be visible
+in Cost Explorer.
+
+The configured `$10/month` Budget is an **account-wide notification**, not a project
+cost filter or hard stop. AWS delivered notifications for its 50%, 80%, and 100% actual
+cost thresholds because account month-to-date costs had already crossed them. This
+confirms delivery to the configured email subscriber; it does not cap charges or tell
+us the GPU project's actual spend. Keep project spend within the `$25` ceiling using
+the live instance type, runtime, storage, network, and service usage checks below.
 
 ## Read-only plan scope check
 
@@ -218,42 +239,41 @@ AWS invoice mathematically hard-capped. In particular, AWS budgets do not stop a
 instance. If either independent expiry mechanism is not implemented or testable, do
 not run the lab.
 
-## Before any billable apply
+## Before any GPU apply
 
-- Recheck account identity, `us-east-1`, permission boundary, the exact On-Demand G/VT
-  quota, G6 offerings, and current capacity. The 2026-11-28 read-only query returned
-  an applied quota of `4.0` vCPUs (`L-DB2E81BA`), sufficient on paper for one
-  `g6.xlarge`; the owner reports the quota was approved, while the request-history
-  request history now reports `CASE_CLOSED` with desired value 4.0, matching the
-  applied quota. Five AZ offerings were returned, but this does not guarantee capacity. Refresh all values
-  immediately before any plan/apply.
-- Refresh every Price List input, the current tax profile, state retention, EBS size,
-  data-transfer rate/aggregation, Scheduler rate, and account Free Tier consumption.
-- Prepare and inspect one saved Terraform plan: exact resource count, tags, account,
-  region, type, storage, public address, security rules, IAM scope, expiry, and
-  teardown. Keep it out of Git.
-- Confirm the full adjusted estimate is below $25 with the stated reserve. If required
-  execution cannot fit under $25, stop cloud work, finish safe local work, and request
-  more budget through the user's authorization process.
-- On 2026-11-27, after the user explicitly asked to submit the quota request
-  immediately, a request for 4 On-Demand G/VT vCPUs was submitted. The owner later
-  supplied an AWS email reporting denial and reports manually appealing through the
-  existing case. The owner now reports approval; a fresh CLI read on 2026-11-28
-  returns `4.0` applied vCPUs and request history reports `CASE_CLOSED` with desired
-value 4.0.
-  The numeric quota is enough for the selected type but does not reserve instance
-  capacity or authorize provisioning. No Terraform apply or infrastructure mutation
-  has been made.
+- Recheck the expected account, `us-east-1`, exact On-Demand G/VT quota, Canonical
+  Ubuntu AMI, G6 Availability Zone offering, and active project GPU instance inventory.
+  The quota was observed at 4.0 vCPUs, enough on paper for one `g6.xlarge`, but it is
+  not reserved capacity.
+- Refresh all applicable compute, public IPv4, EBS, S3, DynamoDB, Scheduler, and data
+  transfer prices. Recheck the exact GPU plan's resource count, account, region,
+  instance type, storage, network rules, IAM scope, tags, expiry, and teardown.
+- Migrate and verify bootstrap state in the encrypted/versioned S3 bucket with state
+  locking before initializing the GPU root. Keep raw state and saved plans outside Git.
+- Verify the two independent expiry controls and a total project estimate below `$25`
+  before the GPU apply. If the exact plan exceeds the remaining project allowance or a
+  cleanup guard is unavailable, do not create the GPU host.
+
+The user authorized project AWS resource creation, including GPU work, within the
+existing `$25` ceiling and the stated safety conditions. The owner does not need to
+repeat that approval for every guarded step. The applied quota still does not reserve
+instance capacity.
 
 ## Current outcome
 
-The applied quota satisfies the one-instance vCPU requirement, but the cost/plan gate
-is not passed: the refreshed `$18.6023` estimate is provisional, the exact GPU-root
-remote-state Terraform plan does not exist, and the project Budget and remote state have
-not been applied. The owner-provided recipient is configured only in the local shell
-environment, but cannot be verified as a Budget subscriber until the Budget exists. The
-private-local bootstrap plan previews the seven
-required creates but has not been applied. Request history
-reports `CASE_CLOSED` with desired value `4.0`, matching the applied quota. This does
-not reserve instance capacity or authorize provisioning. AWS spend recorded for this
-goal remains `$0`.
+The bootstrap plan ran on 2026-11-30 and created exactly seven AWS resources: the
+account-scoped state bucket and four security/configuration controls, the pay-per-request
+lock table, and the `$10/month` account-wide Budget. The private local Terraform state
+contains seven managed resources plus the expected `data.aws_caller_identity` entry.
+AWS CLI checks confirmed AES256 encryption, bucket-owner-enforced ownership, all four
+public-access blocks, enabled versioning, and an ACTIVE lock table. Three Budget actual
+cost notifications at 50%, 80%, and 100% each have one email subscriber, and AWS
+delivered all three alerts. The Budget is an account-wide alarm, not a cap or a
+project-only cost view.
+
+Cost Explorer's November month-to-date query is non-zero and `Estimated=true` for the
+whole account. A project-tag filter returned no rows, but tag activation and billing
+data may lag. Exact account cost details remain in a private local evidence file, not
+this public repository. No active project GPU instance exists. The `$18.6023` project
+envelope is still a planning estimate, and project-attributed settled billing is not yet
+available. The remote-state migration and exact GPU-root plan remain to be completed.

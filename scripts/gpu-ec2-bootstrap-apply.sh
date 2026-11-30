@@ -1,6 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+if (($# != 0)); then
+  echo "refusing apply: this script accepts no positional arguments; use the plan command for a non-mutating preview" >&2
+  exit 2
+fi
+
 source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/gpu-ec2-bootstrap-common.sh"
 bootstrap_common_init
 [[ "${GPU_EC2_BOOTSTRAP_CONFIRM:-}" == "apply" ]] || {
