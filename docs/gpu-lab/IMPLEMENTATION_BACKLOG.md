@@ -44,7 +44,7 @@ behavior is proven by these checks.
 Use this block and the persistent goal for present status. Older PR-state notes below
 are historical snapshots. PR #146 merged as `dfa098c` after all six required CI jobs
 passed in run `46506884706`; PR #147 merged as `784f844`; PR #148 merged as `21ae1e0` after six required checks
-passed in run `46515311654`. GitHub showed no open PRs immediately after the merge; PR #149 is now open for status reconciliation.
+passed in run `46515311654`; PR #149 merged as `4b27fce` after all six required checks passed. Its source branch was deleted. PR #150 is being prepared to document three additional incident scenarios.
 
 - **Active work:** non-billable documentation reconciliation; the overall goal remains
   active across the remaining Phase 4, 6–12 acceptance gates.
@@ -63,7 +63,7 @@ passed in run `46515311654`. GitHub showed no open PRs immediately after the mer
   are documented. See the goal and evidence manifest for boundaries.
 - **Remaining:** Nsight/Triton where feasible; cross-replica tenant quotas and failure
   accounting; dashboard/trace evidence; governed release, rejection and rollback;
-  eight GPU-backed incident drills; one full clean-room reproduction; final reports,
+  eleven GPU-backed incident drills; one full clean-room reproduction; final reports,
   evidence review, and PDF/Word output.
 - **Owner direction:** complete the project with repository-managed Terraform,
   Ansible, Session Manager, and Compose. Do not use DavDeploy.
@@ -72,6 +72,12 @@ passed in run `46515311654`. GitHub showed no open PRs immediately after the mer
   work before requesting another paid batch. Check AWS identity, exact Terraform state,
   expiry, availability, and cost before any authorized launch; tear down immediately
   after the bounded GPU batch and independently verify cleanup.
+
+The three new incident scenarios are procedures only, not executed evidence. They add
+container GPU visibility failure, size-limited model-cache storage pressure, and retry
+amplification to the existing eight planned GPU drills. The old 10-hour batch estimate
+does not include validated time for these additions; refresh the runtime and full cost
+estimate before including them in a GPU batch.
 
 PR #95's Budget preflight is merged as `e66a6cf`. It rejects Budget filters,
 filter expressions/parameters, and custom billing views that could omit GPU charges;
@@ -451,9 +457,11 @@ and rollback evidence exist and fit the budget.
 live vLLM stream cancellation. The following GPU-backed drills remain planned:
 bounded live stream cancellation, request timeout and cancellation cleanup, invalid
 candidate startup and restore, controlled GPU memory pressure, Prometheus scrape loss
-and recovery, noisy-tenant/queue saturation, one gateway replica stop/recovery, and
-EC2 reboot/recovery. None should be represented as complete until real failure and
-recovery evidence is captured.
+and recovery, noisy-tenant/queue saturation, one gateway replica stop/recovery, EC2
+reboot/recovery, container-only GPU visibility failure, bounded model-cache storage
+pressure, and retry amplification. The last three are additions to the prior plan and
+have not been executed. None should be represented as complete until real failure and
+recovery evidence is captured at the level stated in the incident handbook.
 
 - [ ] Cover representative GPU/container/model/admission/monitoring failures without
   destructive host changes.
@@ -463,6 +471,17 @@ recovery evidence is captured.
   state clearly that both replicas share one host and this is not high availability.
 - [ ] Reboot the EC2 host through SSM and verify the GPU, application, and monitoring
   stack recover before sending a short synthetic request.
+- [ ] Compare host GPU visibility with a one-shot container without GPU passthrough,
+  then restore the documented GPU device setting and verify a tiny CUDA check; do not
+  mutate the host driver or Docker daemon for this test.
+- [ ] Demonstrate storage-pressure detection using only a size-limited disposable
+  filesystem or test volume; do not fill EBS or the persistent model cache.
+- [ ] Exercise bounded retry behavior against a test-only slow or failing backend;
+  record original request count, attempts, queue depth, and Redis reservations, then
+  verify counters settle and inference recovers.
+- [ ] Re-estimate and review the GPU batch duration and total cost after adding these
+  scenarios. The earlier 10-hour batch breakdown did not include validated time for
+  these additions; do not assume they fit within it or within the `$25` ceiling.
 - [ ] Capture real logs, telemetry, detection, root-cause alternatives, recovery time,
   verification, and prevention for every drill.
 

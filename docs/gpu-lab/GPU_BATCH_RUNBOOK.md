@@ -155,13 +155,16 @@ and a total near 16 hours. Any increase needs a fresh full-cost review; do not u
 | Model evaluation and sequential release/reject/rollback | 1.5 h | Candidate gate result and independently verified rollback; stop if provenance or quality gate fails |
 | GPU/inference observability, dashboard/trace evidence, scrape interruption and recovery | 0.75 h | Live metrics and trace evidence where supported; one real bounded scrape failure and recovery |
 | CUDA profiling / Triton experiments and telemetry join attempt | 1.5 h | Short bounded profile and actual outputs where compatible; record unsupported counters or failures |
-| Remaining GPU incidents: startup failure/restore, bounded GPU memory pressure, and host reboot recovery | 1.25 h | Sanitized incident reports with observed failure, fix, and verified recovery |
+| Remaining GPU incident drills, including startup failure/restore, bounded GPU memory pressure, host reboot, container GPU visibility, bounded cache pressure, and retry amplification | 1.25 h baseline only | Sanitized incident reports with observed failure, fix, and verified recovery; added scenarios may require more time |
 | Evidence export, stop, destroy, and independent cleanup verification | 0.75 h | Sanitized evidence manifest, Terraform destroy record, scoped absence checks |
 | **Total remaining planned ceiling** | **10.0 h** | Stop early when required evidence is complete; leave the GPU off between sessions. |
 
 Several tasks share setup or recovery, so do not double-count them as separate runs.
-This is a plan, not a promise that every remaining gate will fit. If work exceeds the
-10-hour plan or the cost reserve becomes insufficient, stop, export true partial
+The table predates the three new drills and is no longer a validated estimate for the
+full remaining incident plan. The 10-hour total is a baseline planning ceiling, not a
+promise that every gate or added incident will fit. Prepare and validate the three new
+drills locally first, then refresh the exact time and cost estimate before including
+their GPU-backed checks. If work exceeds the reviewed plan or the cost reserve becomes insufficient, stop, export true partial
 evidence, destroy the resources, and leave incomplete phases open. Never hide failed
 attempts or skip evidence to meet the target. If the owner wants to use more of the
 20-hour runtime target, first produce an exact full-cost estimate within the `$25`
