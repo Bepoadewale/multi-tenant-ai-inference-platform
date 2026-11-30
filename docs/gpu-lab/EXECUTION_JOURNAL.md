@@ -1,3 +1,37 @@
+## 2026-11-30 22:04–22:12 UTC — Reconcile live AWS state and cost visibility
+
+- **Phase / branch / PR:** Phases 2, 8, and 12 readiness; `codex/reconcile-live-cost-inventory`;
+  PR #152 is being prepared. Starting main was `9b0c5d9`, with PR #151 merged.
+- **AWS identity:** `ai-platform-pilot-key` matched the configured expected account; the
+  identifier was not retained in this public journal.
+- **Read-only quota/resource checks:** On-Demand G/VT quota is 4.0 vCPUs and request
+  history is `CASE_CLOSED`. EC2 returned no project-tagged instance in pending,
+  running, stopping, or stopped state in `us-east-1`. The remote GPU state object was
+  streamed through a JSON summary; it has zero managed resources and no outputs. The
+  GPU expiry schedule group is absent. The shared state bucket, active lock table, and
+  `$10` account notification Budget remain.
+- **Inventory discrepancy:** Resource Groups Tagging API returns two project-tagged
+  EC2 instance ARNs with GPU-environment tags and an expiry timestamp, but EC2
+  `DescribeInstances` and `DescribeTags` return no records for them. The direct EC2
+  API also returned no active/stopped project instance. Treat the tag API entries as
+  unresolved stale/inconsistent inventory; no deletion or mutation was attempted.
+- **Cost Explorer:** November month-to-date account amount is about `$25.02` with
+  `Estimated=true`, and includes unrelated services. Project-tag filter is `$0.9426`
+  estimated, appearing only on Nov 30 in the Nov 26–30 daily query. Tag-filtered
+  service groups are about `$0.9137` EC2 compute, `$0.0284` EC2-Other, less than
+  `$0.0001` DynamoDB, and less than `$0.001` S3. The Budget reports about `$25.03`
+  actual estimated and `$23.74` forecast for the account. None is settled billing.
+  The tag total does not reconcile with tracked `$4.84` compute-only arithmetic.
+- **Changes prepared:** added sanitized cost/state evidence; updated the cost report,
+  evidence manifest, current goal/status/backlog, and risk register. No raw Terraform
+  state was saved or printed. No AWS mutation or GPU runtime occurred.
+- **Financial gate:** the `$25` project ceiling remains unchanged. The `$26.82` full
+  20-hour estimate remains above it. Keep GPU infrastructure off until cost attribution
+  and the expanded 11-drill batch estimate are reviewed.
+- **Validation:** pending local documentation checks and PR CI.
+- **Next:** validate and publish PR #152; investigate the tag API/EC2 mismatch through
+  read-only queries if possible; continue non-GPU work.
+
 ## 2026-11-30 21:50 UTC — Open PR #151
 
 - **Phase / branch / PR:** Phase 10 preparation; `codex/reconcile-pr150-status`;

@@ -44,7 +44,7 @@ behavior is proven by these checks.
 Use this block and the persistent goal for present status. Older PR-state notes below
 are historical snapshots. PR #146 merged as `dfa098c` after all six required CI jobs
 passed in run `46506884706`; PR #147 merged as `784f844`; PR #148 merged as `21ae1e0` after six required checks
-passed in run `46515311654`; PR #149 merged as `4b27fce` after all six required checks passed. Its source branch was deleted. PR #150 merged as `eade3a6` after all six checks passed in run `46519178357`; review found no issues and its source branch was deleted. PR #151 is open to reconcile the merge state; CI and review are pending.
+passed in run `46515311654`; PR #149 merged as `4b27fce` after all six required checks passed. Its source branch was deleted. PR #150 merged as `eade3a6` after all six checks passed in run `46519178357`; review found no issues and its source branch was deleted. PR #151 merged as `9b0c5d9`; PR #152 is being prepared to record the latest read-only AWS cost and state checks.
 
 - **Active work:** non-billable documentation reconciliation; the overall goal remains
   active across the remaining Phase 4, 6–12 acceptance gates.
@@ -56,7 +56,10 @@ passed in run `46515311654`; PR #149 merged as `4b27fce` after all six required 
   only estimate is `$4.84` at `$0.8048/hour`. Settled project-attributed billing is not
   available; the `$25` project ceiling and revised 20-hour cumulative runtime target
   remain. The conservative 20-hour envelope currently estimates `$26.82`, so the full
-  target is not apply-ready under the existing ceiling.
+  target is not apply-ready under the existing ceiling. Cost Explorer is estimated and
+  does not reconcile: about `$25.02` account-wide, including unrelated usage, and
+  `$0.94` for the project tag. The latter is below compute-only arithmetic and is not a
+  complete project spend value.
 - **Completed GPU evidence:** Ubuntu/NVIDIA/CUDA setup, CUDA and PyTorch computation,
   Ansible idempotency, vLLM serving, authenticated tenant inference, direct and gateway
   benchmark runs, deterministic model evaluation, and one Redis outage/alert/recovery
@@ -68,7 +71,10 @@ passed in run `46515311654`; PR #149 merged as `4b27fce` after all six required 
 - **Owner direction:** complete the project with repository-managed Terraform,
   Ansible, Session Manager, and Compose. Do not use DavDeploy.
 - **Next:** continue non-billable readiness. The 20-hour cost model exceeds `$25`; recheck
-  exact current cost and project billing before any GPU apply. Prepare all GPU
+  exact current cost and project billing before any GPU apply. Investigate two stale
+  project EC2 ARNs returned by Resource Groups Tagging API but not by EC2 instance/tag
+  queries; do not treat the mismatch as a live host or as full inventory agreement.
+  Prepare all GPU
   work before requesting another paid batch. Check AWS identity, exact Terraform state,
   expiry, availability, and cost before any authorized launch; tear down immediately
   after the bounded GPU batch and independently verify cleanup.

@@ -1,6 +1,6 @@
 # GPU Lab Cost Report — Preliminary Estimate
 
-**Status (2026-11-30 21:02 UTC):** the fresh 14-resource root in `us-east-1d` was destroyed and independently verified empty. Its single `g6.xlarge` launched at 18:57:38Z and AWS records user-initiated termination at 19:27:20Z, for 29m 42s. The previous three L4 instances accumulated 5h 30m 56s; the fourth ran 29m 42s, bringing tracked runtime across four instance lifecycles to 6h 00m 38s (6.0106 hours). At `$0.8048/hour`, the compute-only estimate is `$4.84` total. This excludes public IPv4, EBS storage, shared bootstrap resources, tax, adjustments, and rounding. The scoped verifier found no tagged GPU resources, temporary IAM roles, or expiry schedule; remote GPU-root state is empty. The latest Cost Explorer query is estimated, account-wide, and includes unrelated services. The project-tag view remains incomplete. Neither is a settled project bill. PR #148 documents a 20-hour cumulative runtime target, but the conservative 20-hour cost envelope is `$26.82`, `$1.82` above the `$25` ceiling; do not apply that plan. A 16h 00m 38s planning case estimates `$22.72`, including `$2.28` headroom. These are estimates, not settled project billing, and do not guarantee every acceptance gate will fit.
+**Status (2026-11-30 22:12 UTC):** the latest read-only reconciliation confirms 4.0 On-Demand G/VT vCPUs in `us-east-1`, no active project-tagged EC2 instance in that Region, no managed resources in the remote GPU Terraform state, and no project GPU expiry schedule group. The state bucket, active DynamoDB lock table, and `$10` monthly account notification Budget remain. The Resource Groups Tagging API still lists two project-tagged EC2 instance ARNs, but EC2 `DescribeInstances` and `DescribeTags` do not return either one; treat this as a stale/inconsistent index that needs follow-up, not as a live instance or proof of full cleanup. Tracked GPU time remains 6h 00m 38s across four L4 lifecycles. At `$0.8048/hour`, compute-only arithmetic is `$4.84`; this excludes IPv4, storage, shared bootstrap resources, tax, adjustments, and rounding. The 20-hour all-in estimate remains `$26.82`, above the unchanged `$25` ceiling; do not apply it. A 16h 00m 38s planning case estimates `$22.72`, but the added incident work and current billing mismatch require a refreshed estimate before any launch. These are estimates, not settled project billing.
 **Pricing research date:** 2026-11-30 for EC2, public IPv4, gp3, S3, DynamoDB and internet egress; Scheduler pricing was rechecked on the official AWS page on the same date. Refresh all inputs before the GPU plan.
 **Hard initial ceiling:** USD $25 for this project's AWS usage.  
 **Current project-attributed spend:** unavailable from settled billing data. The known GPU compute estimate is `$4.84`; it is only one part of project charges and is not a settled invoice. A Cost Explorer project-tag query currently returns under `$1` estimated, which is inconsistent with the measured GPU runtime and therefore does not capture the full project cost. Do not treat it as zero or as complete attribution. The account-wide estimated service details remain private and include unrelated resources.
@@ -32,6 +32,38 @@ inference cost. See the
 [`direct-vllm-summary.json`](benchmark-results/direct-vllm-summary.json).
 
 ## Current AWS billing visibility
+
+### Read-only refresh at 2026-11-30 22:04 UTC
+
+The authenticated AWS identity matched the configured project account; the 4-vCPU
+On-Demand G/VT quota is applied and its request history is `CASE_CLOSED`. A direct EC2
+query found no project-tagged instance in a billable or stopped state in `us-east-1`.
+The remote GPU-root state object exists, but its parsed state contains zero managed
+resource instances and no outputs. The GPU expiry schedule group is absent. The shared
+state bucket, active lock table, and `$10` account-wide notification Budget are retained
+for the repository's Terraform state and alerts; they are not hard spending controls.
+
+The Tagging API returns five resources for the project tag in `us-east-1`: the Budget,
+the state bucket, the lock table, and two EC2 instance ARNs. EC2 `DescribeInstances`
+and `DescribeTags` return no record for those two instance ARNs. Because the APIs
+disagree, this report does not count those tag-index entries as active infrastructure
+or claim every cleanup check is reconciled. The GPU Terraform state itself is empty.
+
+Cost Explorer's current November month-to-date result is marked `Estimated=true`. The
+whole-account result is about `$25.02` and contains unrelated usage; the exact service
+breakdown remains private. Filtering by the project tag returns `$0.9426`, also
+estimated, and only appears on November 30 in the November 26–30 daily query. Its
+service groups are EC2 compute (`$0.9137`), EC2-Other (`$0.0284`), DynamoDB (less than
+`$0.0001`), and S3 (less than `$0.001`). This is inconsistent with the tracked `$4.84`
+compute-only estimate, so the project-tag amount cannot establish cumulative project
+spend or compliance with the `$25` ceiling. Do not present account-wide spend as project
+spend, and do not treat Cost Explorer's estimated values as a settled bill.
+
+The `$10` account-wide notification Budget currently reports actual estimated spend of
+about `$25.03` and a forecast near `$23.74`; its threshold alerts do not stop resources.
+These account-level numbers include unrelated services and do not change the project's
+separate `$25` ceiling. Keep GPU infrastructure off until resource attribution and a
+fresh exact batch estimate are reviewed.
 
 On 2026-11-30, AWS Cost Explorer returned a non-zero November month-to-date total for
 the whole account and marked the period `Estimated=true`. Its service grouping includes
