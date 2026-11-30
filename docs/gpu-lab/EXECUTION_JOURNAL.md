@@ -6045,3 +6045,94 @@ neither run validates the outstanding L4 Ansible idempotency or corrected BF16 g
   the provider/plan/user-data path without printing secrets; correct source and add the
   regression before the clean-room deployment is accepted. Keep the guest and
   independent AWS expiry controls separate.
+
+## 2026-11-30 12:22–13:13 UTC — Migrate and validate the single-L4 GPU host
+
+- **Active phases:** Phase 2 migration and resource verification; Phase 3 host setup;
+  Phases 4–8 live CUDA, inference, tenancy, observability, and benchmark validation.
+- **Branch / PR:** `codex/guard-gpu-az-migration`, PR #140 stacked on #139. Starting
+  source head was `1a4353b`; runtime-probe fix is `e3e348c`, pushed while the host
+  batch continued. The six current-head CI jobs are running; the preceding PR #140
+  head passed six jobs in workflow run `46414648630`.
+- **Starting infrastructure state:** the existing project-only `g6.xlarge` was
+  stopped in `us-east-1c` after the real `InsufficientInstanceCapacity` start failure.
+  Its exact migration plan had already passed scope validation and checksum review;
+  the independent expiry remained 17:30Z.
+- **Objective:** move only the approved single L4 to an available zone, complete the
+  pinned GPU software setup, validate the platform and capture real workload evidence
+  in one bounded batch.
+- **Infrastructure operation:** the PID-monitored Terraform apply used migration run
+  `20261130T114652Z` and reviewed plan SHA-256
+  `3318ec9c84ffdee9136e7f083c014218188f9901fb43bc2805491dd0b38d2544`. It completed
+  successfully. The prior instance was terminated and exactly one replacement
+  `g6.xlarge` launched in `us-east-1a`. Independent queries confirmed running state,
+  SSM Online, Ubuntu 24.04, IMDSv2, zero inbound security rules, one L4, and matching
+  one-time AWS Scheduler plus guest systemd expiry at `2026-11-30T17:30:00Z`.
+- **Manual software setup:** installed the pinned Ubuntu headers/build tools, NVIDIA
+  driver `580.196.11`, CUDA Toolkit `13.0.3`, Docker Engine `29.9.3`, NVIDIA Container
+  Toolkit `1.20.2`, and hash-locked PyTorch `2.14.0+cu130`. `nvidia-smi` identifies an
+  NVIDIA L4 with CUDA driver support 13.0; `nvcc` is 13.0.88. The NVIDIA CUDA image
+  was pulled by immutable digest and accessed the GPU. Synchronized PyTorch FP16
+  matrix multiplication succeeded. CUDA vector-add correctness passed for 1,048,576
+  elements; medians were CPU `0.381123 ms`, GPU kernel `0.008192 ms`, host-to-device
+  `0.793824 ms`, device-to-host `0.393056 ms`. These are single-run microbenchmark
+  results, not general performance claims. The effective vector bandwidth can be
+  cache-influenced and is not interpreted as sustained DRAM bandwidth.
+- **Ansible:** the first real run reported `ok=35 changed=5 failed=0`; the second
+  reported `ok=34 changed=0 failed=0`. This is actual repeat-run idempotency evidence
+  for this Ubuntu host. A previously missing `python3.12-venv` package caused the
+  first manual virtual-environment attempt to fail; the package was installed and the
+  pinned Python environment was then created. An earlier Ansible command exited its
+  root shell before redirection to the protected evidence directory; that attempt did
+  not run, and a new SSM root shell completed the idempotency pass.
+- **Model and vLLM:** retrieved Qwen/Qwen2.5-1.5B-Instruct at revision
+  `989aa7980e4cf806f80c7fef2b1adb7bc71aa306`. The weight file (3,087,467,144 bytes)
+  matched SHA-256
+  `dd924a11b4c220f385b51ffa522daea7c9f3d850e31b162bb5661df483c6d3ee`; the complete
+  pinned snapshot-tree digest is
+  `652f86cb10fcfa9e511f91dbd6c2269bba0192e2019a7d479da1fddd4acee278`. Manual
+  vLLM `0.34.0` served a real completion and a stream. A local package command first
+  failed because `python3.12-venv` was absent; this was fixed before the inference
+  attempt. Private logs and response metadata are in host `/var/tmp`, not Git.
+- **Compose, tenant, and metrics checks:** the complete single-GPU Compose stack
+  passed readiness for vLLM and both gateways. Signed requests for all three
+  synthetic tenants completed real inference through both gateway replicas, including
+  a streamed request. A wrong token returned 401; customer-support access to the
+  unauthorized embeddings model returned 403; a spoofed tenant header did not change
+  the signed identity's routing. Prometheus reports all six scrape targets healthy;
+  Prometheus health is healthy, Grafana API health/database are `ok`, and live DCGM,
+  vLLM, and gateway counters are present. One idle DCGM sample reported 19,367,264,256
+  of 24,152,899,584 framebuffer bytes used. No alert, trace-correlation, or dashboard
+  screenshot acceptance is claimed yet.
+- **Benchmark bug and recovery:** the first `run_vllm_matrix.py` invocation failed
+  before starting a benchmark because the vLLM image has `python3`, not `python`. A
+  direct `python3` metadata probe returned vLLM `0.34.0`, PyTorch `2.14.0+cu130`, and
+  CUDA `13.0`. The local source was refactored to use `python3`, a focused regression
+  test was added, four runner tests passed, Ruff passed, and commit `e3e348c` was
+  pushed. The same one-line runtime-probe correction was applied to the host clone so
+  the workload could run. Its run metadata contains source commit `1a4353b`, with the
+  local host-only probe correction recorded separately; the benchmark workload
+  arguments are otherwise unchanged. A terminal sampler command was mistakenly sent
+  while the benchmark held the foreground session; benchmark progress continued, but
+  the affected first result will be reviewed and excluded if the raw output shows any
+  sign it was affected. By 13:13Z, five of 33 planned benchmark runs had completed
+  and the sixth was active; the runner's overall runtime bound is 90 minutes and each
+  case has a 300-second timeout.
+- **AWS cost:** the read-only November Cost Explorer query still reports estimated
+  account-wide charges, but does not identify this project's share. Exact account
+  service totals remain private and are not copied into the public repository.
+  Project-tag attribution is unavailable, so track project cost from exact resource
+  lifetime and the existing approved estimate.
+  The GPU instance launch was `2026-11-30T12:22:36Z`; the active host's real runtime
+  is still accumulating and is subject to the 17:30Z expiry. The cumulative instance
+  runtime must be reconciled from both lifecycle records before cleanup.
+- **Security:** no SSH or other inbound rules were added. `.env`, signing keys,
+  synthetic tenant tokens, Terraform plans, GPU logs, and raw inference outputs remain
+  private and excluded from public Git. No prompt or response text is included in the
+  evidence summary.
+- **Remaining:** finish the benchmark inside its run cap; perform gateway benchmark,
+  real LLM evaluation, sequential model release/rejection/restore, and reversible
+  Redis/target-down incident drills; query stored metrics for benchmark correlation;
+  export sanitized evidence; stop and destroy only this project's resources; verify
+  project-resource absence; update reports, cost, manifest, goal, PR, and final static
+  validation.

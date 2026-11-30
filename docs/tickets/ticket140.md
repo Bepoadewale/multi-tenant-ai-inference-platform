@@ -9,12 +9,15 @@ checksum-bound Terraform migration path for the existing stopped L4 host.
 
 ## Current state
 
-The existing project-owned `g6.xlarge` is stopped in `us-east-1c`; its independent
-EventBridge Scheduler expiry remains enabled for `2026-11-30T17:30:00Z`. Starting the
-instance failed with `InsufficientInstanceCapacity`. No successful start or new GPU
-runtime occurred. AWS lists other `g6.xlarge` offerings, but an offering does not
-reserve capacity. The old private ad-hoc plan was not present in the current worktree
-and is not being reused.
+The guarded migration plan was applied successfully after the current PR head passed
+all six CI jobs and the apply-time preflight rechecked account, state, exact instance,
+expiry, and plan digest. The old `us-east-1c` instance is terminated. One replacement
+`g6.xlarge` is running in `us-east-1a`, with no inbound security rules, SSM Online,
+IMDSv2, encrypted gp3 storage, and independent EventBridge Scheduler and guest timer
+expiry at `2026-11-30T17:30:00Z`. The migrated host has now completed the pinned
+NVIDIA/CUDA/PyTorch setup and is serving the project Compose stack. The original
+`InsufficientInstanceCapacity` remains a real recorded failure; the successful move
+does not imply that an AZ offering reserves future capacity.
 
 ## Research and findings
 
@@ -59,10 +62,10 @@ process ID, saved plan and log path.
 - [x] Add separate migration plan/apply scripts and Make targets.
 - [x] Document migration recovery and current execution limitations.
 - [x] Run complete local tests, Terraform tests, shell checks, and docs validation.
-- [x] Open focused draft PR #140; required current-head CI is still running.
+- [x] Open focused draft PR #140; its latest head `e3e348c` passes all six required jobs in run `46425374660`.
 - [x] Reconcile the existing instance and generate a fresh remote-state plan that passes the migration validator.
-- [ ] Apply the reviewed, checksum-bound migration after current-head CI passes.
-- [ ] Independently verify new host, expiry, SSM, and resource count.
+- [x] Apply the reviewed, checksum-bound migration after current-head CI passes.
+- [x] Independently verify new host, expiry, SSM, and resource count.
 
 ## Commands and results
 
@@ -85,6 +88,13 @@ process ID, saved plan and log path.
 - A second fresh plan with run ID `20261130T114652Z` passed the validator: exactly three replacements (instance, subnet, route association) and two updates (scoped IAM termination policy and Scheduler target), with no other managed changes. It keeps one `g6.xlarge`, encrypted 100 GiB gp3 root disk, IMDSv2, unchanged no-ingress network, and the enabled 17:30Z expiry. Its digest is recorded in the private run record and PR #140; the saved binary remains ignored and private. No apply has occurred. Current-head CI is still running.
 - The first authorized apply-script invocation stopped before AWS or Terraform calls: `bash` reported an unmatched quote in a required-argument message containing an apostrophe. Removing the apostrophe fixed parsing. A new Python regression test runs `bash -n` on the migration wrappers and changed preflight. No resource mutation occurred; the shell-fix source update needs current-head CI before apply.
 - A plan-inspection attempt in the wrong worktree found no private saved plan. No cloud operation ran; the old artifact will not be reused.
+- PR #140's shell-fix head passed all six required jobs in run `46414648630`. A read-only apply preflight then confirmed the saved plan hash, target/source AZs, current stopped instance, remote state and exact expiry controls. The PID-based Terraform monitor recorded the apply run, root, PID, and log. Apply completed successfully: the old instance was terminated and exactly one replacement `g6.xlarge` was created in `us-east-1a`; no other managed resource count changed beyond the reviewed replacements and expiry-target updates.
+- Independent AWS inventory and SSM checks confirmed the new instance is running and online, reports Ubuntu 24.04, uses IMDSv2, has no security-group ingress, and has a single enabled one-time 17:30Z expiry schedule. The guest systemd timer's `NextElapseUSecRealtime` also resolves to 17:30Z. The one L4 was then visible through SSM; the migration preserves one GPU only.
+- The live benchmark launcher exposed a pinned-image compatibility issue after startup: its runtime-version probe called `python`, while the container provides `python3`. Directly testing `python3` returned vLLM `0.34.0`, PyTorch `2.14.0+cu130`, and CUDA `13.0`. Source commit `e3e348c` uses `python3` and includes a focused regression test; the four-test runner file passes locally. The benchmark run's source SHA is the parent `1a4353b`; the one-line host compatibility edit is separately documented and does not alter the benchmark workload or sampling behavior.
+- On the migrated host, Ansible's first real application pass reported `ok=35 changed=5 failed=0`; the second pass reported `ok=34 changed=0 failed=0`, demonstrating idempotency for that host state. A CUDA 13 container ran `nvidia-smi`; synchronized PyTorch FP16 matmul and the CUDA vector-add correctness check passed. The measured short vector-add medians were CPU `0.381123 ms`, CUDA kernel `0.008192 ms`, host-to-device `0.793824 ms`, and device-to-host `0.393056 ms`; these are single-host microbenchmarks, not inference performance.
+- The pinned Qwen/Qwen2.5-1.5B-Instruct revision `989aa7980e4cf806f80c7fef2b1adb7bc71aa306` was downloaded and its weight digest verified. The manual vLLM endpoint returned health, a real completion, and a streamed response. Compose then brought up the full stack; both gateway replicas and vLLM passed readiness. Signed `customer-support`, `internal-engineering`, and `research` requests reached real inference; invalid identity returned 401, unauthorized model access returned 403, and a spoofed tenant header did not change the authenticated tenant. A real streamed gateway request passed.
+- Prometheus reports all six configured jobs/targets healthy: vLLM, both gateways, Redis exporter, DCGM Exporter, and Node Exporter. Grafana health is `ok` with database `ok`; Prometheus health is healthy. Prometheus returned real L4 metrics (NVIDIA L4, about 19.37 GB framebuffer used / 24.15 GB capacity at one idle sample) and vLLM/gateway request metrics. These initial target and metric checks are not yet an alert drill, dashboard screenshot, trace-correlation validation, or sustained workload measurement.
+- A fresh read-only Cost Explorer query still reports estimated November account-wide charges, but it cannot identify this project's share. Exact account service totals are kept private and are not copied into this public repository. The current host's runtime-derived cost and the full project ceiling still require reconciliation; project-tag attribution remains unavailable.
 
 ## Security and cost
 
@@ -97,16 +107,18 @@ and raw AWS output stay in ignored private `.local` paths.
 
 ## Evidence
 
-Actual capacity failure and stopped status are recorded in the execution journal and
-private AWS operation output. The timer root cause is supported by the official
-Terraform `formatdate` reference and the real guest timer discrepancy. Live migration
-evidence, AWS resource changes, and post-migration validation have not yet been
-captured.
+The actual capacity failure, applied migration, and independent host/expiry checks
+are recorded in the execution journal and private AWS operation output. The timer
+root cause is supported by the official Terraform `formatdate` reference and the real
+guest timer discrepancy. Live GPU, inference, tenant, and observability summaries are
+being collected for the evidence manifest; raw logs and sensitive host configuration
+remain outside Git.
 
 ## Acceptance status
 
-**In progress.** A new exact remote-state plan passes the migration validator, but it
-has not been applied. The earlier rejected plan remains private and unapplied. Apply
-only the new plan after current-head CI passes. Do not mark the migration accepted
-until the new host, SSM access, guest and Scheduler expiry, and scoped resource state
-are independently verified.
+**Migration accepted; parent implementation package remains in progress.** The exact
+reviewed plan was applied, and the replacement instance, SSM access, no-ingress
+network, guest and Scheduler expiry, and one-instance scope were independently
+verified. The original rejected plan remains private and unapplied. This does not
+complete the broader project: benchmark, evaluation/release, alert/incident evidence,
+public documentation updates, teardown, and cost reconciliation are still open.
