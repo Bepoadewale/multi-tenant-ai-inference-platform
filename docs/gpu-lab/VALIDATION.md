@@ -8,6 +8,12 @@
 - **Local validation:** focused CUDA plan/error-gate tests passed (5); Ruff passed;
   benchmark `--dry-run` reported zero GPU operations and zero network requests;
   docs links passed for 132 Markdown files; `git diff --check` passed.
+- **Full-suite validation:** an initial run in the clean worktree failed because the
+  generated ONNX fixtures were absent. System Python lacked NumPy for fixture creation;
+  the existing project virtual environment successfully generated the ignored fixtures.
+  The full suite then passed **291 tests, 2 skipped**, with one existing Starlette/httpx
+  deprecation warning. Ruff passed across all Python source/test/benchmark/evaluation
+  and script directories.
 - **Failure and correction:** the first test run exposed metric/limit key mismatch;
   corrected it. Ruff then identified unsorted imports; reordered them. The final test
   and lint runs passed.

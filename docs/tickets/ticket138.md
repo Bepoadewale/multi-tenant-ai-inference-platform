@@ -77,12 +77,27 @@ metric was not captured then and must be measured in the next GPU batch.
 ## Validation
 
 - `pytest -q gateway/tests/test_gpu_cuda_benchmark_plan.py`: **5 passed**.
+- Full `.venv/bin/pytest -q`: **291 passed, 2 skipped**; one existing Starlette/httpx
+  deprecation warning.
 - Ruff on changed Python source and test: passed.
 - `python3.12 benchmarks/cuda_performance/torch_matmul.py --dry-run`: passed; it made
   no network request and ran no GPU operation.
-- `git diff --check`: passed.
+- `make gpu-docs-validate`: passed for 133 Markdown files; `git diff --check` passed.
 - The first local test run exposed a key-name mismatch between measured metrics and the
   limit map; the mapping was corrected and the focused test file then passed.
+- The first PR #138 GitHub workflow run passed five jobs but failed `local-e2e` during
+  `demo-operational-evidence` with exit code 4 after the service smoke checks passed.
+  The shell script uses `set -e` and does not print which suppressed command failed,
+  so the exact command/root cause is not established from that log. The same demo
+  passed on PR #137 (run `46386515531`). A fresh current-head CI run is required before
+  treating this as transient; if it repeats, add safe line-level diagnostics and
+  investigate the failing request/metric assertion.
+- The first full-suite attempt in this clean worktree failed at collection because the
+  generated ONNX fixture files were absent. Running `scripts/create_model.py` with
+  system Python first failed because that interpreter lacked NumPy. Re-running the
+  repository's fixture generator through the existing project virtual environment
+  created the ignored test artifacts, after which the full suite passed. No source
+  files were changed by fixture generation.
 - No GPU was available locally. The numerical gate has not yet run on an L4.
 
 ## Cost and security
