@@ -63,4 +63,4 @@ final-report acceptance criteria remain open.
 
 ## Acceptance status
 
-**In progress.**
+**Accepted.** PR #147 merged as `784f844` at 2026-11-30 20:56:28 UTC. All six required CI checks passed in run `46510222665`. Automated review caught and resolved the lifecycle-count issue documented above. The source branch was deleted after merge verification.

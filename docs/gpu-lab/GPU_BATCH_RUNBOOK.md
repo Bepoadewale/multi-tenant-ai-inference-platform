@@ -58,11 +58,13 @@ All checks below must pass before the GPU root is applied.
    cost.
 5. **Exact plan and expiry:** run the account/region/quota/AMI/availability preflight,
    save and review the exact remote-state plan, record its SHA-256, and independently
-   count resources. The work-block table totals a ten-hour planned batch; set the
-   exact approved expiry to match that session plan, subject to the Terraform guard
-   that rejects expiries more than 12 hours after planning. Verify the guest shutdown
-   timer is rendered and the separate one-time AWS scheduled-termination path is
-   configured. Record the run-monitor ID, root, PID, and log path for Terraform
+   count resources. The remaining-work table below targets no more than 5.5 cumulative
+   L4 instance-hours. Current tracked use is 6h 00m 38s, so that plan would end at
+   11h 30m 38s and leave 29m 22s below the 12-hour target. This is a target, not a
+   reason to rush or misstate incomplete acceptance gates. Set each instance's exact
+   expiry to the authorized work session, subject to Terraform's per-plan 12-hour
+   guard. Verify the guest shutdown timer and separate one-time AWS scheduled-
+   termination path. Record the run-monitor ID, root, PID, and log path for Terraform
    mutation. Do not run concurrent Terraform operations against this state.
 6. **Authorization:** the owner has already authorized AWS resource creation, including
    the GPU work, within the $25 ceiling and stated safeguards. Do not ask for repeated
@@ -126,29 +128,35 @@ Terraform's `formatdate` pattern `HH` is a padded 12-hour clock; `hh` is a padde
 `HH` template changed 17:30 UTC into 05:30 while labeling it UTC; a Terraform test now
 checks the rendered 24-hour value.
 
-## Batch design
+## Remaining GPU batch design
 
-The allocation below is a planning ceiling, not a promise that each task will finish
-within it. It leaves room within the requested 8–12 cumulative GPU-hour target for
-recovery. Stop the instance between sessions and record actual instance-hours. Do not
-start an optional experiment if a required acceptance gate or the $25 reserve is at
-risk.
+The original ten-hour allocation was written before GPU execution began and is no
+longer the right planning table. Four L4 instance lifecycles have already used 6h
+00m 38s. To keep total tracked use below 12 hours, stage all code, model metadata,
+workloads, incident scripts, evidence capture, and teardown checks before launch. The
+remaining batch target is **5.5 instance-hours maximum**, for a planned total of
+11h 30m 38s. That leaves a 29m 22s reserve under 12 hours. It is a planning ceiling,
+not a promise that every remaining acceptance criterion will fit. Never hide failed
+attempts or skip evidence to meet the target.
 
-| Work block | Planned ceiling | Required output before moving on |
+| Remaining work block | Planned ceiling | Required output |
 | --- | ---: | --- |
-| Boot and inventory | 0.5 h | Real L4, Ubuntu, kernel, memory, disk, and SSM evidence |
-| Manual driver, CUDA, Docker, and PyTorch | 1.5 h | Host driver plus synchronized host/container GPU computation |
-| Manual vLLM and model validation | 1.5 h | Model artifact verification, server readiness, real streamed response |
-| Gateway, Redis, tenant, and failure-path integration | 1.5 h | Authenticated tenant requests, quotas, and safe rejection evidence |
-| Metrics, dashboards, and alert drill | 1.0 h | Live GPU/inference data, a correlated trace, one real controlled alert |
-| Benchmarks and evaluation | 2.0 h | Raw measurements, metadata, deterministic evaluation output |
-| Release/rollback and incident recovery | 1.0 h | Candidate gate and sequential rollback; a real recovery record |
-| Evidence export, stop, destroy, independent cleanup verification | 1.0 h | Sanitized export, destroy record, scoped resource absence checks |
-| **Total planned ceiling** | **10.0 h** | Stop early if all required evidence is complete. |
+| Clean-room boot, manual checks, Ansible, Compose, model download, and readiness | 2.0 h | Fresh single-L4 host; driver/CUDA/container checks; verified model digest; real streamed inference |
+| Multi-tenant and gateway checks, including cross-replica quota, cancellation, timeout, overload, noisy tenant, and replica recovery | 0.75 h | Actual authenticated responses, shared quota evidence, safe failures, and recovery records |
+| Model evaluation and sequential release/reject/rollback | 0.5 h | Candidate gate result and independently verified rollback; stop if provenance or quality gate fails |
+| GPU/inference observability, dashboard/trace evidence, scrape interruption and recovery | 0.5 h | Live metrics and trace evidence where supported; one real bounded scrape failure and recovery |
+| CUDA profiling / Triton experiments and telemetry join attempt | 0.5 h | Short bounded profile and actual outputs where compatible; record unsupported counters or failures |
+| Remaining GPU incidents: startup failure/restore, bounded GPU memory pressure, and host reboot recovery | 0.75 h | Sanitized incident reports with observed failure, fix, and verified recovery |
+| Evidence export, stop, destroy, and independent cleanup verification | 0.5 h | Sanitized evidence manifest, Terraform destroy record, scoped absence checks |
+| **Total remaining target** | **5.5 h** | Stop early when required evidence is complete; leave the GPU off between sessions. |
 
-If an experiment cannot finish within the approved window, preserve the real partial
-result, stop the instance safely, and update the estimate before requesting another
-GPU batch. Do not extend the window silently.
+Several tasks share setup or recovery, so do not double-count them as separate runs.
+The budget does not guarantee that all remaining gates fit. At the 5.5-hour ceiling,
+stop even if work remains, export the true partial evidence, and keep the project phase
+incomplete. If required acceptance work needs more runtime or threatens the `$25`
+ceiling, leave the infrastructure destroyed and request a revised bounded plan before
+any further paid run. Do not extend the runtime silently or drop validation to make the
+table appear satisfied.
 
 ## Before launch: stage locally
 
