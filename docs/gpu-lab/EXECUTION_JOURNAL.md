@@ -1,7 +1,7 @@
 ## 2026-11-30 21:36 UTC — Document three additional bounded incident drills
 
 - **Phase / branch / PR:** Phase 10 preparation; `codex/add-gpu-interview-fault-scenarios`;
-  PR #150 is being prepared. Starting main included PR #149 merge `4b27fce`.
+  PR #150 is open at `523021a`. Starting main included PR #149 merge `4b27fce`.
 - **Starting infrastructure state:** GPU Terraform root destroyed and independently
   verified empty; no GPU instance running. No AWS command or mutation was performed.
 - **Objective:** record three requested interview-focused scenarios before the next
@@ -15,12 +15,13 @@
 - **Safety decisions:** use a one-shot container negative control without changing
   host drivers; a disposable size-limited test filesystem rather than filling EBS; and
   a fixed synthetic request set with attempt and Redis-reservation accounting.
-- **Validation:** pending `make gpu-docs-validate`, `git diff --check`, and PR CI.
+- **Validation:** `make gpu-docs-validate` passed for 145 Markdown files; `git diff
+  --check` passed. PR CI and review are pending.
 - **Cost / evidence:** no resources created or changed, no GPU time used, no new
   execution evidence. Current tracked L4 runtime remains 6h 00m 38s. The earlier
   10-hour remaining-work estimate requires refresh before the expanded GPU incident
   plan is scheduled; the `$25` ceiling is unchanged.
-- **Next:** validate documentation, open the focused PR, resolve CI/review feedback,
+- **Next:** resolve CI/review feedback on PR #150,
   and continue non-GPU preparation without starting AWS infrastructure.
 
 ## 2026-11-30 12:00 UTC — Verify the shell fix and refresh the cost boundary

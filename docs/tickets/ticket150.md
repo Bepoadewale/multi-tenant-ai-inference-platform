@@ -45,7 +45,9 @@ planned; this package adds three more. None of these three has been executed.
 
 ## Validation
 
-Pending local documentation validation and PR CI.
+- `make gpu-docs-validate` passed for 145 Markdown files.
+- `git diff --check` passed.
+- PR #150 is open; required CI and review are pending.
 
 ## Security and financial considerations
 
@@ -61,8 +63,7 @@ procedures must be recorded as real incidents only after observed failure and re
 
 ## Outstanding work
 
-- Validate documentation locally and in CI.
-- Merge through the pull request workflow.
+- Resolve PR CI and review feedback, then merge through the pull request workflow.
 - Prepare and cost the incident batch before any future GPU execution.
 
 ## Acceptance status
