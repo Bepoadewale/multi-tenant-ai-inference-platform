@@ -1,5 +1,32 @@
 # GPU Lab Validation Record
 
+## 2026-11-30 — First real single-L4 execution and teardown
+
+- **Infrastructure:** a reviewed saved plan created one `g6.xlarge`; the instance ran
+  for 1:14:58. A reviewed destroy plan contained 14 deletes, zero creates, and zero
+  changes. Terraform destroy completed successfully, remote GPU-root state is empty,
+  and the scoped independent cleanup verifier found no remaining GPU-root resources.
+- **Host and GPU:** Ubuntu 24.04 detected one NVIDIA L4 with driver 580.196.11 and CUDA
+  Toolkit 13.0.3. Docker 29.9.3 and NVIDIA Container Toolkit 1.20.2 were installed.
+  A CUDA container saw the L4. PyTorch 2.14.0+cu130 allocated CUDA tensors and
+  completed synchronized matrix multiplication with finite output.
+- **Manual model serving:** Qwen2.5-1.5B-Instruct revision
+  `989aa7980e4cf806f80c7fef2b1adb7bc71aa306` downloaded; the model snapshot digest
+  verified as `652f86cb10fcfa9e511f91dbd6c2269bba0192e2019a7d479da1fddd4acee278`.
+  vLLM 0.34.0 passed `/health`, `/v1/models`, a direct chat request, and SSE streaming.
+  Single-request timing is recorded in ticket #137; it is not benchmark evidence.
+- **Failure:** Compose called unavailable `python` in the pinned container; the service
+  itself had `python3` and its HTTP health endpoint worked. Gateway replicas did not
+  start. Commit `f061acd` changes the healthcheck and uses positional model syntax.
+  The updated Compose profile still needs live validation after PR #137.
+- **CUDA benchmark:** the FP16 correctness assertion rejected 257 of 1,048,576 values;
+  timings were not saved. No performance result is accepted. Fix the reference/tolerance
+  method and rerun before making claims.
+- **Limits:** this does not prove Ansible idempotency, integrated gateway behavior,
+  tenant isolation, live observability, controlled alerts, benchmarks, model governance,
+  incident response, or clean-room reproducibility. It is not production reliability
+  evidence. Raw logs remain private and no console screenshot was captured.
+
 ## 2026-11-30 — AWS Budget live-response compatibility regression
 
 - **Observation:** AWS CLI returned exactly three actual-cost notifications with

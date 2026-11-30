@@ -126,11 +126,13 @@ complete until those steps have actual AWS evidence.
 
 ## Current boundary and next improvements
 
-This repository does not claim AWS runtime execution, physical GPU execution,
-enterprise identity-provider validation, public custom-domain TLS, sustained
-error-budget evidence, disaster recovery, settled cloud billing, or a hosted SaaS.
-Those are deliberate future claims with separate evidence requirements in
-[Production evolution](docs/production-evolution.md).
+The local flagship does not claim a hosted AWS service, enterprise identity-provider
+validation, public custom-domain TLS, sustained error-budget evidence, disaster
+recovery, settled cloud billing, or a hosted SaaS. Separately, the GPU lab has now
+verified one real L4 host, CUDA/PyTorch computation, and manual vLLM inference; its
+Compose gateway integration and remaining GPU acceptance gates are still in progress.
+See the [GPU lab goal and evidence](docs/goals/SINGLE_L4_GPU_INFRASTRUCTURE_GOAL.md)
+and [Production evolution](docs/production-evolution.md).
 
 ## Documentation
 

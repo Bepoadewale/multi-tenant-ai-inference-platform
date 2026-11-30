@@ -250,14 +250,15 @@ docker run --name vllm-manual --gpus all --ipc=host \
   -p 127.0.0.1:8000:8000 \
   -v multi-tenant-ai-inference-platform-gpu-model-cache:/root/.cache/huggingface \
   'vllm/vllm-openai@sha256:<reviewed-image-digest>' \
-  --model Qwen/Qwen2.5-1.5B-Instruct \
+  Qwen/Qwen2.5-1.5B-Instruct \
   --revision '<reviewed-model-revision>' \
   --served-model-name gpu-default \
   --dtype bfloat16 --max-model-len 8192 --max-num-seqs 2
 ```
 
 The digest and revision placeholders are intentionally unresolved until the final
-preflight. Execute from the **EC2 host**, after exporting only non-secret variables
+preflight. With pinned vLLM 0.34, pass the model ID positionally; the older `--model`
+option produces a deprecation warning. Execute from the **EC2 host**, after exporting only non-secret variables
 if the chosen model source needs them. For the approved artifact, use the existing
 sanitized verifier before model load. Check `/health` and the OpenAI-compatible
 `/v1/models` endpoint locally, send one deterministic non-sensitive prompt, then

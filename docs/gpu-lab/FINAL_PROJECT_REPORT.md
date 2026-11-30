@@ -1,12 +1,12 @@
 # Single-L4 AI Inference Infrastructure Project Report
 
-> **Status: PRE-GPU DRAFT — NOT THE FINAL PROJECT REPORT.** The repository has
-> substantial local implementation, static AWS preparation, and CI evidence. The
-> owner reports quota approval and the latest CLI read confirms 4.0 applied G/VT
-> vCPUs, and the request-history API now reports `CASE_CLOSED`; no L4 host, CUDA computation, vLLM inference, GPU
-> benchmark, live GPU incident, AWS bill, or cloud teardown has been recorded. The
-> empirical sections below must be completed from real evidence after an authorized
-> GPU batch; do not remove this banner before the final acceptance review.
+> **Status: IN-PROGRESS PROJECT REPORT — NOT THE FINAL REPORT.** A first bounded L4
+> batch verified GPU computation and manual Qwen/vLLM inference, then destroyed the
+> disposable GPU infrastructure. The Compose gateway deployment failed on its health
+> check, and the CUDA matmul benchmark failed its numerical correctness gate before
+> saving timings. Tenant-through-gateway GPU requests, live observability, valid
+> performance measurements, model evaluation/releases, incident drills, and the final
+> clean-room reproduction remain open. Do not remove this banner before full review.
 
 ## Report status and evidence labels
 
@@ -28,17 +28,27 @@ The current goal status is in the [persistent goal](../goals/SINGLE_L4_GPU_INFRA
 
 ## Chapter 1 — Executive summary
 
-**Prepared result:** the repository now contains an isolated single-L4 EC2 plan, a
+**Prepared result:** the repository contains an isolated single-L4 EC2 environment, a
 manual Ubuntu/NVIDIA installation sequence, Ansible host automation, a dedicated
 GPU Compose profile, multi-tenant gateway integration, observability configuration,
 bounded benchmark/evaluation tools, governed sequential release controls, operator
 runbooks, and learning documents. The existing CPU ONNX service remains the executed
 inference path.
 
-**Final outcome:** pending. The owner reports that AWS approved the On-Demand G/VT
-quota appeal, and the latest read-only CLI query confirms an applied 4.0-vCPU quota.
-The request-history API reports `CASE_CLOSED` with desired quota 4.0 vCPUs. The host has not been provisioned,
-and no real L4 inference result exists.
+**Observed result so far:** one `g6.xlarge` L4 host was provisioned from a reviewed
+Terraform plan and later destroyed. Ubuntu 24.04 exposed the L4; pinned NVIDIA, CUDA,
+Docker, container-toolkit, and PyTorch versions were installed; actual CUDA container
+access and synchronized PyTorch matrix multiplication succeeded. Qwen 1.5B was fetched
+at its pinned revision and loaded by vLLM 0.34.0. Manual health checks, one direct
+completion, and one streaming response succeeded. The first Compose deployment did not
+start the gateways because its health check called missing `python`; commit `f061acd`
+contains a local fix awaiting PR #137 validation on a live host. No GPU benchmark result
+is accepted because the FP16 correctness check failed before timing output was saved.
+
+**Final outcome:** pending. The GPU root was destroyed and independently checked, but
+the tenant gateway, observability, model evaluation/release, incident response, valid
+benchmarks, clean-room reproduction, final evidence package, and settled project cost
+remain incomplete.
 
 Complete this summary only after recording the final GPU batch, remaining acceptance
 gates, all-in cost estimate and billing status, teardown verification, and unresolved
@@ -142,9 +152,11 @@ replace the host driver. `nvidia-smi` reports a maximum CUDA compatibility level
 the installed driver; that field alone does not prove which Toolkit, compiler, or
 framework runtime is installed.
 
-**Pending evidence:** actual L4 discovery, driver/CUDA versions, available memory,
-host/container device access, synchronized computation, utilization, and supported
-profiling counters. Do not populate these values from a product specification alone.
+**Observed once on an EC2 L4:** host discovery, driver and toolkit versions, container
+device access, and synchronized PyTorch matrix multiplication passed. The host was
+destroyed after the batch. GPU memory/utilization traces, repeatability, kernel
+profiling counters, and supported profiler output remain to be collected. Do not treat
+the failed matmul timing attempt as a performance result.
 
 ## Chapter 5 — AWS infrastructure
 
@@ -154,10 +166,13 @@ instance, and encrypted 100-GiB gp3 root volume. Systems Manager Session Manager
 the intended admin path. Guest systemd expiry and a one-time EventBridge Scheduler
 target are independent termination safeguards. See the [Terraform environment](../../infrastructure/terraform/environments/gpu-ec2/README.md).
 
-No resource has been applied for this lab. The pinned-AMI local-state preview is not
-a locked remote-state plan and is not authorization to apply. Before apply, refresh
-quota, AZ offering, software, current prices, tax and state-storage assumptions,
-exact plan, runtime expiry, and the owner-approved resource/cost boundary.
+One reviewed plan created the first disposable host. The host was terminated and the
+GPU-root Terraform state was independently verified empty after destroying 14
+resources. The shared bootstrap state, lock table, and alert Budget remain. This is one
+verified lifecycle, not the required final clean-room recreation and teardown. Before
+the next apply, refresh quota, AZ offering, software, prices, tax and state-storage
+assumptions, exact plan, runtime expiry, and remaining cost under the owner-approved
+boundary.
 
 **Final evidence table:** add account/region with public redaction, plan SHA-256,
 resource counts, approved expiry, SSM status, provisioning output, destruction
@@ -204,9 +219,10 @@ installs matching headers and the reviewed driver, reboots through SSM, checks
 runs real PyTorch device computation. Ansible should follow only after the manual
 steps are understood.
 
-**Pending:** actual output, package versions installed on the pinned AMI, reboot
-result, Docker runtime state, CUDA container output, PyTorch device and numerical
-verification, and a second Ansible run showing no unintended changes.
+**Observed once:** the pinned packages installed, the host rebooted and detected the
+L4, Docker exposed the device to a CUDA container, and PyTorch completed synchronized
+matrix multiplication with finite output. The host was destroyed afterward. A second
+Ansible run showing no unintended changes remains outstanding.
 
 ## Chapter 8 — CUDA and performance engineering
 
@@ -218,10 +234,12 @@ blocks, grids, warps, memory hierarchy, launch overhead, host/device transfers,
 precision, and bottleneck analysis. The [CUDA lab guide](../../benchmarks/cuda_performance/README.md)
 defines the dry-run and exact host commands.
 
-**Pending:** compiled CUDA and Triton kernel output, CPU/GPU measurements, warm-up and
-repetitions, precision comparisons, profile availability/results, hardware limits, and
-charts generated from real runs. Local plans and source code are not performance
-results.
+**Observed failure:** CUDA matrix work ran on the L4, but the FP16 comparison rejected
+257 of 1,048,576 values under an overly strict elementwise threshold. The process
+stopped before saving timing results, so this is not a performance measurement. A
+separate tolerance design and reference comparison are needed before rerunning FP16,
+BF16, CPU/GPU, warm-up/repetition, and profiler experiments. No Triton or Nsight result
+is available yet.
 
 ## Chapter 9 — Language models and serving
 
@@ -231,9 +249,13 @@ and memory requirements must be rechecked before model download. The [deployment
 guide](../../deployments/single-gpu/README.md) keeps vLLM private and uses a stable
 served alias.
 
-**Pending:** manual startup, artifact digest from downloaded files, `/v1/models`,
-real completion and stream, health/readiness, real GPU activity, cold start, and
-graceful shutdown. Static image/model metadata is not inference evidence.
+**Observed once:** the pinned Qwen revision was downloaded, and its full cached
+snapshot digest was recorded. vLLM 0.34.0 on the L4 passed health and model-list calls,
+a direct chat completion, and an SSE streaming response. These single-request timings
+are observations, not representative benchmarks. Startup/cold-start duration,
+graceful shutdown evidence, monitoring correlation, and repeatable deployment remain
+open. The initial Compose deployment failed at its health check before gateway startup;
+the correction in PR #137 still needs a real host run.
 
 vLLM is a model-serving engine: it loads model weights, accepts generation requests,
 and schedules active sequences on the accelerator. During prefill it computes the
@@ -412,9 +434,11 @@ the host after manual learning. Compose runs vLLM, two gateways, Redis, and moni
 on one node. Make commands offer preflight, plan, configure, deploy, smoke, benchmark,
 evaluation, evidence, and teardown paths.
 
-**Pending:** remote locked plan, actual apply, manual host install, Ansible convergence
-twice, application deployment, and destroy/absence verification. Static validation
-does not satisfy these gates.
+**Completed once:** remote-state plan/apply, manual host install, real GPU computation
+and manual model inference, Terraform destroy, and scoped resource-absence verification.
+The first Compose deployment failed before the gateway replicas started. Ansible
+convergence twice, a successful application deployment, and the final clean-room
+create-to-destroy run remain. Static validation does not satisfy these gates.
 
 ## Chapter 19 — CI/CD
 
@@ -435,17 +459,22 @@ from a clean project state, after automation and documentation are ready. Do not
 repeat it for routine documentation changes; repeat only if it fails or a material
 fix needs verification.
 
-**Pending:** exact preflight, approved plan/apply, manual driver pass, CUDA/PyTorch,
-Compose deployment, authenticated inference, observability, representative benchmark,
-evaluation, fault and recovery, evidence export, teardown, and independent absence
-verification.
+**Completed once:** exact preflight and plan, one L4 apply, manual driver/CUDA/PyTorch
+configuration, real CUDA computation, manual Qwen/vLLM inference, evidence export, and
+independently checked teardown. **Still pending for clean-room completion:** repeat the
+full lifecycle after the PR #137 and benchmark-correctness fixes, then prove Compose
+deployment, authenticated multi-tenant inference, observability, representative
+benchmark, evaluation, fault recovery, evidence export, and cleanup from the documented
+clean state.
 
 ## Chapter 21 — Teardown
 
-No project GPU resource has been created, so no GPU teardown has occurred. The
-prepared Terraform destroy command is scoped to the isolated root and has a
-destroy-plan digest guard. The guest and scheduled expiry are independent safeguards,
-not reasons to omit planned destroy and verification.
+The first project GPU host was terminated by Terraform. The destroy plan listed 14
+deletes and no create/change actions; Terraform reported all 14 destroyed, the remote
+GPU-root state was empty, and scoped independent inventory confirmed resource absence.
+The destroy command is scoped to the isolated root and has a destroy-plan digest guard.
+The guest and scheduled expiry are independent safeguards, not reasons to omit planned
+destroy and verification.
 
 **Pending:** run the exact reviewed destroy plan, verify EC2/EBS/network/IAM/scheduler
 resource absence by project scope, identify retained state or artifacts, and check
