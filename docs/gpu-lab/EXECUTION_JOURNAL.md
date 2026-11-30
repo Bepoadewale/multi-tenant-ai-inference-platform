@@ -6890,7 +6890,7 @@ software or host configuration was changed.
   exceeds the ceiling. The 10-hour next-batch case estimates 16h 00m 38s total and
   `$22.72`, with `$2.28` headroom, but exact billing/preflight remains required.
 - **AWS:** no cloud calls or mutations occurred; the GPU root remains destroyed.
-- **PR #149:** status reconciliation prepared; local docs/link validation passed for
+- **PR #149:** open for status reconciliation; local docs/link validation passed for
   144 Markdown files and `git diff --check` passed.
 - **Next:** publish PR #149, monitor its single CI run, resolve review feedback, and
   continue safe non-billable work. Do not apply a plan until exact full costs fit under

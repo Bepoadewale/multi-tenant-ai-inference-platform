@@ -44,7 +44,7 @@ behavior is proven by these checks.
 Use this block and the persistent goal for present status. Older PR-state notes below
 are historical snapshots. PR #146 merged as `dfa098c` after all six required CI jobs
 passed in run `46506884706`; PR #147 merged as `784f844`; PR #148 merged as `21ae1e0` after six required checks
-passed in run `46515311654`. GitHub showed no open PRs after the merge.
+passed in run `46515311654`. GitHub showed no open PRs immediately after the merge; PR #149 is now open for status reconciliation.
 
 - **Active work:** non-billable documentation reconciliation; the overall goal remains
   active across the remaining Phase 4, 6–12 acceptance gates.

@@ -33,8 +33,7 @@ estimate.
 
 ## Validation
 
-`make gpu-docs-validate` passed for 144 Markdown files; `git diff --check` passed. PR
-publication, CI, and review remain pending.
+`make gpu-docs-validate` passed for 144 Markdown files; `git diff --check` passed. PR #149 is open; CI, review, and merge remain pending.
 
 ## Acceptance status
 
