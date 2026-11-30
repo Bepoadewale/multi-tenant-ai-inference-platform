@@ -6877,3 +6877,21 @@ software or host configuration was changed.
 - **Next:** refresh the exact cost assumptions, keep non-GPU work moving, and ask the owner
   whether they want to raise the spending ceiling or retain the `$25` ceiling and use a
   shorter cost-feasible GPU plan.
+
+
+## 2026-11-30 21:25–21:27 UTC — Merge revised runtime/cost plan PR
+
+- **PR / CI / review:** PR #148 merged as `21ae1e056b8b83cec9c2e0bf37c01f1bc1e38e0d`
+  at 21:25:34 UTC. All six required checks passed in run `46515311654`; no review
+  threads were present. The feature branch was removed, main fast-forwarded, and GitHub
+  showed no open PRs after merge.
+- **Owner direction:** cumulative runtime target is now 20 hours; the `$25` project
+  ceiling is unchanged. The current conservative 20-hour estimate is `$26.82`, which
+  exceeds the ceiling. The 10-hour next-batch case estimates 16h 00m 38s total and
+  `$22.72`, with `$2.28` headroom, but exact billing/preflight remains required.
+- **AWS:** no cloud calls or mutations occurred; the GPU root remains destroyed.
+- **PR #149:** status reconciliation prepared; local docs/link validation passed for
+  144 Markdown files and `git diff --check` passed.
+- **Next:** publish PR #149, monitor its single CI run, resolve review feedback, and
+  continue safe non-billable work. Do not apply a plan until exact full costs fit under
+  `$25` or the owner separately changes the spending authorization.

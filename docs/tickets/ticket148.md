@@ -56,7 +56,7 @@ account identifiers, raw plans/state, prompts, or completions are included.
 ## Validation
 
 `make gpu-docs-validate` passed for 143 files after the runtime extension;
-`git diff --check` passed. The final PR-head checks are pending.
+`git diff --check` passed. Final-head documentation validation passed. All six required PR checks passed in run `46515311654`.
 
 ## Remaining blocker
 
@@ -67,4 +67,4 @@ unverified.
 
 ## Acceptance status
 
-**In progress.**
+**Accepted.** PR #148 merged as `21ae1e0` at 2026-11-30 21:25:34 UTC. All six required jobs passed in run `46515311654`. The source branch was deleted after merge verification.
