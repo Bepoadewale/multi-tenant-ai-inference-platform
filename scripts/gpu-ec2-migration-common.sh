@@ -10,6 +10,7 @@ gpu_migration_init() {
   GPU_TERRAFORM_ROOT="$GPU_MIGRATION_ROOT/infrastructure/terraform/environments/gpu-ec2"
   export AWS_PROFILE="${AWS_PROFILE:-ai-platform-pilot-key}"
   export AWS_REGION="${AWS_REGION:-us-east-1}"
+  export AWS_SDK_LOAD_CONFIG=true
   export GPU_EC2_INSTANCE_TYPE="g6.xlarge"
   : "${EXPECTED_AWS_ACCOUNT_ID:?set EXPECTED_AWS_ACCOUNT_ID}"
   : "${GPU_EC2_SOURCE_AZ:?set the recorded source AZ}"

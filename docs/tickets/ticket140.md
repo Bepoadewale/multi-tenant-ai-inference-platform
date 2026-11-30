@@ -79,6 +79,7 @@ process ID, saved plan and log path.
 - `make gpu-docs-validate`: passed for 135 Markdown files after adding this ticket; `git diff --check` passed.
 - The first focused test command could not run because the new worktree had no virtual environment; the shared existing project venv was used instead. No install or AWS mutation was performed by that failed command.
 - The first full test run also failed before collection completed for the same missing generated ONNX fixtures. Fixture generation is part of local setup; no tracked fixture files were created.
+- The earlier ad-hoc Terraform initialization did not load the configured AWS profile until `AWS_SDK_LOAD_CONFIG=true` was set. The migration wrapper now exports this setting before remote-state initialization so it does not depend on an interactive shell's environment.
 - A plan-inspection attempt in the wrong worktree found no private saved plan. No cloud operation ran; the old artifact will not be reused.
 - Full Terraform and broader validator test results are pending.
 
