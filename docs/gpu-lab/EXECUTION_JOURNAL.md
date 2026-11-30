@@ -7046,3 +7046,25 @@ software or host configuration was changed.
   that status correction reviewable. Local documentation validation passed for 148
   Markdown files and `git diff --check` passed. Required PR checks and review remain
   pending; no AWS call or mutation occurred.
+
+
+## 2026-11-30 22:52 UTC — Merge current-state correction and refresh GPU cost scenario
+
+- **PR #153:** merged as `d362602803966e5ba67b21fa736f9667717abb4d` at 22:50:12 UTC.
+  All six CI jobs passed in run `46529632371`; the review summary found no issues.
+  GitHub confirmed the remote branch absent. The local source branch was deleted after
+  switching this worktree to the fast-forwarded `main`.
+- **Reason for next work:** the prior 10-hour remaining GPU table predates the three
+  incident drills added by PR #150. It cannot be presented as a validated complete plan.
+- **Recalculation:** using the current `$0.8048/hour` compute rate, `$0.005/hour`
+  public IPv4, the 100-GiB gp3 rate, fixed state/lock/scheduler allowances, 1 GiB
+  transfer reserve, 25% tax placeholder, and `$5` reserve, 11 additional hours after
+  6h 00m 38s existing use gives an estimated `$23.7489` total at 17h 00m 38s cumulative.
+  Modeled headroom is `$1.2511`. This is arithmetic, not a settled bill or Terraform
+  plan. One added hour is only a planning allowance for the three added drills and is
+  not validated by execution.
+- **AWS:** no calls or mutations occurred; the GPU root remains destroyed. No GPU
+  instance is running.
+- **PR #154 preparation:** update the GPU batch table, cost report, goal, status, and
+  backlog to reflect the conditional 11-hour planning case and latest `$0.9426`
+  estimated project-tag value. Local documentation validation and PR checks remain.

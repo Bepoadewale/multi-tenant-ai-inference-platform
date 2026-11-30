@@ -1,9 +1,9 @@
 # GPU Lab Cost Report — Preliminary Estimate
 
-**Status (2026-11-30 22:12 UTC):** the latest read-only reconciliation confirms 4.0 On-Demand G/VT vCPUs in `us-east-1`, no active project-tagged EC2 instance in that Region, no managed resources in the remote GPU Terraform state, and no project GPU expiry schedule group. The state bucket, active DynamoDB lock table, and `$10` monthly account notification Budget remain. The Resource Groups Tagging API still lists two project-tagged EC2 instance ARNs, but EC2 `DescribeInstances` and `DescribeTags` do not return either one; treat this as a stale/inconsistent index that needs follow-up, not as a live instance or proof of full cleanup. Tracked GPU time remains 6h 00m 38s across four L4 lifecycles. At `$0.8048/hour`, compute-only arithmetic is `$4.84`; this excludes IPv4, storage, shared bootstrap resources, tax, adjustments, and rounding. The 20-hour all-in estimate remains `$26.82`, above the unchanged `$25` ceiling; do not apply it. A 16h 00m 38s planning case estimates `$22.72`, but the added incident work and current billing mismatch require a refreshed estimate before any launch. These are estimates, not settled project billing.
+**Status (2026-11-30 22:52 UTC):** the latest read-only reconciliation confirms 4.0 On-Demand G/VT vCPUs in `us-east-1`, no active project-tagged EC2 instance in that Region, no managed resources in the remote GPU Terraform state, and no project GPU expiry schedule group. The state bucket, active DynamoDB lock table, and `$10` monthly account notification Budget remain. The Resource Groups Tagging API still lists two project-tagged EC2 instance ARNs, but direct EC2 instance lookups return empty lists; treat this as an unexplained stale/inconsistent index, not as a live instance or proof of full cleanup. Tracked GPU time remains 6h 00m 38s across four L4 lifecycles. At `$0.8048/hour`, compute-only arithmetic is `$4.84`; this excludes IPv4, storage, shared bootstrap resources, tax, adjustments, and rounding. The 20-hour all-in estimate remains `$26.82`, above the unchanged `$25` ceiling; do not apply it. A revised 11-hour remaining-work planning case estimates `$23.7489` total at 17h 00m 38s cumulative, with `$1.2511` modeled headroom. The added drill allowance and total execution time remain unvalidated; no exact plan is ready to apply. These are estimates, not settled project billing.
 **Pricing research date:** 2026-11-30 for EC2, public IPv4, gp3, S3, DynamoDB and internet egress; Scheduler pricing was rechecked on the official AWS page on the same date. Refresh all inputs before the GPU plan.
 **Hard initial ceiling:** USD $25 for this project's AWS usage.  
-**Current project-attributed spend:** unavailable from settled billing data. The known GPU compute estimate is `$4.84`; it is only one part of project charges and is not a settled invoice. A Cost Explorer project-tag query currently returns under `$1` estimated, which is inconsistent with the measured GPU runtime and therefore does not capture the full project cost. Do not treat it as zero or as complete attribution. The account-wide estimated service details remain private and include unrelated resources.
+**Current project-attributed spend:** unavailable from settled billing data. The known GPU compute estimate is `$4.84`; it is only one part of project charges and is not a settled invoice. The latest Cost Explorer project-tag query returned `$0.9426` estimated, which is inconsistent with the measured GPU runtime and therefore does not capture the full project cost. Do not treat it as zero or as complete attribution. The account-wide estimated service details remain private and include unrelated resources.
 
 ## Measured benchmark compute allocation
 
@@ -88,10 +88,13 @@ in `us-east-1a` and was running under its expiry schedule; it was terminated at
 16:19:44 UTC on 2026-11-30. The empty project-tag result cannot establish zero spend or
 a settled project total.
 
-A fresh project-tag Cost Explorer query on 2026-11-30 again returned an estimated
-`$0` total and no service groups for the project tag. This is a reporting result, not
-proof that the GPU lab incurred no cost. Same-day billing data may be delayed, and the
-project resource tags were only recently activated for Cost Explorer.
+An earlier project-tag Cost Explorer query on 2026-11-30 returned an estimated `$0`
+total and no service groups for the project tag. This was a reporting result, not proof
+that the GPU lab incurred no cost. A later authenticated query captured at 22:04 UTC
+returned `$0.9426` estimated for the project tag. This remains below the tracked
+`$4.84` compute-only arithmetic; same-day billing data may be delayed and the project
+tag result is not complete attribution. See the [sanitized AWS state and cost
+evidence](evidence/cost/2026-11-30-aws-state-and-cost-refresh.md).
 
 The first GPU instance lifecycle ran for 1 hour, 14 minutes, 58 seconds (about 1.2494
 hours). At `$0.8048/hour`, compute is about `$1.01`; in-use public IPv4 adds about
@@ -177,18 +180,45 @@ no inbound service rules. One public IPv4 address is billed while allocated.
 The owner extended the cumulative GPU runtime target to 20 hours, but the estimate
 above does not fit the unchanged `$25` project ceiling. The target is not spending
 authorization. Do not apply a 20-hour plan with these inputs. Under the same cost
-assumptions, a total of 16h 00m 38s (current tracked runtime plus a ten-hour remaining
-batch) estimates to `$22.72`, with `$2.28` headroom. Refresh the exact plan and actual
-account billing visibility before any apply; if it exceeds `$25`, do not launch.
+assumptions, the superseded 16h 00m 38s case (current tracked runtime plus a ten-hour
+remaining batch) estimated `$22.72`, with `$2.28` headroom. The current eleven-hour
+scenario is documented below. Refresh the exact plan and actual account billing
+visibility before any apply; if it exceeds `$25`, do not launch.
 
 The exact storage and transfer quantities used before rounding are 107.3741824 decimal
 GB for 100 GiB and 1.073741824 decimal GB for 1 GiB. The transfer reserve applies
 10 × `$0.09/GB` to that decimal quantity, or `$0.9663676416`. Applying those values
 gives a pre-tax subtotal of `$17.4556729978`, a 25% tax reserve of `$4.3639182494`, a
 total 20-hour envelope of `$26.8195912472` including the `$5` general reserve, and an
-overage of `$1.8195912472` above the `$25` ceiling. For the 16h 00m 38s plan, the
-same formulas give an estimated `$22.7218` total and `$2.2782` headroom. The table
-rounds individual values to four decimal places; totals use full precision.
+overage of `$1.8195912472` above the `$25` ceiling. For the superseded ten-hour-batch
+case, the same formulas give an estimated `$22.7218` total and `$2.2782` headroom. The
+table rounds individual values to four decimal places; totals use full precision.
+
+### Revised remaining-work planning case
+
+The prior runbook assigned ten more instance-hours after the three additional GPU
+incident scenarios were added. The revised planning table reserves one extra hour for
+those three drills, for eleven more instance-hours. Using the same inputs as the table
+above and the tracked 6h 00m 38s already used:
+
+```text
+cumulative_runtime = 6 + 38/3600 + 11 = 17.0105556 hours
+variable hourly cost = $0.8048 EC2 + $0.005 public IPv4
+                      + ($0.08 × 107.3741824 / (24 × 30)) gp3
+pre_tax = cumulative_runtime × variable hourly cost
+          + $0.0247 S3 + $0.01 S3 requests + $0.01 DynamoDB
+          + $0.01 Scheduler + $0.9663676416 transfer reserve
+estimated_total = (pre_tax × 1.25) + $5 general reserve
+                = $23.7489
+modeled_headroom = $25 − $23.7489 = $1.2511
+```
+
+This is a cost scenario, not proof that the work fits in eleven hours or a Terraform
+plan estimate. The one-hour allowance for the three new drills has not been validated
+on a GPU. The exact resource plan, current price inputs, possible taxes, billing
+visibility, and work duration must all be reviewed before apply. Stop if the cost
+envelope or runtime plan changes; do not use the modeled headroom as a reason to
+continue when observed spending is uncertain.
 
 ## Pricing sources and limitations
 
