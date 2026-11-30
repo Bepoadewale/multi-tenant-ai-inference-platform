@@ -207,12 +207,15 @@ Terraform root still needs the remote backend.
 
 Before the GPU preflight, select an offered Availability Zone and the reviewed
 Canonical Ubuntu AMI. Set their exact wrapper inputs and one expiry no more than
-12 hours away. Six hours is the planned maximum instance lifetime:
+12 hours away. The batch runbook budgets up to ten hours for the full GPU batch; the
+12-hour Terraform guard is a hard maximum, not the planned target. The expiry is a
+stop deadline, not a calendar appointment: choose it when the exact plan is ready to
+review, and do not leave the instance running after the planned work finishes.
 
 ```bash
 export GPU_EC2_AZ='<offered us-east-1 zone, for example us-east-1a>'
 export GPU_EC2_UBUNTU_AMI_ID='<reviewed Canonical Ubuntu 24.04 amd64 AMI ID>'
-export GPU_EC2_EXPIRES_AT="$(python3.12 -c 'from datetime import datetime, timedelta, timezone; print((datetime.now(timezone.utc) + timedelta(hours=6)).strftime("%Y-%m-%dT%H:%M:%SZ"))')"
+export GPU_EC2_EXPIRES_AT="$(python3.12 -c 'from datetime import datetime, timedelta, timezone; print((datetime.now(timezone.utc) + timedelta(hours=10)).strftime("%Y-%m-%dT%H:%M:%SZ"))')"
 ```
 
 The exact zone and AMI must be refreshed before use. Recreate the expiry and plan if
@@ -243,7 +246,8 @@ Before proceeding, inspect the exact saved plan and record:
   IMDSv2, and no public inbound rule.
 - The resource count and exact resources to create.
 - The current line-item cost estimate, tax/reserve, maximum runtime, and spending cap.
-- The plan SHA-256, six-hour expiry, separate scheduled termination, and guest timer.
+- The plan SHA-256, ten-hour planned expiry (never over the twelve-hour guard),
+  separate scheduled termination, and guest timer.
 - The project-only Terraform destroy plan and independent absence verifier.
 
 **Future GPU execution — requires explicit approval:**

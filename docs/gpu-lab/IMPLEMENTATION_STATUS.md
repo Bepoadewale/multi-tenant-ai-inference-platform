@@ -1,6 +1,6 @@
 # GPU Lab Implementation Status
 
-**Updated:** 2026-11-29 23:35 UTC. PRs #30–#128 are merged; PR #128 merged as `cf78523` after all six CI jobs passed in run `46323397056`, including local end-to-end; automated review found no issues. The latest read-only AWS inventory at 22:21 UTC matched the expected account and found zero exact-name state buckets, lock tables, and Budgets, plus zero active project-tagged EC2 instances. No cloud resources or GPU runtime exist. The project direction is repository-managed Terraform, Ansible, AWS Systems Manager Session Manager, and Docker Compose; DavDeploy is not used or required. `GPU_EC2_BOOTSTRAP_BUDGET_EMAIL` remains unset in the execution environment. The approved run window, exact plan/cost review, independent expiry/cleanup verification, and separate apply authorization remain.
+**Updated:** 2026-11-30 00:06 UTC. PR #129 merged as `7c8e1e4` after all six CI jobs passed in run `46324421475`; automated review found no issues. PR #130 is open for review. The latest read-only AWS inventory at 22:21 UTC matched the expected account and found zero exact-name state buckets, lock tables, and Budgets, plus zero active project-tagged EC2 instances. No cloud resources or GPU runtime exist. The project direction is repository-managed Terraform, Ansible, AWS Systems Manager Session Manager, and Docker Compose; DavDeploy is not used or required. The private Budget-recipient variable is configured in the local zsh environment and verified present without printing its value; it is not stored in Git. A private Terraform plan now previews exactly seven bootstrap creates; its digest and safe summary are in ticket #130. The plan is not applied. The project Budget and remote state remain absent. Current cost review, a per-apply expiry, independent cleanup verification, and separate apply authorization remain.
 
 **Current deployment implementation:** `make gpu-ec2-configure` and `make gpu-ec2-deploy` invoke `scripts/gpu-ec2-host-action.sh`. That script requires explicit per-action confirmation, verifies the host identity and L4, runs the pinned Ansible playbook, validates deployment configuration, then builds and starts the checked-in Compose profile with bounded timeouts and readiness checks. This is repository code, not evidence that it has run on EC2 or an L4. See the [GPU batch runbook](GPU_BATCH_RUNBOOK.md), [Ansible host guide](../../infrastructure/ansible/README.md), and [single-GPU profile](../../deployments/single-gpu/README.md).
 
@@ -23,7 +23,8 @@
 **Current launch gates:** Phase 2 remains static-only. The approved 4.0 On-Demand G/VT
 quota is enough by quota for one `g6.xlarge`, and AWS lists the type in five us-east-1
 zones, but this is not reserved capacity. Project state/locking and the project Budget
-do not exist; a private Budget recipient is not verified. The current `$18.60` cost
+do not exist; the recipient is configured locally but is not verified as a subscriber.
+The current `$18.60` cost
 envelope is still a provisional estimate, not an exact plan or apply approval. Exact
 remote-state plan review, independent expiry/cleanup verification, and separate apply
 authorization remain. The $25 ceiling remains.
@@ -104,12 +105,14 @@ unit-tested; the profile has not run on an L4.
 
 ## Current Next Actions
 
-1. Continue Phase 2 launch readiness using the repository-managed AWS path. Current
-   exact-name inventory found no state bucket, lock table, or Budget. A private Budget
-   recipient and authorized run window are still needed before the guarded bootstrap.
-2. Before any Terraform apply, refresh price and AZ capacity, produce and review the
-   exact saved plan, verify expiry and teardown safeguards, and obtain separate
-   authorization. The $25 ceiling and approved quota are not apply authorization.
+1. Continue Phase 2 launch readiness using the repository-managed AWS path. The owner
+   has configured the private Budget recipient locally; the exact seven-create
+   bootstrap plan is saved privately and recorded in ticket #130. Review its scope and
+   cost. The project state bucket, lock table, and Budget have not been created.
+2. Before any Terraform apply, refresh relevant prices, produce and review the exact
+   plan, verify expiry and teardown safeguards, and obtain separate authorization. Set
+   the per-instance stop deadline when preparing the GPU plan; it is not a calendar
+   appointment. The $25 ceiling and approved quota are not apply authorization.
 3. Once those gates are satisfied, run one bounded GPU batch using the manual host
    steps first, then Ansible and the Compose profile. The actual L4, CUDA, vLLM, tenant,
    observability, benchmark, evaluation, incident, recovery, and teardown evidence

@@ -8,12 +8,13 @@ pull requests must include the repository's clean-room evidence.
 **Current readiness update (2026-11-29):** the existing request is `CASE_CLOSED` and
 4.0 On-Demand G/VT vCPUs are applied in `us-east-1`. This clears the quota threshold
 for one `g6.xlarge`; it does not authorize provisioning. The project state bucket,
-lock table, and Budget are absent, and the alert recipient is not verified. Exact
+lock table, and Budget are absent. The recipient is configured locally, but its
+subscription cannot be verified until the project Budget exists. Exact
 remote-state plan, updated price/AZ-capacity review, independent expiry check, and
 separate apply authorization remain required. The user-set $25 total ceiling remains.
 Old quota-denial statements below are dated historical snapshots, not current state.
 
-**Latest PR and validation state (2026-11-29):** PR #128 merged as `cf78523`; all six checks passed in run `46323397056`, including local end-to-end, and automated review found no issues. The 22:21 UTC read-only AWS inventory matched the expected account and found no exact-name state bucket, lock table, or Budget, and no active project-tagged EC2 instances. `GPU_EC2_BOOTSTRAP_BUDGET_EMAIL` remains unset. The active deployment path is repository-managed; DavDeploy is not used. No AWS mutation or GPU execution occurred. The approved run window, exact saved plan/cost, expiry/cleanup verification, and separate apply authorization remain. See tickets #118–#129.
+**Latest PR and validation state (2026-11-30):** PR #129 merged as `7c8e1e4`; all six checks passed in run `46324421475`, and automated review found no issues. PR #130 is open for review. The 22:21 UTC read-only AWS inventory matched the expected account and found no exact-name state bucket, lock table, or Budget, and no active project-tagged EC2 instances. The private Budget-recipient variable is configured locally and verified without exposing its value; it is not in Git. The active deployment path is repository-managed; DavDeploy is not used. No AWS mutation or GPU execution occurred. The project Budget and remote state, current cost review, per-apply expiry/cleanup verification, and separate apply authorization remain. See tickets #118–#130.
 
 **Historical PR state (10:25 UTC):** PR #92 merged as `95567bc` at 10:17:50
 UTC; all six required checks passed in run `46251075930`. PR #93 was then open; an earlier
@@ -35,16 +36,16 @@ behavior is proven by these checks.
 
 ## Current state
 
-The per-package PR-state notes below are historical snapshots; use this current-state block and the persistent goal for present status. PRs #30–#128 are merged; GitHub showed no open PRs at the 2026-11-29 23:35 UTC reconciliation.
+The per-package PR-state notes below are historical snapshots; use this current-state block and the persistent goal for present status. PRs #30–#129 are merged; GitHub showed no open PRs at the 2026-11-30 00:06 UTC reconciliation.
 
 - **Active phase:** Phase 2 static launch readiness. The approved quota is 4 On-Demand
   G/VT vCPUs in `us-east-1`, enough by quota for one `g6.xlarge`; quota is not capacity
   or spending authorization.
 - **Latest scoped AWS inventory (2026-11-29 22:21 UTC, ticket #121):** identity matched; exact-name checks found no project state bucket, lock table, or Budget, and the project tag matched zero active EC2 instances. The 17:22 quota/AZ/AMI preflight remains the latest evidence for those inputs. These reads do not rule out untagged resources or reserve capacity. The preflight stopped at the missing state bucket.
-- **Open launch gates:** project state bucket/locking, Budget and verified private
-  recipient, live capacity, exact remote-state plan, final cost/tax/free-allowance review,
-  independent expiry and teardown verification, and the owner's separate apply
-  authorization. The `$25` total ceiling is unchanged.
+- **Open launch gates:** project state bucket/locking and Budget creation, verifying the
+  configured private recipient is subscribed, live capacity, exact remote-state plan,
+  final cost/tax/free-allowance review, independent expiry and teardown verification,
+  and the owner's separate apply authorization. The `$25` total ceiling is unchanged.
 - **Cloud and GPU evidence:** no project AWS resource, billable GPU hour, model download,
   L4 computation, or project spend has occurred. Phase 2 is not complete; GPU execution
   acceptance remains unverified.
@@ -57,8 +58,11 @@ The per-package PR-state notes below are historical snapshots; use this current-
 - **Deployment path:** `make gpu-ec2-configure` and `make gpu-ec2-deploy` call the guarded
   host-action script. This path is statically prepared but has not yet been executed on
   a real EC2 L4 host.
-- **Next:** resolve the private Budget recipient and missing remote-state/lock/Budget
-  prerequisites, then refresh the exact price/capacity estimate and saved plan. Do not
+- **Next:** complete remaining non-GPU source, documentation, and static validation;
+  prepare exact bootstrap and GPU plans with refreshed price/capacity evidence. The
+  recipient is configured locally, but the project Budget and remote state are absent.
+  Exact expiry is selected at apply time as a hard resource lifetime, not a scheduled
+  appointment. Do not
   create cloud resources without exact-plan review, expiry/cleanup verification, and
   separate owner authorization.
 
@@ -211,8 +215,10 @@ phase exit does not authorize payment.
 ### Package 2 — Isolated EC2 Terraform and expiry controls
 
 **Status:** static Terraform and guardrail implementation is merged in PR #32 and
-follow-up PRs. Billable resources remain gated by missing remote state/Budget and
-recipient, exact plan/cost review, expiry verification, and separate authorization.
+follow-up PRs. The owner-provided Budget recipient is configured locally, and a
+non-mutating bootstrap plan validates exactly seven creates. Billable resources remain
+gated by applying the remote state/Budget, current total-cost review, GPU-root exact
+plan, expiry verification, and separate authorization.
 
 - [x] Create a separate Terraform root with account, region, type, project-tag, and
   IMDSv2 guards. One `aws_instance` resource and a quota/resource preflight limit the
@@ -243,10 +249,13 @@ recipient, exact plan/cost review, expiry verification, and separate authorizati
   unavailable image before plan/apply; keep destroy planning independent of AMI lookup.
 - [x] Refresh and inspect a pinned-AMI local-state preview. Its plan contains 14
   creates for one `g6.xlarge`; it is ignored locally and is not suitable for apply.
-- [ ] Create and inspect the final remote-state saved plan and confirm the full current
-  cost and budget recipient. The quota is now approved at 4.0 vCPUs, but do not apply
-  until the remote state, recipient/Budget, $25 total cost, exact plan, expiry, and
-  separate authorization gates are cleared.
+- [x] Generate and validate a private-local bootstrap plan with exactly seven create
+  actions; record its digest without committing the plan or recipient.
+- [ ] Review its exact resources and cost, then obtain separate authorization before
+  applying. After backend creation, generate the final GPU-root remote-state plan and
+  confirm the total cost. The quota is approved at 4.0 vCPUs, but do not apply the GPU
+  plan until the $25 ceiling, exact plan, expiry, cleanup, and separate authorization
+  gates are cleared.
 
 **Exit gate:** exact plan creates one authorized L4 and only enumerated project
 resources, estimated total remains below $25 with safety margin, expiry is tested,
@@ -398,10 +407,13 @@ captured and described with units and limits.
 design, and the authenticated gateway benchmark are merged and CI-validated. Actual GPU
 performance, live model evaluation, and release/rollback behavior remain outstanding.
 
-The existing ONNX release API still does not support the one-target vLLM profile. PR
-#52 adds a private MLflow tracking service and evaluator report publication, while PR
-#51 documents the separate sequential LLM release path. No candidate has been
-registered or deployed. Immutable release plans and approval enforcement remain open.
+The legacy `/release/v1` API continues to manage the existing ONNX canary flow. A
+separate `/gpu-release/v1` API handles authenticated vLLM release planning and
+independent approval, and the host-only controller implements sequential deployment,
+readiness checks, and rollback. These components have static and mocked local test
+coverage; they have not yet been exercised against live MLflow, a running L4 model, or
+real model artifacts. The remaining release gate is an actual evaluated candidate,
+approval, rejection, and verified rollback on the single L4.
 
 - [x] Prepare the official `vllm bench serve` runner, context-bounded synthetic
   workloads, gated high concurrency, repeated aggregates, and hardware/software
@@ -416,8 +428,11 @@ registered or deployed. Immutable release plans and approval enforcement remain 
 - [x] Prepare versioned synthetic tasks with deterministic quality/format gates and
   a human-review marker for subjective summarization. The runner's dry-run makes no
   network requests; no LLM has been evaluated yet.
+- [x] Implement immutable candidate/champion manifests, evaluation-bound plan creation,
+  independent authenticated approval, stale-plan checks, host-side sequential deploy,
+  and rollback control flow with local tests.
 - [ ] Demonstrate sequential candidate approval, rejection, known-good reload, and
-  verified rollback on the single L4.
+  verified rollback against the live L4 deployment.
 
 **Exit gate:** actual run metadata, raw data, charts, evaluation decisions, cost formula,
 and rollback evidence exist and fit the budget.

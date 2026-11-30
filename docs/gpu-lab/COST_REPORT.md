@@ -17,17 +17,22 @@ The GPU preview proposed **14 creates** in `us-east-1c`, including exactly one
 the two expiry controls. The resolved Canonical Ubuntu 24.04 image was
 `ami-0a951420c495183dc`.
 
-Together these previews show 21 proposed resource creates, but they are not remote-
-state plans and are not suitable for apply. Their local plan files are ignored under
-`.local/` and must not be committed. The estimate below still requires a final
-remote-state plan after the repository bootstrap exists, current price/tax review,
-and confirmation that the budget recipient is real and verified.
+Together these older previews show 21 proposed resource creates, but they are not
+remote-state plans and are not suitable for apply. On 2026-11-30, a fresh private-local
+bootstrap plan was generated and validated: exactly seven creates for the state bucket
+and controls, lock table, and a $10 monthly actual-cost alert Budget. The owner-provided
+recipient is in the plan, but the summary hides it. The plan hash and run ID are in
+ticket #130; the saved plan and logs remain ignored under `.local/` and must not be
+committed. This bootstrap plan does not include the GPU resources and is not applied.
+The GPU root still needs a final plan after backend setup, plus current price/tax review
+and verification that the live Budget has the expected subscriber.
 
 ## What this estimate covers
 
 This estimate models one `g6.xlarge` in `us-east-1` for no more than 12 cumulative
-hours, one temporary public IPv4 address, one encrypted 100 GiB `gp3` volume, a
-short-lived Terraform state bucket, one expiry schedule invocation, and 1 GiB of
+hours, one temporary public IPv4 address, one encrypted 100 GiB `gp3` volume, one
+project Terraform state bucket retained for the project, one pay-per-request lock
+table, one expiry schedule invocation, and 1 GiB of
 internet data transfer out. It does not include any EKS, database, cache, NAT
 Gateway, load balancer, managed monitoring, or external deployment-service resources.
 
@@ -52,7 +57,7 @@ no inbound service rules. One public IPv4 address is billed while allocated.
 | 100 GiB `gp3`, 12 hours | $0.08/GB-month × 107.3742 GB × 12/(24×30), converting 100 GiB to decimal GB | $0.1432 |
 | State bucket and versions, up to 1 GiB-month | $0.023/GB-month × 1.0737 GB for 1 GiB; first S3 Standard tier | $0.0247 |
 | S3 state/lock requests | Up to 1,000 write/list requests at $0.005/1,000; GET allowance | $0.0100 |
-| DynamoDB lock requests | Small allowance for GPU-root lock requests against the repository's existing table; no second table | $0.0100 |
+| DynamoDB lock requests | Small allowance for GPU-root lock requests against the planned pay-per-request project table | $0.0100 |
 | EventBridge Scheduler expiry | Reserve one invocation even if account free tier applies | $0.0100 |
 | AWS Budgets notification | Alert-only monthly cost budget with no action | $0.0000 |
 | Internet data transfer out | 1 GiB × 1.073741824 decimal GB/GiB × $0.90/GB (10× the $0.09/GB first-tier rate) | $0.9664 |
@@ -243,9 +248,12 @@ value 4.0.
 ## Current outcome
 
 The applied quota satisfies the one-instance vCPU requirement, but the cost/plan gate
-is not passed: the refreshed `$18.6023` estimate is provisional, the exact remote-state
-Terraform plan does not exist, and the project Budget and its alert recipient are absent. No Billing
-alternate contact exists, so a valid private recipient remains required. Request history
+is not passed: the refreshed `$18.6023` estimate is provisional, the exact GPU-root
+remote-state Terraform plan does not exist, and the project Budget and remote state have
+not been applied. The owner-provided recipient is configured only in the local shell
+environment, but cannot be verified as a Budget subscriber until the Budget exists. The
+private-local bootstrap plan previews the seven
+required creates but has not been applied. Request history
 reports `CASE_CLOSED` with desired value `4.0`, matching the applied quota. This does
 not reserve instance capacity or authorize provisioning. AWS spend recorded for this
 goal remains `$0`.
