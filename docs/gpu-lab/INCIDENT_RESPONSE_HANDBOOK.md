@@ -13,7 +13,8 @@ they have not been injected on an L4. Do not report them as completed drills.
   capacity before any plan or apply. Do not treat the quota value as permission to
   launch.
 - The project spending ceiling is USD $25. An alert is not a hard cap. Follow the
-  approved run window and expiry in the [GPU batch runbook](GPU_BATCH_RUNBOOK.md).
+  approved per-run maximum and exact stop deadline in the [GPU batch runbook](GPU_BATCH_RUNBOOK.md).
+  The deadline bounds resource lifetime; it is not a meeting or fixed calendar slot.
 - Use only the project Terraform root, exact reviewed plan, project tags, and
   Systems Manager (SSM) Session Manager. The planned security group has no ingress.
 - Do not run global Docker cleanup, broad account cleanup, unbounded load, or an

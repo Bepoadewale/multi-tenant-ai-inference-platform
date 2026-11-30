@@ -105,12 +105,14 @@ unit-tested; the profile has not run on an L4.
 
 ## Current Next Actions
 
-1. Continue Phase 2 launch readiness using the repository-managed AWS path. Current
-   exact-name inventory found no state bucket, lock table, or Budget. A private Budget
-   recipient and authorized run window are still needed before the guarded bootstrap.
-2. Before any Terraform apply, refresh price and AZ capacity, produce and review the
-   exact saved plan, verify expiry and teardown safeguards, and obtain separate
-   authorization. The $25 ceiling and approved quota are not apply authorization.
+1. Continue Phase 2 launch readiness using the repository-managed AWS path. The owner
+   has configured the private Budget recipient locally; the exact seven-create
+   bootstrap plan is saved privately and recorded in ticket #130. Review its scope and
+   cost. The project state bucket, lock table, and Budget have not been created.
+2. Before any Terraform apply, refresh relevant prices, produce and review the exact
+   plan, verify expiry and teardown safeguards, and obtain separate authorization. Set
+   the per-instance stop deadline when preparing the GPU plan; it is not a calendar
+   appointment. The $25 ceiling and approved quota are not apply authorization.
 3. Once those gates are satisfied, run one bounded GPU batch using the manual host
    steps first, then Ansible and the Compose profile. The actual L4, CUDA, vLLM, tenant,
    observability, benchmark, evaluation, incident, recovery, and teardown evidence
