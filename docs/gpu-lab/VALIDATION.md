@@ -1,5 +1,23 @@
 # GPU Lab Validation Record
 
+## 2026-11-30 — AWS Budget live-response compatibility regression
+
+- **Observation:** AWS CLI returned exactly three actual-cost notifications with
+  `GREATER_THAN` thresholds 50, 80 and 100, while omitting `ThresholdType` from each
+  live response. The private Terraform state stores `PERCENTAGE` for all three.
+- **Change:** the guard accepts the omitted field only for this exact alert shape and
+  rejects explicit `ABSOLUTE_VALUE`; the regression fixture matches the live response.
+- **Local validation:** `uv run pytest gateway/tests/test_gpu_ec2_scripts.py -q` passed
+  28 tests.
+- **Live read-only validation:** the full GPU preflight passed after the code change,
+  including account, AMI, region, quota, G6 offering, project-instance absence, remote
+  state/locking and the live Budget check. The expiry supplied was ten hours ahead.
+- **Static validation:** Ruff, `git diff --check`, and `make gpu-docs-validate` passed
+  for 131 Markdown files.
+- **Limits:** no GPU plan, AWS mutation, GPU instance, GPU execution or spend. The live
+  preflight passed on the review branch; rerun it after PR #136 merges before planning.
+  The Budget is alert-only.
+
 ## 2026-11-29 — Read-only AWS inventory reconciliation
 
 - **Commands:** AWS CLI calls through `ai-platform-pilot-key` checked caller identity,
