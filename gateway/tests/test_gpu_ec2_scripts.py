@@ -712,3 +712,15 @@ def test_destroy_plan_uses_only_the_destroy_operation(tmp_path: Path) -> None:
     assert "plan -destroy" in terraform_calls[1]
     assert terraform_calls[1].split()[0] == "ai-platform-pilot-key"
     assert "ubuntu_ami_id=ami-0a951420c495183dc" in terraform_calls[1]
+
+
+def test_single_gpu_vllm_healthcheck_matches_the_pinned_image_runtime() -> None:
+    compose = (REPO_ROOT / "deployments/single-gpu/compose.yaml").read_text(encoding="utf-8")
+    vllm_service = compose.split("  vllm:\n", maxsplit=1)[1].split(
+        "\n  gateway-1:\n", maxsplit=1
+    )[0]
+
+    assert "        - python3\n" in vllm_service
+    assert "        - python\n" not in vllm_service
+    assert "      - --model\n" not in vllm_service
+    assert "      - ${GPU_MODEL_ID:?set GPU_MODEL_ID}\n" in vllm_service

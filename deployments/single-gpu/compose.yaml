@@ -51,7 +51,6 @@ services:
   vllm:
     image: ${VLLM_IMAGE:?set VLLM_IMAGE to an immutable image digest}
     command:
-      - --model
       - ${GPU_MODEL_ID:?set GPU_MODEL_ID}
       - --revision
       - ${GPU_MODEL_REVISION:?set GPU_MODEL_REVISION}
@@ -90,7 +89,7 @@ services:
     healthcheck:
       test:
         - CMD
-        - python
+        - python3
         - -c
         - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"
       interval: 10s
