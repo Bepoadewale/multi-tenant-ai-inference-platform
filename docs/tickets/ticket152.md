@@ -28,7 +28,8 @@ Cost Explorer limits without exposing account identifiers or raw state.
 
 - Added sanitized evidence at `docs/gpu-lab/evidence/cost/2026-11-30-aws-state-and-cost-refresh.md`.
 - Updated the current cost report, evidence manifest, persistent goal, implementation
-  status/backlog, risk register, and execution journal.
+  status/backlog, risk register, execution journal, manual reproduction guide, interview
+  guide, and in-progress final report.
 - Kept raw state and account service detail out of public Git.
 
 ## Acceptance criteria

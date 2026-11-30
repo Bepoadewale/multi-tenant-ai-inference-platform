@@ -213,9 +213,11 @@ Terraform root still needs the remote backend.
 
 Before the GPU preflight, select an offered Availability Zone and the reviewed
 Canonical Ubuntu AMI. Set their exact wrapper inputs and one expiry no more than
-12 hours away for that single instance. The current batch plan budgets up to ten hours
-of additional cumulative GPU use; the revised project runtime target is 20 cumulative
-hours, while the Terraform expiry guard remains a per-plan/per-instance maximum.
+12 hours away for that single instance. The previous batch proposal budgeted up to ten
+additional cumulative GPU hours, but three more incident drills and a Cost Explorer
+reconciliation gap have been identified since that estimate. It is no longer a
+validated time or cost plan. The project runtime target is 20 cumulative hours, while
+the Terraform expiry guard remains a per-plan/per-instance maximum.
 The expiry is a stop deadline, not a calendar appointment: choose it when the exact plan is ready to
 review, and do not leave the instance running after the planned work finishes.
 
@@ -257,25 +259,31 @@ Before proceeding, inspect the exact saved plan and record:
   separate scheduled termination, and guest timer.
 - The project-only Terraform destroy plan and independent absence verifier.
 
-**Current GPU execution — owner-authorized within the existing cap; exact-plan checks still apply:**
+**GPU apply template — blocked by the current cost evidence; use only after a fresh reviewed plan fits the cap:**
 
 ```bash
 export GPU_EC2_PLAN_SHA256='<reviewed saved-plan SHA-256>'
 GPU_EC2_CONFIRM=apply make gpu-ec2-apply
 ```
 
-At the 2026-11-30 update, the private plan digest, instance type, AZ, pinned AMI,
-resource summary, and expiry are recorded in the goal and validation record. The plan
-expires at `2026-11-30T17:30:00Z`; if that deadline passes or a preflight assumption
-changes, create and review a new plan rather than extending this one.
+The recorded plan expired at `2026-11-30T17:30:00Z` and must never be reused. The GPU
+root was destroyed and remote state currently has zero managed resources. Before a
+future launch, refresh identity, quota, AZ capacity, prices, complete project spend,
+expiry, and cleanup checks, then generate and review a new exact saved plan. The
+conservative 20-hour estimate is `$26.82`, above the `$25` project cap. Cost Explorer's
+current project-tag result is only `$0.94` estimated and does not reconcile with
+`$4.84` tracked compute-only arithmetic. Do not apply until the full bounded batch
+estimate is current and fits under `$25`.
 
 The apply wrapper must verify the saved plan digest and AWS account, then repeat the
 structural plan check using the same exported AMI, AZ, and expiry values before
 Terraform can change resources. Do not use plain `terraform apply`, do not regenerate
 an uncertain plan, and do not run two Terraform mutations against one state at once.
 
-**Expected:** one approved host and only the reviewed support resources are proposed.
-The plan's estimated total remains below $25 with a reasonable reserve.
+**Expected:** the preflight produces a current plan summary for one L4 host and only
+the reviewed support resources. Proceed only if the exact total, including retained
+and shared charges, tax assumptions, and reserve, fits the `$25` cap. The earlier
+`$22.72` 16-hour planning case is not a settled bill or a current apply estimate.
 
 **Stop if:** quota is below 4, price has changed, any resource is unexpected, expiry is
 missing, or the total cannot fit under the ceiling. Do non-billable work while blocked.

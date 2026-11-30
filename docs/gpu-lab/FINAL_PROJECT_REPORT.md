@@ -394,6 +394,16 @@ all-in plan estimates to `$26.82` and is not safe to apply. A 16h 00m 38s planni
 estimates to `$22.72`, but exact prices, account billing, and resource duration must be
 checked before another launch. The runtime target does not override the cost limit.
 
+The latest read-only Cost Explorer refresh (2026-11-30) is still estimated, not a
+settled invoice. It shows about `$25.02` account-wide, including unrelated usage, and
+`$0.94` under the project tag; the tag-filtered data appears only on Nov 30 and does
+not reconcile with the `$4.84` tracked compute-only estimate. The `$10` account Budget
+is a notification, not a project spending cap or stop control. Resource Groups
+Tagging API also returns two EC2 instance references that EC2 `DescribeInstances` and
+`DescribeTags` do not return; full cleanup inventory reconciliation remains open.
+These discrepancies are explicit limits on any claim that total project spend is known
+or that all cloud inventory sources agree.
+
 ## Chapter 15 — Security
 
 The prepared design uses signed identities, server-side tenant derivation, model
