@@ -1,0 +1,99 @@
+# Ticket 141 — Benchmark evidence and structured-output evaluation
+
+## Objective
+
+Complete the L4 benchmark evidence package and correct the structured-output evaluation
+request so it uses vLLM's supported JSON-object mode without weakening the exact-object
+quality check.
+
+## Current state
+
+- Branch: `codex/gpu-benchmark-evaluation-evidence`, based on main after PR #140.
+- PR: not open yet; publish this focused package as PR #141 after validation.
+- Phase: 8 benchmark evidence and 9 model evaluation.
+- One `g6.xlarge` L4 is active in `us-east-1a`, privately reachable through SSM, with
+  guest and AWS Scheduler expiry at `2026-11-30T17:30:00Z`.
+- The direct vLLM matrix and authenticated gateway benchmark completed. The current
+  v1 model-evaluation reports reject both 1.5B and 7B candidates.
+
+## Research and design
+
+The vLLM OpenAI-compatible API supports `response_format: {"type":"json_object"}` for
+constrained JSON output. The evaluator now allows this request field only on cases that
+use the `json_object` check and only with that exact value. It still parses the output
+and compares the complete object to the expected fields and values. This makes syntax
+reliable without treating any JSON object as a correct answer. The suite identifier
+changes from `single-l4-qwen-smoke-v1` to `single-l4-qwen-smoke-v2` so MLflow and release
+provenance distinguish the changed workload.
+
+## Implementation tasks
+
+- [x] Retain sanitized direct-vLLM matrix aggregates and generated chart.
+- [x] Retain sanitized authenticated gateway benchmark results and analysis.
+- [x] Retrieve the 7B evaluation report from MLflow without reading response text.
+- [x] Record the 7B candidate rejection and the 1.5B rejection.
+- [x] Add constrained JSON request support and strict option validation.
+- [x] Add unit tests for the JSON request and exact-object result check.
+- [ ] Run the complete v2 suite against the L4 with provenance bound to the committed
+      source, if it fits the current authorized instance window.
+- [ ] Complete release/restore and controlled incident evidence if the window allows.
+- [ ] Export all remaining evidence and destroy the scoped GPU environment.
+
+## Acceptance criteria
+
+- Existing tests and local validation pass.
+- The updated evaluator's options are narrow, tested, and do not relax exact content
+  assertions.
+- The real v1 evaluation failures remain visible and correctly reject both candidates.
+- Any v2 L4 result is tied to the exact suite, model, artifact, runtime, and source
+  revision and contains no prompt or completion text.
+- Benchmark observations remain labeled as single-host lab data, not production SLOs.
+
+## Commands and checks performed
+
+- `PYTHONPATH=. uv run --no-project --python 3.12 --with pytest pytest gateway/tests/test_gpu_llm_evaluation.py gateway/tests/test_gpu_ec2_operator.py -q` — 33 passed.
+- Ruff lint passed for the evaluator, tests, host wrapper test, and chart generator.
+- `bash -n scripts/gpu-ec2-host-action.sh` passed.
+- `make gpu-docs-validate` passed for 135 Markdown files.
+- `git diff --check` passed.
+- A real L4 JSON-mode request returned valid JSON exactly matching the expected object;
+  it used 47 input and 18 output tokens and took 918.95 ms.
+
+## Failures and troubleshooting
+
+- The original 1.5B v1 evaluation failed strict JSON syntax and required technical
+  terms. The original 7B v1 evaluation failed strict JSON syntax but passed the other
+  deterministic checks. These are real model failures, retained in the evidence.
+- The 7B JSON-mode probe then passed the exact-object assertion. It is only one request,
+  not a full suite pass.
+- A first MLflow extraction command had a Python parenthesis error; it changed nothing.
+  A corrected read-only SSM command returned only sanitized fields.
+- Ruff initially found an import-order issue in the new chart script. The import block
+  was sorted and Ruff passed. The available formatter also flags older formatting in
+  the evaluator/test files; no unrelated whole-file reformat was performed.
+
+## Security and financial considerations
+
+- Prompts and completion text are synthetic and are not retained in public evidence.
+- AWS access used SSM; no inbound rule or new infrastructure was added in this package.
+- The instance remains within the `$25` ceiling and 12 cumulative L4-hour guard by the
+  tracked runtime estimate. At 14:51 UTC, cumulative L4 time was about 3.73 hours; the
+  final cost must be reconciled after termination. AWS Budgets are notification-only.
+- Do not leave the instance running after the current bounded GPU work. Use the exact
+  project Terraform destroy plan and independently verify absence.
+
+## Evidence
+
+- `docs/gpu-lab/benchmark-results/direct-vllm-summary.json` and chart.
+- `docs/gpu-lab/benchmark-results/gateway-benchmark-20261130.json`.
+- `docs/gpu-lab/evidence/benchmarks/2026-11-30-direct-vllm-matrix.md`.
+- `docs/gpu-lab/evidence/evaluations/2026-11-30-qwen-1.5b-initial-evaluation.md`.
+- `docs/gpu-lab/evidence/evaluations/2026-11-30-qwen-7b-awq-initial-evaluation.md`.
+- `docs/gpu-lab/evidence/evaluations/2026-11-30-qwen-7b-json-mode-probe.md`.
+- `docs/gpu-lab/EXECUTION_JOURNAL.md`.
+
+## Remaining work and acceptance status
+
+**In progress.** The full v2 evaluation, governed release and recovery, alert/incident
+drills, final evidence export, exact cost/runtime reconciliation, and scoped teardown
+are not yet complete. Do not mark Phases 8, 9, or 12 complete from this package alone.

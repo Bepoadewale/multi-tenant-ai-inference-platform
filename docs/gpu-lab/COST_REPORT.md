@@ -1,9 +1,9 @@
 # GPU Lab Cost Report — Preliminary Estimate
 
-**Status:** the `$18.60` envelope is a 12-hour planning estimate. The current bounded GPU batch is active on one `g6.xlarge` in `us-east-1a`; the official vLLM matrix is running and the independent expiry is `2026-11-30T17:30:00Z`. At the last check, about 2.67 cumulative GPU instance-hours had been used across the earlier validated lifecycle and the current host (the stopped `us-east-1c` instance accrued no GPU compute). The first lifecycle's runtime-based direct estimate was about `$1.03`; the current host cost continues to accrue and will be reconciled from launch-to-termination records after teardown. Settled project billing is not yet attributable.
+**Status:** the `$18.60` envelope is a 12-hour planning estimate. The current bounded GPU batch is active on one `g6.xlarge` in `us-east-1a`; the direct vLLM matrix and gateway comparison are complete, with evaluation and incident/recovery work remaining. AWS Scheduler and guest expiry are set to `2026-11-30T17:30:00Z`. At the 14:51 UTC check, the current lifecycle had run about 2.48 hours; including the first 1.2494-hour lifecycle, tracked GPU runtime was about 3.73 hours. This gives a compute-only estimate near `$3.00` at `$0.8048/hour`, before IPv4, storage, shared bootstrap resources, taxes, and rounding. Reconcile exact lifecycle costs after teardown. Settled project billing is not attributable from Cost Explorer.
 **Pricing research date:** 2026-11-30 for EC2, public IPv4, gp3, S3, DynamoDB and internet egress; Scheduler pricing was rechecked on the official AWS page on the same date. Refresh all inputs before the GPU plan.
 **Hard initial ceiling:** USD $25 for this project's AWS usage.  
-**Current project-attributed spend:** unavailable from billing data; about 2.67 GPU instance-hours have been used across the completed and current compute batches. Do not interpret missing project-tagged data as a zero invoice. A read-only Cost Explorer query still reports estimated account-wide charges; it does not separate this project's cost and exact account service totals remain private.
+**Current project-attributed spend:** unavailable from billing data; about 3.73 GPU instance-hours have been used across the completed and current compute batches as of 14:51 UTC. Do not interpret missing project-tagged data as a zero invoice. A read-only Cost Explorer query still reports estimated account-wide charges; it does not separate this project's cost and exact account service totals remain private.
 
 ## Current AWS billing visibility
 
@@ -25,8 +25,8 @@ tag inventory query also returned no tag values for this billing period. Cost Ex
 remains estimated. The latest account-wide total and service details are kept in an
 ignored private local file; they are not project attribution and are not copied into
 this public report. The account-wide `$10` notification Budget has crossed its actual
-cost thresholds. A second GPU environment has since been created; its EC2 host is
-currently stopped and still has an expiry schedule. The empty project-tag result cannot
+cost thresholds. A second GPU environment has since been created in `us-east-1a` and is
+currently running under its own expiry schedule. The empty project-tag result cannot
 establish zero spend or a settled project total.
 
 A fresh project-tag Cost Explorer query on 2026-11-30 again returned an estimated

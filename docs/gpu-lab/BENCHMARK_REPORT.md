@@ -1,10 +1,14 @@
 # Single-L4 Inference Benchmark Report
 
-**Status:** no valid L4 performance measurements exist yet. The first authorized L4
-batch verified manual model responses. The second batch verified host configuration,
-then the BF16 numerical gate stopped before timing results were written (`0.0218` versus
-`0.02`). The gate is now `0.03` based on that real measurement and still needs an L4
-rerun. Keep result cells empty until every correctness check passes.
+**Status:** the real NVIDIA L4 direct-vLLM matrix and authenticated gateway comparison
+completed on 2026-11-30. The pinned
+Qwen 2.5 1.5B model served 100 measured prompts per run after five warm-ups across
+short, medium, and long-context inputs, with client concurrency up to eight. One
+terminal-affected planned run was excluded and repeated in an isolated output
+directory; the resulting sanitized data contains 33 included runs, 3,300 completed
+requests, and zero request failures. These are lab measurements from one virtualized
+L4 host, not production SLOs. Telemetry correlation, cost-per-token analysis, and final
+cost reconciliation remain pending.
 
 ## Purpose
 
@@ -26,23 +30,96 @@ The benchmark code and workloads are in:
 
 ## Evidence boundary
 
-The latest read-only AWS check reports 4.0 applied G/VT vCPUs and request history
-`CASE_CLOSED`. One GPU instance has run and was destroyed. Static dry-runs validate
-command generation and bounds. Mock-transport tests validate privacy and client
-behavior. CI validates repository behavior, including the local CPU path. The manual
-single-response latencies below are observations, not representative benchmarks. The
-second L4 environment is currently stopped and remains in Terraform state; it has not
-yet been destroyed.
+The current run was performed on one EC2 `g6.xlarge` with an NVIDIA L4, driver
+580.196.11, CUDA 13.0, PyTorch 2.14.0+cu130, vLLM 0.34.0, and the pinned Qwen revision
+`989aa7980e4cf806f80c7fef2b1adb7bc71aa306`. The benchmark metadata records source
+commit `1a4353b`; the runtime-version probe was patched on the host to use the image's
+`python3` executable, with the repository fix reviewed separately. The raw result
+files remain private on the EC2 host. The committed summary contains aggregate metrics
+only and excludes the terminal-affected sample. It is not a benchmark of the gateway.
 
 | Result class | Current state | May be reported as |
 | --- | --- | --- |
-| Workload matrix | Static dry-run exists | Prepared commands and context checks |
-| Gateway benchmark | Mocked/unit tested; L4 guard implemented | Client behavior and metadata safeguards |
-| Direct vLLM serving | One manual direct completion and one stream succeeded | Single-request observed latency only; not throughput, tail latency, or a reproducible benchmark |
-| Authenticated GPU requests | Not completed; Compose gateways did not start | No tenant benchmark result |
-| GPU memory/utilization | No benchmark-correlated telemetry retained in the public evidence | No L4 capacity, saturation, or utilization result |
-| CUDA matmul | Two attempts stopped before timing: first FP16 elementwise check; second BF16 peak/RMS check at 0.0218 against 0.02 | No CPU/GPU throughput result; revised 0.03 BF16 limit still needs L4 revalidation |
-| AWS cost | First batch estimate about `$1.03`; second batch ran for roughly half an hour before stop; see `COST_REPORT.md` | Runtime-based estimate only, not settled project billing |
+| Workload matrix | 33 planned direct-serving runs completed, plus one isolated replacement run | Actual vLLM measurements on the L4; one terminal-affected original sample is retained but excluded |
+| Gateway benchmark | Completed on the L4 through both loopback gateway replicas | An exploratory five-request sequential comparison and 18-request concurrent tenant run are recorded; small samples do not establish production SLOs |
+| Direct vLLM serving | 3,300 included requests across 11 input/concurrency cases | P50/P95/P99 metrics and measured throughput are recorded in the sanitized JSON |
+| Authenticated GPU requests | Three signed tenants served through both gateway replicas, including streaming | Authorization smoke passed; separate gateway benchmark and quota/failure tests remain |
+| GPU memory/utilization | DCGM and vLLM metrics are present in Prometheus; sampler captured time-series during the direct matrix | Full workload/telemetry join and capacity conclusions remain pending |
+| CUDA matmul | FP32, FP16, and BF16 timing/correctness checks passed for sizes 256, 512, and 1024 | CUDA timing and matrix correctness evidence are real; Nsight/Triton experiments remain pending |
+| AWS cost | The prior lifecycle estimate and current runtime estimate are in `COST_REPORT.md` | Project-tagged settled billing is unavailable; final runtime-based estimate remains pending teardown |
+
+## Direct vLLM results from the L4 batch
+
+Each row below is the median of three included repetitions. Each repetition sent 100
+measured prompts after five warm-ups. Whiskers in the linked chart show the minimum
+and maximum of the three repetition-level aggregates; they are not confidence
+intervals. Short input is 256 tokens, medium is 1,024 tokens, and long context is 4,096
+tokens. Requested outputs were 64 tokens for short and 128 tokens for the other shapes.
+The vLLM engine used `max-num-seqs=2`, so client concurrency above two primarily
+measures queueing plus batched execution, not the number of active GPU sequences.
+
+| Input shape | Input/output tokens | Client concurrency | P50 time to first token (ms) | P50 time per output token (ms) | P95 inter-token latency (ms) | P95 end-to-end latency (ms) | Output throughput (tokens/s) | Failed requests |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Short | 256 / 64 | 1 | 22.91 | 13.54 | 14.32 | 878.98 | 73.00 | 0 |
+| Short | 256 / 64 | 2 | 40.50 | 13.79 | 14.59 | 910.68 | 141.03 | 0 |
+| Short | 256 / 64 | 4 | 930.73 | 13.87 | 14.64 | 1,809.28 | 141.77 | 0 |
+| Short | 256 / 64 | 8 | 2,740.88 | 13.90 | 14.66 | 3,621.34 | 141.51 | 0 |
+| Medium | 1,024 / 128 | 1 | 26.94 | 13.61 | 14.38 | 1,760.13 | 72.89 | 0 |
+| Medium | 1,024 / 128 | 2 | 42.34 | 14.00 | 14.75 | 1,824.58 | 140.72 | 0 |
+| Medium | 1,024 / 128 | 4 | 1,841.95 | 14.03 | 14.77 | 3,633.98 | 141.24 | 0 |
+| Medium | 1,024 / 128 | 8 | 5,474.64 | 14.05 | 14.80 | 7,267.54 | 141.01 | 0 |
+| Long context | 4,096 / 128 | 1 | 40.65 | 14.01 | 14.70 | 1,826.37 | 70.20 | 0 |
+| Long context | 4,096 / 128 | 2 | 50.40 | 14.78 | 15.54 | 1,938.99 | 132.69 | 0 |
+| Long context | 4,096 / 128 | 4 | 1,952.43 | 14.82 | 15.60 | 3,839.28 | 133.45 | 0 |
+
+The main result is that concurrency 2 nearly doubles output throughput relative to
+concurrency 1, while P50 time per output token stays near 14 ms. Increasing client
+concurrency from 2 to 4 or 8 adds little output throughput because the engine is
+configured for two active sequences, but it sharply increases time to first token and
+end-to-end latency as requests wait. Long prompts reduce output throughput from about
+141 tokens/s to about 133 tokens/s at concurrency 2 and slightly raise decode time.
+These observations support measuring queue time and enforcing admission limits before
+the GPU is saturated. They do not establish production capacity or a universal tenant
+quota.
+
+The isolated replacement run for the terminal-affected short/concurrency-1 case
+reported P50 time to first token 22.75 ms, P50 time per output token 13.50 ms, P95
+inter-token latency 14.29 ms, P95 end-to-end latency 876.26 ms, and output throughput
+73.25 tokens/s. It completed 100 prompts with zero failures and is included as the
+third valid repetition. See
+[`direct-vllm-summary.json`](benchmark-results/direct-vllm-summary.json), its compressed
+copy, and the [measured chart](benchmark-results/direct-vllm-summary.png). The
+reproducible plotting code is
+[`plot_gpu_benchmark_summary.py`](../../scripts/plot_gpu_benchmark_summary.py).
+
+## Authenticated gateway comparison
+
+The authenticated runner executed on the same L4 host against direct vLLM and both
+loopback gateway replicas. The sequential comparison used five very short requests in
+each phase with eight output tokens. The concurrent phase sent 18 requests at client
+concurrency six, split evenly across the customer-support, internal-engineering, and
+research identities. It retained only status codes, timings, tenant names, and
+runtime-reported token counts; the report confirms `content_saved: false`.
+
+| Phase | Requests | Successful | Rejected | P50 latency (ms) | P95 latency (ms) | P50 client-side wait (ms) | Successful requests/s |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Direct sequential baseline | 5 | 5 | 0 | 51.262 | 54.195 | 104.642 | 19.260 |
+| Gateway sequential baseline | 5 | 5 | 0 | 102.424 | 104.643 | 208.338 | 9.783 |
+| Authenticated concurrent gateway | 18 | 6 | 12 | 107.559 | 220.862 | 133.991 | 13.742 |
+
+The small sequential sample produced a rough gateway-minus-direct P50 difference of
+51.162 ms. Treat this as an observation only: the two phases were not isolated from
+model scheduling, cache state, background containers, or warm-up effects. The
+concurrent phase recorded HTTP 200 for one of six customer-support requests, two of
+six internal-engineering requests, and three of six research requests; the other 12
+responses were HTTP 429. Prometheus's cumulative `single-l4-logical` capacity series
+showed 12 rejected decisions across those tenants and one queued customer-support
+decision at collection time. The metrics come from both gateway processes and Redis
+backs their shared admission state. This demonstrates bounded logical admission under
+load on the lab host. It does not provide physical GPU isolation, guarantee tenant
+fairness, or prove a server-side latency SLO. See the sanitized
+[`gateway benchmark report`](benchmark-results/gateway-benchmark-20261130.json) and
+its compressed copy.
 
 ## First L4 attempt — 2026-11-30
 
@@ -66,24 +143,33 @@ with tests that still reject `0.031`; this is a workload-specific validation set
 not a general BF16 accuracy guarantee. No timings were written. See
 [ticket #138](../tickets/ticket138.md).
 
-## Experiment questions
+## Experiment questions and current findings
 
-Complete the questions with evidence and an explanation after the real run.
+The completed direct and gateway measurements answer several of these questions. The
+remaining host/GPU telemetry join, cost allocation, and capacity conclusions still
+need teardown-time reconciliation and must remain labeled as incomplete.
 
-1. How does request latency change between short, medium, and long input prompts?
-2. How do time to first token and decode speed change as output length increases?
-3. How does client concurrency affect throughput, P95/P99 latency, queueing, and
-   failures when the engine sequence cap is two?
-4. Does gateway admission and metering add measurable latency in this exploratory
-   setup? What factors make the comparison imperfect?
-5. How do CPU utilization, system memory, GPU activity, and framebuffer use change
-   during model load and steady inference?
-6. Which observed limit appears first: model execution, GPU memory, host resources,
-   gateway queueing, Redis, network, or client generation?
-7. What is the estimated whole-experiment cost per successful task and per million
-   input/output tokens under the stated allocation method?
-8. Which failure or overload condition was observed, and did the system recover
-   without a leaked request or concurrency reservation?
+1. **Input length:** the 4,096-token input lowered output throughput at concurrency two
+   from about 141 to 133 tokens/s and increased time per output token from 14.00 to
+   14.78 ms. This is one 1.5B model, one L4, and three repetitions per shape.
+2. **Output length:** this matrix does not isolate output length; it changes context
+   shape and requested output length between some workloads. Do not infer an
+   output-length effect from these rows.
+3. **Concurrency:** with `max-num-seqs=2`, concurrency two nearly doubled throughput
+   versus one. Concurrency four and eight added little throughput but sharply
+   increased TTFT and end-to-end latency from queueing.
+4. **Gateway overhead:** the five-request sequential P50 difference was about 51 ms.
+   The sample is exploratory and not isolated from scheduling, cache state, or
+   background load, so it is not a stable overhead estimate.
+5. **Host/GPU telemetry:** metrics were sampled, but the complete per-run join and
+   interpretation remain outstanding.
+6. **First visible limit:** this matrix shows queueing above the configured two active
+   sequences; it does not establish which production bottleneck would occur first.
+7. **Cost:** cost per request and per million tokens remains pending final lifecycle
+   duration and the documented shared-resource allocation method.
+8. **Overload:** the authenticated concurrent run returned 12 HTTP 429 responses out
+   of 18. Shared logical-capacity counters recorded the rejections; cancellation and
+   reservation-leak recovery drills remain outstanding.
 
 ## Fixed workload plan
 
@@ -218,13 +304,13 @@ For every experiment, answer:
 
 | Artifact | Status |
 | --- | --- |
-| Sanitized direct vLLM aggregate JSON | Pending |
-| Sanitized authenticated gateway report | Pending |
-| GPU/host telemetry samples | Pending |
-| Benchmark charts generated from actual data | Pending |
-| Exact commands and source SHA | Pending |
-| Cost estimate and settled billing status | Pending |
-| Evidence manifest entry and PR/commit | Pending |
+| Sanitized direct vLLM aggregate JSON | Captured: 33 planned results plus one isolated replacement; one uncertain raw result marked excluded |
+| Sanitized authenticated gateway report | Captured; 18 concurrent requests, six successes, 12 logical capacity rejections |
+| GPU/host telemetry samples | Captured privately on host; sanitized summary and benchmark join pending |
+| Benchmark charts generated from actual data | Direct vLLM chart generated from included raw aggregates |
+| Exact commands and source SHA | Captured in per-run metadata; benchmark run used source SHA `1a4353b` |
+| Cost estimate and settled billing status | Runtime estimate being reconciled; project-tagged settled billing unavailable |
+| Evidence manifest entry and PR/commit | Pending final evidence review and commit |
 
 ## Current static evidence
 
@@ -232,6 +318,9 @@ For every experiment, answer:
   [benchmark preparation guide](../../benchmarks/gpu_inference/README.md).
 - Authenticated client safety and bounds: see [ticket #60](../tickets/ticket60.md)
   and [interview preparation](INTERVIEW_PREPARATION.md).
-- Current price assumptions and no-spend status: see [cost report](COST_REPORT.md).
-- Actual L4 values: none. GPU execution awaits nonzero applied quota, exact
-  authorization, and a reviewed bounded plan.
+- Current price assumptions and runtime-based project estimates: see
+  [cost report](COST_REPORT.md). Cost Explorer remains estimated and account-wide.
+- The direct matrix is real L4 execution. It does not measure gateway overhead,
+  establish production SLOs, prove physical tenant isolation, or represent settled AWS
+  billing. GPU evidence came from the authorized, bounded host and is being exported
+  before scoped teardown.

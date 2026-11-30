@@ -6189,21 +6189,20 @@ neither run validates the outstanding L4 Ansible idempotency or corrected BF16 g
   export, and teardown after this bounded benchmark, inside the existing expiry and
   cumulative cost/runtime caps.
 
-## 2026-11-30 14:52 UTC — Merge Ansible repeatability and continue live benchmark
+## 2026-11-30 14:01 UTC — Merge Ansible repeatability and continue live benchmark
 
 - **Starting state:** the single `g6.xlarge` L4 was running in `us-east-1a`, SSM
   Online, with empty inbound rules and AWS/guest expiry at `17:30Z`. The official vLLM
   matrix was in progress. The instance launched at `12:22:36Z`; cumulative runtime
-  was approximately 3.75 instance-hours including the previous completed lifecycle.
+  was approximately 2.9 instance-hours including the previous completed lifecycle.
 - **PR #139:** current head `18a811f` had all six required jobs pass in run
   `46431363179`; GitHub showed `MERGEABLE` and `CLEAN`. Marked ready and squash-merged
   as `eba5a7a06813013602e8471139da505916981a34`. GitHub confirmed `MERGED` at
   `13:52:21Z`. Its source worktree remains checked out for safe branch cleanup; no
   files have been deleted.
-- **PR #140:** remains open as a draft at `f305c28`; current GitHub merge state is
-  `DIRTY`, so the branch needs inspection/restacking before its final CI and merge.
-  No PR check currently exists for this exact head.
-- **Live benchmark:** reached 27 of 33 planned runs by about `14:52Z`. Raw JSON
+- **PR #140:** remains open as a draft at `bc4948a`, restacked on current `main` after
+  removing already merged PR history. Current-head CI is running.
+- **Live benchmark:** reached 30 of 33 planned runs by about `14:01Z`. Raw JSON
   outputs remain on the host under `/var/tmp/gpu-lab/benchmark-results`; do not treat
   the matrix as complete until all planned cases and any excluded terminal-affected
   run have been reviewed. Continue with remaining bounded GPU-only work.
@@ -6225,3 +6224,56 @@ neither run validates the outstanding L4 Ansible idempotency or corrected BF16 g
 - **Next:** complete the current matrix, run only the highest-value remaining GPU
   checks within the approved time/cost window, export evidence, then stop and destroy
   the GPU environment and independently verify absence before finishing docs.
+
+## 2026-11-30 14:51 UTC — Finish benchmarks and inspect both live evaluations
+
+- **Phase / branch / PR:** Phase 8 benchmark evidence and Phase 9 model evaluation;
+  branch `codex/gpu-benchmark-evaluation-evidence`; proposed PR #141 is not open yet.
+  PR #140 (`3d9233a`) and PRs #137–#139 are merged after required checks passed.
+- **Starting state:** one `g6.xlarge` L4 remained running in `us-east-1a`, SSM
+  Online, no inbound security rules, and an enabled Scheduler termination plus guest
+  expiry at `17:30Z`. It launched at `12:22:36Z`; at this check, current lifecycle time
+  was about 2.48 hours and cumulative instance time including the earlier 1.2494-hour
+  lifecycle was about 3.73 hours. No Terraform apply or destroy ran in this entry.
+- **Benchmarks:** the direct-vLLM matrix is complete with 33 included run aggregates
+  (3,300 successful requests, zero reported failures) and one isolated replacement
+  for the terminal-affected original sample. The authenticated gateway comparison
+  is complete: five sequential direct/gateway requests per phase and 18 concurrent
+  tenant requests, 6 HTTP 200 and 12 HTTP 429. Sanitized JSON, compressed copies,
+  chart, analysis, and evidence notes are in the working tree. The chart was generated
+  from recorded aggregate results; raw per-request output remains private on the host.
+- **7B evaluation:** read the sanitized MLflow report for run
+  `3c080877884742f2830f7b0918671437` without reading prompt or completion text. Model
+  `Qwen/Qwen2.5-7B-Instruct-AWQ`, pinned revision
+  `b25037543e9394b818fdfca67ab2a00ecc7dd641`, had five deterministic passes, one
+  failure (`structured-json`, response was not valid JSON), and one subjective case
+  requiring human review. The automatic gate failed; the candidate remains rejected.
+  Sanitized JSON and an evidence note were added locally.
+- **Constrained JSON probe:** a separate real request to the running 7B model with
+  vLLM `response_format: {"type":"json_object"}` returned a parseable object that
+  exactly matched the expected two-field object. The request used 47 input and 18
+  output tokens and took 918.95 ms. The response content was checked in memory and not
+  saved. This is a focused probe, not a full suite or passing release evaluation.
+- **Local evaluator change:** versioned the suite as
+  `single-l4-qwen-smoke-v2`; the JSON task opts into only the supported JSON-object
+  mode. The runner validates that option and still checks exact parsed-object
+  equality. Added focused tests for the request and invalid option use. Local tests
+  passed: 33 across the evaluator and host operator; Ruff passed after sorting the
+  plotting script imports; Bash syntax, 135 Markdown links, and `git diff --check`
+  passed. An initial formatter check reported pre-existing formatting differences in
+  the evaluator files; no broad reformat was applied. An initial SSM metadata command
+  had a Python syntax error while formatting output; it made no change, and a corrected
+  read-only command retrieved the intended sanitized metadata.
+- **Documentation/evidence:** updated the goal, implementation status, benchmark and
+  cost reports, evaluation guide, evidence manifest, and this journal. Historical
+  1.5B and 7B v1 failure reports remain intact.
+- **Cost and security:** AWS Price List estimate for the current instance remains
+  `$0.8048/hour`, plus public IPv4, disk, and shared resources. The 3.73-hour runtime
+  implies roughly `$3.00` in compute alone; this is not a settled bill or complete
+  project cost. The `$25` ceiling and 12-hour runtime guard remain. No prompt,
+  completion, token, private key, or AWS credential was added to public evidence.
+- **Next:** verify the sanitized 7B report and suite-v2 digest, run the full v2 suite
+  against the live host only if the repository evaluator source can be bound to its
+  committed version and it fits the current expiry, then complete the highest-value
+  release/recovery and incident checks. Export evidence and teardown before `17:30Z`;
+  finish reports, PR checks, and clean-room documentation without paid GPU time.

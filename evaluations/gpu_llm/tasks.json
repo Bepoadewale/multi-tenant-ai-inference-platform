@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "suite_id": "single-l4-qwen-smoke-v1",
+  "suite_id": "single-l4-qwen-smoke-v2",
   "cases": [
     {
       "id": "factual-arithmetic",
@@ -13,6 +13,7 @@
     {
       "id": "structured-json",
       "category": "structured-output",
+      "response_format": {"type": "json_object"},
       "messages": [
         {
           "role": "user",
