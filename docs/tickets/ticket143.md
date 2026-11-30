@@ -32,8 +32,8 @@ The fix adds that published digest; it does not disable hash validation.
   apply reported `changed=0`.
 - Added sanitized evidence, execution-journal details, and current phase status.
 - Prepared a scoped destroy-only Terraform plan with 14 deletes, zero additions, and
-  zero updates. The monitored apply and independent cleanup verification are recorded
-  in the journal and will be updated before merge.
+  zero updates. The monitored apply destroyed all 14 resources. The independent
+  verifier and remote Terraform state check found the GPU environment absent.
 
 ## Validation
 
@@ -41,7 +41,8 @@ The fix adds that published digest; it does not disable hash validation.
   passed; PyTorch reported CUDA 13.0, one L4, and synchronized matrix multiplication
   passed.
 - Real Ansible: first apply `changed=3`, second apply `changed=0`, zero failures.
-- `make gpu-docs-validate`: passed for 137 Markdown files.
+- `make gpu-docs-validate`: passed for 138 Markdown files before the final status
+  update; rerun on the final PR head.
 - `git diff --check`: passed.
 - `make gpu-cuda-plan`: passed without GPU operations.
 - `make gpu-ansible-validate`: not available on the Mac because the local pinned
@@ -64,11 +65,13 @@ The fix adds that published digest; it does not disable hash validation.
 ## Security and cost
 
 The host used SSM with no inbound security-group rules. The CUDA image was pinned by
-digest. The model was not redownloaded during this phase. The compute-only estimate
-uses tracked runtime and the researched `$0.8048/hour` rate; it omits IPv4, EBS,
-shared bootstrap resources, taxes, and adjustments. Cost Explorer does not yet provide
-settled project attribution. The instance was destroyed from an exact, reviewed plan;
-independent absence verification is required before stating teardown is complete.
+digest. The model was not redownloaded during this phase. AWS records the final
+instance termination at 19:27:20 UTC. Total tracked L4 runtime is 6h 00m 38s and
+compute-only estimate is `$4.84`. This estimate uses the researched `$0.8048/hour`
+rate; it omits IPv4, EBS, shared bootstrap resources, taxes, and adjustments. Cost
+Explorer does not yet provide settled project attribution. The reviewed destroy plan,
+14-resource apply result, scoped resource verifier, terminated-instance query, and
+empty remote GPU state independently confirm teardown.
 
 ## Evidence
 
@@ -79,12 +82,9 @@ public repository.
 
 ## Outstanding work
 
-- Confirm the Terraform destroy terminal result and independently verify the GPU root
-  and project instance, volume, network, IAM, and expiry resources are absent.
-- Update exact runtime and compute estimate after teardown.
 - Complete other GPU-dependent phases and the final project documentation.
 
 ## Acceptance status
 
-**In progress.** Host and Ansible checks passed; scoped teardown and CI are not yet
-verified.
+**In progress.** Host, Ansible, and scoped teardown checks passed. Required CI and
+review for PR #143 are still pending.

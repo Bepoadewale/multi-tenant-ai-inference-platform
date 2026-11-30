@@ -6672,3 +6672,38 @@ software or host configuration was changed.
   once complete, inspect its log and independently verify the exact GPU root is empty.
   Reconcile the final runtime estimate, publish the verified evidence and Triton hash
   correction in a PR, and continue with non-GPU analysis after teardown.
+
+## 2026-11-30 19:27–19:39 UTC — Verify scoped teardown and update the PR
+
+- **Terraform run:** existing monitor `20261130T192711Z-gpu-destroy-phase3`, PID
+  `70114`, root `infrastructure/terraform/environments/gpu-ec2`, saved-plan digest
+  `a76b34038a924e09a1a4bc499105d742ca937d6791e4907462ac463a8c98610f`. Terraform
+  exited 0 with `Apply complete! Resources: 0 added, 0 changed, 14 destroyed.` The
+  EC2 API reports the instance terminated at 19:27:20 UTC; Terraform finished waiting
+  for dependent resource deletion at about 19:33:51 UTC.
+- **Independent checks:** `make gpu-ec2-verify-clean` found no active project
+  instance, tagged EBS volume or snapshot, VPC, subnet, route table, security group,
+  internet gateway, NAT gateway, network interface, Elastic IP, expiry IAM role,
+  instance IAM role/profile, Scheduler schedule group, or expiry schedule. A direct
+  exact-instance query returned `terminated`. `terraform state list` returned no
+  managed addresses in the remote GPU root. The separately managed shared state
+  bucket, lock table, and account Budget are outside the cleanup verifier and were
+  not touched.
+- **Runtime and cost:** current lifecycle was 29m 42s (18:57:38–19:27:20 UTC). The
+  previous cumulative runtime was 5h 30m 56s. Combined tracked runtime is 6h 00m 38s
+  (6.010556 hours); compute-only estimate at `$0.8048/hour` is `$4.8373`, reported as
+  `$4.84`. It excludes public IPv4, EBS, shared bootstrap resources, taxes, billing
+  adjustments, and any rounding. Settled project-attributed cost remains unknown.
+- **PR state:** opened draft PR #143, “fix: verify fresh L4 host and lock CUDA
+  dependencies,” at commit `2ce5e46`. PR #143 records the official Triton wheel hash
+  correction and real fresh-host evidence. Required CI checks are being watched;
+  local `make verify` stopped because Ruff is absent from the workstation `.venv`,
+  and local Ansible static validation is unavailable because its pinned `.venv` is
+  absent. Real Ansible syntax, check mode, two runs, and idempotency succeeded on the
+  host. The CI result, current review, and any follow-up commits remain outstanding.
+- **Documentation checks:** `make gpu-docs-validate` passed before final status
+  updates for 138 Markdown files; `make gpu-cuda-plan` passed without GPU operations;
+  `git diff --check` passed. Rerun link/whitespace checks on the final PR head.
+- **Next:** update PR #143 with the final destroy and runtime evidence, rerun local
+  documentation checks, wait on the existing PR CI watcher, resolve any findings,
+  then continue with remaining authorized work without a running GPU instance.
