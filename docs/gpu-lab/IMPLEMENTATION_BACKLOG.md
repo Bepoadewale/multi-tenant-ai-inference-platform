@@ -1,27 +1,25 @@
 # Single-L4 GPU Lab Implementation Backlog
 
-This is the ordered work plan for the single-L4 goal. It is a working backlog, not a
-claim that any cloud or GPU phase has run. Every package uses its own focused branch
-and pull request. Review and required CI checks must pass before merge; implementation
-pull requests must include the repository's clean-room evidence.
+This is the ordered work plan for the single-L4 goal. Package status is tracked in the
+current-state section below; older PR notes are retained as historical records. Every
+package uses a focused branch and pull request. Review and required CI checks must pass
+before merge; implementation pull requests must include the repository's clean-room
+evidence.
 
-**Current readiness update (2026-11-30):** the owner's authorization covers AWS
-resource creation, including GPU work, within the $25 project ceiling. The seven
-bootstrap resources are live and verified in encrypted/versioned S3 state with
-S3-native and DynamoDB locking. PR #133 fixed the managed-resource verifier; PR #134
-records and verifies the state migration. No GPU instance exists. The $10 Budget is
-account-wide and alert-only; its notifications fired because the whole account had
-already crossed the thresholds. Cost Explorer is estimated and the active project-tag
-filter still returns no rows, so current project-attributed spend is unknown. Prices,
-quota and five-zone offering were refreshed read-only on 2026-11-30; these do not
-guarantee AZ capacity. Official package/model metadata is refreshed, but signatures,
-installation and L4 compatibility remain to be validated during the paid batch. Next:
-review the exact one-L4 plan and cost, verify expiry and teardown controls, and launch
-the authorized batch only if the full estimate remains below $25.
+**Current readiness update (2026-11-30 18:23 UTC):** the latest PR #141 merged as
+`aecc98e`. A fresh GPU Terraform root is applied in `us-east-1c`; one `g6.xlarge` is
+stopped between work sessions, while its 14-resource state and support resources
+remain. The manual NVIDIA driver `580.196.11` and CUDA Toolkit `13.0.3` are installed;
+DKMS and `nvidia-smi` identify the L4. Compiler PATH, CUDA compute, container GPU
+access, Ansible repeat, and fresh-host application checks remain. Tracked cumulative
+GPU runtime is 5h 30m 56s and the compute-only estimate is `$4.44`; exact settled
+project billing is unknown. The full-project ceiling remains `$25`. Next: publish the
+documentation package that adds three controlled incident scenarios, then resume only
+after rechecking identity, expiry, state, runtime, and total estimated cost.
 
 **Earlier PR and validation state (2026-11-29):** PR #131 merged as `7a8fb31`; all six checks passed in run `46330674074`, and automated review found no issues on final head `55211c5`. This paragraph records the prior read-only inventory and the state before bootstrap creation; those older findings are not the current AWS state. See tickets #118–#132.
 
-**Current PR and validation state (2026-11-30):** PR #134 merged as `7dc5562`; all six CI jobs passed in run `46365998829`, automated review found no findings, and the source branches were deleted after GitHub confirmed the merge. Seven bootstrap resources are verified in encrypted/versioned S3 state with S3-native and DynamoDB locking; state and lock inventories are clean. The project GPU state is empty and no GPU instance is running. The owner authorized AWS resource creation, including GPU work, under the $25 project ceiling and existing single-L4, exact-plan, expiry, and teardown controls. Cost Explorer is estimated and project-tagged costs are still absent from the current report; no project cost is inferred from this result. The active deployment path is repository-managed; DavDeploy is not used. Next: finish official software/model compatibility checks, review the exact one-L4 plan and current cost, verify expiry and teardown controls, and launch the authorized batch if every gate passes. See tickets #133–#134 and the [persistent goal](../goals/SINGLE_L4_GPU_INFRASTRUCTURE_GOAL.md).
+**Historical PR and validation state (2026-11-30):** PR #134 merged as `7dc5562`; all six CI jobs passed in run `46365998829`, automated review found no findings, and the source branches were deleted after GitHub confirmed the merge. At that time seven bootstrap resources were verified and the project GPU root was empty. That was a prior state; see the current-state block below for the latest GPU inventory. DavDeploy is not used. See tickets #133–#134 and the [persistent goal](../goals/SINGLE_L4_GPU_INFRASTRUCTURE_GOAL.md).
 
 **Historical PR state (10:25 UTC):** PR #92 merged as `95567bc` at 10:17:50
 UTC; all six required checks passed in run `46251075930`. PR #93 was then open; an earlier
@@ -43,37 +41,33 @@ behavior is proven by these checks.
 
 ## Current state
 
-The per-package PR-state notes below are historical snapshots; use this current-state block and the persistent goal for present status. PRs #30–#134 are merged; no PR is open at the 2026-11-30 06:30 UTC reconciliation.
+The per-package PR-state notes below are historical snapshots; use this current-state block and the persistent goal for present status. The latest reconciled PR is #141, merged as `aecc98e`; the current documentation follow-up has not yet been opened as a PR.
 
-- **Active phase:** Phase 2, exact GPU-root plan and deployment launch readiness. The
-  On-Demand G/VT quota is 4.0 vCPUs and `g6.xlarge` is listed in five `us-east-1` zones;
-  neither result reserves instance capacity.
-- **Latest scoped AWS inventory (2026-11-30):** the bootstrap backend and pay-per-request
-  lock table are active; remote Terraform state has exactly seven managed resources and
-  no active locks or unexpected keys. The independent GPU inventory is empty. This
-  does not prove an AZ has launch capacity.
-- **Open launch gates:** finish current official compatibility checks, generate and
-  review the exact remote-state GPU plan and full cost, confirm expiry/teardown controls,
-  and verify the estimate remains under the existing `$25` ceiling. The owner already
-  authorized all project AWS resource creation within those bounds; no repeated apply
-  approval is required unless the exact scope exceeds them.
-- **Cloud and GPU evidence:** bootstrap AWS resources exist, but no GPU instance, GPU
-  hours, model download, L4 computation, or inference has been recorded. GPU acceptance
-  remains unverified.
+- **Active phase:** Phase 3, manual NVIDIA and CUDA configuration on a fresh host.
+- **Latest AWS state (2026-11-30 18:23 UTC):** a fresh 14-resource GPU root is applied
+  in `us-east-1c`. Its sole `g6.xlarge` is stopped, not destroyed. The pinned driver
+  `580.196.11` and CUDA Toolkit `13.0.3` are installed; DKMS and `nvidia-smi` verify the
+  L4. The compiler PATH, real computation, Docker GPU access, Ansible repeat, and app
+  checks remain on this fresh host. Supporting resources remain and may incur costs.
+- **Cost/runtime:** tracked GPU use is 5h 30m 56s cumulative (about 5.5156 hours); the
+  compute-only estimate is `$4.44`. Total settled project spend is not known. The
+  existing `$25` project ceiling and 12-hour runtime target remain in force.
+- **Prior L4 evidence:** authenticated GPU inference, streaming, live metrics, direct
+  and gateway benchmark runs, deterministic evaluation, and a Redis outage/alert/
+  recovery are recorded in the evidence manifest and incident report.
 - **Local clean-room constraint:** the single designated GPU-goal clean-room run has
   already been completed in prior CI evidence. Do not repeat it unless a failed or
   materially changed implementation requires it.
 - **Owner's current direction:** complete the project end to end with the repository's
   own Terraform, Ansible, Session Manager, and Compose workflows. DavDeploy is not used
   or required. Historical references remain only in prior journal/ticket entries.
-- **Deployment path:** `make gpu-ec2-configure` and `make gpu-ec2-deploy` call the guarded
-  host-action script. This path is statically prepared but has not yet been executed on
-  a real EC2 L4 host.
-- **Next:** refresh software/model compatibility inputs; generate the exact GPU plan
-  from the verified S3 backend; inspect every resource and cost assumption; confirm the
-  guest and AWS Scheduler expiry paths; then apply within the existing authorization.
-  Begin the prepared GPU work batch promptly, export evidence, and terminate/destroy the
-  GPU resources when the session ends. Keep all later analysis non-billable.
+- **Deployment path:** the guarded `make gpu-ec2-configure` and `make gpu-ec2-deploy`
+  paths have succeeded on the earlier L4 host. Fresh-host repeatability is in progress.
+- **Next:** publish the incident-plan documentation changes in a focused PR. Before
+  resuming the stopped host, recheck identity, expiry, costs/runtime, and exact Terraform
+  state; then finish CUDA/container setup and the required bounded L4 checks. Destroy
+  the GPU root after the final batch and independently verify resource absence. Keep
+  other report, review, and documentation work non-billable.
 
 PR #95's Budget preflight is merged as `e66a6cf`. It rejects Budget filters,
 filter expressions/parameters, and custom billing views that could omit GPU charges;
@@ -448,12 +442,23 @@ and rollback evidence exist and fit the budget.
 
 ### Package 9 — Controlled incident drills and recovery
 
-**Status:** GPU-specific fault drills remain unexecuted. The repository already records
-a real local Redis failure and recovery in `INCIDENT-LOCAL-REDIS-001.md`; no L4 or AWS
-incident is claimed.
+**Status:** a live L4 Redis outage, alert, and recovery are recorded in
+`incidents/INCIDENT-GPU-REDIS-001.md`. The local cancellation drill is not yet proof of
+live vLLM stream cancellation. The following GPU-backed drills remain planned:
+bounded live stream cancellation, request timeout and cancellation cleanup, invalid
+candidate startup and restore, controlled GPU memory pressure, Prometheus scrape loss
+and recovery, noisy-tenant/queue saturation, one gateway replica stop/recovery, and
+EC2 reboot/recovery. None should be represented as complete until real failure and
+recovery evidence is captured.
 
 - [ ] Cover representative GPU/container/model/admission/monitoring failures without
   destructive host changes.
+- [ ] Exhaust one synthetic tenant's bounded quota/queue and verify another tenant
+  remains serviceable and Redis accounting settles.
+- [ ] Stop one gateway container, verify the other still serves, then restore both;
+  state clearly that both replicas share one host and this is not high availability.
+- [ ] Reboot the EC2 host through SSM and verify the GPU, application, and monitoring
+  stack recover before sending a short synthetic request.
 - [ ] Capture real logs, telemetry, detection, root-cause alternatives, recovery time,
   verification, and prevention for every drill.
 
