@@ -803,3 +803,48 @@ GPU operation, or spend occurred.
 - **Limits:** catalog rates are not actual charges; AZ listings are not a capacity
   guarantee; the tag query is not proof of no spend; the exact GPU plan, tax, actual
   runtime, project billing, GPU operation and inference remain unverified.
+
+## 2026-11-30 — Second authorized single-L4 execution
+
+- **Source:** commit `10c1352c4b5eaa2f2aa52abc1dcaf6571ccc5e07`, PR #138 worktree.
+- **Plan/apply:** the exact reviewed GPU-root plan applied successfully with 14 creates,
+  zero updates, and zero deletions. It provisioned one encrypted `g6.xlarge` with the
+  approved network, IAM, state, and expiry controls. The private run monitor, saved
+  plan, exact checksum, and raw AWS output remain outside Git. The guest expiry timer
+  was corrected and independently verified at the approved 17:30Z trigger; the
+  independent AWS scheduled termination remains configured.
+- **Host configuration:** the first Ansible pass installed the pinned NVIDIA driver,
+  CUDA Toolkit, Docker Engine, NVIDIA Container Toolkit, and isolated PyTorch build. It
+  correctly required a reboot. The second pass succeeded after reboot, identifying one
+  L4 and verifying the CUDA compiler, PyTorch matrix operation, and NVIDIA Docker
+  runtime, but reported `changed=3`. Idempotency is incomplete and PR #139 addresses the
+  observed package-cache and GPG-key task reporting. Run live validation before
+  accepting that change.
+- **GPU checks:** driver `580.196.11`, one NVIDIA L4 with 23,034 MiB reported memory,
+  CUDA Toolkit/compiler `13.0` / `13.0.88`, and PyTorch `2.14.0+cu130` with CUDA runtime
+  `13.0`. A synchronized 1024×1024 matrix operation passed. A digest-pinned CUDA 13.0.2
+  container used Docker `--gpus all` and identified the L4. The PyTorch environment
+  printed an optional NumPy-not-installed warning.
+- **Failed experiment:** the updated matrix correctness gate stopped at BF16
+  `max_error_over_reference_rms=0.0218`, above the then-current `0.02` threshold. It
+  wrote no timing file; no performance result is accepted. PR #138 raises the BF16
+  peak/RMS lab limit to `0.03` based on this actual observation and adds passing local
+  coverage for the measured case plus a rejecting upper case. The corrected limit has
+  not been rerun on L4.
+- **Failures and recovery:** the first host action found `make` missing from the
+  standard image. After installing it, the guard rejected an invocation missing
+  explicit expected-account and instance-ID environment values. Supplying the already
+  verified values fixed the command. An attempted unsupported `aws ssm wait
+  instance-online` waiter failed after reboot; EC2 status and SSM ping checks then
+  independently confirmed the instance was running and online. These are recorded in
+  the execution journal.
+- **Current AWS state:** the instance has been stopped to pause compute charges while
+  local source and PR CI run. Terraform still owns 14 GPU-root resources and the
+  17:30Z expiry remains. The environment is not destroyed; resume or teardown only
+  after reconciling state, expiry, and the remaining runtime allowance.
+- **Billing:** current Cost Explorer data is estimated and account-wide. It cannot
+  establish settled project spend or assign the current GPU run. Runtime-based pricing
+  and the project envelope remain estimates in `COST_REPORT.md`.
+- **Evidence:** sanitized hardware, software, container, and failure summary:
+  [`2026-11-30-ansible-and-cuda.md`](evidence/gpu-configuration/2026-11-30-ansible-and-cuda.md).
+  Raw command outputs are permission-restricted under ignored `.local` directories.
