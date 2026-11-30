@@ -9,16 +9,11 @@ the existing authorized L4 host before claiming idempotency.
 
 ## Current state
 
-The first live Ansible pass installed the NVIDIA driver, CUDA Toolkit, Docker Engine,
-NVIDIA Container Toolkit, and isolated PyTorch environment. After reboot, the second
-pass verified the L4 and GPU computation but reported three changes. The captured task
-names were the NVIDIA CUDA apt metadata refresh and two GPG key import commands. APT
-and keyring files were present after the run. The second run had zero failures but does
-not satisfy the project's idempotency acceptance criterion.
-
-PR #139 is intended to be a focused change stacked on PR #138. The L4 instance is
-stopped while local source and CI work proceeds. No live rerun has occurred with this
-change yet.
+On the fresh Ubuntu 24.04 host, the first real Ansible application pass reported
+`ok=35 changed=5 failed=0`. After the driver and GPU checks, a second pass reported
+`ok=34 changed=0 failed=0`. The playbook therefore reproduced the prepared host state
+without reporting further changes. The test was run only against the project-owned
+single-L4 host through Systems Manager Session Manager.
 
 ## Research and diagnosis
 
@@ -64,6 +59,13 @@ Ansible 2.21.6 also warned that top-level injected facts such as `ansible_kernel
   with the repository generator, the full suite passed. The existing Starlette/httpx
   deprecation warning remains.
 - `git diff --check`: passed.
+- On the migrated EC2 L4 host, first configuration recap: `ok=35 changed=5 failed=0`.
+- On the same host, second configuration recap: `ok=34 changed=0 failed=0`.
+- `nvidia-smi` identified one NVIDIA L4; CUDA Toolkit `13.0.3`, NVIDIA driver
+  `580.196.11`, and the hash-locked PyTorch `2.14.0+cu130` environment were available.
+  The synchronized PyTorch GPU matrix check and a pinned CUDA container passed.
+- The fresh current-head CI run is required after the restack; the earlier head's run
+  `46402766486` passed all six jobs but is not evidence for the rebased head.
 - No AWS API mutation, GPU execution, or deployment was performed for this PR yet.
 - GitHub Actions run `46402766486` passed all six required jobs on PR head
   `d5457928972c2d103d349c78af193ebaab6bba51`. PR #139 remains draft until a real
@@ -79,19 +81,21 @@ using a simulated Ansible result would not establish this acceptance criterion.
 ## Security and cost
 
 The play still targets only the approved Ubuntu host and requires the project account,
-instance ID, region, type, and L4 checks for host operations. The instance is stopped
-while this local code/CI work occurs. Restart only after checking Terraform/AWS state,
-expiry, project budget estimate, and the 12-hour cumulative runtime cap. No additional
-AWS resource or spend is part of static validation.
+instance ID, region, type, and L4 checks for host operations. Host actions use SSM, the
+security group has no inbound rules, and the instance remains under its independent
+17:30Z expiry. Exact resource cost remains estimated from runtime because project-tag
+Cost Explorer attribution is unavailable. No additional AWS resources were created
+for the repeatability check.
 
 ## Evidence and outstanding work
 
-The prior real run and its limitations are recorded in
-[`ticket138.md`](ticket138.md) and the sanitized evidence file. This PR has only syntax
-and diff validation so far. A post-reboot repeated Ansible run, zero-change rerun, CI,
-PR review, and documentation of the actual task recap remain outstanding.
+The prior real run and the changed-task analysis are recorded in
+[`ticket138.md`](ticket138.md) and the execution journal. Sanitized version and task
+recap evidence is being exported; raw logs stay on the host until export and teardown.
 
 ## Acceptance status
 
-**In progress.** The code addresses specific repeat-run signals from the L4, but no
-idempotency claim is made until a real post-reboot run returns `changed=0`.
+**Live idempotency acceptance passed.** The first application installed the configured
+stack and the immediate second run reported `changed=0` with no failures. Merge remains
+gated on all six required checks passing for the rebased current PR head. This proves
+repeatability for the tested host state, not every Ubuntu kernel or AWS instance.
