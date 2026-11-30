@@ -14,7 +14,7 @@ check on the GPU before publishing performance measurements.
   per-precision thresholds, and explicit finite-value checks.
 - Tests cover acceptance within both limits, non-finite rejection, and excessive
   relative error.
-- PR #138 is intended to be a draft stacked on PR #137 until live L4 validation passes.
+- [Draft PR #138 — fix: validate GPU matmul with scale-aware error checks](https://github.com/Bepoadewale/multi-tenant-ai-inference-platform/pull/138) is stacked on draft PR #137 until live L4 validation passes.
 - No valid CUDA matmul timings exist; the earlier process exited before writing output.
 
 ## Research and technical reasoning

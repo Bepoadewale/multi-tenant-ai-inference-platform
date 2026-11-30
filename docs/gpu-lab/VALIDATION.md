@@ -1,5 +1,23 @@
 # GPU Lab Validation Record
 
+## 2026-11-30 — Scale-aware CUDA numerical check (PR #138 draft)
+
+- **Change:** replace the near-zero-sensitive elementwise FP16/BF16 threshold with
+  relative L2 error plus maximum absolute error divided by reference RMS. Store the
+  metrics and limits in the private benchmark result; reject non-finite metrics.
+- **Local validation:** focused CUDA plan/error-gate tests passed (5); Ruff passed;
+  benchmark `--dry-run` reported zero GPU operations and zero network requests;
+  docs links passed for 132 Markdown files; `git diff --check` passed.
+- **Failure and correction:** the first test run exposed metric/limit key mismatch;
+  corrected it. Ruff then identified unsorted imports; reordered them. The final test
+  and lint runs passed.
+- **Research:** official PyTorch numerical accuracy guidance describes FP16/BF16 GEMM
+  accumulation and backend-dependent numerical behavior. See the links in
+  `benchmarks/cuda_performance/README.md`.
+- **Limits:** the proposed limits have not been run on L4 after this fix. The earlier
+  GPU process failed before writing timing output. Do not accept benchmark data until
+  the corrected check passes on the pinned GPU environment.
+
 ## 2026-11-30 — First real single-L4 execution and teardown
 
 - **Infrastructure:** a reviewed saved plan created one `g6.xlarge`; the instance ran

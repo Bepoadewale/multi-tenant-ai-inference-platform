@@ -1,3 +1,16 @@
+## 2026-11-30 09:09 UTC — Add scale-aware CUDA numerical validation
+
+- **Phase / branch:** Phase 4 benchmark correctness; `codex/fix-gpu-matmul-tolerance`, stacked on draft PR #137. Implementation commit `1aaa692`; draft PR #138 is open.
+- **Starting state:** PR #137's six required CI jobs passed in run `46386515531`; its local-e2e job completed. It remains draft because the real post-fix Compose path still needs a clean L4 run. No GPU instance is running.
+- **Objective:** make the CUDA benchmark's correctness criterion scale-aware and ensure the benchmark reports numeric error rather than only a pass/fail assertion.
+- **Research:** the official PyTorch numerical accuracy guide explains that low-precision GEMM may accumulate in FP32 and some backends may use reduced-precision intermediate reductions; results can vary by hardware and implementation. A per-element absolute-plus-relative threshold is especially strict near reference values of zero. Added official references to ticket #138 and the CUDA lab guide.
+- **Implementation:** the benchmark compares GPU output with FP32 multiplication over the same rounded inputs. It now checks relative L2 error and maximum absolute error divided by the reference RMS, rejects non-finite metrics, and stores both metrics, limits, reference scale, and comparison method in the private output JSON. Limits are labeled project-specific, informed by the measured L4 L2 diagnostics, and still require L4 validation.
+- **Failures during this session:** the first focused test run found a key mismatch between metric labels and their limit map; fixed the mapping. The second Ruff run flagged import order; sorted imports. A subsequent test run passed. These are local code/test issues, not GPU runtime evidence.
+- **Validation:** `gateway/tests/test_gpu_cuda_benchmark_plan.py`: 5 passed; Ruff passed; CUDA benchmark dry-run passed with zero GPU operations and network requests; Markdown link checker passed on 132 files; `git diff --check` passed.
+- **Cost/security:** no AWS calls or mutations were made for this code change, no model artifacts were downloaded, and no paid GPU was used. Raw benchmark output remains outside public Git with mode 0600.
+- **Current PRs:** #137 is open draft with all six CI jobs successful; #138 is an open draft stacked on #137. Neither is ready to merge before the required live validation.
+- **Next:** run the next exact-plan-reviewed single-L4 batch only after current cost and expiry preflight. Validate Compose readiness/tenant requests and run the new FP32/FP16/BF16 numerical gates; collect no performance claims until the corrected benchmark writes valid timings. Then export evidence and destroy/verify resources.
+
 ## 2026-11-30 08:49 UTC — Record first L4 execution, teardown, and Compose fix
 
 - **Phase / branch:** Phase 6 integration investigation; `codex/fix-gpu-compose-vllm-healthcheck`, commit `f061acd`, based on `main` `c642df3`. PR #137 has not yet been opened.
