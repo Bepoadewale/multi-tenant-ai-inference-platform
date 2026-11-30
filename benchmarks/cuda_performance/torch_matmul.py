@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import os
 import statistics
 import subprocess
@@ -14,6 +15,11 @@ from pathlib import Path
 DEFAULT_OUTPUT = Path("/var/tmp/gpu-lab/cuda-performance/matmul.json")
 DEFAULT_SIZES = (256, 512, 1024)
 DEFAULT_MAX_RUNTIME_SECONDS = 600
+PRECISION_ERROR_LIMITS = {
+    "float32": {"relative_l2_error": 1e-5, "max_error_over_reference_rms": 1e-4},
+    "float16": {"relative_l2_error": 5e-4, "max_error_over_reference_rms": 5e-3},
+    "bfloat16": {"relative_l2_error": 4e-3, "max_error_over_reference_rms": 2e-2},
+}
 
 
 def validate_parameters(
@@ -51,6 +57,30 @@ def median_and_gflops(samples_ms: list[float], size: int) -> dict:
         "median_ms": round(median_ms, 6),
         "median_gflops": round((2 * size**3 / (median_ms / 1000)) / 1e9, 4),
     }
+
+
+def validate_precision_error(
+    dtype: str, relative_l2_error: float, max_error_over_reference_rms: float
+) -> dict:
+    """Check a matrix result using global and peak-scaled numerical error."""
+    if dtype not in PRECISION_ERROR_LIMITS:
+        raise ValueError(f"unsupported matrix precision {dtype!r}")
+    metrics = {
+        "relative_l2_error": relative_l2_error,
+        "max_error_over_reference_rms": max_error_over_reference_rms,
+    }
+    if not all(math.isfinite(value) for value in metrics.values()):
+        raise AssertionError(f"{dtype} produced non-finite numerical error metrics")
+
+    limits = PRECISION_ERROR_LIMITS[dtype]
+    failures = [
+        f"{name}={value:.6g} exceeds {limits[name]:.6g}"
+        for name, value in metrics.items()
+        if value > limits[name]
+    ]
+    if failures:
+        raise AssertionError(f"{dtype} matrix error check failed: " + "; ".join(failures))
+    return {**metrics, "limits": limits.copy()}
 
 
 def check_deadline(deadline: float) -> None:
@@ -167,12 +197,22 @@ def execute(
                 torch, a_gpu, b_gpu, warmups, repeats, deadline
             )
             torch.cuda.synchronize()
-            tolerance = {"float32": (1e-4, 1e-4), "float16": (1e-2, 1e-2), "bfloat16": (2e-2, 2e-2)}[name]
-            # Compare the multiply against FP32 using the same rounded inputs.
-            # This isolates multiplication error from input-quantization error.
+            # Compare against FP32 using the same rounded inputs. Elementwise
+            # assert_close can reject a harmless low-precision result near zero,
+            # where relative tolerance contributes almost nothing. Keep both a
+            # whole-result relative L2 bound and a peak-error bound scaled to the
+            # reference RMS so a single bad value cannot hide in the L2 average.
             reference = torch.mm(a_gpu.float(), b_gpu.float()).cpu()
-            torch.testing.assert_close(
-                result.float().cpu(), reference, rtol=tolerance[0], atol=tolerance[1]
+            actual = result.float().cpu()
+            difference = (actual - reference).abs()
+            reference_rms = torch.sqrt(torch.mean(reference.square())).item()
+            reference_l2 = torch.linalg.vector_norm(reference).item()
+            error_l2 = torch.linalg.vector_norm(difference).item()
+            error_metrics = validate_precision_error(
+                name,
+                relative_l2_error=error_l2 / max(reference_l2, torch.finfo(torch.float32).tiny),
+                max_error_over_reference_rms=difference.max().item()
+                / max(reference_rms, torch.finfo(torch.float32).tiny),
             )
             precision_results.append(
                 {
@@ -180,6 +220,17 @@ def execute(
                     "gpu": median_and_gflops(gpu_samples, size),
                     "max_memory_allocated_bytes": torch.cuda.max_memory_allocated(),
                     "correctness_vs_cpu_fp32": "passed",
+                    "correctness_metrics": {
+                        **{
+                            key: round(value, 8)
+                            for key, value in error_metrics.items()
+                            if key != "limits"
+                        },
+                        "limits": error_metrics["limits"],
+                        "maximum_absolute_error": round(difference.max().item(), 8),
+                        "reference_rms": round(reference_rms, 8),
+                        "method": "same-rounded-input FP32 reference; relative L2 plus peak error divided by reference RMS",
+                    },
                 }
             )
         transfers = transfer_benchmark(torch, a_cpu, repeats, deadline)

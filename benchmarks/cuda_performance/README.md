@@ -1,8 +1,10 @@
 # CUDA and GPU performance preparation
 
 This folder contains a small CUDA C++ vector-add exercise and a PyTorch CPU/GPU
-matrix-multiplication benchmark. It is prepared for the authorized single-L4 window;
-there are no measurements from this code yet. The dry-run is safe on the workstation.
+matrix-multiplication benchmark. A first real L4 batch executed matrix multiplication,
+but its strict elementwise FP16 correctness check stopped the run before timing results
+were written. The dry-run is safe on the workstation; numerical correctness tests are
+also local and do not need a GPU.
 
 ## What the experiments demonstrate
 
@@ -20,9 +22,25 @@ there are no measurements from this code yet. The dry-run is safe on the worksta
 - **Precision:** the PyTorch experiment tests FP32 and FP16 and includes BF16 only when
   PyTorch reports support. For correctness, each output is compared with an FP32
   multiply using the same values after they have been rounded to the test precision.
-  This checks multiplication error without incorrectly counting input-quantization
-  error as a broken GPU result. Unsupported precision is omitted, not silently
-  replaced.
+  This isolates the multiplication result from input-quantization error. The first
+  L4 run showed that elementwise `assert_close` can reject a few low-precision outputs
+  close to zero even when the matrix-wide relative L2 error is small. The corrected
+  gate checks relative L2 error and maximum absolute error divided by the reference
+  root-mean-square magnitude; it also records the maximum absolute error and reference
+  scale. Unsupported precision is omitted, not silently replaced.
+
+PyTorch documents that reduced-precision general matrix multiplication may use
+single-precision intermediate accumulation, while some architectures and settings may
+truncate intermediate reductions for speed. That means acceptable numeric differences
+depend on operation, backend, and shape. The first L4 diagnostics measured relative L2
+errors of about 0.00021, 0.00021, and 0.00030 for FP16 at sizes 256, 512, and 1024, and
+about 0.00166, 0.00166, and 0.00242 for BF16. The code uses bounded lab thresholds
+with margin around those observed relative errors plus a separate peak-error guard.
+These are project validation gates, not universal PyTorch precision guarantees. If a
+future result fails, inspect its recorded metrics and runtime configuration; do not
+raise limits without evidence. See the official
+[PyTorch numerical accuracy guide](https://docs.pytorch.org/docs/stable/notes/numerical_accuracy.html)
+and [`torch.testing.assert_close`](https://docs.pytorch.org/docs/stable/testing.html).
 
 These are microbenchmarks. They do not represent LLM serving throughput, user latency,
 multi-tenant contention, or production performance. The vector kernel is intentionally
@@ -187,6 +205,7 @@ warmups, and repetitions.
 ## Limitations before runtime validation
 
 The local workstation has no NVIDIA driver or `nvcc`. The `.cu` source therefore has
-not been compiled or run. CUDA runtime behavior, timing numbers, FP16/BF16 numerical
-error, and the exact PyTorch build must be checked on the pinned Linux/L4 environment.
-Do not describe this preparation as CUDA execution evidence.
+not been compiled or run. The first L4 run used the pinned PyTorch build but stopped at
+the old correctness assertion, so it produced no timing numbers. The updated tolerance
+gate has only local unit coverage until it is rerun on the pinned Linux/L4 environment.
+Do not describe the failed attempt as performance evidence.

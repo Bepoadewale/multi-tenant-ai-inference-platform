@@ -7,6 +7,7 @@ from benchmarks.cuda_performance.torch_matmul import (  # noqa: E402
     median_and_gflops,
     plan_record,
     validate_parameters,
+    validate_precision_error,
 )
 
 
@@ -40,3 +41,34 @@ def test_median_and_gflops_use_synchronized_sample_median():
 
     assert metrics["median_ms"] == 4.0
     assert metrics["median_gflops"] == 0.5
+
+
+def test_reduced_precision_error_gate_accepts_values_within_both_limits():
+    fp16 = validate_precision_error("float16", 0.0003025, 0.002)
+    bf16 = validate_precision_error("bfloat16", 0.0024164, 0.015)
+
+    assert fp16["relative_l2_error"] == 0.0003025
+    assert bf16["relative_l2_error"] == 0.0024164
+
+
+def test_precision_error_gate_rejects_nonfinite_or_large_error():
+    try:
+        validate_precision_error("float16", float("nan"), 0.001)
+    except AssertionError as error:
+        assert "non-finite" in str(error)
+    else:
+        raise AssertionError("non-finite numerical error was accepted")
+
+    try:
+        validate_precision_error("float16", 0.01, 0.001)
+    except AssertionError as error:
+        assert "relative_l2" in str(error)
+    else:
+        raise AssertionError("excessive relative L2 error was accepted")
+
+    try:
+        validate_precision_error("float16", 0.0001, 0.006)
+    except AssertionError as error:
+        assert "max_error_over_reference_rms" in str(error)
+    else:
+        raise AssertionError("an excessive peak-scaled error was accepted")

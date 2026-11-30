@@ -13,6 +13,7 @@ has run locally, and what the AWS plan reviewed.
 | how to discuss the project in an interview | [Portfolio](portfolio/) |
 | how to prepare for AI infrastructure interviews using this project | [GPU lab interview preparation](gpu-lab/INTERVIEW_PREPARATION.md) · [ticket 61](tickets/ticket61.md) |
 | how to diagnose GPU-lab failures and report benchmark results | [incident response handbook](gpu-lab/INCIDENT_RESPONSE_HANDBOOK.md) · [benchmark report framework](gpu-lab/BENCHMARK_REPORT.md) · [ticket 62](tickets/ticket62.md) |
+| track the CUDA matmul correctness failure and scale-aware numerical gate | [ticket 138](tickets/ticket138.md) · [CUDA performance lab](../benchmarks/cuda_performance/README.md) · [benchmark report](gpu-lab/BENCHMARK_REPORT.md) |
 | how the complete project report is structured and what evidence remains | [draft final project report](gpu-lab/FINAL_PROJECT_REPORT.md) · [ticket 63](tickets/ticket63.md) |
 | how to run bounded GPU host operations with explicit guards | [ticket 64](tickets/ticket64.md) · [host operation scripts](../scripts/gpu-ec2-host-action.sh) |
 | how to prepare a bounded Triton kernel and GPU profiler lab | [CUDA performance lab](../benchmarks/cuda_performance/README.md) · [ticket 65](tickets/ticket65.md) |
