@@ -7068,3 +7068,8 @@ software or host configuration was changed.
 - **PR #154 preparation:** update the GPU batch table, cost report, goal, status, and
   backlog to reflect the conditional 11-hour planning case and latest `$0.9426`
   estimated project-tag value. Local documentation validation and PR checks remain.
+
+- **PR #154:** opened at 22:58 UTC on `codex/refresh-cost-feasible-gpu-batch` at
+  `6e79c97`. Local link validation passed for 149 Markdown files and the whitespace
+  check passed. Required CI and review are pending. The GPU remains off and no AWS call
+  or mutation occurred.
