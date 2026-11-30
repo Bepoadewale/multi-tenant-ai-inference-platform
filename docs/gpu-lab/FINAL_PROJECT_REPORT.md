@@ -388,6 +388,12 @@ benchmark-window compute allocation is `$2.043` per million generated tokens and
 explains its workload counts and exclusions. These are estimates, not settled or
 project-attributed billing.
 
+The owner later extended the cumulative runtime target to 20 hours without changing
+the `$25` spending ceiling. Under the current conservative assumptions, a 20-hour
+all-in plan estimates to `$26.82` and is not safe to apply. A 16h 00m 38s planning case
+estimates to `$22.72`, but exact prices, account billing, and resource duration must be
+checked before another launch. The runtime target does not override the cost limit.
+
 ## Chapter 15 — Security
 
 The prepared design uses signed identities, server-side tenant derivation, model

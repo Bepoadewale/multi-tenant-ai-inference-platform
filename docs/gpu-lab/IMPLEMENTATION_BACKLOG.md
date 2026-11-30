@@ -54,7 +54,9 @@ remaining-GPU-batch planning package.
   should be running during documentation or CI.
 - **Cost/runtime:** tracked L4 use is 6h 00m 38s across four L4 instance lifecycles. The compute-
   only estimate is `$4.84` at `$0.8048/hour`. Settled project-attributed billing is not
-  available; the `$25` project ceiling and 12-hour cumulative runtime target remain.
+  available; the `$25` project ceiling and revised 20-hour cumulative runtime target
+  remain. The conservative 20-hour envelope currently estimates `$26.82`, so the full
+  target is not apply-ready under the existing ceiling.
 - **Completed GPU evidence:** Ubuntu/NVIDIA/CUDA setup, CUDA and PyTorch computation,
   Ansible idempotency, vLLM serving, authenticated tenant inference, direct and gateway
   benchmark runs, deterministic model evaluation, and one Redis outage/alert/recovery
@@ -492,7 +494,7 @@ cost status, educational artifacts, and goal closure are complete.
   margin. Instance-only cost is not the project estimate.
 - No GPU runs while writing, reviewing, researching, waiting for CI, or generating
   reports. Bundle all GPU-required experiments into short authorized batches.
-- Keep cumulative instance runtime within the planned 8–12 hour target where feasible;
+- Keep cumulative instance runtime within the revised 20-hour target where feasible;
   record start/stop times and estimates per batch.
 - Terminate the instance and remove unnecessary supporting resources after every
   batch. Never rely on AWS Budget alerts as an enforcement mechanism.
@@ -503,7 +505,7 @@ cost status, educational artifacts, and goal closure are complete.
   appeal was resolved. The current `us-east-1` result is 4.0 applied vCPUs and
   `CASE_CLOSED`; no duplicate request is needed. The quota does not bypass the
   remaining budget, backend, exact-plan, expiry, capacity, and apply gates.
-- Provisional 12-hour estimate: about `$10.68` before tax for one g6.xlarge, one public
+- Historical initial 12-hour estimate: about `$10.68` before tax for one g6.xlarge, one public
   IPv4, 100 GiB gp3, short-lived S3 state and lock objects, one scheduler invocation,
   and 1 GiB of internet egress. A 25% tax allowance plus `$5` general reserve gives
   about `$18.35`. This is neither a provider quote nor authorization. Confirm current

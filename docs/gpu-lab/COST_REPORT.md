@@ -1,6 +1,6 @@
 # GPU Lab Cost Report — Preliminary Estimate
 
-**Status (2026-11-30 20:58 UTC):** the fresh 14-resource root in `us-east-1d` was destroyed and independently verified empty. Its single `g6.xlarge` launched at 18:57:38Z and AWS records user-initiated termination at 19:27:20Z, for 29m 42s. The previous three L4 instances accumulated 5h 30m 56s; the fourth ran 29m 42s, bringing tracked runtime across four instance lifecycles to 6h 00m 38s (6.0106 hours). At `$0.8048/hour`, the compute-only estimate is `$4.84` total. This excludes public IPv4, EBS storage, shared bootstrap resources, tax, adjustments, and rounding. The scoped verifier found no tagged GPU resources, temporary IAM roles, or expiry schedule; remote GPU-root state is empty. The latest Cost Explorer query is estimated, account-wide, and includes unrelated services. The project-tag view remains incomplete. Neither is a settled project bill. The 12-hour all-in envelope of `$18.60` remains a planning estimate, not actual spend. The prepared remaining GPU batch targets 5.5 instance-hours (`$4.43` compute-only), which would bring tracked runtime to 11h 30m 38s and cumulative compute-only estimate to about `$9.26`; it leaves about 29m 22s below 12 hours. This is not a settled bill and does not guarantee every acceptance gate will fit.
+**Status (2026-11-30 21:02 UTC):** the fresh 14-resource root in `us-east-1d` was destroyed and independently verified empty. Its single `g6.xlarge` launched at 18:57:38Z and AWS records user-initiated termination at 19:27:20Z, for 29m 42s. The previous three L4 instances accumulated 5h 30m 56s; the fourth ran 29m 42s, bringing tracked runtime across four instance lifecycles to 6h 00m 38s (6.0106 hours). At `$0.8048/hour`, the compute-only estimate is `$4.84` total. This excludes public IPv4, EBS storage, shared bootstrap resources, tax, adjustments, and rounding. The scoped verifier found no tagged GPU resources, temporary IAM roles, or expiry schedule; remote GPU-root state is empty. The latest Cost Explorer query is estimated, account-wide, and includes unrelated services. The project-tag view remains incomplete. Neither is a settled project bill. PR #148 documents a 20-hour cumulative runtime target, but the conservative 20-hour cost envelope is `$26.82`, `$1.82` above the `$25` ceiling; do not apply that plan. A 16h 00m 38s planning case estimates `$22.72`, including `$2.28` headroom. These are estimates, not settled project billing, and do not guarantee every acceptance gate will fit.
 **Pricing research date:** 2026-11-30 for EC2, public IPv4, gp3, S3, DynamoDB and internet egress; Scheduler pricing was rechecked on the official AWS page on the same date. Refresh all inputs before the GPU plan.
 **Hard initial ceiling:** USD $25 for this project's AWS usage.  
 **Current project-attributed spend:** unavailable from settled billing data. The known GPU compute estimate is `$4.84`; it is only one part of project charges and is not a settled invoice. A Cost Explorer project-tag query currently returns under `$1` estimated, which is inconsistent with the measured GPU runtime and therefore does not capture the full project cost. Do not treat it as zero or as complete attribution. The account-wide estimated service details remain private and include unrelated resources.
@@ -66,9 +66,9 @@ hours). At `$0.8048/hour`, compute is about `$1.01`; in-use public IPv4 adds abo
 `$0.006`, and 100-GiB gp3 storage adds about `$0.014` for this duration. The resulting
 runtime-based estimate is roughly `$1.03`, before shared bootstrap usage, tax, billing
 adjustments, and rounding. This is an estimate, not a Cost Explorer project line item
-or a settled invoice. The approved 10-hour plan envelope was about `$16.55`; the older
-12-hour estimate of `$18.60` is retained below as historical planning context and is
-not actual spend. Do not claim cumulative project spend is below `$25` until billing
+or a settled invoice. The approved 10-hour plan envelope at that time was about `$16.55`; the older
+12-hour estimate of `$18.60` is retained only in dated historical records. The current
+20-hour estimate is shown below and is not actual spend. Do not claim cumulative project spend is below `$25` until billing
 attribution or a defensible private reconciliation of project resources is available.
 
 The configured `$10/month` Budget is an **account-wide notification**, not a project
@@ -104,7 +104,7 @@ its expiry or if a fresh preflight changes any reviewed assumption.
 
 ## What this estimate covers
 
-This estimate models one `g6.xlarge` in `us-east-1` for no more than 12 cumulative
+This estimate models one `g6.xlarge` in `us-east-1` for no more than 20 cumulative
 hours, one temporary public IPv4 address, one encrypted 100 GiB `gp3` volume, one
 project Terraform state bucket retained for the project, one pay-per-request lock
 table, one expiry schedule invocation, and 1 GiB of
@@ -127,34 +127,36 @@ no inbound service rules. One public IPv4 address is billed while allocated.
 
 | Resource / assumption | Formula | Planning amount |
 | --- | --- | ---: |
-| Linux shared `g6.xlarge`, 12 hours | 12 × $0.8048/hour (AWS Price List API lookup, 2026-11-30) | $9.6576 |
-| In-use public IPv4, 12 hours | 12 × $0.005/hour (AWS Price List API lookup, 2026-11-30) | $0.0600 |
-| 100 GiB `gp3`, 12 hours | $0.08/GB-month × 107.3742 GB × 12/(24×30), converting 100 GiB to decimal GB | $0.1432 |
+| Linux shared `g6.xlarge`, 20 hours | 20 × $0.8048/hour (AWS Price List API lookup, 2026-11-30) | $16.0960 |
+| In-use public IPv4, 20 hours | 20 × $0.005/hour (AWS Price List API lookup, 2026-11-30) | $0.1000 |
+| 100 GiB `gp3`, 20 hours | $0.08/GB-month × 107.3742 GB × 20/(24×30), converting 100 GiB to decimal GB | $0.2386 |
 | State bucket and versions, up to 1 GiB-month | $0.023/GB-month × 1.0737 GB for 1 GiB; first S3 Standard tier | $0.0247 |
 | S3 state/lock requests | Up to 1,000 write/list requests at $0.005/1,000; GET allowance | $0.0100 |
 | DynamoDB lock requests | Small allowance for GPU-root lock requests against the planned pay-per-request project table | $0.0100 |
 | EventBridge Scheduler expiry | Reserve one invocation even if account free tier applies | $0.0100 |
 | AWS Budgets notification | Alert-only monthly cost budget with no action | $0.0000 |
 | Internet data transfer out | 1 GiB × 1.073741824 decimal GB/GiB × $0.90/GB (10× the $0.09/GB first-tier rate) | $0.9664 |
-| **Estimated pre-tax subtotal** | Sum of listed items before display rounding | **$10.8818** |
-| Tax contingency | 25% of full-precision subtotal; conservative placeholder, not a tax determination | $2.7205 |
+| **Estimated pre-tax subtotal** | Sum of listed items before display rounding | **$17.4557** |
+| Tax contingency | 25% of full-precision subtotal; conservative placeholder, not a tax determination | $4.3639 |
 | General contingency | Fixed reserve for price changes and small unmodeled usage | $5.0000 |
-| **Planning envelope** | Full-precision subtotal + tax + general reserve | **$18.6023** |
-| **Headroom under $25** | $25 − envelope | **$6.3977** |
+| **Planning envelope** | Full-precision subtotal + tax + general reserve | **$26.8196** |
+| **Headroom under $25** | $25 − envelope | **−$1.8196 (over ceiling)** |
 
-The 12-hour runtime is a ceiling for all GPU instance time, not a planned target.
-This estimate covers neither an authorization nor a promise that every requested
-phase fits in 12 hours. Do not lengthen the run or add resources to use the headroom.
-For a concise project-status summary, this estimate rounds to `$18.60`; retain the
-unrounded arithmetic above when comparing it with the `$25` ceiling.
+The owner extended the cumulative GPU runtime target to 20 hours, but the estimate
+above does not fit the unchanged `$25` project ceiling. The target is not spending
+authorization. Do not apply a 20-hour plan with these inputs. Under the same cost
+assumptions, a total of 16h 00m 38s (current tracked runtime plus a ten-hour remaining
+batch) estimates to `$22.72`, with `$2.28` headroom. Refresh the exact plan and actual
+account billing visibility before any apply; if it exceeds `$25`, do not launch.
 
 The exact storage and transfer quantities used before rounding are 107.3741824 decimal
 GB for 100 GiB and 1.073741824 decimal GB for 1 GiB. The transfer reserve applies
 10 × `$0.09/GB` to that decimal quantity, or `$0.9663676416`. Applying those values
-gives a pre-tax subtotal of `$10.8818292816`, a 25% tax reserve of `$2.7204573204`, a
-total envelope of `$18.6022866020` including the `$5` general reserve, and
-`$6.3977133980` of headroom. The table rounds individual values to four decimal places;
-totals use full precision.
+gives a pre-tax subtotal of `$17.4556729978`, a 25% tax reserve of `$4.3639182494`, a
+total 20-hour envelope of `$26.8195912472` including the `$5` general reserve, and an
+overage of `$1.8195912472` above the `$25` ceiling. For the 16h 00m 38s plan, the
+same formulas give an estimated `$22.7218` total and `$2.2782` headroom. The table
+rounds individual values to four decimal places; totals use full precision.
 
 ## Pricing sources and limitations
 

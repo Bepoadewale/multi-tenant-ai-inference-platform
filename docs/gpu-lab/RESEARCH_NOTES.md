@@ -207,7 +207,9 @@ single-GPU trial candidate and suggests its download fits the 100-GiB root volum
 remaining space. It does not prove L4 runtime compatibility, artifact integrity,
 model quality, or memory fit. Download and pin only this revision after the 1.5B
 benchmark; hash the complete snapshot, stop the 1.5B service before loading the 7B
-candidate, and keep the same one-GPU and $25/12-hour bounds. If startup or inference
+candidate, and keep the same one-GPU, `$25` spending ceiling, and revised 20-hour
+cumulative runtime target. The current 20-hour cost model exceeds the ceiling; use the
+cost report and do not launch until the exact estimate fits. If startup or inference
 fails, record the real failure and return to the verified 1.5B model.
 
 ### Primary sources checked on 2026-11-27

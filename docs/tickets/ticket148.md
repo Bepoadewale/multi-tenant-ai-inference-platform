@@ -1,58 +1,69 @@
-# Ticket 148 — Plan the remaining GPU batch under the runtime target
+# Ticket 148 — Reconcile the 20-hour runtime target with the cost ceiling
 
 ## Objective
 
-Update the GPU runbook to reflect work already completed and prepare one consolidated
-remaining GPU batch that targets less than 12 cumulative L4 instance-hours.
+Record the owner's revised 20-hour cumulative GPU runtime target, prepare the remaining
+GPU work, and keep all launches within the unchanged `$25` project spending ceiling.
 
 ## Current state
 
-PR #147 merged as `784f844` after six required CI checks passed. It corrected current
-cost/status summaries and, following review, records four L4 instance lifecycles.
-Tracked runtime is 6h 00m 38s; the compute-only estimate is `$4.84`. The GPU root is
-destroyed.
+PR #147 merged as `784f844` after all six required checks passed. It corrected the
+instance count to four. Tracked L4 runtime is 6h 00m 38s; compute-only estimate is
+`$4.84`. The GPU Terraform root is destroyed, and no instance is running.
 
-The earlier runbook's ten-hour batch was prepared before any GPU execution; using it
-unchanged would put the total above 12 hours.
+The owner extended the cumulative target from 12 to 20 hours. At current cost assumptions,
+a full 20-hour plan is estimated at `$26.8196`, which exceeds the unchanged `$25` ceiling
+by `$1.8196`. Therefore that full-duration plan is not ready to apply. A 16h 00m 38s
+planning case (current tracked runtime plus ten hours) estimates at `$22.7218`, leaving
+`$2.2782`; actual project billing is unsettled and the exact plan still requires current
+pricing and cost preflight.
 
 ## Changes
 
-- Replace the obsolete ten-hour remaining allocation with seven grouped work blocks
-  totaling a 5.5-hour target.
-- Set a projected total of 11h 30m 38s, leaving 29m 22s below the 12-hour target.
-- Map remaining clean-room, tenant, evaluation/release, observability, profiling,
-  incident, evidence, and teardown work into the blocks.
-- State clearly that the plan cannot guarantee all acceptance criteria fit; stop at the
-  target, retain honest partial evidence, and keep incomplete gates open.
-- Record cost-only planning arithmetic (`$4.43` for 5.5h; about `$9.26` cumulative) as
-  estimates, not settled AWS charges.
-- Update persistent status after PR #147.
+- Replace the obsolete pre-execution 12-hour cumulative target with the owner's 20-hour
+  cumulative target.
+- Preserve the Terraform expiry guard of at most 12 hours per plan/instance; it is a
+  separate safeguard and does not cap cumulative instance use across lifecycles.
+- Recalculate the 20-hour all-in estimate, showing that it is above `$25`.
+- Plan at most ten additional hours for the next batch, projecting 16h 00m 38s total
+  under current assumptions; require an exact estimate before apply.
+- Group clean-room, tenant, model-release, observability, profiling, incident, evidence,
+  and teardown work into bounded blocks.
+- Keep stop behavior explicit: if the cost or time plan is exceeded, terminate resources
+  and leave incomplete acceptance gates open.
+- Preserve the goal, backlog, manual guide, validation record, research notes, cost report,
+  runbook, status, and execution journal as the project sources of truth.
 
 ## Acceptance criteria
 
-- Current tracked runtime, instance count, and compute estimate agree with execution
-  evidence: four L4 instances, 6h 00m 38s, `$4.84` compute-only.
-- Remaining planned runtime is mathematically below 12 cumulative hours and leaves a
-  stated reserve.
-- Every remaining workload has a bounded block and output, with honest stop behavior.
-- No acceptance criterion is marked complete merely to fit the time target.
+- The 20-hour cumulative target is accurately recorded, and the separate per-instance
+  12-hour expiry guard is not changed.
+- The 20-hour conservative envelope is shown as `$26.82`, above the `$25` ceiling; no
+  20-hour AWS apply is permitted under current assumptions.
+- The ten-hour next-batch plan is described as an estimate, not settled billing or a
+  guarantee; exact preflight remains mandatory.
+- No acceptance criterion is marked complete merely to fit a runtime or cost estimate.
 - No AWS resources are created for planning or documentation.
-- Documentation links and whitespace validation pass; current-head CI passes before
-  merge.
+- Local documentation and whitespace validation pass; required PR CI and review pass
+  before merge.
 
-## Risks and limits
+## Financial and security constraints
 
-The model pull, provisioning, troubleshooting, reboot, or incident recovery may take
-longer than planned. If so, the host must be stopped and destroyed at the approved
-ceiling. The `$25` project spending limit and evidence requirements take priority over
-finishing every drill in one run. The plan does not establish actual costs or guarantee
-that all remaining work fits.
+The `$25` ceiling remains binding unless the owner changes it in a separate explicit
+instruction. Runtime extension does not authorize additional spend. No credentials,
+account identifiers, raw plans/state, prompts, or completions are included.
 
 ## Validation
 
-`make gpu-docs-validate` passed: local Markdown links and heading fragments are valid
-in 143 files. `git diff --check` passed. PR #148 is open; required checks, review, and
-merge remain pending.
+`make gpu-docs-validate` passed for 143 files after the runtime extension;
+`git diff --check` passed. The final PR-head checks are pending.
+
+## Remaining blocker
+
+The full 20-hour estimate exceeds `$25`. Continue non-billable work and do not apply a
+plan whose refreshed total plus reserve exceeds the ceiling. A 16-hour-class plan may fit
+under current assumptions, but exact costs and settled project attribution remain
+unverified.
 
 ## Acceptance status
 

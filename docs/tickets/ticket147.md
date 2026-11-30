@@ -52,8 +52,9 @@ merge remain pending.
 ## Security and financial considerations
 
 No cloud mutation, credentials, account identifiers, raw Terraform state/plan, prompt
-data, or completion data is added. The `$25` project spending ceiling and 12-hour
-cumulative runtime target remain binding.
+data, or completion data is added. The `$25` project spending ceiling remains binding. The owner later extended the
+cumulative runtime target to 20 hours in PR #148; its conservative all-in estimate
+currently exceeds the ceiling.
 
 ## Outstanding work
 

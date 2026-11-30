@@ -23,10 +23,12 @@
   expiry controls set to `2026-11-30T17:30:00Z`. Private plan SHA-256:
   `b3031bd2efc5dc93f59acae54451f43fae2e1f7029581618b5e8214d63598e20`. The binary
   plan remains in ignored `.local/` and is not committed.
-- **Cost gate:** the current cost report's full 12-hour envelope is `$18.60` including
-  the first GPU run, bootstrap allowances, 25% tax contingency, and `$5` reserve.
-  Actual settled project allocation remains unavailable. Recheck the expiry and all
-  cost/preflight gates immediately before apply; do not use the plan if stale.
+- **Cost gate at capture time:** the then-current 12-hour envelope was `$18.60`,
+  including the first GPU run, bootstrap allowances, 25% tax contingency, and `$5`
+  reserve. The later 20-hour review in PR #148 estimates `$26.82` and exceeds the
+  unchanged `$25` ceiling. Actual settled project allocation remains unavailable. The
+  saved plan is historical and must not be applied; refresh expiry, exact cost, and all
+  preflight gates before any future apply.
 - **Limitations:** no resource was created by preflight or planning. The plan does not
   reserve EC2 capacity. No apply has occurred for this plan; actual live Compose, tenant,
   corrected CUDA benchmark, observability, evaluation, and incident validation remain

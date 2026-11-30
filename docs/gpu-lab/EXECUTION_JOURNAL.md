@@ -6856,3 +6856,24 @@ software or host configuration was changed.
 - **PR:** PR #148 is open; required checks and review remain pending.
 - **Next:** open PR #148, monitor its one check run, resolve review, and merge only after
   checks pass. Keep the GPU off during this documentation and CI work.
+
+
+## 2026-11-30 21:00 UTC — Owner extends cumulative runtime target to 20 hours
+
+- **Direction:** the owner changed the cumulative GPU runtime target from 12 to 20
+  hours. The `$25` total AWS spending ceiling remains unchanged. The 12-hour Terraform
+  expiry remains a per-plan/per-instance safeguard; it is not the cumulative target.
+- **Current runtime/state:** four L4 instance lifecycles used 6h 00m 38s. No GPU
+  instance is running and the GPU Terraform root remains destroyed.
+- **Recalculated cost:** under the existing resource, transfer, 25% tax-contingency, and
+  `$5` reserve assumptions, 20 hours costs `$26.8196` all-in, exceeding `$25` by
+  `$1.8196`. A 16h 00m 38s planning case estimates `$22.7218` and `$2.2782` headroom;
+  the estimate is not a settled bill and the exact preflight may change it. The remaining
+  compute-only amount to reach 20 hours would be about `$11.26`, but all-in spend is the
+  binding check.
+- **Action:** updated PR #148's runbook and supporting records to show the revised target,
+  the cost conflict, and a ten-hour next-batch plan. No AWS calls or mutations occurred.
+  Do not apply a 20-hour plan while the current estimate exceeds the project ceiling.
+- **Next:** refresh the exact cost assumptions, keep non-GPU work moving, and ask the owner
+  whether they want to raise the spending ceiling or retain the `$25` ceiling and use a
+  shorter cost-feasible GPU plan.
