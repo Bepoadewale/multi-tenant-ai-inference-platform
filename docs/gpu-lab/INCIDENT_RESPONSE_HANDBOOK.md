@@ -257,18 +257,24 @@ unresponsive, or Docker reports no space left.
 
 ## Controlled fault-injection plan
 
-The only incident drill with an execution result currently recorded is the local
-Redis outage and recovery check. Once the GPU environment is authorized, use the
+The live L4 Redis outage and recovery drill is complete. The local gateway
+cancellation check is also complete, but it did not use vLLM. The following table is
+the full controlled fault plan; each failure must be recorded only after it is
+actually observed and recovered. The three added scenarios—noisy tenant, gateway
+replica loss, and host reboot—are planned work, not completed evidence. Use the
 runbook's batch window and prepare recovery before each fault:
 
 | Scenario | Safe test boundary | Recovery verification | Current evidence |
 | --- | --- | --- | --- |
-| Redis outage | Stop only the project Redis service after confirming its restore trap | Redis `PING`, both gateway readiness checks, one synthetic request | Local CI incident and recovery report; no L4 run |
-| Gateway cancellation | Cancel bounded synthetic streams through both local replicas | Redis lease and active-request counters return to zero | Local CI cancellation drill; no vLLM-backed stream |
+| Redis outage | Stop only the project Redis service after confirming its restore trap | Redis `PING`, both gateway readiness checks, one synthetic request | Live L4 drill returned 503 from both gateways, fired `RedisTargetUnavailable`, and recovered; see `INCIDENT-GPU-REDIS-001.md` |
+| Gateway cancellation | Cancel bounded synthetic streams through both local replicas | Redis lease and active-request counters return to zero | Local CI cancellation drill passed; live vLLM-backed cancellation remains open |
 | vLLM request timeout | One synthetic request with a short controlled client timeout | Confirm downstream cancellation and no leaked lease | Prepared test; no L4 execution |
 | Model startup failure | Invalid candidate configuration in an isolated candidate file, with the champion recorded | Restore the last known-good configuration and verify readiness | Fake-based controller tests only |
 | GPU memory pressure | Increase one bounded request dimension only after measuring baseline headroom | Stop load, let sequences drain, verify service recovers | Not yet executed; require real L4 and budget window |
 | Prometheus scrape failure | Stop only the project exporter or use a local invalid target | Restore the target and confirm scrape resumes | Static config validation only |
+| Noisy tenant and bounded queue saturation | Send a short, fixed set of synthetic requests for one tenant up to its configured quota and queue limit; do not run an open-ended load generator | Confirm excess requests are rejected or bounded, another tenant still succeeds, and shared Redis counters/leases settle | Added to plan; not yet executed on L4 |
+| One gateway replica stops | Stop only one named gateway container after both replicas pass readiness; keep the other replica and shared services running | The surviving gateway serves one synthetic request; restart the stopped replica and verify both replicas and shared counters recover | Added to plan; not yet executed on L4; same-host behavior is not high availability |
+| EC2 host reboot | Issue one planned reboot through SSM after preserving evidence and confirming the independent expiry safeguard | Wait for SSM recovery; verify the driver, Docker services, vLLM, both gateways, monitoring targets, and one short inference request | Added to plan; not yet executed on L4 |
 
 Do not deliberately break a host driver or fill the EC2 disk without a proven
 recovery path and separate review. A controlled incident is useful only when failure

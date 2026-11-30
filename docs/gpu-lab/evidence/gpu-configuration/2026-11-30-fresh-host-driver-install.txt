@@ -1,0 +1,25 @@
+Fresh-host NVIDIA driver and CUDA package verification
+Captured: 2026-11-30 18:14:58 UTC
+Source: successful AWS Systems Manager Run Command response, sanitized
+Source repository commit: aecc98e
+
+--- pinned package versions ---
+cuda-toolkit-13-0=13.0.3-1
+nvidia-driver-pinning-580.196.11=580.196.11-1ubuntu1
+nvidia-headless-580=580.196.11-1ubuntu1
+nvidia-utils-580=580.196.11-1ubuntu1
+--- DKMS ---
+nvidia/580.196.11, 7.0.0-1018-aws, x86_64: installed
+--- NVIDIA device query ---
+name, driver_version, memory.total [MiB]
+NVIDIA L4, 580.196.11, 23034 MiB
+--- CUDA compiler ---
+nvcc not on PATH
+--- reboot marker ---
+no reboot-required marker
+
+Limitations: this verifies package installation, DKMS registration, and host-level
+L4 discovery at the time of capture. It does not verify the CUDA compiler location,
+CUDA computation, Docker GPU access, PyTorch execution, Ansible idempotency, or model
+inference on this fresh host. The instance was stopped shortly after this capture;
+the GPU Terraform root remains applied.

@@ -6533,3 +6533,80 @@ software or host configuration was changed.
 - **Documentation validation:** `make gpu-docs-validate` passed for 136 Markdown files; `git diff --check` passed on the clean published worktree before this status reconciliation.
 - **State:** the GPU Terraform root remains destroyed and independently verified empty. The compute-only estimate remains `$4.19` for 5h 12m 6s; settled project billing remains unavailable. No AWS mutation or GPU runtime occurred in this session.
 - **Remaining:** the draft PR needs review and resolution; owner review of one subjective evaluation is still needed before any protected release. Clean-room reproduction, remaining evidence gates, and final educational artifacts remain incomplete.
+# 2026-11-30 18:23 UTC — Install pinned NVIDIA stack on fresh host and pause compute
+
+- **Phase / branch / PR:** Phase 3, branch `codex/gpu-final-evidence-followup`; PR #141
+  had merged as `aecc98e`. These follow-up documentation edits are not yet in a PR.
+- **Starting state:** a fresh Terraform root had created 14 resources in
+  `us-east-1c`, including exactly one `g6.xlarge`. The instance was running from
+  `2026-11-30T17:57:15Z`, SSM was online, and the host was pristine: Ubuntu 24.04.5,
+  one L4 visible on PCI, no NVIDIA driver or `nvidia-smi` yet. The approved expiry
+  tag was `2026-11-30T22:30:00Z`.
+- **Manual host work:** the corrected SSM preflight installed Ubuntu build/kernel
+  prerequisites and NVIDIA CUDA keyring `1.1-1`, after SHA-256 verification. A
+  read-only signed-repository check confirmed the exact project pins were available:
+  driver `580.196.11-1ubuntu1` and CUDA Toolkit `13.0.3-1`. The manual `apt-get`
+  install completed successfully. SSM verification recorded all four exact package
+  versions, DKMS module `580.196.11` installed for kernel `7.0.0-1018-aws`, and
+  `nvidia-smi` identifying one NVIDIA L4 with 23,034 MiB. `nvcc` was not on the
+  current shell PATH; its installed location and version still need verification.
+  No CUDA computation or container GPU check has yet been run on this fresh host.
+- **Errors and recovery:** the first attempt to package a remote shell script failed
+  because of quoting; a separate read-only check confirmed it changed no packages.
+  The corrected base64 SSM script succeeded. The first local waiter for the long apt
+  command exceeded its default attempts; its remote invocation remained `InProgress`
+  and was then observed through a single bounded watcher, which returned success.
+  A zsh assignment to the reserved read-only variable `status` then prevented that
+  wrapper from displaying output; no remote action was repeated, and the existing
+  SSM command was queried directly. The subsequent focused package verification passed.
+- **Pause for documentation:** the caller identity was reverified before the exact
+  project instance was stopped. CloudTrail records the `StopInstances` request at
+  `2026-11-30T18:16:05Z`; a later independent `DescribeInstances` call returned
+  `stopped` in `us-east-1c`. No stop was duplicated. The instance is not destroyed:
+  its EBS volume and the rest of the 14-resource Terraform root remain and may still
+  incur charges. The root was not independently reverified after stop yet.
+- **Runtime and cost:** this lifecycle ran 18m 50s from launch to stop request. Total
+  tracked L4 runtime is now 5h 30m 56s (about 5.5156 hours). At `$0.8048/hour`, the
+  cumulative compute-only estimate is about `$4.44`; this excludes IPv4, EBS,
+  shared bootstrap costs, tax, adjustments, and settled billing. The total project
+  bill against the `$25` ceiling remains unknown.
+- **Documentation request:** the user asked to add three common interview scenarios
+  to the future incident work: (1) bounded noisy-tenant and queue saturation, with
+  another tenant still serviceable; (2) one gateway replica stops while the other
+  continues, followed by recovery, explicitly without claiming high availability;
+  and (3) EC2 reboot through SSM followed by full GPU/application/monitoring recovery.
+  The incident handbook, Phase 10 backlog, status, persistent goal, and evidence manifest were updated. The full plan now
+  contains nine scenarios; one live Redis failure/recovery is complete and eight
+  GPU-backed scenarios remain. These new scenarios are planned only, not executed.
+- **Next:** validate the documentation diff, create a focused PR, and let required CI run. Before resuming the GPU batch, check
+  current identity, stopped instance, expiry, full resource scope, and budget/runtime;
+  verify the `nvcc` path, then proceed with bounded manual CUDA, Docker, and PyTorch
+  checks. Destroy the exact GPU root after the batch and independently verify cleanup.
+
+## 2026-11-30 18:34 UTC — Publish the expanded incident plan
+
+- **Phase / branch / PR:** Phase 10 documentation package; branch
+  `codex/gpu-final-evidence-followup`; commit `3e00d44`; PR #142 is open at
+  https://github.com/Bepoadewale/multi-tenant-ai-inference-platform/pull/142.
+- **Changes:** documented noisy-tenant queue saturation, one gateway replica stop and
+  recovery, and EC2 reboot and recovery in the incident handbook and Phase 10 backlog.
+  Updated the persistent goal, current status, cost report, evidence manifest, and
+  `ticket142.md`. Added a sanitized excerpt of genuine SSM output confirming the exact
+  pinned driver and CUDA Toolkit versions, DKMS installation, and L4 visibility.
+- **Evidence boundaries:** all three added incident scenarios are planned only. The
+  full list now has nine scenarios; the live Redis outage is the one completed
+  GPU-backed drill, leaving eight GPU-backed checks. The single-host replica test must
+  not be described as high availability.
+- **Validation and CI:** `git diff --check` passed and the linked incident/evidence
+  files exist. No local test suite was run for this documentation-only change. Required
+  PR CI and review are pending on the initial head `3e00d44`.
+- **Cloud state and cost:** no AWS mutation occurred in this documentation package.
+  The exact fresh `g6.xlarge` remains stopped in `us-east-1c`; the 14-resource
+  Terraform root and its EBS/supporting resources remain. Tracked L4 runtime is
+  5h 30m 56s and the compute-only estimate is `$4.44`; settled total project spend is
+  unknown. No compute charges accrue while the instance is stopped, but storage and
+  other retained-resource charges may continue.
+- **Next:** wait on the single PR #142 current-head CI watcher, resolve any findings,
+  and merge only after required checks pass. Then resume GPU work only after fresh
+  identity, expiry, runtime, state, and full-cost checks; destroy the project GPU root
+  after the final authorized batch and verify absence independently.
