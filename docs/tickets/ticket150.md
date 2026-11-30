@@ -47,7 +47,9 @@ planned; this package adds three more. None of these three has been executed.
 
 - `make gpu-docs-validate` passed for 145 Markdown files.
 - `git diff --check` passed.
-- PR #150 is open; required CI and review are pending.
+- All six required CI checks passed in run `46519178357`.
+- Automated review found no issues on the implementation commit.
+- PR #150 merged as `eade3a6` on 2026-11-30; its source branch was deleted.
 
 ## Security and financial considerations
 
@@ -68,4 +70,5 @@ procedures must be recorded as real incidents only after observed failure and re
 
 ## Acceptance status
 
-**In progress.**
+**Accepted.** The procedures are documented; execution and evidence remain pending for
+the future GPU batch.
