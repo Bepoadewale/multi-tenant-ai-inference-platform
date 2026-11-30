@@ -7020,3 +7020,24 @@ software or host configuration was changed.
 - **Next:** finish PR #152 CI/review, merge only after required checks pass and review
   is clear, then continue non-GPU readiness. Investigate the AWS tag-index discrepancy
   read-only; refresh the complete cost plan before any GPU apply.
+
+
+## 2026-11-30 22:39 UTC — Merge cost and AWS inventory reconciliation
+
+- **Phase / PR:** non-billable readiness for Phases 1, 2, 8, and 12. PR #152 merged as
+  `f55a4fd8b7c403950435eb8009d5a51354a63b97` at 22:37:57 UTC. All six required CI
+  jobs passed in run `46527810380`; the available review summary reported no findings.
+- **Branch cleanup:** GitHub confirmed the PR merged. The remote source branch was
+  confirmed absent; the local branch was deleted after switching this worktree to the
+  fast-forwarded `main` at the merge commit. The older `/Users/adewale/Projects`
+  checkout was not changed.
+- **AWS:** no mutation occurred. The PR records the prior read-only inventory and a
+  direct 22:26 UTC follow-up: both EC2 lookups for the two Resource Groups Tagging API
+  instance references returned empty lists. The inconsistency root cause is unknown.
+  GPU state remains empty and no GPU instance is running.
+- **Cost/runtime:** the 20-hour cumulative runtime target remains, as does the `$25`
+  project ceiling. The `$26.82` conservative full-duration estimate exceeds that
+  ceiling. Tracked GPU runtime is 6h 00m 38s. No paid GPU work was started.
+- **Next work:** correct stale current-facing backlog statements that still describe
+  pre-bootstrap Budget absence as present-day state. Preserve old entries as explicitly
+  historical snapshots; then validate and submit a focused documentation PR.
