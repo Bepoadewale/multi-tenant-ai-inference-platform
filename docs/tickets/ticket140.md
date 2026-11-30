@@ -60,8 +60,8 @@ process ID, saved plan and log path.
 - [x] Document migration recovery and current execution limitations.
 - [x] Run complete local tests, Terraform tests, shell checks, and docs validation.
 - [x] Open focused draft PR #140; required current-head CI is still running.
-- [ ] Reconcile the existing instance and regenerate the exact remote-state plan.
-- [ ] Apply only the reviewed, checksum-bound migration.
+- [x] Reconcile the existing instance and generate a fresh remote-state plan that passes the migration validator.
+- [ ] Apply the reviewed, checksum-bound migration after current-head CI passes.
 - [ ] Independently verify new host, expiry, SSM, and resource count.
 
 ## Commands and results
@@ -73,7 +73,7 @@ process ID, saved plan and log path.
 - Ruff on the new validator and tests: passed after removing one unused local.
 - `bash -n` on the preflight and migration scripts: passed.
 - `make gpu-ec2-validate`: Terraform format, validate, and all 12 GPU-root Terraform tests passed, including expiry rendering.
-- Migration and existing GPU plan-summary focused tests: 38 passed.
+- Migration, existing GPU plan-summary, and GPU EC2 script tests: 68 passed, including Bash syntax regressions.
 - Full Python suite: the first attempt failed during collection because generated ONNX fixtures were absent in this clean worktree. The fixtures were generated with the repository's model-creation script; the rerun passed 299 tests with 2 skipped and one existing Starlette/httpx deprecation warning.
 - Ruff across `gateway/src`, `gateway/tests`, `benchmarks`, `evaluations`, and `scripts`: passed.
 - `make gpu-docs-validate`: passed for 135 Markdown files after adding this ticket; `git diff --check` passed.
@@ -82,6 +82,8 @@ process ID, saved plan and log path.
 - The earlier ad-hoc Terraform initialization did not load the configured AWS profile until `AWS_SDK_LOAD_CONFIG=true` was set. The migration wrapper now exports this setting before remote-state initialization so it does not depend on an interactive shell's environment.
 - The first guarded remote-state migration plan passed the account, Budget, state, stopped-host, AMI, quota, and AZ checks and generated a private saved plan, then stopped before apply because the validator expected plaintext user data. The AWS provider exposes only a SHA-1 hash for planned EC2 user data. The validator now verifies the instance configuration references the tested `local.expiry_systemd` template; the Terraform regression test verifies its rendered 24-hour UTC value. The rejected private plan is not being reused.
 - The first repeat of `make gpu-ec2-validate` omitted `AWS_PROFILE` and `AWS_SDK_LOAD_CONFIG` in a fresh shell, so Terraform could not find credentials. No resource operation ran. Rerunning with the existing key profile, region, and configuration loading passed all 12 Terraform tests. The migration wrapper exports the config-loading flag explicitly.
+- A second fresh plan with run ID `20261130T114652Z` passed the validator: exactly three replacements (instance, subnet, route association) and two updates (scoped IAM termination policy and Scheduler target), with no other managed changes. It keeps one `g6.xlarge`, encrypted 100 GiB gp3 root disk, IMDSv2, unchanged no-ingress network, and the enabled 17:30Z expiry. Its digest is recorded in the private run record and PR #140; the saved binary remains ignored and private. No apply has occurred. Current-head CI is still running.
+- The first authorized apply-script invocation stopped before AWS or Terraform calls: `bash` reported an unmatched quote in a required-argument message containing an apostrophe. Removing the apostrophe fixed parsing. A new Python regression test runs `bash -n` on the migration wrappers and changed preflight. No resource mutation occurred; the shell-fix source update needs current-head CI before apply.
 - A plan-inspection attempt in the wrong worktree found no private saved plan. No cloud operation ran; the old artifact will not be reused.
 
 ## Security and cost
@@ -103,8 +105,8 @@ captured.
 
 ## Acceptance status
 
-**In progress.** Code and focused tests are prepared, but no migration plan has passed
-the validator or been applied. The first generated plan was rejected by a validator
-assumption and remains private and unapplied. Do not mark the migration accepted until
-current-head CI passes, a new exact remote-state plan passes the validator, and the
-resulting host and expiry behavior are verified independently.
+**In progress.** A new exact remote-state plan passes the migration validator, but it
+has not been applied. The earlier rejected plan remains private and unapplied. Apply
+only the new plan after current-head CI passes. Do not mark the migration accepted
+until the new host, SSM access, guest and Scheduler expiry, and scoped resource state
+are independently verified.

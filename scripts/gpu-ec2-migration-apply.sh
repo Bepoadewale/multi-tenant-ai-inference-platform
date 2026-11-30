@@ -5,7 +5,7 @@ set -euo pipefail
   exit 1
 }
 : "${GPU_EC2_MIGRATION_PLAN_SHA256:?set the exact reviewed saved-plan SHA-256}"
-: "${GPU_EC2_MIGRATION_RUN_ID:?set the plan's exact UTC run ID}"
+: "${GPU_EC2_MIGRATION_RUN_ID:?set the exact UTC run ID}"
 export GPU_EC2_MIGRATION_APPLY=true
 source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/gpu-ec2-migration-common.sh"
 gpu_migration_init
@@ -15,17 +15,15 @@ actual_digest="$(python3 -c 'import hashlib,pathlib,sys; print(hashlib.sha256(pa
   echo "refusing: saved plan SHA-256 differs from the reviewed digest" >&2
   exit 1
 }
-recorded="$(python3 - "$GPU_MIGRATION_RUN_DIR/run.json" <<'PY'
-import json, sys
+python3 - "$GPU_MIGRATION_RUN_DIR/run.json" "$actual_digest" <<'PY'
+import json
+import sys
+
 with open(sys.argv[1], encoding="utf-8") as source:
     value = json.load(source)
-print(value.get("plan_sha256", ""))
+if value.get("plan_sha256") != sys.argv[2]:
+    raise SystemExit("refusing: private run record does not bind this saved plan to its reviewed digest")
 PY
-)"
-[[ "$recorded" == "$actual_digest" ]] || {
-  echo "refusing: private run record does not bind this saved plan to its reviewed digest" >&2
-  exit 1
-}
 gpu_migration_validate_saved_plan
 
 terraform_pid=""

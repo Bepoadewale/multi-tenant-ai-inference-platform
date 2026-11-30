@@ -1,3 +1,99 @@
+## 2026-11-30 12:00 UTC — Verify the shell fix and refresh the cost boundary
+
+- **Phase / branch / PR:** Phase 2 migration gate; PR #140, stacked on #139. Previous
+  head `9da0c88` passed all six required checks in run `46412343658`; the shell fix and
+  regression test are being published now and will require a new CI run.
+- **Apply failure resolution:** the attempted apply wrapper stopped during parsing on
+  the unmatched apostrophe in an environment-variable error string. It ran before the
+  migration initialization function, so there was no AWS request, Terraform init, or
+  resource mutation. The error string is fixed. New regression coverage verifies Bash
+  syntax for the migration plan/apply/common scripts and modified preflight.
+- **Local verification:** 68 migration, initial-plan, and GPU EC2 script tests passed;
+  Ruff passed; Terraform format, validate, and all 12 GPU-root tests passed with the
+  configured AWS profile; docs links passed for 135 Markdown files; `git diff --check`
+  passed. The full Python suite previously passed 299 tests with 2 skipped. An earlier
+  `make gpu-ec2-validate` attempt without AWS profile environment failed before a
+  Terraform test; rerunning with `AWS_PROFILE=ai-platform-pilot-key` and
+  `AWS_SDK_LOAD_CONFIG=true` passed.
+- **Cost refresh:** AWS Price List reports shared Linux `g6.xlarge` at `$0.8048/hour`.
+  Cost Explorer month-to-date remains `$21.41` account-wide and `Estimated=true`; the
+  leading services remain RDS, KMS, Secrets Manager, tax, Bedrock, and EC2-Other. The
+  project-tag query has no groups, so project-attributed cost is unknown. The full
+  project 12-hour estimate remains `$18.60`, under the `$25` ceiling, and cumulative
+  L4 runtime is about 1.75 hours. Budget notices are not hard stops.
+- **AWS state:** the saved migration plan `20261130T114652Z` still passes validation
+  and is bound to digest
+  `3318ec9c84ffdee9136e7f083c014218188f9901fb43bc2805491dd0b38d2544`. It changes
+  exactly three resources by replacement and two by update. The source host remains
+  stopped in `us-east-1c`; the 17:30Z Scheduler expiry is enabled. No migration apply,
+  host start, or additional GPU time occurred.
+- **Next:** publish the shell correction and wait for every required check on the new
+  PR #140 head. Before trying again, verify that head and its CI, the current account,
+  stopped source, exact expiry, budget, plan digest, and remaining cost/runtime. Apply
+  only through the script's PID/log monitor; if it fails or is uncertain, reconcile
+  cloud and remote state without repeating the call.
+
+## 2026-11-30 11:58 UTC — Fix the migration apply wrapper before any cloud call
+
+- **Phase / branch / PR:** Phase 2 migration gate; draft PR #140, branch
+  `codex/guard-gpu-az-migration`. The validated saved plan remains run
+  `20261130T114652Z`; code at `9da0c88` previously passed all six PR checks in run
+  `46412343658`.
+- **Attempt:** after the successful CI run and current-head/identity check, invoking
+  `make gpu-ec2-migration-apply` stopped at Bash parse time with an unmatched-quote
+  error in the required-run-ID error message. The shell parsed the script before any
+  function body or AWS call ran. No preflight, Terraform init, Terraform apply, or
+  AWS mutation occurred; the reviewed host remains stopped.
+- **Fix:** removed an apostrophe from the message and added a Python regression test
+  that runs `bash -n` over the migration common, plan, apply, and modified preflight
+  scripts. Direct `bash -n` now passes. This source update requires a fresh PR #140
+  current-head CI run before applying the plan.
+- **Saved plan and cost:** the exact previously validated plan digest remains
+  `3318ec9c84ffdee9136e7f083c014218188f9901fb43bc2805491dd0b38d2544`, but it is
+  bound to unchanged Terraform configuration and will be rechecked after the code fix.
+  The latest AWS Price List CLI query still returns `$0.8048/hour` for shared Linux
+  `g6.xlarge`. Cost Explorer shows `$21.41` account-wide month-to-date and estimated;
+  the project tag query has no groups and does not prove zero project costs. The
+  project estimate remains `$18.60` for the full 12-hour envelope, under `$25`.
+- **Next:** run the focused shell/Python tests and docs checks, publish the correction,
+  wait for current-head CI to pass, reverify the account and exact saved-plan digest,
+  then invoke apply through the recorded PID/log monitor. Do not bypass the script or
+  run Terraform directly.
+
+## 2026-11-30 11:49 UTC — Validate the fresh alternate-zone plan
+
+- **Phase / PR / commit:** Phase 2 migration gate; draft PR #140, branch
+  `codex/guard-gpu-az-migration`, latest source commit `9da0c88`. Current-head CI run
+  `46412343658` has Ansible and GPU-observability passing; Python, manifests,
+  supply-chain, and local end-to-end are pending. PR #139's updated head passed all
+  six required checks in run `46410426751`.
+- **Plan:** with the corrected validator, the fresh authenticated preflight and
+  remote-state plan succeeded. Plan run ID `20261130T114652Z`, source zone
+  `us-east-1c`, target zone `us-east-1a`, Canonical AMI unchanged, exact expiry
+  `2026-11-30T17:30:00Z`. The validator accepted exactly three replacements
+  (`aws_instance.gpu`, `aws_subnet.gpu`, and `aws_route_table_association.gpu`) and
+  two in-place updates (`aws_iam_role_policy.expiry` and
+  `aws_scheduler_schedule.expiry`); the other managed resources are no-ops. The new
+  host stays one `g6.xlarge`, 100 GiB encrypted gp3, IMDSv2, existing tags, no inbound
+  rules, and the same UTC deadline. The guest user-data is a provider-computed hash in
+  plan JSON; configuration references the tested `local.expiry_systemd` template.
+- **Exact saved-plan digest:**
+  `3318ec9c84ffdee9136e7f083c014218188f9901fb43bc2805491dd0b38d2544`. The binary
+  plan and run record remain in ignored private `.local/` storage. The PR body records
+  this digest and sanitized action summary. No AWS apply or resource mutation has
+  occurred; the host remains stopped.
+- **Cost/runtime:** the full-project planning estimate remains `$18.60` for the
+  12-hour envelope under the `$25` cap. Approximate cumulative L4 runtime is 1.75
+  hours. This plan launches no running instance; a zone offering does not guarantee
+  capacity. The $25 Budget remains an alert, not a hard stop.
+- **Next:** wait for every required PR #140 check to pass. Immediately before apply,
+  refresh caller identity, stopped-instance state, exact termination schedule, quota,
+  selected offering, remaining expiry, and cost/runtime envelope. Apply only this
+  saved plan with `GPU_EC2_MIGRATION_CONFIRM=migrate` and the recorded digest. If any
+  check fails or the result is uncertain, reconcile AWS and remote state before any
+  retry. Independently verify the replacement, SSM, timer, schedule, and one-instance
+  count before GPU tests.
+
 ## 2026-11-30 11:43 UTC — Inspect the first saved migration plan and correct validator assumptions
 
 - **Phase / branch / PR:** Phases 2–4; draft PR #140, branch
