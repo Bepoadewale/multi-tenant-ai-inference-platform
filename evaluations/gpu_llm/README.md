@@ -6,8 +6,9 @@ object output on its structured-output case, then still checks that the parsed o
 exactly matches the expected fields and values. Constrained JSON generation improves
 syntax reliability; it does not establish factual quality or bypass the exact-content
 check. The v1 suite ran against pinned 1.5B and 7B models on a real L4; both candidates
-were rejected after deterministic failures. The complete live v2 suite run remains
-pending. Dry-run commands contact no model.
+were rejected after deterministic failures. Suite v2 enabled constrained JSON and
+passed that task, but the 1.5B model failed a terminology check; the prompt is clearer
+in v3, and its full live run remains pending. Dry-run commands contact no model.
 
 ## Why this suite exists
 

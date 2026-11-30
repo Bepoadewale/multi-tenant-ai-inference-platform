@@ -23,7 +23,9 @@ def test_gpu_evaluation_suite_has_versioned_synthetic_cases():
     suite = load_suite(Path("evaluations/gpu_llm/tasks.json"))
 
     assert suite["schema_version"] == 1
-    assert suite["suite_id"] == "single-l4-qwen-smoke-v2"
+    assert suite["suite_id"] == "single-l4-qwen-smoke-v3"
+    explanation = next(row for row in suite["cases"] if row["id"] == "technical-explanation")
+    assert "literal words timeout and wait" in explanation["messages"][0]["content"]
     assert len(suite["cases"]) == 7
     assert any(case.get("request_kind") == "malformed_json" for case in suite["cases"])
 

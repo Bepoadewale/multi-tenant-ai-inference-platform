@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "suite_id": "single-l4-qwen-smoke-v2",
+  "suite_id": "single-l4-qwen-smoke-v3",
   "cases": [
     {
       "id": "factual-arithmetic",
@@ -64,7 +64,7 @@
       "messages": [
         {
           "role": "user",
-          "content": "In two short sentences, explain why a web service should use a timeout when calling another service."
+          "content": "In two short sentences, explain why a web service should use a timeout when calling another service. Include the literal words timeout and wait."
         }
       ],
       "check": {"type": "required_terms", "values": ["timeout", "wait"]}

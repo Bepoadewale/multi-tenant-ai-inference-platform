@@ -6277,3 +6277,47 @@ neither run validates the outstanding L4 Ansible idempotency or corrected BF16 g
   committed version and it fits the current expiry, then complete the highest-value
   release/recovery and incident checks. Export evidence and teardown before `17:30Z`;
   finish reports, PR checks, and clean-room documentation without paid GPU time.
+
+## 2026-11-30 15:15 UTC — Run the committed suite-v2 evaluation
+
+- **Phase / PR / commit:** Phase 9, draft PR #141, commit `4807791`. All six required
+  checks passed for this head in GitHub Actions run `46446360921`. The current local
+  follow-up makes a new v3 prompt clearer; it is not yet committed or deployed.
+- **GPU and runtime state:** one `g6.xlarge` L4 remains in `us-east-1a`, SSM Online,
+  no ingress, with AWS Scheduler and guest expiry at `17:30Z`. At 15:15 UTC, this
+  lifecycle was about 2.88 hours and total tracked L4 runtime across the first and
+  current lifecycles was about 4.12 hours. A compute-only estimate is about `$3.32`
+  at the recorded `$0.8048/hour`; this excludes IP, disk, bootstrap, tax, and rounding.
+  The final project cost is not yet settled or attributable in Cost Explorer.
+- **Suite-v2 execution:** copied the committed evaluator and suite files to the host
+  using SSM and checked both SHA-256 values against commit `4807791`. Updated the host
+  source-commit field to that commit. `make gpu-ec2-evaluate` rebuilt the evaluator,
+  served the 1.5B pinned model, and completed MLflow run
+  `ccb3cc3b8a33437ab2f9503c7f98d0e4`. The v2 suite hash is
+  `6f80b0b55c7179474a08aee46524b781490f6ccda56821a4a4dba93163a082f9`. Five
+  deterministic cases passed; `structured-json` passed exact-object validation under
+  vLLM JSON mode; `technical-explanation` failed because required terms were absent;
+  `short-summary` still requires human review. Automatic gate failed, so the candidate
+  was rejected. The Make target returned exit code 1 because this quality gate failed;
+  it was not a runner/build failure. The MLflow run is FINISHED and the sanitized
+  report was fetched without response text.
+- **Troubleshooting:** the evaluator Docker image built and ran from the host copy.
+  Docker warned that the existing named model-cache volume predates Compose, but the
+  cache remained available and vLLM became healthy. MLflow warned that the container
+  lacks an OS user entry for UID 65532 and a Git executable; these warnings did not
+  stop report logging. The evaluation itself was an expected quality-gate failure.
+- **Follow-up decision:** the terminology check looked for `timeout` and `wait`, while
+  the prompt did not explicitly require those exact words. The candidate failed this
+  objective check; the v2 failure is preserved. Suite v3 now asks for those literal
+  terms, with no change to the required-term assertion. Local evaluator tests passed
+  (13), Ruff, docs links (136 files), JSON parsing, and whitespace checks passed. Run
+  v3 as a new suite and keep its result distinct from v2.
+- **Evidence:** sanitized v2 result is in
+  `docs/gpu-lab/evidence/evaluations/2026-11-30-qwen-1.5b-v2-evaluation.json`; the
+  explanatory record is adjacent. The 7B v1 rejection and separate one-request 7B JSON
+  probe remain separate evidence. Prompts and completion text are not in public files.
+- **Remaining:** commit and push suite v3 to PR #141; run it on the L4 within the
+  existing expiry, review the subjective output with the owner before any protected
+  release, then do a bounded recovery/incident drill, export evidence, and perform the
+  scoped destroy and independent cleanup checks. Finish reports and remaining non-GPU
+  documents after teardown.

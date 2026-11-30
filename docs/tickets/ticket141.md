@@ -9,7 +9,7 @@ quality check.
 ## Current state
 
 - Branch: `codex/gpu-benchmark-evaluation-evidence`, based on main after PR #140.
-- PR: not open yet; publish this focused package as PR #141 after validation.
+- PR: draft #141 is open at commit `4807791`; six required CI checks passed on that head.
 - Phase: 8 benchmark evidence and 9 model evaluation.
 - One `g6.xlarge` L4 is active in `us-east-1a`, privately reachable through SSM, with
   guest and AWS Scheduler expiry at `2026-11-30T17:30:00Z`.
@@ -34,8 +34,10 @@ provenance distinguish the changed workload.
 - [x] Record the 7B candidate rejection and the 1.5B rejection.
 - [x] Add constrained JSON request support and strict option validation.
 - [x] Add unit tests for the JSON request and exact-object result check.
-- [ ] Run the complete v2 suite against the L4 with provenance bound to the committed
-      source, if it fits the current authorized instance window.
+- [x] Run the complete v2 suite against the L4 with provenance bound to committed
+      source. The 1.5B model passed constrained JSON output but failed the terminology
+      check; the report remains a rejection.
+- [ ] Run the clarified v3 suite against the L4 and retain its exact report.
 - [ ] Complete release/restore and controlled incident evidence if the window allows.
 - [ ] Export all remaining evidence and destroy the scoped GPU environment.
 
@@ -58,6 +60,9 @@ provenance distinguish the changed workload.
 - `git diff --check` passed.
 - A real L4 JSON-mode request returned valid JSON exactly matching the expected object;
   it used 47 input and 18 output tokens and took 918.95 ms.
+- The complete suite-v2 L4 run recorded five deterministic passes, one terminology
+  failure, and one subjective human-review case; MLflow run
+  `ccb3cc3b8a33437ab2f9503c7f98d0e4`.
 
 ## Failures and troubleshooting
 
@@ -66,6 +71,9 @@ provenance distinguish the changed workload.
   deterministic checks. These are real model failures, retained in the evidence.
 - The 7B JSON-mode probe then passed the exact-object assertion. It is only one request,
   not a full suite pass.
+- The full v2 run confirmed JSON mode fixed JSON syntax and exact content, but the
+  separate terminology check still failed. The candidate remains rejected. The v3
+  prompt now states that it must include the two literal required words.
 - A first MLflow extraction command had a Python parenthesis error; it changed nothing.
   A corrected read-only SSM command returned only sanitized fields.
 - Ruff initially found an import-order issue in the new chart script. The import block
@@ -77,7 +85,7 @@ provenance distinguish the changed workload.
 - Prompts and completion text are synthetic and are not retained in public evidence.
 - AWS access used SSM; no inbound rule or new infrastructure was added in this package.
 - The instance remains within the `$25` ceiling and 12 cumulative L4-hour guard by the
-  tracked runtime estimate. At 14:51 UTC, cumulative L4 time was about 3.73 hours; the
+  tracked runtime estimate. At 15:15 UTC, cumulative L4 time was about 4.12 hours; the
   final cost must be reconciled after termination. AWS Budgets are notification-only.
 - Do not leave the instance running after the current bounded GPU work. Use the exact
   project Terraform destroy plan and independently verify absence.
@@ -94,6 +102,6 @@ provenance distinguish the changed workload.
 
 ## Remaining work and acceptance status
 
-**In progress.** The full v2 evaluation, governed release and recovery, alert/incident
+**In progress.** The full v3 evaluation, governed release and recovery, alert/incident
 drills, final evidence export, exact cost/runtime reconciliation, and scoped teardown
 are not yet complete. Do not mark Phases 8, 9, or 12 complete from this package alone.
