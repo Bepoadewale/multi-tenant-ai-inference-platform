@@ -6,7 +6,7 @@ package uses a focused branch and pull request. Review and required CI checks mu
 before merge; implementation pull requests must include the repository's clean-room
 evidence.
 
-**Current readiness update (2026-11-30 18:23 UTC):** the latest PR #141 merged as
+**Historical readiness update (2026-11-30 18:23 UTC):** the latest PR #141 merged as
 `aecc98e`. A fresh GPU Terraform root is applied in `us-east-1c`; one `g6.xlarge` is
 stopped between work sessions, while its 14-resource state and support resources
 remain. The manual NVIDIA driver `580.196.11` and CUDA Toolkit `13.0.3` are installed;
@@ -41,33 +41,33 @@ behavior is proven by these checks.
 
 ## Current state
 
-The per-package PR-state notes below are historical snapshots; use this current-state block and the persistent goal for present status. PR #141 merged as `aecc98e`; documentation follow-up PR #142 is open at `3e00d44` with required CI and review pending.
+Use this block and the persistent goal for present status. Older PR-state notes below
+are historical snapshots. PR #146 merged as `dfa098c` after all six required CI jobs
+passed in run `46506884706`; PR #147 is the current documentation package.
 
-- **Active phase:** Phase 3, manual NVIDIA and CUDA configuration on a fresh host.
-- **Latest AWS state (2026-11-30 18:23 UTC):** a fresh 14-resource GPU root is applied
-  in `us-east-1c`. Its sole `g6.xlarge` is stopped, not destroyed. The pinned driver
-  `580.196.11` and CUDA Toolkit `13.0.3` are installed; DKMS and `nvidia-smi` verify the
-  L4. The compiler PATH, real computation, Docker GPU access, Ansible repeat, and app
-  checks remain on this fresh host. Supporting resources remain and may incur costs.
-- **Cost/runtime:** tracked GPU use is 5h 30m 56s cumulative (about 5.5156 hours); the
-  compute-only estimate is `$4.44`. Total settled project spend is not known. The
-  existing `$25` project ceiling and 12-hour runtime target remain in force.
-- **Prior L4 evidence:** authenticated GPU inference, streaming, live metrics, direct
-  and gateway benchmark runs, deterministic evaluation, and a Redis outage/alert/
-  recovery are recorded in the evidence manifest and incident report.
-- **Local clean-room constraint:** the single designated GPU-goal clean-room run has
-  already been completed in prior CI evidence. Do not repeat it unless a failed or
-  materially changed implementation requires it.
-- **Owner's current direction:** complete the project end to end with the repository's
-  own Terraform, Ansible, Session Manager, and Compose workflows. DavDeploy is not used
-  or required. Historical references remain only in prior journal/ticket entries.
-- **Deployment path:** the guarded `make gpu-ec2-configure` and `make gpu-ec2-deploy`
-  paths have succeeded on the earlier L4 host. Fresh-host repeatability is in progress.
-- **Next:** publish the incident-plan documentation changes in a focused PR. Before
-  resuming the stopped host, recheck identity, expiry, costs/runtime, and exact Terraform
-  state; then finish CUDA/container setup and the required bounded L4 checks. Destroy
-  the GPU root after the final batch and independently verify resource absence. Keep
-  other report, review, and documentation work non-billable.
+- **Active work:** non-billable documentation reconciliation; the overall goal remains
+  active across the remaining Phase 4, 6–12 acceptance gates.
+- **Latest AWS state (2026-11-30):** the 14-resource GPU root was destroyed and
+  independently verified empty after Terraform run
+  `20261130T192711Z-gpu-destroy-phase3`; remote GPU-root state is empty. No GPU instance
+  should be running during documentation or CI.
+- **Cost/runtime:** tracked L4 use is 6h 00m 38s across three lifecycles. The compute-
+  only estimate is `$4.84` at `$0.8048/hour`. Settled project-attributed billing is not
+  available; the `$25` project ceiling and 12-hour cumulative runtime target remain.
+- **Completed GPU evidence:** Ubuntu/NVIDIA/CUDA setup, CUDA and PyTorch computation,
+  Ansible idempotency, vLLM serving, authenticated tenant inference, direct and gateway
+  benchmark runs, deterministic model evaluation, and one Redis outage/alert/recovery
+  are documented. See the goal and evidence manifest for boundaries.
+- **Remaining:** Nsight/Triton where feasible; cross-replica tenant quotas and failure
+  accounting; dashboard/trace evidence; governed release, rejection and rollback;
+  eight GPU-backed incident drills; one full clean-room reproduction; final reports,
+  evidence review, and PDF/Word output.
+- **Owner direction:** complete the project with repository-managed Terraform,
+  Ansible, Session Manager, and Compose. Do not use DavDeploy.
+- **Next:** finish the focused non-GPU cost/status documentation PR. Prepare all GPU
+  work before requesting another paid batch. Check AWS identity, exact Terraform state,
+  expiry, availability, and cost before any authorized launch; tear down immediately
+  after the bounded GPU batch and independently verify cleanup.
 
 PR #95's Budget preflight is merged as `e66a6cf`. It rejects Budget filters,
 filter expressions/parameters, and custom billing views that could omit GPU charges;

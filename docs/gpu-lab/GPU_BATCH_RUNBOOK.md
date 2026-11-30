@@ -8,8 +8,8 @@ tenant inference, live metrics, benchmarks, deterministic evaluation, and a Redi
 alert/recovery drill were demonstrated. The first Compose deployment and initial CUDA
 timing gate failed; both issues were corrected and retested. Governed release/rollback,
 several tenant and incident checks, full trace/dashboard correlation, and one clean-room
-reproduction remain incomplete. The latest lifecycle ran 5h 12m 6s across both hosts;
-the known compute estimate is `$4.19`, but settled project billing is not available.
+reproduction remain incomplete. Tracked L4 runtime across three lifecycles is 6h 00m 38s;
+the known compute-only estimate is `$4.84`, but settled project billing is not available.
 **Last source review:** AWS prices, quota, G6 zone offerings,
 package indexes, vLLM image metadata, and Qwen revision refreshed 2026-11-30.
 The model revision, Apache-2.0 metadata, safetensors digest and size, vLLM latest
