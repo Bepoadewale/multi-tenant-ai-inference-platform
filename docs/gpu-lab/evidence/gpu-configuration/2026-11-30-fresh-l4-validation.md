@@ -1,9 +1,9 @@
 # Fresh Ubuntu L4 host: manual GPU and Ansible validation
 
-**Captured:** 2026-11-30, 19:12–19:25 UTC  
-**Phase:** 3 (host configuration), with a CUDA check from Phase 4  
-**Execution class:** real AWS `g6.xlarge` and NVIDIA L4 execution  
-**Environment:** Ubuntu 24.04.5, `us-east-1d`, one NVIDIA L4, AWS kernel `7.0.0-1018-aws`  
+**Captured:** 2026-11-30, 19:12–19:25 UTC
+**Phase:** 3 (host configuration), with a CUDA check from Phase 4
+**Execution class:** real AWS `g6.xlarge` and NVIDIA L4 execution
+**Environment:** Ubuntu 24.04.5, `us-east-1d`, one NVIDIA L4, AWS kernel `7.0.0-1018-aws`
 **Repository source:** merged source at `1fac8a5`; the Triton lock correction is prepared locally for a follow-up PR.
 
 ## Recorded results
