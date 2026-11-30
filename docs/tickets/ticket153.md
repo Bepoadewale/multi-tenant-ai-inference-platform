@@ -35,7 +35,9 @@ rewriting what was true at the time.
 
 ## Validation
 
-Pending local validation and PR CI.
+- `make gpu-docs-validate` passed for 148 Markdown files.
+- `git diff --check` passed.
+- PR #153 is open; required checks and review are pending.
 
 ## Security and financial considerations
 
@@ -45,8 +47,7 @@ exceeds `$25`.
 
 ## Outstanding work
 
-- Validate links and formatting.
-- Open a focused PR and resolve its checks/review.
+- Resolve PR #153 checks/review and merge only after they pass.
 - Continue remaining non-GPU readiness; GPU-dependent acceptance remains incomplete.
 
 ## Acceptance status

@@ -7041,3 +7041,8 @@ software or host configuration was changed.
 - **Next work:** correct stale current-facing backlog statements that still describe
   pre-bootstrap Budget absence as present-day state. Preserve old entries as explicitly
   historical snapshots; then validate and submit a focused documentation PR.
+
+- **PR #153:** opened at 22:40 UTC on `codex/refresh-current-backlog-snapshots` to make
+  that status correction reviewable. Local documentation validation passed for 148
+  Markdown files and `git diff --check` passed. Required PR checks and review remain
+  pending; no AWS call or mutation occurred.
