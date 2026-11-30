@@ -1,6 +1,6 @@
 # GPU Lab Implementation Status
 
-**Updated:** 2026-11-30 08:49 UTC. PR #136 merged; a bounded `g6.xlarge` batch verified manual L4 access, Ubuntu/NVIDIA/CUDA, GPU containers, PyTorch computation, Qwen download and verification, and direct vLLM health/completion/streaming. The batch exposed a Compose health-check executable mismatch and deprecated vLLM model argument; the local fix is commit `f061acd`, pending PR #137. The Compose gateways did not start, so integrated GPU gateway behavior remains unverified. The CUDA matmul benchmark also failed its overly strict FP16 elementwise correctness threshold; no timing result is accepted. Terraform destroyed 14 resources and independent inventory found no active project instance or residual GPU-root resources. Cost Explorer remains estimated and cannot isolate project spend. The first L4 batch lasted about 1.25 instance-hours. See ticket #137 and the journal.
+**Updated:** 2026-11-30 08:49 UTC. PR #136 merged; a bounded `g6.xlarge` batch verified manual L4 access, Ubuntu/NVIDIA/CUDA, GPU containers, PyTorch computation, Qwen download and verification, and direct vLLM health/completion/streaming. The batch exposed a Compose health-check executable mismatch and deprecated vLLM model argument; commit `f061acd` is in draft PR #137. The Compose gateways did not start, so integrated GPU gateway behavior remains unverified. The CUDA matmul benchmark also failed its overly strict FP16 elementwise correctness threshold; no timing result is accepted. Terraform destroyed 14 resources and independent inventory found no active project instance or residual GPU-root resources. Cost Explorer remains estimated and cannot isolate project spend. The first L4 batch lasted about 1.25 instance-hours. See ticket #137 and the journal.
 
 **Current deployment implementation:** `make gpu-ec2-configure` and `make gpu-ec2-deploy` invoke `scripts/gpu-ec2-host-action.sh`. The first live Compose attempt found that the pinned vLLM image has `python3`, not `python`, and vLLM 0.34 expects the model ID positionally. Commit `f061acd` fixes both and adds a regression test. Rerun the Compose path on EC2 after PR #137 merges; it has not passed yet. See the [GPU batch runbook](GPU_BATCH_RUNBOOK.md), [Ansible host guide](../../infrastructure/ansible/README.md), and [single-GPU profile](../../deployments/single-gpu/README.md).
 
@@ -111,8 +111,8 @@ observed healthcheck and CLI syntax; live revalidation is pending.
 
 ## Current Next Actions
 
-1. Add ticket #137 and record the real GPU run, failure and fix; validate and open the
-   PR for commit `f061acd`, then resolve CI/review feedback and merge when clear.
+1. Resolve CI/review for draft PR #137 and keep it draft until a successful clean
+   L4 deployment verifies the fix.
 2. Correct the CUDA FP16/BF16 numerical validation against a defensible reference and
    add tests; do not report the failed timing attempt as a benchmark.
 3. Generate a fresh saved plan against the migrated S3 backend. Review its digest, exact

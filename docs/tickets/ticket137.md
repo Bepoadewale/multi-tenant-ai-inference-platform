@@ -10,7 +10,7 @@ be validated in the next batch.
 
 - Base: merged `main` at `c642df3` after PR #136.
 - Implementation commit: `f061acd` on `codex/fix-gpu-compose-vllm-healthcheck`.
-- PR: not yet opened at the time this ticket was written.
+- PR: [#137 — fix: align single-GPU vLLM health check with pinned image](https://github.com/Bepoadewale/multi-tenant-ai-inference-platform/pull/137), currently draft pending clean L4 revalidation.
 - GPU infrastructure: the first L4 host has been destroyed; Terraform GPU-root state
   is empty and independent scoped inventory found no active project GPU resources.
 - Remaining: publish this change in PR #137, pass CI/review, merge, then redeploy the
