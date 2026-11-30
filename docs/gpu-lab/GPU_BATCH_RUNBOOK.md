@@ -68,6 +68,61 @@ All checks below must pass before the GPU root is applied.
    total project estimate, stop and obtain new authorization. If any prerequisite fails,
    do not apply.
 
+## Recover from an Availability Zone capacity failure
+
+An EC2 type offering means AWS supports that type in a zone; it does not promise that
+AWS has a free host at this moment. If `start-instances` returns
+`InsufficientInstanceCapacity`, first verify that the project instance is still
+stopped and its independent termination schedule is enabled. Do not keep retrying the
+same zone. The migration path below is limited to replacing this project's stopped
+`g6.xlarge`, subnet, and subnet/route association in a different offered zone. It
+updates only the Scheduler target and its scoped IAM policy so that the new instance
+has the same exact expiry. It refuses if any other managed resource changes.
+
+For the current migration, the source zone is `us-east-1c`, the target is `us-east-1a`,
+and the expiry remains `2026-11-30T17:30:00Z`. These are historical execution values;
+re-read the persistent goal and AWS state before using any future migration.
+
+```bash
+export EXPECTED_AWS_ACCOUNT_ID='<approved 12-digit account ID>'
+export AWS_PROFILE=ai-platform-pilot-key
+export AWS_REGION=us-east-1
+export GPU_EC2_SOURCE_AZ=us-east-1c
+export GPU_EC2_AZ=us-east-1a
+export GPU_EC2_UBUNTU_AMI_ID='<reviewed Canonical Ubuntu AMI ID>'
+export GPU_EC2_EXPIRES_AT='2026-11-30T17:30:00Z'
+export GPU_EC2_MIGRATION_RUN_ID='<UTC run ID printed by the plan>'
+make gpu-ec2-migration-plan
+```
+
+The plan command checks the account, exact remote state, sole project instance, stopped
+state, source zone, destination offering, quota, current Budget controls, AMI, and
+expiry. It emits a private saved plan and a SHA-256 digest. Inspect the full saved plan
+locally; never commit it. Confirm it contains exactly three replacements and two
+expiry-related updates, and confirm the replacement remains one encrypted, IMDSv2
+`g6.xlarge` with no new ingress. A zone listing still cannot reserve capacity.
+
+Apply only that same artifact after the saved-plan actions, digest, and cost remain
+within the existing $25 total project ceiling and 12-hour cumulative GPU limit:
+
+```bash
+export GPU_EC2_MIGRATION_CONFIRM=migrate
+export GPU_EC2_MIGRATION_PLAN_SHA256='<digest printed by the plan>'
+make gpu-ec2-migration-apply
+```
+
+The apply command rechecks the stopped source instance and current plan digest, then
+records the Terraform process ID, root, and private log. If apply fails or its outcome
+is uncertain, do not retry; reconcile the exact AWS inventory and remote state first.
+After a successful replacement, independently verify the new instance ID and zone,
+the enabled Scheduler target, corrected guest timer, SSM availability, and no other
+active GPU instance before resuming the prepared GPU work.
+
+Terraform's `formatdate` pattern `HH` is a padded 12-hour clock; `hh` is a padded
+24-hour clock. The guest expiry template uses `hh` with a literal `UTC` suffix. The old
+`HH` template changed 17:30 UTC into 05:30 while labeling it UTC; a Terraform test now
+checks the rendered 24-hour value.
+
 ## Batch design
 
 The allocation below is a planning ceiling, not a promise that each task will finish

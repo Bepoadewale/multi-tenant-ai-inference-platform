@@ -22,6 +22,19 @@
   The previous private ad-hoc plan file was not found in this worktree; it will not be
   reused. A new plan must be generated from the remote state after the validator is
   implemented.
+- **Expiry root cause:** source inspection found the Cloud-init timer formatted the
+  hour with Terraform `formatdate("HH", ...)`. HashiCorp documents `HH` as a 12-hour
+  clock and `hh` as 24-hour; therefore 17:30 became 05:30 while the template appended
+  a misleading `UTC` label. The root Terraform template now uses `hh`, and its test
+  checks that rendered user data matches the 24-hour representation of the approved
+  expiry. This explains the observed mismatch; the manually corrected live timer
+  remains the active safeguard until scheduled termination.
+- **Implementation:** a focused migration-only path is being added. It requires the
+  existing project instance to be the sole tagged L4 and stopped, compares AWS live
+  state with remote Terraform state, accepts only the one instance/subnet/route
+  association replacement plus two expiry-target updates, checks IMDSv2/storage/tags
+  and the preserved deadline, and binds apply to the reviewed saved-plan digest. The
+  initial create-only plan path remains unchanged.
 - **CI/local issue:** `gh pr checks 139 --watch --interval 120` remains the sole
   watcher for run `46404265213`; five jobs pass and Ansible is pending. An inspection
   command was first run from the wrong worktree and could not find the ignored private

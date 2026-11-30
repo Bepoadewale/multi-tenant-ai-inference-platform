@@ -70,10 +70,32 @@ offering="$(aws ec2 describe-instance-type-offerings \
 existing="$(aws ec2 describe-instances \
   --filters "Name=tag:project,Values=${project}" "Name=tag:environment,Values=gpu-ec2" \
   --query 'Reservations[].Instances[?State.Name != `terminated`].InstanceId[]' --output text)"
-[[ -z "$existing" || "$existing" == "None" ]] || {
-  echo "refusing: a non-terminated project GPU instance already exists; inspect it before any operation" >&2
-  exit 1
-}
+if [[ -n "${GPU_EC2_MIGRATION_INSTANCE_ID:-}" ]]; then
+  [[ "$GPU_EC2_MIGRATION_INSTANCE_ID" =~ ^i-[0-9a-f]{8,17}$ ]] || {
+    echo "refusing: migration instance ID is invalid" >&2
+    exit 1
+  }
+  [[ "$existing" == "$GPU_EC2_MIGRATION_INSTANCE_ID" ]] || {
+    echo "refusing: migration requires exactly the one reviewed project GPU instance" >&2
+    exit 1
+  }
+  [[ "${GPU_EC2_SOURCE_AZ:-}" =~ ^us-east-1[a-z]$ && "$GPU_EC2_SOURCE_AZ" != "$GPU_EC2_AZ" ]] || {
+    echo "refusing: migration source and target AZs must be valid and different" >&2
+    exit 1
+  }
+  live_instance="$(aws ec2 describe-instances --instance-ids "$GPU_EC2_MIGRATION_INSTANCE_ID" \
+    --query 'Reservations[].Instances[].[State.Name,InstanceType,Placement.AvailabilityZone,Tags[?Key==`project`].Value|[0],Tags[?Key==`environment`].Value|[0]]' \
+    --output text)"
+  [[ "$live_instance" == $'stopped\tg6.xlarge\t'"$GPU_EC2_SOURCE_AZ"$'\t'"$project"$'\tgpu-ec2' ]] || {
+    echo "refusing: the reviewed project instance must be stopped, single-L4, and in the recorded source AZ" >&2
+    exit 1
+  }
+else
+  [[ -z "$existing" || "$existing" == "None" ]] || {
+    echo "refusing: a non-terminated project GPU instance already exists; inspect it before any operation" >&2
+    exit 1
+  }
+fi
 
 bucket="${project}-tfstate-${EXPECTED_AWS_ACCOUNT_ID}"
 table="${project}-pilot-terraform-locks"
