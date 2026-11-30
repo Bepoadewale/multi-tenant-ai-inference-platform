@@ -44,7 +44,7 @@ behavior is proven by these checks.
 Use this block and the persistent goal for present status. Older PR-state notes below
 are historical snapshots. PR #146 merged as `dfa098c` after all six required CI jobs
 passed in run `46506884706`; PR #147 merged as `784f844`; PR #148 merged as `21ae1e0` after six required checks
-passed in run `46515311654`; PR #149 merged as `4b27fce` after all six required checks passed. Its source branch was deleted. PR #150 is open to document three additional incident scenarios; CI and review are pending.
+passed in run `46515311654`; PR #149 merged as `4b27fce` after all six required checks passed. Its source branch was deleted. PR #150 merged as `eade3a6` after all six checks passed in run `46519178357`; review found no issues and its source branch was deleted. PR #151 is being prepared to reconcile the merge state.
 
 - **Active work:** non-billable documentation reconciliation; the overall goal remains
   active across the remaining Phase 4, 6–12 acceptance gates.
@@ -75,7 +75,8 @@ passed in run `46515311654`; PR #149 merged as `4b27fce` after all six required 
 
 The three new incident scenarios are procedures only, not executed evidence. They add
 container GPU visibility failure, size-limited model-cache storage pressure, and retry
-amplification to the existing eight planned GPU drills. The old 10-hour batch estimate
+amplification to the existing eight planned GPU drills, making eleven still planned.
+The old 10-hour batch estimate
 does not include validated time for these additions; refresh the runtime and full cost
 estimate before including them in a GPU batch.
 
