@@ -1,3 +1,24 @@
+## 2026-11-30 00:06 UTC — Configure the private Budget-recipient input
+
+- **Phase:** Phase 2 static readiness; no AWS mutation.
+- **Starting state:** PR #129 merged as `7c8e1e4`; six CI jobs passed and review found
+  no issues. No open PRs. The local shell environment did not yet provide the required
+  Budget-recipient variable.
+- **Objective and action:** the owner supplied the recipient and asked that it be set.
+  Stored it outside the repository in a mode-600 local config file under
+  `~/.config/multi-tenant-ai-inference-platform/`, then configured a mode-600
+  `~/.zshenv` to load that file for new zsh shells.
+- **Verification:** a fresh `zsh -c` process confirmed the variable is non-empty. The
+  value was not printed. Git remains free of the address.
+- **Changes:** this status record is prepared for PR #130; no application source,
+  deployment configuration, or AWS resource changed.
+- **AWS / GPU / cost:** no AWS calls, Terraform operations, GPU instance, model download,
+  or spend. Remote state and the project Budget are still absent; recipient subscription
+  cannot be checked until the Budget exists.
+- **Next:** complete non-GPU source/documentation/static checks. Then review the exact
+  bootstrap plan and cost before requesting separate apply authorization. Select the
+  exact expiry at apply time; it is a hard resource lifetime, not a calendar appointment.
+
 ## 2026-11-29 23:35 UTC — PR #128 merged and verified
 
 - **Phase:** Phase 2 static launch readiness; no cloud mutation.

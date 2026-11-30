@@ -8,12 +8,13 @@ pull requests must include the repository's clean-room evidence.
 **Current readiness update (2026-11-29):** the existing request is `CASE_CLOSED` and
 4.0 On-Demand G/VT vCPUs are applied in `us-east-1`. This clears the quota threshold
 for one `g6.xlarge`; it does not authorize provisioning. The project state bucket,
-lock table, and Budget are absent, and the alert recipient is not verified. Exact
+lock table, and Budget are absent. The recipient is configured locally, but its
+subscription cannot be verified until the project Budget exists. Exact
 remote-state plan, updated price/AZ-capacity review, independent expiry check, and
 separate apply authorization remain required. The user-set $25 total ceiling remains.
 Old quota-denial statements below are dated historical snapshots, not current state.
 
-**Latest PR and validation state (2026-11-29):** PR #128 merged as `cf78523`; all six checks passed in run `46323397056`, including local end-to-end, and automated review found no issues. The 22:21 UTC read-only AWS inventory matched the expected account and found no exact-name state bucket, lock table, or Budget, and no active project-tagged EC2 instances. `GPU_EC2_BOOTSTRAP_BUDGET_EMAIL` remains unset. The active deployment path is repository-managed; DavDeploy is not used. No AWS mutation or GPU execution occurred. The approved run window, exact saved plan/cost, expiry/cleanup verification, and separate apply authorization remain. See tickets #118–#129.
+**Latest PR and validation state (2026-11-30):** PR #129 merged as `7c8e1e4`; all six checks passed in run `46324421475`, and automated review found no issues. The 22:21 UTC read-only AWS inventory matched the expected account and found no exact-name state bucket, lock table, or Budget, and no active project-tagged EC2 instances. The private Budget-recipient variable is configured locally and verified without exposing its value; it is not in Git. The active deployment path is repository-managed; DavDeploy is not used. No AWS mutation or GPU execution occurred. The project Budget and remote state, exact saved plan/cost, per-apply expiry/cleanup verification, and separate apply authorization remain. See tickets #118–#130.
 
 **Historical PR state (10:25 UTC):** PR #92 merged as `95567bc` at 10:17:50
 UTC; all six required checks passed in run `46251075930`. PR #93 was then open; an earlier
@@ -35,16 +36,16 @@ behavior is proven by these checks.
 
 ## Current state
 
-The per-package PR-state notes below are historical snapshots; use this current-state block and the persistent goal for present status. PRs #30–#128 are merged; GitHub showed no open PRs at the 2026-11-29 23:35 UTC reconciliation.
+The per-package PR-state notes below are historical snapshots; use this current-state block and the persistent goal for present status. PRs #30–#129 are merged; GitHub showed no open PRs at the 2026-11-30 00:06 UTC reconciliation.
 
 - **Active phase:** Phase 2 static launch readiness. The approved quota is 4 On-Demand
   G/VT vCPUs in `us-east-1`, enough by quota for one `g6.xlarge`; quota is not capacity
   or spending authorization.
 - **Latest scoped AWS inventory (2026-11-29 22:21 UTC, ticket #121):** identity matched; exact-name checks found no project state bucket, lock table, or Budget, and the project tag matched zero active EC2 instances. The 17:22 quota/AZ/AMI preflight remains the latest evidence for those inputs. These reads do not rule out untagged resources or reserve capacity. The preflight stopped at the missing state bucket.
-- **Open launch gates:** project state bucket/locking, Budget and verified private
-  recipient, live capacity, exact remote-state plan, final cost/tax/free-allowance review,
-  independent expiry and teardown verification, and the owner's separate apply
-  authorization. The `$25` total ceiling is unchanged.
+- **Open launch gates:** project state bucket/locking and Budget creation, verifying the
+  configured private recipient is subscribed, live capacity, exact remote-state plan,
+  final cost/tax/free-allowance review, independent expiry and teardown verification,
+  and the owner's separate apply authorization. The `$25` total ceiling is unchanged.
 - **Cloud and GPU evidence:** no project AWS resource, billable GPU hour, model download,
   L4 computation, or project spend has occurred. Phase 2 is not complete; GPU execution
   acceptance remains unverified.
@@ -57,8 +58,11 @@ The per-package PR-state notes below are historical snapshots; use this current-
 - **Deployment path:** `make gpu-ec2-configure` and `make gpu-ec2-deploy` call the guarded
   host-action script. This path is statically prepared but has not yet been executed on
   a real EC2 L4 host.
-- **Next:** resolve the private Budget recipient and missing remote-state/lock/Budget
-  prerequisites, then refresh the exact price/capacity estimate and saved plan. Do not
+- **Next:** complete remaining non-GPU source, documentation, and static validation;
+  prepare exact bootstrap and GPU plans with refreshed price/capacity evidence. The
+  recipient is configured locally, but the project Budget and remote state are absent.
+  Exact expiry is selected at apply time as a hard resource lifetime, not a scheduled
+  appointment. Do not
   create cloud resources without exact-plan review, expiry/cleanup verification, and
   separate owner authorization.
 
