@@ -7073,3 +7073,17 @@ software or host configuration was changed.
   `6e79c97`. Local link validation passed for 149 Markdown files and the whitespace
   check passed. Required CI and review are pending. The GPU remains off and no AWS call
   or mutation occurred.
+
+- **Cost Explorer recheck at 23:02 UTC:** the first CLI attempt used `Tag` as a filter
+  key and the AWS CLI rejected it during parameter validation. Correcting the filter
+  shape to `Tags` returned November project-tag total `$0.942552`, `Estimated=true`, and
+  four service groups. This remains an estimated and incomplete figure; no settled
+  invoice was available. The sanitized evidence and manifest now record both the
+  failed command shape and corrected query. No resource mutation occurred.
+
+- **Budget configuration recheck:** the account identity matched the expected project
+  account in memory. The `$10` Budget is type `COST`, has no cost filters or billing
+  view, and contains 50%, 80%, and 100% actual-cost notifications. Each threshold has
+  one email subscriber that matched the owner-provided address; the private address
+  was not printed or saved. All three are in `ALARM` state. This verifies configuration,
+  not a hard stop or delivery from this specific query. All calls were read-only.

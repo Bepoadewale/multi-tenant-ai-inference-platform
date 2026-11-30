@@ -1,9 +1,9 @@
 # GPU Lab Cost Report — Preliminary Estimate
 
-**Status (2026-11-30 22:52 UTC):** the latest read-only reconciliation confirms 4.0 On-Demand G/VT vCPUs in `us-east-1`, no active project-tagged EC2 instance in that Region, no managed resources in the remote GPU Terraform state, and no project GPU expiry schedule group. The state bucket, active DynamoDB lock table, and `$10` monthly account notification Budget remain. The Resource Groups Tagging API still lists two project-tagged EC2 instance ARNs, but direct EC2 instance lookups return empty lists; treat this as an unexplained stale/inconsistent index, not as a live instance or proof of full cleanup. Tracked GPU time remains 6h 00m 38s across four L4 lifecycles. At `$0.8048/hour`, compute-only arithmetic is `$4.84`; this excludes IPv4, storage, shared bootstrap resources, tax, adjustments, and rounding. The 20-hour all-in estimate remains `$26.82`, above the unchanged `$25` ceiling; do not apply it. A revised 11-hour remaining-work planning case estimates `$23.7489` total at 17h 00m 38s cumulative, with `$1.2511` modeled headroom. The added drill allowance and total execution time remain unvalidated; no exact plan is ready to apply. These are estimates, not settled project billing.
+**Status (2026-11-30 23:02 UTC):** the latest read-only reconciliation confirms 4.0 On-Demand G/VT vCPUs in `us-east-1`, no active project-tagged EC2 instance in that Region, no managed resources in the remote GPU Terraform state, and no project GPU expiry schedule group. The state bucket, active DynamoDB lock table, and `$10` monthly account notification Budget remain. The Resource Groups Tagging API still lists two project-tagged EC2 instance ARNs, but direct EC2 instance lookups return empty lists; treat this as an unexplained stale/inconsistent index, not as a live instance or proof of full cleanup. Tracked GPU time remains 6h 00m 38s across four L4 lifecycles. At `$0.8048/hour`, compute-only arithmetic is `$4.84`; this excludes IPv4, storage, shared bootstrap resources, tax, adjustments, and rounding. The 20-hour all-in estimate remains `$26.82`, above the unchanged `$25` ceiling; do not apply it. A revised 11-hour remaining-work planning case estimates `$23.7489` total at 17h 00m 38s cumulative, with `$1.2511` modeled headroom. The added drill allowance and total execution time remain unvalidated; no exact plan is ready to apply. These are estimates, not settled project billing.
 **Pricing research date:** 2026-11-30 for EC2, public IPv4, gp3, S3, DynamoDB and internet egress; Scheduler pricing was rechecked on the official AWS page on the same date. Refresh all inputs before the GPU plan.
 **Hard initial ceiling:** USD $25 for this project's AWS usage.  
-**Current project-attributed spend:** unavailable from settled billing data. The known GPU compute estimate is `$4.84`; it is only one part of project charges and is not a settled invoice. The latest Cost Explorer project-tag query returned `$0.9426` estimated, which is inconsistent with the measured GPU runtime and therefore does not capture the full project cost. Do not treat it as zero or as complete attribution. The account-wide estimated service details remain private and include unrelated resources.
+**Current project-attributed spend:** unavailable from settled billing data. The known GPU compute estimate is `$4.84`; it is only one part of project charges and is not a settled invoice. The 23:02 UTC Cost Explorer recheck returned `$0.942552` estimated across four service groups, which remains inconsistent with the measured GPU runtime and therefore does not capture the full project cost. Do not treat it as zero or as complete attribution. The account-wide estimated service details remain private and include unrelated resources.
 
 ## Measured benchmark compute allocation
 
@@ -112,6 +112,11 @@ cost thresholds because account month-to-date costs had already crossed them. Th
 confirms delivery to the configured email subscriber; it does not cap charges or tell
 us the GPU project's actual spend. Keep project spend within the `$25` ceiling using
 the live instance type, runtime, storage, network, and service usage checks below.
+
+A 23:02 UTC read-only Budget query confirmed no cost filters or billing view, three
+actual-cost thresholds (50%, 80%, and 100%), and one owner-matching email subscriber
+for each. All were in `ALARM` state. The email address is excluded from this public
+report. This verifies configuration, not a hard spending limit.
 
 ## Read-only plan scope check
 

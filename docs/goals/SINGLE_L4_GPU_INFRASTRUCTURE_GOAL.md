@@ -2,7 +2,7 @@
 
 **Status: ACTIVE — fresh-host Phase 3 checks passed and the GPU root has been destroyed and independently verified; remaining GPU scenarios, release/recovery work, learning deliverables, and the final clean-room run remain.**
 **Source of truth:** this document, the linked execution journal, pull requests, and evidence records.  
-**Last updated:** 2026-11-30, 23:00 UTC
+**Last updated:** 2026-11-30, 23:05 UTC
 **Current PR state:** PR #152 merged as `f55a4fd`; PR #153 merged as `d362602` after all six required CI jobs passed in run `46529632371`; both source branches were removed after merge verification. PR #154 is open with a revised cost scenario and GPU batch allowance; local validation passed and PR checks are pending. PR #150 added three planned drills: container-only GPU visibility failure, bounded model-cache storage pressure, and retry amplification; none has been executed. The 20-hour cumulative runtime target is documented, but the `$26.82` conservative full-duration estimate exceeds the unchanged `$25` project ceiling. The proposed 11-hour remaining batch models `$23.7489` total with `$1.2511` headroom at 17h 00m 38s cumulative; task duration, especially the extra incident allowance, is unvalidated. Tracked L4 runtime remains 6h 00m 38s across four lifecycles; compute-only estimate `$4.84`; settled project billing is unavailable. The remote GPU state has zero managed resources and no active tagged EC2 instance was returned in `us-east-1`. A Resource Groups Tagging API result still contains two EC2 instance ARNs that direct EC2 lookups do not return; a 22:26 UTC follow-up got empty instance lists for both; the tag-index root cause remains unknown. The November Cost Explorer project-tag estimate is `$0.94` and marked estimated, far below the `$4.84` compute-only estimate. The account-wide estimate is about `$25.02` and includes unrelated services. Neither amount proves settled project spend. The fresh host verified NVIDIA driver `580.196.11`, CUDA Toolkit `13.0.3`/`nvcc 13.0.88`, CUDA container access, CUDA vector addition, PyTorch matrix multiplication, and Ansible idempotency. Earlier L4 work verified vLLM, tenant inference, metrics, benchmarks, deterministic evaluation, and Redis outage recovery. Owner review, governed releases, remaining platform evidence, eleven GPU incident drills, clean-room run, and final learning deliverables remain. DavDeploy is not used.
 **Registration PR:** [#30 — docs: register single-L4 GPU infrastructure goal](https://github.com/Bepoadewale/multi-tenant-ai-inference-platform/pull/30) merged as `2800181`. **Phase 2 PR:** [#32 — guarded single-L4 EC2 foundation](https://github.com/Bepoadewale/multi-tenant-ai-inference-platform/pull/32) merged as `e59d198`.
 **Baseline repair PR:** [#31 — fix: apply audited dependency constraints](https://github.com/Bepoadewale/multi-tenant-ai-inference-platform/pull/31) merged as `17879ae`.
@@ -123,12 +123,19 @@ Owner direction on 2026-11-30 extended the cumulative GPU runtime target to at m
 - 2026-11-30 22:50 UTC: PR #153 merged as `d362602`; all six CI jobs passed in run
   `46529632371`, its review summary found no issues, and both source branches were
   removed. The stale PR #95 Budget absence was relabeled historical; current inventory
-  says the `$10` account notification Budget is retained, while its exact subscriber
-  configuration remains unverified.
+  says the `$10` account notification Budget is retained. A 23:02 UTC read-only check
+  confirmed its 50/80/100% actual-cost notifications and one owner-matching email
+  subscriber per threshold; the private address was not recorded. All three alerts
+  were in `ALARM` state, and the Budget remains notification-only.
 - 2026-11-30 22:52 UTC: refreshed the remaining GPU-work cost scenario. Eleven more
   instance-hours model `$23.7489` all-in and 17h 00m 38s cumulative runtime under the
   current assumptions. The added one-hour incident allowance is unvalidated; this
   estimate is not a settled bill or apply authorization. PR #154 is being prepared.
+- 2026-11-30 23:02 UTC: read-only Cost Explorer still returned `Estimated=true` and
+  `$0.942552` under the project tag. Read-only Budget calls confirmed the `$10` account
+  Budget's actual 50/80/100% thresholds and one owner-matching email subscriber per
+  threshold without recording the address. All notifications were `ALARM`; no hard
+  spend stop exists. PR #154 records the sanitized evidence; no AWS mutation occurred.
 
 - 2026-11-30 22:04–22:12 UTC: refreshed AWS identity, quota, EC2, remote GPU state,
   expiry schedule, retained bootstrap resources, and Cost Explorer using read-only CLI

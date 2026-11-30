@@ -13,6 +13,12 @@ that includes time allowance for the three incident drills added by PR #150. Kee
 - The latest Cost Explorer project-tag amount is `$0.9426` estimated and does not
   reconcile with `$4.84` compute-only arithmetic. Settled project billing is not
   available.
+- A 23:02 UTC read-only recheck returned `$0.942552`, `Estimated=true`, across four
+  service groups; it does not change the billing limitation above.
+- Read-only Budget calls confirmed a `$10` USD cost Budget with no filters, actual
+  notifications at 50%, 80%, and 100%, and one owner-matching email subscriber per
+  threshold. The address is not stored here. All three notifications were `ALARM`; the
+  Budget remains alert-only, not a hard spending stop.
 - No GPU instance is running; the GPU Terraform root is destroyed.
 - The three added incident drills have not been executed.
 

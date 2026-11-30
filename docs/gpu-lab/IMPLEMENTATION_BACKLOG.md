@@ -96,7 +96,10 @@ filter expressions/parameters, and custom billing views that could omit GPU char
 guard behavior only. At that time the project Budget was absent, so live configuration
 was not verified and the bootstrap plan could not proceed without the private recipient.
 The later PR #152 read-only inventory found the `$10` monthly account notification
-Budget present. This does not verify its exact recipient or all alert configuration.
+Budget present. That inventory did not verify its recipient. A follow-up for PR #154
+confirmed its 50/80/100% actual-cost notifications and one owner-matching email
+subscriber per threshold without recording the private address; all three were in
+`ALARM` state. The Budget remains notification-only.
 
 **Saved-plan validator follow-up:** the bootstrap validator already had tests in
 `gateway/tests/test_gpu_ec2_bootstrap_scripts.py`; a review found its numeric conversion
