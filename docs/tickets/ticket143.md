@@ -86,5 +86,7 @@ public repository.
 
 ## Acceptance status
 
-**In progress.** Host, Ansible, and scoped teardown checks passed. Required CI and
-review for PR #143 are still pending.
+**Accepted.** The host, Ansible, and teardown checks passed. All six required CI jobs
+passed in run `46499449308`. Automated review reported no findings on the substantive
+changes. PR #143 merged as `15efedc` on 2026-11-30 at 19:56:06 UTC; the local and
+remote source branches were removed after merge verification.

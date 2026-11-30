@@ -6707,3 +6707,47 @@ software or host configuration was changed.
 - **Next:** update PR #143 with the final destroy and runtime evidence, rerun local
   documentation checks, wait on the existing PR CI watcher, resolve any findings,
   then continue with remaining authorized work without a running GPU instance.
+
+## 2026-11-30 19:48–19:58 UTC — Merge fresh-host evidence and reconcile branches
+
+- **PR review and CI:** marked PR #143 ready after the first local and remote checks
+  passed. Its current substantive head passed all six required jobs in run
+  `46498116785`; the final documentation-only whitespace cleanup at `bb8708b` passed
+  all six jobs in run `46499449308`. Automated review completed with no findings on
+  the substantive commit `cfa2511`. `git diff --check` found trailing spaces in four
+  evidence metadata lines after the first commit; removed them in `bb8708b` and
+  reran the check successfully.
+- **Merge:** PR #143 merged by squash as `15efedcaf1155cc7399224eec9654ce9e98d1b6c`
+  at 19:56:06 UTC. GitHub confirmed `MERGED`. The local branch was deleted after
+  switching to `main`. `git push --delete` then reported the remote branch did not
+  exist; `git fetch --prune` independently confirmed GitHub had already deleted it.
+  The checked-out `main` fast-forwarded to the merge commit and the worktree was clean.
+- **Documentation state:** PR #143 updated Phase 3 evidence, the current 14-resource
+  teardown, 6h 00m 38s cumulative runtime, `$4.84` compute-only estimate, and the
+  missing official Triton wheel digest. The latest goal header was accurate before
+  this merge but its “current PR state” and historical snapshot still need a small
+  follow-up entry to say PR #143 merged and CI passed.
+- **AWS:** no resources were created or changed during PR review. The independent
+  cleanup checks still show the GPU root empty. The shared backend, lock table, and
+  Budget remain intentionally managed outside the GPU root.
+- **Next:** open a documentation-only PR to reconcile PR #143's merged state in the
+  persistent goal, ticket, status page, and journal. Continue non-GPU work with no
+  paid GPU host running.
+
+## 2026-11-30 19:58–19:59 UTC — Open PR 144 for persistent-state reconciliation
+
+- **Branch / PR:** branch `codex/reconcile-pr143`; opened PR #144 at commit `9f6d0ae`
+  after PR #143 was verified merged and the local repository was fast-forwarded to
+  `main` at `15efedc`.
+- **Changes:** updated the goal and implementation status to report PR #143's merge,
+  six passing required CI jobs, accurate GPU-root cleanup, Phase 3 results, and
+  current runtime/cost estimate. Marked ticket #143 accepted and added ticket #144.
+  The three incident scenarios from PR #142 remain listed as pending GPU drills.
+- **Local validation:** Markdown link validation passed for 139 files before this
+  current-head status edit; whitespace validation passed. CI and review on PR #144
+  are pending and must be checked once before merge.
+- **AWS:** no cloud calls or mutations occurred. The GPU root remains absent; shared
+  backend, lock table, and Budget remain outside it.
+- **Next:** validate the final PR #144 head, monitor its one CI run, resolve any
+  review feedback, and merge only after required checks pass. Then continue authorized
+  non-GPU work without launching another paid GPU host during documentation or CI.
