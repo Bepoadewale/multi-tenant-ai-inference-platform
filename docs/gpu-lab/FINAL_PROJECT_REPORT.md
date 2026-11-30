@@ -237,9 +237,10 @@ defines the dry-run and exact host commands.
 **Observed failure:** CUDA matrix work ran on the L4, but the FP16 comparison rejected
 257 of 1,048,576 values under an overly strict elementwise threshold. The process
 stopped before saving timing results, so this is not a performance measurement. A
-separate tolerance design and reference comparison are needed before rerunning FP16,
-BF16, CPU/GPU, warm-up/repetition, and profiler experiments. No Triton or Nsight result
-is available yet.
+draft PR #138 now adds relative L2 and peak-error/RMS checks against an FP32 reference
+with the same rounded inputs. Its focused tests pass locally, but these checks still
+need to run on the L4 before rerunning FP16, BF16, CPU/GPU, warm-up/repetition, and
+profiler experiments. No Triton or Nsight result is available yet.
 
 ## Chapter 9 — Language models and serving
 

@@ -1,7 +1,13 @@
 # Single-L4 GPU Batch Runbook
 
-**Status:** prepared procedure; no host step or GPU command in this document has
-been executed on an L4. **Last source review:** AWS prices, quota, G6 zone offerings,
+**Status:** the first L4 batch completed and the current remote-state plan passed its
+read-only gates; this is the prepared procedure for the remaining live validation.
+Manual host discovery, NVIDIA/CUDA setup, CUDA container access, PyTorch computation,
+Qwen download, and direct vLLM health/completion/streaming were executed on an L4.
+The first Compose deployment and CUDA timing gate failed and have code fixes awaiting
+live validation; gateway tenants, automated Ansible, observability, evaluations,
+releases, incidents, and final clean-room lifecycle are not yet demonstrated.
+**Last source review:** AWS prices, quota, G6 zone offerings,
 package indexes, vLLM image metadata, and Qwen revision refreshed 2026-11-30.
 The model revision, Apache-2.0 metadata, safetensors digest and size, vLLM latest
 release, and AMD64 image digest were rechecked through command-line public metadata

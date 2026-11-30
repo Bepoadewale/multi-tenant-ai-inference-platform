@@ -1,9 +1,9 @@
 # GPU Lab Cost Report — Preliminary Estimate
 
-**Status:** the earlier `$18.60` envelope is a 12-hour planning estimate. The first GPU batch has run and been destroyed. Its runtime-based direct cost estimate is about `$1.03`; settled project billing is not yet attributable.
+**Status:** the `$18.60` envelope is a 12-hour planning estimate. A second bounded GPU batch is in progress; its EC2 host is currently stopped while local code is corrected. The first GPU lifecycle's runtime-based direct cost estimate is about `$1.03`; the second lifecycle adds roughly half an instance-hour based on the launch and stop request timestamps. Settled project billing is not yet attributable.
 **Pricing research date:** 2026-11-30 for EC2, public IPv4, gp3, S3, DynamoDB and internet egress; Scheduler pricing was rechecked on the official AWS page on the same date. Refresh all inputs before the GPU plan.
 **Hard initial ceiling:** USD $25 for this project's AWS usage.  
-**Current project-attributed spend:** unavailable from billing data; about 1.25 GPU instance-hours have been used. Do not interpret missing project-tagged data as a zero invoice.
+**Current project-attributed spend:** unavailable from billing data; about 1.75 GPU instance-hours have been used across the first and second batches. Do not interpret missing project-tagged data as a zero invoice.
 
 ## Current AWS billing visibility
 
@@ -25,8 +25,9 @@ tag inventory query also returned no tag values for this billing period. Cost Ex
 remains estimated. The latest account-wide total and service details are kept in an
 ignored private local file; they are not project attribution and are not copied into
 this public report. The account-wide `$10` notification Budget has crossed its actual
-cost thresholds. The GPU instance has been destroyed, but the empty project-tag result
-cannot establish zero spend or a settled project total.
+cost thresholds. A second GPU environment has since been created; its EC2 host is
+currently stopped and still has an expiry schedule. The empty project-tag result cannot
+establish zero spend or a settled project total.
 
 The first GPU instance lifecycle ran for 1 hour, 14 minutes, 58 seconds (about 1.2494
 hours). At `$0.8048/hour`, compute is about `$1.01`; in-use public IPv4 adds about
@@ -58,14 +59,16 @@ the two expiry controls. The resolved Canonical Ubuntu 24.04 image was
 `ami-0a951420c495183dc`.
 
 Together these older previews show 21 proposed resource creates, but they are not
-remote-state plans and are not suitable for apply. On 2026-11-30, a fresh private-local
-bootstrap plan was generated and validated: exactly seven creates for the state bucket
-and controls, lock table, and a $10 monthly actual-cost alert Budget. The owner-provided
-recipient is in the plan, but the summary hides it. The plan hash and run ID are in
-ticket #130; the saved plan and logs remain ignored under `.local/` and must not be
-committed. This bootstrap plan does not include the GPU resources and is not applied.
-The GPU root still needs a final plan against the migrated backend, plus exact cost/tax
-review and verification of resource scope, expiry and teardown controls.
+remote-state plans and are not suitable for apply. On 2026-11-30, the separately
+reviewed seven-resource bootstrap plan was applied, its encrypted/versioned S3 state
+was migrated, and its lock table and notification Budget were independently verified;
+see tickets #130–#134. A new GPU-root plan against that remote backend was generated on
+2026-11-30 after current CI and read-only preflight passed. Its validator confirms 14
+creates, zero updates, and zero deletes: one `g6.xlarge`, the isolated network, scoped
+IAM, and two expiry controls. It is tied to the pinned Ubuntu AMI, `us-east-1c`, and
+`2026-11-30T17:30:00Z`. The plan binary and logs remain ignored under `.local/`; the
+digest is in `VALIDATION.md`. This plan is not yet applied and must not be used after
+its expiry or if a fresh preflight changes any reviewed assumption.
 
 ## What this estimate covers
 
@@ -295,6 +298,9 @@ Cost Explorer's November month-to-date query is non-zero and `Estimated=true` fo
 whole account. The first project-tag filter returned no rows while tags were inactive;
 the `project` and `cost_scope` tags are now active, but billing data may lag. Exact
 account cost details remain in a private local evidence file, not this public
-repository. No active project GPU instance exists. The `$18.6023` project
-envelope is still a planning estimate, and project-attributed settled billing is not yet
-available. The exact GPU-root plan remains to be completed.
+repository. The latest GPU root has 14 resources in Terraform state; its EC2 host is
+stopped and the expiry schedule remains. The `$18.6023` project envelope is still a
+planning estimate, and project-attributed settled billing is not yet available. The
+exact 14-resource plan has been applied; its digest and launch record are in the
+private validation record. Reconcile state and expiry before restarting or destroying
+the environment.

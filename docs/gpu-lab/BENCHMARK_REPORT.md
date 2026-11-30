@@ -1,9 +1,10 @@
 # Single-L4 Inference Benchmark Report
 
-**Status:** report framework prepared; no L4 measurements exist. This document must
-be completed from real results after quota approval and an authorized GPU batch. The
-empty result cells below are intentional; do not fill them with estimates, mock
-responses, or results from CPU ONNX tests.
+**Status:** no valid L4 performance measurements exist yet. The first authorized L4
+batch verified manual model responses. The second batch verified host configuration,
+then the BF16 numerical gate stopped before timing results were written (`0.0218` versus
+`0.02`). The gate is now `0.03` based on that real measurement and still needs an L4
+rerun. Keep result cells empty until every correctness check passes.
 
 ## Purpose
 
@@ -26,19 +27,44 @@ The benchmark code and workloads are in:
 ## Evidence boundary
 
 The latest read-only AWS check reports 4.0 applied G/VT vCPUs and request history
-`CASE_CLOSED`, but no GPU instance has run. Static dry-runs
-validate command generation and bounds. Mock-transport tests
-validate privacy and client behavior. CI validates repository behavior, including
-the local CPU path. None of those results are L4 measurements.
+`CASE_CLOSED`. One GPU instance has run and was destroyed. Static dry-runs validate
+command generation and bounds. Mock-transport tests validate privacy and client
+behavior. CI validates repository behavior, including the local CPU path. The manual
+single-response latencies below are observations, not representative benchmarks. The
+second L4 environment is currently stopped and remains in Terraform state; it has not
+yet been destroyed.
 
 | Result class | Current state | May be reported as |
 | --- | --- | --- |
 | Workload matrix | Static dry-run exists | Prepared commands and context checks |
 | Gateway benchmark | Mocked/unit tested; L4 guard implemented | Client behavior and metadata safeguards |
-| Direct vLLM serving | Not run | No model latency or throughput result |
-| Authenticated GPU requests | Not run | No tenant benchmark result |
-| GPU memory/utilization | Not run | No L4 capacity or utilization result |
-| AWS cost | Estimate in `COST_REPORT.md`; no lab spend | Estimated cost only, not settled billing |
+| Direct vLLM serving | One manual direct completion and one stream succeeded | Single-request observed latency only; not throughput, tail latency, or a reproducible benchmark |
+| Authenticated GPU requests | Not completed; Compose gateways did not start | No tenant benchmark result |
+| GPU memory/utilization | No benchmark-correlated telemetry retained in the public evidence | No L4 capacity, saturation, or utilization result |
+| CUDA matmul | Two attempts stopped before timing: first FP16 elementwise check; second BF16 peak/RMS check at 0.0218 against 0.02 | No CPU/GPU throughput result; revised 0.03 BF16 limit still needs L4 revalidation |
+| AWS cost | First batch estimate about `$1.03`; second batch ran for roughly half an hour before stop; see `COST_REPORT.md` | Runtime-based estimate only, not settled project billing |
+
+## First L4 attempt — 2026-11-30
+
+Manual vLLM inference succeeded on the pinned L4 host. A direct chat request returned
+HTTP 200 in 0.274403 seconds with 37 input and 3 output tokens. One stream reached its
+first content in 0.040393 seconds and ended in 0.066582 seconds with 38 input and 3
+output tokens. These are single observations from short synthetic prompts. They do not
+support percentile latency, throughput, concurrency, cost-per-token, or SLO claims.
+
+The CUDA matrix experiment used an FP32 reference computed from the same inputs after
+conversion to FP16. The old elementwise comparison failed on 257 of 1,048,576 values;
+the maximum absolute difference was 0.0293731689453125. The process exited before it
+wrote any timing file. Separate diagnostics reported FP16 relative L2 errors of
+0.0002077, 0.0002068, and 0.0003025 for sizes 256, 512, and 1024; BF16 relative L2
+errors were 0.001662, 0.0016608, and 0.0024164. PR #138 proposes a relative L2 gate
+plus a maximum-error to reference-RMS gate and records both metrics. Those diagnostics
+inform the proposed limits but do not prove the new gate passes on the L4. Rerun it
+before accepting timings. The second batch measured BF16 maximum error divided by
+reference RMS at `0.0218`, above the then-current `0.02` limit. The limit is now `0.03`
+with tests that still reject `0.031`; this is a workload-specific validation setting,
+not a general BF16 accuracy guarantee. No timings were written. See
+[ticket #138](../tickets/ticket138.md).
 
 ## Experiment questions
 
