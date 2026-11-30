@@ -6610,3 +6610,65 @@ software or host configuration was changed.
   and merge only after required checks pass. Then resume GPU work only after fresh
   identity, expiry, runtime, state, and full-cost checks; destroy the project GPU root
   after the final authorized batch and verify absence independently.
+
+## 2026-11-30 18:57–19:27 UTC — Validate the fresh L4 host and begin teardown
+
+- **Phase / branch / PR:** Phase 3 manual host configuration and Phase 4 CUDA smoke;
+  branch `codex/gpu-fresh-host-phase3`; PR #142 was merged as `1fac8a5` before this
+  batch. The three added scenarios (noisy tenant, one gateway replica loss, host
+  reboot) are planned and not run.
+- **Starting state:** Terraform migration run `20261130T184808Z` replaced the prior
+  `us-east-1c` host with one `g6.xlarge` in `us-east-1d`, instance
+  `i-056fd6cfbf5b2c957`, launched at 18:57:38 UTC. SSM reported Online. One-time
+  expiry was set to 22:30 UTC. Previous cumulative L4 runtime was 5h 30m 56s.
+- **Objective:** finish manual GPU visibility, compiler, container, PyTorch, and
+  Ansible checks on the fresh Ubuntu 24.04 host, preserve sanitized output, and avoid
+  leaving billable infrastructure idle.
+- **Commands and results:** manually installed the pinned NVIDIA 580.196.11 driver,
+  CUDA Toolkit 13.0.3, Docker Engine 29.9.3, and NVIDIA Container Toolkit 1.20.2.
+  `nvidia-smi` identified one NVIDIA L4 with 23,034 MiB. Explicit
+  `/usr/local/cuda-13.0/bin/nvcc --version` reported CUDA 13.0, V13.0.88; the initial
+  plain `nvcc` command failed because the Toolkit bin directory is not on PATH.
+  A digest-pinned CUDA 13.0.2 container ran `nvidia-smi` and identified the same L4.
+  The checked-in CUDA vector-add source passed at 1,048,576 elements, five warm-ups,
+  and 20 repetitions: CPU median 0.387396 ms, GPU kernel median 0.008192 ms, H2D
+  median 0.829856 ms, D2H median 0.401888 ms. Its 1536.000004 GB/s effective rate
+  counts logical bytes and cache effects; it is not physical memory bandwidth.
+- **Hash-lock failure and fix:** the first PyTorch install failed closed because the
+  actual Triton 3.8.0 wheel from the official PyTorch CUDA index had a SHA-256 absent
+  from `requirements-torch.lock`. The exact digest was confirmed from the index's
+  HTTPS simple page and the file's published hash fragment. The missing hash was
+  added locally; the retry installed with `pip --require-hashes`. No hash check was
+  bypassed. The test reported torch 2.14.0+cu130, CUDA runtime 13.0, one NVIDIA L4,
+  and a synchronized 1024×1024 matrix multiplication pass. PyTorch warned that
+  optional NumPy is absent; the tested operation succeeded.
+- **Automation:** copied the merged repository source onto the host, installed the
+  hash-locked Ansible environment, ran syntax and check mode, ran the real playbook,
+  then repeated it. Recaps were first `changed=3`, second `changed=0`, zero failed or
+  unreachable hosts. The remote checkout received the same one-line Triton hash
+  correction before the Ansible run.
+- **Troubleshooting details:** the first CUDA vector-add SSM script used Bash
+  `pipefail` under `/bin/sh` and failed before compiling; the corrected payload
+  invoked Bash. One local progress loop used Zsh's reserved `status` variable and
+  exited; renaming it to `cmd_state` fixed the watcher. One malformed `aws
+  send-command` invocation was rejected locally by the AWS CLI parser before any
+  API call; the corrected command used `aws ssm send-command`. A destroy-plan summary
+  first used a relative path interpreted from Terraform's root; the saved plan was
+  then read by absolute path. None of these failed commands changed cloud resources.
+- **Evidence:** exact command results are summarized in
+  `evidence/gpu-configuration/2026-11-30-fresh-l4-validation.md` and indexed in the
+  evidence manifest. No credentials, account number, prompt, or tenant token is
+  recorded.
+- **Cost / teardown:** at 19:27 UTC, the new lifecycle had run about 29m 33s. Adding
+  it to the earlier 5h 30m 56s gives roughly 6h 00m 29s cumulative; compute-only cost
+  is roughly `$4.84` at `$0.8048/hour`, before public IPv4, gp3, shared services, tax,
+  and billing adjustments. A fresh Terraform destroy plan contained exactly 14
+  deletes, zero additions, and zero updates. Monitored destroy run
+  `20261130T192711Z-gpu-destroy-phase3` is in progress; its PID, root, plan digest,
+  and log are in `.local/terraform-runs/20261130T192711Z-gpu-destroy-phase3/run.json`.
+  Do not start another Terraform mutation against this root. Independent resource
+  absence and remote-state verification remain.
+- **Next:** wait at least five minutes before checking the existing destroy monitor;
+  once complete, inspect its log and independently verify the exact GPU root is empty.
+  Reconcile the final runtime estimate, publish the verified evidence and Triton hash
+  correction in a PR, and continue with non-GPU analysis after teardown.
