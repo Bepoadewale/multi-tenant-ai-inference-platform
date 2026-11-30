@@ -213,9 +213,10 @@ Terraform root still needs the remote backend.
 
 Before the GPU preflight, select an offered Availability Zone and the reviewed
 Canonical Ubuntu AMI. Set their exact wrapper inputs and one expiry no more than
-12 hours away. The batch runbook budgets up to ten hours for the full GPU batch; the
-12-hour Terraform guard is a hard maximum, not the planned target. The expiry is a
-stop deadline, not a calendar appointment: choose it when the exact plan is ready to
+12 hours away for that single instance. The current batch plan budgets up to ten hours
+of additional cumulative GPU use; the revised project runtime target is 20 cumulative
+hours, while the Terraform expiry guard remains a per-plan/per-instance maximum.
+The expiry is a stop deadline, not a calendar appointment: choose it when the exact plan is ready to
 review, and do not leave the instance running after the planned work finishes.
 
 ```bash

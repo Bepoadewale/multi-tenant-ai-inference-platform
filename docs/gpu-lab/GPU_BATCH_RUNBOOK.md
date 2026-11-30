@@ -49,20 +49,26 @@ All checks below must pass before the GPU root is applied.
    `$0.08/GB-month`. S3 Standard, S3 request, DynamoDB request and data-egress rates
    also matched the existing cost report; AWS's EventBridge pricing page still lists
    14 million scheduled calls free and `$1` per million beyond that. Recheck these
-   before the exact plan, plus account-level tax and transfer use. The current `$18.60`
-   12-hour envelope is still an estimate; the hard project ceiling is **USD $25 total**.
-   Stop if the exact full estimate plus reasonable overrun reserve cannot fit below it.
+   before the exact plan, plus account-level tax and transfer use. The user's runtime
+   target is now 20 cumulative hours, but the current conservative 20-hour estimate is
+   `$26.82`, which is `$1.82` above the hard **USD $25** project ceiling. No apply is
+   allowed unless a refreshed estimate fits under `$25` or the owner changes that
+   spending ceiling. A 16-hour cumulative planning case estimates `$22.72` with `$2.28`
+   headroom; this remains an estimate and needs exact preflight.
    The `$10` AWS Budget is account-wide and alert-only, and its notices have fired; it
    is not a project-level hard limit or a stop mechanism. Cost Explorer is estimated;
    the project-tag query currently returns no rows, which does not prove zero project
    cost.
 5. **Exact plan and expiry:** run the account/region/quota/AMI/availability preflight,
    save and review the exact remote-state plan, record its SHA-256, and independently
-   count resources. The work-block table totals a ten-hour planned batch; set the
-   exact approved expiry to match that session plan, subject to the Terraform guard
-   that rejects expiries more than 12 hours after planning. Verify the guest shutdown
-   timer is rendered and the separate one-time AWS scheduled-termination path is
-   configured. Record the run-monitor ID, root, PID, and log path for Terraform
+   count resources. The remaining-work table below plans up to 10 more cumulative
+   L4 instance-hours. Current tracked use is 6h 00m 38s, so that plan would end at
+   16h 00m 38s, below the revised 20-hour target and within the current `$25` planning
+   envelope with limited headroom. This does not authorize apply while the exact 20-hour
+   estimate exceeds the project cap; refresh and review exact cost before provisioning.
+   Set each instance's exact expiry to the authorized work session, subject to Terraform's per-plan 12-hour
+   guard. Verify the guest shutdown timer and separate one-time AWS scheduled-
+   termination path. Record the run-monitor ID, root, PID, and log path for Terraform
    mutation. Do not run concurrent Terraform operations against this state.
 6. **Authorization:** the owner has already authorized AWS resource creation, including
    the GPU work, within the $25 ceiling and stated safeguards. Do not ask for repeated
@@ -106,7 +112,9 @@ expiry-related updates, and confirm the replacement remains one encrypted, IMDSv
 `g6.xlarge` with no new ingress. A zone listing still cannot reserve capacity.
 
 Apply only that same artifact after the saved-plan actions, digest, and cost remain
-within the existing $25 total project ceiling and 12-hour cumulative GPU limit:
+within the existing $25 total project ceiling and 20-hour cumulative runtime target.
+The current 20-hour cost estimate exceeds the ceiling, so the cost gate must be
+resolved before apply:
 
 ```bash
 export GPU_EC2_MIGRATION_CONFIRM=migrate
@@ -126,29 +134,38 @@ Terraform's `formatdate` pattern `HH` is a padded 12-hour clock; `hh` is a padde
 `HH` template changed 17:30 UTC into 05:30 while labeling it UTC; a Terraform test now
 checks the rendered 24-hour value.
 
-## Batch design
+## Remaining GPU batch design
 
-The allocation below is a planning ceiling, not a promise that each task will finish
-within it. It leaves room within the requested 8–12 cumulative GPU-hour target for
-recovery. Stop the instance between sessions and record actual instance-hours. Do not
-start an optional experiment if a required acceptance gate or the $25 reserve is at
-risk.
+The owner extended the cumulative runtime target from 12 to **20 hours**. Four L4
+instance lifecycles have used 6h 00m 38s; the remaining time to 20 hours is 13h 59m
+22s. Stage all code, model metadata, workloads, incident scripts, evidence capture,
+and teardown checks before launch.
 
-| Work block | Planned ceiling | Required output before moving on |
+The conservative 20-hour all-in estimate is `$26.82`, above the `$25` ceiling. It is
+not safe to apply a 20-hour plan under the current financial authorization. Under the
+same assumptions, a 16h 00m 38s total runtime estimate is about `$22.72`, leaving
+`$2.28` headroom. The current work table therefore plans at most 10 additional hours
+and a total near 16 hours. Any increase needs a fresh full-cost review; do not use the
+20-hour runtime target as permission to exceed the spending ceiling.
+
+| Remaining work block | Planned ceiling | Required output |
 | --- | ---: | --- |
-| Boot and inventory | 0.5 h | Real L4, Ubuntu, kernel, memory, disk, and SSM evidence |
-| Manual driver, CUDA, Docker, and PyTorch | 1.5 h | Host driver plus synchronized host/container GPU computation |
-| Manual vLLM and model validation | 1.5 h | Model artifact verification, server readiness, real streamed response |
-| Gateway, Redis, tenant, and failure-path integration | 1.5 h | Authenticated tenant requests, quotas, and safe rejection evidence |
-| Metrics, dashboards, and alert drill | 1.0 h | Live GPU/inference data, a correlated trace, one real controlled alert |
-| Benchmarks and evaluation | 2.0 h | Raw measurements, metadata, deterministic evaluation output |
-| Release/rollback and incident recovery | 1.0 h | Candidate gate and sequential rollback; a real recovery record |
-| Evidence export, stop, destroy, independent cleanup verification | 1.0 h | Sanitized export, destroy record, scoped resource absence checks |
-| **Total planned ceiling** | **10.0 h** | Stop early if all required evidence is complete. |
+| Clean-room boot, manual checks, Ansible, Compose, model download, and readiness | 2.5 h | Fresh single-L4 host; driver/CUDA/container checks; verified model digest; real streamed inference |
+| Multi-tenant and gateway checks, including cross-replica quota, cancellation, timeout, overload, noisy tenant, and replica recovery | 1.75 h | Actual authenticated responses, shared quota evidence, safe failures, and recovery records |
+| Model evaluation and sequential release/reject/rollback | 1.5 h | Candidate gate result and independently verified rollback; stop if provenance or quality gate fails |
+| GPU/inference observability, dashboard/trace evidence, scrape interruption and recovery | 0.75 h | Live metrics and trace evidence where supported; one real bounded scrape failure and recovery |
+| CUDA profiling / Triton experiments and telemetry join attempt | 1.5 h | Short bounded profile and actual outputs where compatible; record unsupported counters or failures |
+| Remaining GPU incidents: startup failure/restore, bounded GPU memory pressure, and host reboot recovery | 1.25 h | Sanitized incident reports with observed failure, fix, and verified recovery |
+| Evidence export, stop, destroy, and independent cleanup verification | 0.75 h | Sanitized evidence manifest, Terraform destroy record, scoped absence checks |
+| **Total remaining planned ceiling** | **10.0 h** | Stop early when required evidence is complete; leave the GPU off between sessions. |
 
-If an experiment cannot finish within the approved window, preserve the real partial
-result, stop the instance safely, and update the estimate before requesting another
-GPU batch. Do not extend the window silently.
+Several tasks share setup or recovery, so do not double-count them as separate runs.
+This is a plan, not a promise that every remaining gate will fit. If work exceeds the
+10-hour plan or the cost reserve becomes insufficient, stop, export true partial
+evidence, destroy the resources, and leave incomplete phases open. Never hide failed
+attempts or skip evidence to meet the target. If the owner wants to use more of the
+20-hour runtime target, first produce an exact full-cost estimate within the `$25`
+ceiling or request a changed spending authorization.
 
 ## Before launch: stage locally
 

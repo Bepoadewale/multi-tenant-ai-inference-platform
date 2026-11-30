@@ -6,7 +6,11 @@
 manually appealing through the existing case and later reports AWS approved the
 request. A 2026-11-28 AWS CLI read confirms 4.0 applied On-Demand G/VT vCPUs, while
 request history still shows `CASE_OPENED`. This file preserves the earlier draft and
-status; see the current goal and implementation status for the latest evidence.
+status; see the current goal and implementation status for the latest evidence. Its
+original 8–12-hour runtime wording is historical: the current target is 20 cumulative
+hours, while the `$25` spending ceiling remains unchanged. The current 20-hour estimate
+exceeds that ceiling; see the [cost report](COST_REPORT.md). Do not use this draft as
+current provisioning authorization.
 
 ## Reference message supplied for the appeal
 

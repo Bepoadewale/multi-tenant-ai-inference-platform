@@ -6832,3 +6832,48 @@ software or host configuration was changed.
   four instance lifecycles, not three: 5h 12m 6s across the first two, 18m 50s for the
   third, and 29m 42s for the fourth. The total remains 6h 00m 38s. Updated current
   summaries to four instances and retained the original durations.
+
+
+## 2026-11-30 20:56–20:58 UTC — Merge lifecycle-cost reconciliation and prepare remaining GPU window
+
+- **PR #147:** merged as `784f844` at 20:56:28 UTC. All six required checks passed
+  in run `46510222665`. Automated review found the host count should be four, not three;
+  the journal shows 5h 12m 6s across the first two instances, then 18m 50s and 29m 42s.
+  The current docs were corrected, the review thread was resolved, and the source branch
+  was deleted. Main was fast-forwarded and verified clean.
+- **AWS:** no cloud calls or mutations occurred. The project GPU root remains destroyed
+  and the GPU remains off.
+- **Runtime decision:** tracked usage is 6h 00m 38s; strict remaining time to stay
+  below 12h is 5h 59m 22s. A 5.5h planned ceiling leaves 29m 22s reserve and yields
+  11h 30m 38s projected cumulative runtime. At `$0.8048/hour`, the remaining compute
+  estimate is `$4.43`; cumulative compute-only arithmetic is about `$9.26`. These are
+  planning estimates, not settled billing.
+- **PR #148 prepared:** replaced the pre-execution ten-hour batch table with a grouped
+  remaining-work plan. It states that the plan may not complete all acceptance criteria
+  and requires stop/teardown and honest incomplete status at the ceiling.
+- **Validation:** `make gpu-docs-validate` passed for 143 Markdown files;
+  `git diff --check` passed.
+- **PR:** PR #148 is open; required checks and review remain pending.
+- **Next:** open PR #148, monitor its one check run, resolve review, and merge only after
+  checks pass. Keep the GPU off during this documentation and CI work.
+
+
+## 2026-11-30 21:00 UTC — Owner extends cumulative runtime target to 20 hours
+
+- **Direction:** the owner changed the cumulative GPU runtime target from 12 to 20
+  hours. The `$25` total AWS spending ceiling remains unchanged. The 12-hour Terraform
+  expiry remains a per-plan/per-instance safeguard; it is not the cumulative target.
+- **Current runtime/state:** four L4 instance lifecycles used 6h 00m 38s. No GPU
+  instance is running and the GPU Terraform root remains destroyed.
+- **Recalculated cost:** under the existing resource, transfer, 25% tax-contingency, and
+  `$5` reserve assumptions, 20 hours costs `$26.8196` all-in, exceeding `$25` by
+  `$1.8196`. A 16h 00m 38s planning case estimates `$22.7218` and `$2.2782` headroom;
+  the estimate is not a settled bill and the exact preflight may change it. The remaining
+  compute-only amount to reach 20 hours would be about `$11.26`, but all-in spend is the
+  binding check.
+- **Action:** updated PR #148's runbook and supporting records to show the revised target,
+  the cost conflict, and a ten-hour next-batch plan. No AWS calls or mutations occurred.
+  Do not apply a 20-hour plan while the current estimate exceeds the project ceiling.
+- **Next:** refresh the exact cost assumptions, keep non-GPU work moving, and ask the owner
+  whether they want to raise the spending ceiling or retain the `$25` ceiling and use a
+  shorter cost-feasible GPU plan.
