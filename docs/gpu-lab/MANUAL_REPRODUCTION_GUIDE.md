@@ -77,10 +77,12 @@ availability-zone capacity. Quota alone does not authorize a paid launch. Rechec
 the live quota and actual AZ capacity immediately before planning/applying; do not
 submit a duplicate request.
 
-Even with sufficient numeric quota, this project remains blocked from cloud
-provisioning until the exact project state backend is available, a private valid
-Budget recipient is confirmed, a saved plan and complete cost are reviewed, expiry
-and teardown are ready, and the owner authorizes the exact apply.
+Even with sufficient numeric quota, a paid launch must wait until the exact state
+backend, private valid Budget recipient, saved plan and cost estimate, expiry controls,
+and teardown procedure are verified. These gates passed for the current saved plan,
+but its expiry is time-sensitive; recheck them immediately before apply. Do not treat
+quota or an earlier plan as a capacity reservation or standing authorization for a
+changed resource scope.
 
 **Why:** this prevents work from reaching the wrong AWS account and checks the
 specific capacity quota before planning a paid machine.
@@ -102,19 +104,23 @@ Do not display the full output in public evidence; redact the account identifier
 
 **Where:** local workstation, repository root.
 
-This section is a checklist, not authorization. The project spending ceiling is
-USD $25 total. It includes the GPU instance, public IPv4 address if assigned, 100-GiB
+This section describes controls for the existing project and for reproducing it in
+another account. The owner has authorized the current project's AWS work within the
+USD $25 ceiling; that authorization does not cover a different account or a changed
+resource/cost boundary. The project spending ceiling is USD $25 total. It includes the
+GPU instance, public IPv4 address if assigned, 100-GiB
 encrypted gp3 disk, state/lock usage, scheduled termination, storage and network use,
 tax uncertainty, and a contingency. A budget alert is not a hard cap.
 
-The current environment inventory found no GPU instance or project-tagged GPU
-resources. The Terraform state bucket, lock table, and budget alert must exist before
-the GPU preflight can pass. This is a separate, small but billable bootstrap. Review
-its scope and cost independently and obtain explicit approval before applying it; the
-`$25` ceiling is not permission to apply. See the
+The latest scoped inventory found no active GPU instance or GPU-root resources. The
+encrypted state bucket, lock table, and account-wide notification Budget already exist
+and passed independent checks; their seven-resource Terraform state is in the S3
+backend. Do not repeat the bootstrap apply in this environment. The following
+bootstrap steps explain how to reproduce the setup from an empty account only. For a
+new account, review a private alert recipient, exact plan, cost, and authority before
+using the real bootstrap plan. See the
 [bootstrap instructions](../../infrastructure/terraform/bootstrap/README.md). A local
-preview is available, but it contains a placeholder alert address and must never be
-applied:
+preview has a placeholder alert address and must never be applied:
 
 ```bash
 make gpu-ec2-bootstrap-preview-plan
@@ -250,12 +256,17 @@ Before proceeding, inspect the exact saved plan and record:
   separate scheduled termination, and guest timer.
 - The project-only Terraform destroy plan and independent absence verifier.
 
-**Future GPU execution — requires explicit approval:**
+**Current GPU execution — owner-authorized within the existing cap; exact-plan checks still apply:**
 
 ```bash
 export GPU_EC2_PLAN_SHA256='<reviewed saved-plan SHA-256>'
 GPU_EC2_CONFIRM=apply make gpu-ec2-apply
 ```
+
+At the 2026-11-30 update, the private plan digest, instance type, AZ, pinned AMI,
+resource summary, and expiry are recorded in the goal and validation record. The plan
+expires at `2026-11-30T17:30:00Z`; if that deadline passes or a preflight assumption
+changes, create and review a new plan rather than extending this one.
 
 The apply wrapper must verify the saved plan digest and AWS account, then repeat the
 structural plan check using the same exported AMI, AZ, and expiry values before

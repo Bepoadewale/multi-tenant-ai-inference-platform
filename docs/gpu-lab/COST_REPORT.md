@@ -297,6 +297,9 @@ Cost Explorer's November month-to-date query is non-zero and `Estimated=true` fo
 whole account. The first project-tag filter returned no rows while tags were inactive;
 the `project` and `cost_scope` tags are now active, but billing data may lag. Exact
 account cost details remain in a private local evidence file, not this public
-repository. No active project GPU instance exists. The `$18.6023` project
-envelope is still a planning estimate, and project-attributed settled billing is not yet
-available. The exact GPU-root plan remains to be completed.
+repository. The first GPU instance has been destroyed and the current scoped check
+found no active GPU instance. The `$18.6023` project envelope is still a planning
+estimate, and project-attributed settled billing is not yet available. The current
+GPU-root saved plan passed the repository's exact 14-resource validation but has not
+been applied; its digest and deadline are recorded in `VALIDATION.md`. Recheck it
+immediately before use and discard it after expiry.

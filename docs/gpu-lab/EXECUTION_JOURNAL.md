@@ -1,3 +1,50 @@
+## 2026-11-30 09:43 UTC — Finish offline deployment checks and reconcile runbooks
+
+- **Phase / branch / PR:** Phase 6 preparation; PR #138 worktree on branch
+  `codex/fix-gpu-matmul-tolerance`. Starting commit was `12cf0c7`; PR #138's latest
+  completed checks were run `46391282585`.
+- **Starting state:** no AWS GPU instance was running. The 14-create remote-state plan
+  remains saved privately in `.local/gpu-ec2.tfplan`, with expiry at 17:30Z. The current
+  plan must be discarded if it expires or any preflight changes.
+- **Objective:** finish available non-GPU checks and remove stale instructions that
+  conflicted with the first actual L4 batch and applied bootstrap state.
+- **CI:** run `46391282585` passed all six required checks, including `local-e2e`.
+  The earlier local-e2e failure was not reproduced; its exact failing command remains
+  unknown.
+- **Local checks:** the first `make gpu-ansible-validate` attempt failed because this
+  worktree lacked Ansible. Following the documented procedure, created
+  `infrastructure/ansible/.venv`, installed hash-locked `requirements.lock`, and the
+  Ansible playbook syntax check passed. `make gpu-observability-validate` passed
+  Prometheus configuration/rules, Alertmanager configuration, Tempo configuration,
+  OpenTelemetry Collector configuration, both dashboard JSON files, and Compose
+  validation. `make gpu-compose-config` passed. `make gpu-evaluation-plan` passed in
+  dry-run mode with seven cases and zero network requests. CUDA and inference benchmark
+  plan dry-runs had already reported zero GPU operations and zero network requests.
+- **Docker cleanup:** the observability validator downloaded four pinned images for
+  its configuration checks. After it completed, verified there were no containers and
+  removed only those four exact images. Other local images, build cache, and volumes
+  were not changed.
+- **Documentation:** corrected the runbook, manual reproduction guide, cost report,
+  goal, implementation status, validation record, ticket #138, and PR body to reflect
+  the completed first L4 batch, existing bootstrap state, current green CI, and current
+  unapplied saved plan. `make gpu-docs-validate` passed on 133 Markdown files and
+  `git diff --check` passed before the last ticket/status edits; rerun both before
+  commit.
+- **Billing:** refreshed month-to-date account service costs and the December forecast
+  through Cost Explorer. The outputs are private mode-0600 files in ignored
+  `.local/cost-evidence/`; they remain account-wide estimates and cannot establish this
+  project's settled spend.
+- **Cloud/runtime/cost:** no AWS resource was created or changed, and no GPU instance
+  time was used in this work session. The first 1.25 L4 hours remain the only recorded
+  GPU runtime. The 12-hour project planning envelope remains `$18.60`, including the
+  earlier run and reserve; actual project billing is unallocated.
+- **Next:** rerun docs validation and diff checks, commit/push this documentation
+  reconciliation, and let the resulting current-head CI finish. Immediately before
+  launch, repeat preflight, verify checksum/expiry/cost/availability, then apply only
+  the reviewed 14-resource plan through a monitored command. Keep the instance up only
+  for the prepared validation batch, export sanitized evidence, destroy, and verify
+  scoped cleanup.
+
 ## 2026-11-30 09:29 UTC — Reconcile current CI and prepare the next L4 batch
 
 - **Phase / branch / PR:** Phase 6 GPU integration; `codex/fix-gpu-matmul-tolerance`,

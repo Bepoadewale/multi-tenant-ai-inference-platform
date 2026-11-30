@@ -89,28 +89,33 @@ metric was not captured then and must be measured in the next GPU batch.
   `demo-operational-evidence` with exit code 4 after the service smoke checks passed.
   The shell script uses `set -e` and does not print which suppressed command failed,
   so the exact command/root cause is not established from that log. The same demo
-  passed on PR #137 (run `46386515531`). A fresh current-head CI run is required before
-  treating this as transient; if it repeats, add safe line-level diagnostics and
-  investigate the failing request/metric assertion.
+  passed on PR #137 (run `46386515531`). Current-head run `46391282585` later passed all
+  six required jobs, including `local-e2e`; the original failing command remains
+  unknown, so no root cause is assigned.
 - The first full-suite attempt in this clean worktree failed at collection because the
   generated ONNX fixture files were absent. Running `scripts/create_model.py` with
   system Python first failed because that interpreter lacked NumPy. Re-running the
   repository's fixture generator through the existing project virtual environment
   created the ignored test artifacts, after which the full suite passed. No source
   files were changed by fixture generation.
-- No GPU was available locally. The numerical gate has not yet run on an L4.
+- No GPU is available on the local workstation. The numerical gate has not yet run on
+  a new L4 batch.
 
 ## Cost and security
 
-This change is local and does not start cloud infrastructure, fetch model artifacts, or
-make network requests. Benchmark output remains outside the public repository with
-mode 0600. The next GPU run must fit the remaining project cost ceiling and exact
-runtime authorization; do not launch solely to verify documentation.
+The code change is local and did not itself start cloud infrastructure, fetch model
+artifacts, or make network requests. Benchmark output remains outside the public
+repository with mode 0600. A fresh exact remote-state plan now validates 14 creates and
+zero changes/deletes for one encrypted `g6.xlarge`, with a 17:30Z expiry. It remains
+unapplied. The `$18.60` full-project envelope includes the first 1.25 GPU-hours and
+contingency; settled project-attributed billing is not available. Recheck the saved
+plan digest and all guards before use.
 
 ## Outstanding work
 
 - Open draft PR #138 stacked on PR #137.
-- Pass CI and code review.
+- CI passes all six required jobs; resolve code review after the live L4 evidence is
+  complete.
 - During the next authorized bounded L4 batch, run the corrected matrix checks for
   FP32, FP16, and BF16 where supported before collecting timings.
 - Inspect and export actual error metrics and timing output, then update this ticket

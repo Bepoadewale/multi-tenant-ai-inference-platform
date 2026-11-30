@@ -2,10 +2,17 @@
 
 ## 2026-11-30 — Current-head CI and guarded GPU plan
 
-- **GitHub CI:** PR #138 run `46389245685` completed with all six required jobs
+- **GitHub CI:** PR #138 current-head run `46391282585` completed with all six required jobs
   passing: Python, Ansible, GPU observability, manifests, supply chain, and local
   end-to-end. The prior local end-to-end failure is not reproduced; its original cause
   remains unknown.
+- **Additional local checks:** after creating `infrastructure/ansible/.venv` and
+  installing the hash-locked requirements, the pinned Ansible syntax check passed.
+  `make gpu-observability-validate` passed Prometheus, Alertmanager, Tempo, OpenTelemetry
+  Collector, dashboard JSON, and Compose validation. `make gpu-compose-config` and
+  `make gpu-evaluation-plan` also passed; the evaluation dry-run made zero network
+  requests. The observability validator pulled four image digests for validation; no
+  containers remain, and those four images were removed after the check.
 - **Read-only AWS preflight:** `make gpu-ec2-preflight` passed for the configured AWS
   identity, `us-east-1`, pinned Canonical Ubuntu 24.04 image, 4-vCPU On-Demand G/VT
   quota, `g6.xlarge` AZ offering, no existing project GPU instance, migrated remote
