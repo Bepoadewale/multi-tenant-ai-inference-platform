@@ -1,9 +1,9 @@
 # GPU Lab Cost Report — Preliminary Estimate
 
-**Status:** the `$18.60` project envelope remains a planning estimate. Bootstrap state and alert resources were created on 2026-11-30; no GPU instance has been created.
+**Status:** the earlier `$18.60` envelope is a 12-hour planning estimate. The first GPU batch has run and been destroyed. Its runtime-based direct cost estimate is about `$1.03`; settled project billing is not yet attributable.
 **Pricing research date:** 2026-11-30 for EC2, public IPv4, gp3, S3, DynamoDB and internet egress; Scheduler pricing was rechecked on the official AWS page on the same date. Refresh all inputs before the GPU plan.
 **Hard initial ceiling:** USD $25 for this project's AWS usage.  
-**Current project-attributed spend:** not yet available from billing data; GPU instance hours: 0. Do not interpret this as a zero invoice.
+**Current project-attributed spend:** unavailable from billing data; about 1.25 GPU instance-hours have been used. Do not interpret missing project-tagged data as a zero invoice.
 
 ## Current AWS billing visibility
 
@@ -19,13 +19,24 @@ public. The project GPU instance inventory was empty at the same check. The seve
 bootstrap resources were created that day, and their small usage may not yet be visible
 in Cost Explorer.
 
-A later November query on 2026-11-30 still returned no rows for the activated
-`project=multi-tenant-ai-inference-platform` tag. Cost Explorer remains estimated. The
-latest account-wide total and service details are in a mode-600 ignored file under
-`.local/cost-evidence/`; they are not project attribution and are not copied into this
-public report. The account-wide $10 notification Budget had already crossed its actual
-cost thresholds. No active GPU instance was found. The empty project-tag result cannot
-establish zero spend because tag activation and billing reporting can lag.
+A later November query on 2026-11-30 still returned no project-tagged rows, despite an
+earlier attempt to activate the `project` and `cost_scope` cost-allocation tags. AWS's
+tag inventory query also returned no tag values for this billing period. Cost Explorer
+remains estimated. The latest account-wide total and service details are kept in an
+ignored private local file; they are not project attribution and are not copied into
+this public report. The account-wide `$10` notification Budget has crossed its actual
+cost thresholds. The GPU instance has been destroyed, but the empty project-tag result
+cannot establish zero spend or a settled project total.
+
+The first GPU instance lifecycle ran for 1 hour, 14 minutes, 58 seconds (about 1.2494
+hours). At `$0.8048/hour`, compute is about `$1.01`; in-use public IPv4 adds about
+`$0.006`, and 100-GiB gp3 storage adds about `$0.014` for this duration. The resulting
+runtime-based estimate is roughly `$1.03`, before shared bootstrap usage, tax, billing
+adjustments, and rounding. This is an estimate, not a Cost Explorer project line item
+or a settled invoice. The approved 10-hour plan envelope was about `$16.55`; the older
+12-hour estimate of `$18.60` is retained below as historical planning context and is
+not actual spend. Do not claim cumulative project spend is below `$25` until billing
+attribution or a defensible private reconciliation of project resources is available.
 
 The configured `$10/month` Budget is an **account-wide notification**, not a project
 cost filter or hard stop. AWS delivered notifications for its 50%, 80%, and 100% actual

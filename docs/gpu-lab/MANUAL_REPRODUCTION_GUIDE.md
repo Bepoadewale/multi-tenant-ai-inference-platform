@@ -650,7 +650,7 @@ docker run --name vllm-manual --gpus all --ipc=host \
   -p 127.0.0.1:8000:8000 \
   -v multi-tenant-ai-inference-platform-gpu-model-cache:/root/.cache/huggingface \
   vllm/vllm-openai@sha256:cf5b2fdd087eb4f6d261736967cc5cde974bd22ff4df50365f8fa419b6b4c484 \
-  --model Qwen/Qwen2.5-1.5B-Instruct \
+  Qwen/Qwen2.5-1.5B-Instruct \
   --revision 989aa7980e4cf806f80c7fef2b1adb7bc71aa306 \
   --served-model-name gpu-default \
   --dtype bfloat16 --max-model-len 8192 --max-num-seqs 2
@@ -662,6 +662,12 @@ downloads only the pinned model; use the repository's full-snapshot digest comma
 after vLLM has populated the cache. Do not delete this cache before Compose starts. If
 model download requires a token, do not put it in shell history; use the approved
 secret-input mechanism.
+
+The positional model ID is the tested syntax for the pinned vLLM 0.34 image. Its
+server health check also needs `python3`; the image does not provide a `python`
+executable. These details were found during the first real L4 batch and are covered by
+the Compose correction in PR #137. Manual inference succeeded in that batch, but the
+Compose gateway deployment itself still needs a fresh on-host validation after merge.
 
 **Where:** another EC2 shell (or a local SSM port forward). Check readiness and model
 metadata before sending a prompt:
