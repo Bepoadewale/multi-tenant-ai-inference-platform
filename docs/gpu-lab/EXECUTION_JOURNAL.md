@@ -30,6 +30,10 @@
   because billing and cost-allocation tags can lag. Exact account totals and line items
   are in mode-600 `.local/cost-evidence/aws-cost-explorer-20261130T0540Z.txt`; none are
   committed to the public repository. No project GPU instance-hours exist.
+- **Cost attribution setup:** the read-only tag listing showed `project` and `cost_scope`
+  inactive. Enabled those two Cost Explorer reporting tags; the follow-up listing
+  confirmed both Active. This changes billing reporting only and creates no resources.
+  The new status may take time to appear in cost queries.
 - **Validation:** the focused bootstrap suite passes 30 tests using Python 3.12. The
   `bash -n` and `git diff --check` checks pass. The actual private local state was checked
   with the corrected verifier and contains exactly seven managed bootstrap resources.

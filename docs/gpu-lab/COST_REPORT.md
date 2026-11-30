@@ -10,12 +10,14 @@
 On 2026-11-30, AWS Cost Explorer returned a non-zero November month-to-date total for
 the whole account and marked the period `Estimated=true`. Its service grouping includes
 charges outside this project and cannot prove which repository or deployment caused
-them. A project-tag filter returned no rows, but cost allocation tags and billing data
-can take time to appear, so this is not evidence that project usage costs zero. The
-exact account total and service breakdown are kept in a private local note and are not
-committed because this repository is public. The project GPU instance inventory was
-empty at the same check. The seven bootstrap resources were created that day, and their
-small usage may not yet be visible in Cost Explorer.
+them. At the time of the first query, the `project` and `cost_scope` cost-allocation
+tags were inactive; they were activated on 2026-11-30 through the AWS CLI. Cost Explorer
+may need time to show those tags, so the earlier tag-filter query with no rows is not
+evidence that project usage costs zero. The exact account total and service breakdown
+are kept in a private local note and are not committed because this repository is
+public. The project GPU instance inventory was empty at the same check. The seven
+bootstrap resources were created that day, and their small usage may not yet be visible
+in Cost Explorer.
 
 The configured `$10/month` Budget is an **account-wide notification**, not a project
 cost filter or hard stop. AWS delivered notifications for its 50%, 80%, and 100% actual

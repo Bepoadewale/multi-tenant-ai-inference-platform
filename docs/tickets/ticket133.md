@@ -53,6 +53,11 @@ totals and service amounts are in the mode-600 local file
 be committed to this public repository. The project cost estimate remains provisional,
 project-attributed billing is not yet available, and GPU runtime is zero.
 
+The first tag-filtered query returned no rows because the `project` and `cost_scope`
+cost-allocation tags were inactive. On 2026-11-30 the AWS CLI activated only these two
+reporting tags, and the follow-up list confirmed both Active. This creates no resource
+and has no direct charge. Cost Explorer may need time to show tagged usage.
+
 ## Failed approach and correction
 
 The first apply invocation included a `--dry-run` positional argument. The script did
@@ -87,6 +92,8 @@ Terraform regression fixture now includes a data-source address, and a new test 
   exactly seven managed bootstrap resources.
 - AWS identity, region, quota, resource inventory, S3 settings, table state, Budget
   notifications, and GPU instance inventory were checked with read-only CLI calls.
+- AWS CLI activated the `project` and `cost_scope` cost-allocation tags; a read-only
+  listing confirmed both Active.
 - No GPU instance was created, no model was downloaded, and no GPU hours were used.
 
 The first local test attempts found that `.venv` and `pytest` were absent; `uv run`

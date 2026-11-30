@@ -658,5 +658,9 @@ GPU operation, or spend occurred.
   `Estimated=true`. Exact details are private and excluded from this public repository.
   Project-tag filtered cost had no rows, but that can reflect billing/tag delay. No
   project GPU runtime exists, and no project-attributed settled cost is yet known.
+- **Cost allocation:** `project` and `cost_scope` were inactive when the first query ran.
+  AWS CLI activated those two Cost Explorer tags; a read-only follow-up confirmed both
+  Active. This changes reporting only, creates no resources, and may take time to appear
+  in billing results.
 - **Limits:** this does not prove remote-state migration, GPU operation, model inference,
   or final project costs. The `$10` Budget is account-wide, alert-only, and not a cap.
