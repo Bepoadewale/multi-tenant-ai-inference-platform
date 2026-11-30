@@ -6733,3 +6733,21 @@ software or host configuration was changed.
 - **Next:** open a documentation-only PR to reconcile PR #143's merged state in the
   persistent goal, ticket, status page, and journal. Continue non-GPU work with no
   paid GPU host running.
+
+## 2026-11-30 19:58–19:59 UTC — Open PR 144 for persistent-state reconciliation
+
+- **Branch / PR:** branch `codex/reconcile-pr143`; opened PR #144 at commit `9f6d0ae`
+  after PR #143 was verified merged and the local repository was fast-forwarded to
+  `main` at `15efedc`.
+- **Changes:** updated the goal and implementation status to report PR #143's merge,
+  six passing required CI jobs, accurate GPU-root cleanup, Phase 3 results, and
+  current runtime/cost estimate. Marked ticket #143 accepted and added ticket #144.
+  The three incident scenarios from PR #142 remain listed as pending GPU drills.
+- **Local validation:** Markdown link validation passed for 139 files before this
+  current-head status edit; whitespace validation passed. CI and review on PR #144
+  are pending and must be checked once before merge.
+- **AWS:** no cloud calls or mutations occurred. The GPU root remains absent; shared
+  backend, lock table, and Budget remain outside it.
+- **Next:** validate the final PR #144 head, monitor its one CI run, resolve any
+  review feedback, and merge only after required checks pass. Then continue authorized
+  non-GPU work without launching another paid GPU host during documentation or CI.

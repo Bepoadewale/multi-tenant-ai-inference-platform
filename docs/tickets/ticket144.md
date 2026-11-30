@@ -40,8 +40,10 @@ compute-only estimate is `$4.84`. Settled project billing is unavailable.
 
 Initial review of PR #143 confirmed `MERGED`, merge commit `15efedc`, and six passing
 CI jobs. Its resource absence verification and empty remote GPU state are documented
-in the execution journal and evidence manifest. Local Markdown-link and whitespace
-validation will be run on this ticket's final commit.
+in the execution journal and evidence manifest. Ticket #144 is open as PR #144 on
+branch `codex/reconcile-pr143`; its current checks and review will be recorded before
+merge. Local Markdown-link and whitespace validation passed for 139 files before the
+current status update and will be rerun on the final PR head.
 
 ## Security and financial limits
 
@@ -51,4 +53,5 @@ plans. The `$25` project ceiling remains binding for any future GPU batch.
 
 ## Acceptance status
 
-**In progress.** Reconciliation and final local documentation validation remain.
+**In progress.** Reconciliation is complete in the current head. PR #144's CI and
+review are pending.
