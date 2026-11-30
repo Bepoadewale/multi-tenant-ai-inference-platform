@@ -248,8 +248,9 @@ not run the lab.
 - Refresh all applicable compute, public IPv4, EBS, S3, DynamoDB, Scheduler, and data
   transfer prices. Recheck the exact GPU plan's resource count, account, region,
   instance type, storage, network rules, IAM scope, tags, expiry, and teardown.
-- Migrate and verify bootstrap state in the encrypted/versioned S3 bucket with state
-  locking before initializing the GPU root. Keep raw state and saved plans outside Git.
+- Bootstrap state is migrated and verified in the encrypted/versioned S3 bucket with
+  S3-native and DynamoDB locking. Reverify the remote backend before initializing the
+  GPU root. Keep raw state and saved plans outside Git.
 - Verify the two independent expiry controls and a total project estimate below `$25`
   before the GPU apply. If the exact plan exceeds the remaining project allowance or a
   cleanup guard is unavailable, do not create the GPU host.
@@ -263,8 +264,10 @@ instance capacity.
 
 The bootstrap plan ran on 2026-11-30 and created exactly seven AWS resources: the
 account-scoped state bucket and four security/configuration controls, the pay-per-request
-lock table, and the `$10/month` account-wide Budget. The private local Terraform state
-contains seven managed resources plus the expected `data.aws_caller_identity` entry.
+lock table, and the `$10/month` account-wide Budget. Its seven-resource Terraform state
+was migrated to S3 at `bootstrap/us-east-1/terraform.tfstate` with both S3-native and
+DynamoDB locks. Independent state checks still list seven managed resources plus the
+expected `data.aws_caller_identity` entry.
 AWS CLI checks confirmed AES256 encryption, bucket-owner-enforced ownership, all four
 public-access blocks, enabled versioning, and an ACTIVE lock table. Three Budget actual
 cost notifications at 50%, 80%, and 100% each have one email subscriber, and AWS
@@ -272,8 +275,9 @@ delivered all three alerts. The Budget is an account-wide alarm, not a cap or a
 project-only cost view.
 
 Cost Explorer's November month-to-date query is non-zero and `Estimated=true` for the
-whole account. A project-tag filter returned no rows, but tag activation and billing
-data may lag. Exact account cost details remain in a private local evidence file, not
-this public repository. No active project GPU instance exists. The `$18.6023` project
+whole account. The first project-tag filter returned no rows while tags were inactive;
+the `project` and `cost_scope` tags are now active, but billing data may lag. Exact
+account cost details remain in a private local evidence file, not this public
+repository. No active project GPU instance exists. The `$18.6023` project
 envelope is still a planning estimate, and project-attributed settled billing is not yet
-available. The remote-state migration and exact GPU-root plan remain to be completed.
+available. The exact GPU-root plan remains to be completed.

@@ -1,3 +1,30 @@
+## 2026-11-30 06:15 UTC — Bootstrap state migration to encrypted S3
+
+- **Phase / branch:** Phase 2; `codex/migrate-bootstrap-state`, based on merged
+  `daaf0d3`. PR #134 is being prepared.
+- **Starting state:** PR #133's exact saved-plan bootstrap apply was reconciled. The
+  seven managed resources were in private local Terraform state; the project S3 bucket
+  and lock table existed, the GPU state key was empty, and no GPU resources existed.
+- **Operation:** `make gpu-ec2-bootstrap-migrate` moved state to the S3 backend using
+  encryption, S3 lock files, and the existing DynamoDB lock table. The run monitor record
+  is private under `.local/terraform-runs/20261130T061331Z.txt`; run ID
+  `20261130T061331Z`, root `.local/gpu-ec2-bootstrap-20261130T000619Z`, PID `7855`,
+  and private log `.local/terraform-runs/20261130T061331Z-bootstrap-state-migration.log`.
+- **Independent verification:** the Terraform backend is `s3`, key
+  `bootstrap/us-east-1/terraform.tfstate`; the corrected verifier counts seven managed
+  resources; the exact state/lock inventory has no unexpected keys or active locks; and
+  the independent GPU inventory is clean. The migration log contains a success marker.
+- **AWS / cost:** this migrated Terraform state only; it created no AWS service resource,
+  EC2 instance, GPU hour, or model artifact. Cost Explorer remains account-wide and
+  estimated; the two project cost tags are active but tagged costs may be delayed.
+- **Current preflight:** 4.0 G/VT vCPUs, pinned Canonical Ubuntu 24.04 AMI available,
+  and `g6.xlarge` offered in five `us-east-1` zones. Offering does not reserve capacity.
+  The current `g6.xlarge` rate is `$0.8048/hour`; refresh the rest of the cost inputs
+  before generating the exact plan.
+- **Next:** finish PR #134's documentation and CI. Then refresh the entire cost envelope,
+  generate and review the GPU plan with a short exact UTC expiry, and proceed with the
+  consolidated authorized GPU batch if the whole project remains below `$25`.
+
 ## 2026-11-30 05:47 UTC — Authorized bootstrap apply, cost review, and state-check fix
 
 - **Phase / branch:** Phase 2; `codex/bootstrap-state-verification-and-billing-audit`,

@@ -9,15 +9,18 @@ pull requests must include the repository's clean-room evidence.
 the project resources and GPU work within the $25 ceiling. The exact seven-resource
 bootstrap apply completed: encrypted/versioned remote-state bucket controls, a
 pay-per-request lock table, and the $10 account-wide alert Budget are live. Budget
-notifications were delivered for 50%, 80%, and 100% actual-cost thresholds. The
-bootstrap state is local pending migration. A verifier bug treated Terraform's data
-source entry as an eighth managed resource; it is fixed in the current PR and its
-focused tests pass. No GPU instance exists. Next: merge that fix, migrate state to S3,
-refresh full cost/capacity inputs, then create and review a one-L4 plan with a strict
-expiry. The AWS Budget is alert-only; Cost Explorer's account-wide data cannot be
-attributed to the project. Old quota-denial statements below are dated history.
+notifications were delivered for 50%, 80%, and 100% actual-cost thresholds. The seven
+managed resources are verified in the encrypted S3 backend with S3-native and
+DynamoDB locking; no unexpected state keys or active locks remain. A verifier bug that
+counted Terraform's data source as an eighth managed resource was fixed and merged in
+PR #133. No GPU instance exists. Next: refresh full cost/capacity inputs, then create
+and review a one-L4 plan with a strict expiry. The AWS Budget is alert-only;
+Cost Explorer's account-wide data cannot be attributed to the project. Old quota-denial
+statements below are dated history.
 
-**Latest PR and validation state (2026-11-30):** PR #131 merged as `7a8fb31`; all six checks passed in run `46330674074`, and automated review found no issues on final head `55211c5`. PR #132 is open for review. The 22:21 UTC read-only AWS inventory matched the expected account and found no exact-name state bucket, lock table, or Budget, and no active project-tagged EC2 instances; the bootstrap plan reconfirmed its exact resource names were absent. The private Budget-recipient variable is configured locally and verified without exposing its value; it is not in Git. The active deployment path is repository-managed; DavDeploy is not used. No AWS mutation or GPU execution occurred. Bootstrap resources await review and separate apply authorization; the full-project estimate is provisional. The exact remote-state GPU plan, per-apply expiry/cleanup verification, and separate GPU apply authorization remain. See tickets #118–#132.
+**Earlier PR and validation state (2026-11-29):** PR #131 merged as `7a8fb31`; all six checks passed in run `46330674074`, and automated review found no issues on final head `55211c5`. This paragraph records the prior read-only inventory and the state before bootstrap creation; those older findings are not the current AWS state. See tickets #118–#132.
+
+**Current PR and validation state (2026-11-30):** PR #133 merged as `daaf0d3` after all six checks passed. PR #134 is being prepared to record bootstrap state migration. Seven bootstrap resources now reside in encrypted/versioned S3 state with S3-native and DynamoDB locking; remote state and lock inventories are clean. The project GPU root remains empty and no GPU instance is running. The owner's authorization covers AWS resource creation, including GPU work, within the $25 project ceiling and existing single-L4, exact-plan, expiry, and teardown controls. The private Budget-recipient variable is configured locally and verified without exposing it. The active deployment path is repository-managed; DavDeploy is not used. Next: merge PR #134, refresh complete current cost and capacity inputs, then prepare and review the exact one-L4 plan. See tickets #133–#134 and the [persistent goal](../goals/SINGLE_L4_GPU_INFRASTRUCTURE_GOAL.md).
 
 **Historical PR state (10:25 UTC):** PR #92 merged as `95567bc` at 10:17:50
 UTC; all six required checks passed in run `46251075930`. PR #93 was then open; an earlier
