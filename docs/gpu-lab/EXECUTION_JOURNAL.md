@@ -5714,3 +5714,56 @@ The PR #66 source now includes the project-state and evidence-manifest update ma
   same approved GPU environment only after checking its state, expiry, cost envelope,
   and remaining runtime. Continue with corrected timing, Compose, tenants, telemetry,
   evaluation, release/rollback, incident drills, evidence, and scoped teardown.
+
+## 2026-11-30 10:31 UTC — Prepare Ansible repeatability correction
+
+- **Phase / branch:** Phase 3 automation follow-up; branch
+  `codex/fix-ansible-idempotency`, based on the current PR #138 head `c669d58`.
+- **Starting state:** the previous PR #138 branch is committed and pushed. Its new CI
+  watcher is active. The GPU instance is confirmed stopped; no GPU host action was
+  performed in this work session.
+- **Objective:** diagnose and correct the three repeated Ansible changes observed on
+  the second live pass without weakening package, identity, or L4 validation.
+- **Source review:** the second run reported the NVIDIA CUDA apt metadata refresh and
+  both GPG key conversion tasks as changed. The metadata task uses
+  `cache_valid_time: 0`; each GPG command has `creates` but also custom `changed_when`
+  based on exit code. That override is a likely explanation for key tasks reporting
+  changed when their outputs already exist; confirm with the next actual run.
+- **Changes:** register the CUDA keyring package operation and refresh CUDA metadata
+  only when that package changes; remove the GPG commands' custom change overrides so
+  the built-in `creates` guard controls reporting; use `ansible_facts[...]` for kernel,
+  distribution, version, architecture, and distribution release.
+- **Validation:** syntax check passed with the pinned Ansible 2.21.6 executable
+  prepared in the PR #138 worktree; `git diff --check` passed. This branch has no local
+  Ansible environment yet; the exact reusable executable path is documented in
+  ticket #139. No AWS request or mutation, GPU execution, or spend occurred.
+- **Outstanding:** inspect final diff; run local tests and CI; publish focused PR #139;
+  after checks, start the existing stopped host only after verifying its expiry and
+  state; rerun configuration and require a zero-change recap. If it changes again,
+  capture the task names and update diagnosis before claiming idempotency.
+
+## 2026-11-30 10:31 UTC — Static validation for Ansible repeatability PR
+
+- **Branch:** `codex/fix-ansible-idempotency`, based on current PR #138 commit `c669d58`.
+- **Local starting issue:** the first full pytest attempt failed collection because this
+  worktree lacked generated `models/tiny-intent-classifier.onnx` and v2 fixtures. This
+  is the known clean-worktree setup requirement. The repository model generator was
+  run in this worktree with the existing Python 3.12 virtual environment; both models
+  were generated locally and ignored by Git. The full suite then passed: 291 passed,
+  2 skipped, with one existing Starlette/httpx deprecation warning. The failure and
+  recovery are recorded, not hidden.
+- **Source edits:** the CUDA keyring package operation now gates its metadata refresh;
+  GPG key conversion relies on the command module's `creates` semantics instead of
+  overriding change state; and GPU host facts now use `ansible_facts[...]`. Ticket #139
+  contains the diagnosis and acceptance criteria. The explanation for key import change
+  reporting remains a hypothesis until the host is rerun.
+- **Validation:** Ansible 2.21.6 syntax check passed using the executable from the
+  PR #138 worktree. GPU docs links passed for 134 files; `git diff --check` passed.
+  Ruff was invoked for the Ansible directory, which contains no Python files and thus
+  emitted only a no-files notice; this is not counted as a meaningful lint result.
+- **AWS / GPU / cost:** the L4 instance was confirmed stopped; no AWS request, host
+  mutation, GPU operation, deployment, or additional spend occurred in this session.
+- **Outstanding:** run the full local suite and static checks after all ticket/status
+  edits, commit/push the focused PR, inspect its CI/review, and perform the real
+  post-reboot idempotency rerun on the approved host. Do not claim zero-change behavior
+  until Ansible reports `changed=0` on the live host.
