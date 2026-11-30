@@ -6,6 +6,18 @@ from the local CPU Compose stack and the future EKS contract. The two gateways s
 Redis state; they are not two independent GPU servers or a high-availability
 deployment.
 
+## Live L4 execution record
+
+On 2026-11-30, this profile ran on one Ubuntu 24.04 `g6.xlarge` with an NVIDIA L4.
+The pinned 1.5B Qwen model served direct and streamed responses and signed-tenant
+requests through both gateways. Prometheus scraped all six configured targets, and
+the Redis outage drill confirmed HTTP 503 from both gateways when shared admission
+state was unavailable. The direct benchmark and sanitized evaluation reports are
+linked from the [evidence manifest](../../docs/gpu-lab/EVIDENCE_MANIFEST.md). These
+results describe a one-host lab; they do not establish high availability or physical
+tenant isolation. The optional 7B v3 redeployment was refused by source-provenance
+validation before Compose changed any services.
+
 The profile also runs a small MLflow tracking server for sanitized evaluation
 metadata. It uses SQLite and a local artifact directory on the encrypted instance
 volume; this is short-lived lab evidence storage, not a durable production registry.
@@ -56,8 +68,9 @@ A different identity with the signed `release.approve` role can approve the plan
 gateway containers read the same plan on this one host. It is not a distributed lock
 or a durable multi-host registry. The API does not have the Docker socket, does not
 verify the live champion against an independent active-deployment record, and does not
-switch vLLM. A separate host-side controller is prepared below; only fake-based local
-tests exist, so live deployment or rollback cannot yet be claimed.
+switch vLLM. A separate host-side controller is prepared below. Its checks use
+fake-based local tests; no protected release or rollback has been demonstrated on the
+live L4.
 
 The host-only `scripts/gpu_release_controller.py` verifies the approved plan against
 the active manifest and the running container, computes a SHA-256 digest over every
@@ -135,10 +148,11 @@ their short-lived data in memory-backed filesystems; a restart loses that data.
 Export evidence before stopping the profile.
 
 The exporter and observability image references are pinned to registry digests. The
-profile-specific collector configuration is validated with the pinned Contrib image. The
-digests were read from registry manifests without downloading the image layers. They
-are static candidates, not proof that the images run correctly with the final NVIDIA
-driver on an L4.
+profile-specific collector configuration is validated with the pinned Contrib image.
+The complete observability Compose profile ran on the L4, and all six Prometheus
+scrape targets were healthy. A triggered Redis alert proves that the configured
+Prometheus rule evaluated in this environment; it does not prove external
+Alertmanager delivery or every dashboard and trace.
 
 ## Static configuration check
 
@@ -153,7 +167,7 @@ image, connect to a GPU, check the runtime, download model weights, or run infer
 It also does not execute Prometheus rules, create traces, check exporter metric
 availability, or test a Grafana login.
 
-## Future EC2 run
+## Reproducing the EC2 run
 
 Before starting this profile, generate the non-production local Ed25519 test identity
 using the repository's documented workstation setup, make sure the public key is
@@ -192,4 +206,7 @@ This command removes containers and the default network. It intentionally preser
 the named model-cache and Redis volumes. Do not delete those volumes without
 reviewing whether evidence or model artifacts need to be retained; the Terraform
 instance teardown deletes the encrypted root volume according to the reviewed plan.
-The commands in this section are prepared instructions, not yet executed on AWS.
+The workflow was executed on one L4 host. For a repeatable deployment, follow the
+[manual reproduction guide](../../docs/gpu-lab/MANUAL_REPRODUCTION_GUIDE.md) and
+[GPU batch runbook](../../docs/gpu-lab/GPU_BATCH_RUNBOOK.md), including their exact
+identity, source-commit, cost, expiry, and teardown checks.

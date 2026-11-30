@@ -9,11 +9,13 @@ quality check.
 ## Current state
 
 - Branch: `codex/gpu-benchmark-evaluation-evidence`, based on main after PR #140.
-- PR: draft #141 is open at commit `2c9b5ba`; all six required checks passed in run
-  `46449332741`.
-- Phase: 8 benchmark evidence and 9 model evaluation.
-- One `g6.xlarge` L4 is active in `us-east-1a`, privately reachable through SSM, with
-  guest and AWS Scheduler expiry at `2026-11-30T17:30:00Z`.
+- PR: draft #141 is open at published commit `9ec8fd1`; all six required checks passed
+  in run `46456711097`. The follow-up docs/evidence edits described below are local and
+  need a new commit and current-head CI.
+- Phase: live work across Phases 2–10 is complete for this bounded batch; Phase 12
+  evidence, clean-room reproduction, final docs, and PR review are active.
+- GPU state: the L4 host was terminated at `2026-11-30T16:19:44Z`; the 14-resource
+  GPU root was destroyed, the scoped verifier passed, and remote state is empty.
 - The direct vLLM matrix and authenticated gateway benchmark completed. The current
   v1 model-evaluation reports reject both 1.5B and 7B candidates.
 
@@ -46,7 +48,8 @@ provenance distinguish the changed workload.
       commit guard refused it before Compose ran; no deployed service changed. Do not
       retry until remote checkout and private deployment provenance are reconciled.
 - [ ] Complete release/restore and controlled incident evidence if the window allows.
-- [ ] Export all remaining evidence and destroy the scoped GPU environment.
+- [x] Destroy the scoped GPU environment and independently verify absence.
+- [ ] Finish evidence packaging and update the manifest for all remaining artifacts.
 
 ## Acceptance criteria
 
@@ -65,6 +68,8 @@ provenance distinguish the changed workload.
 - `bash -n scripts/gpu-ec2-host-action.sh` passed.
 - `make gpu-docs-validate` passed for 135 Markdown files.
 - `git diff --check` passed.
+- Latest docs package will require fresh Markdown-link and whitespace validation before
+  it is committed.
 - A real L4 JSON-mode request returned valid JSON exactly matching the expected object;
   it used 47 input and 18 output tokens and took 918.95 ms.
 - The complete suite-v2 L4 run recorded five deterministic passes, one terminology
@@ -97,11 +102,14 @@ provenance distinguish the changed workload.
 
 - Prompts and completion text are synthetic and are not retained in public evidence.
 - AWS access used SSM; no inbound rule or new infrastructure was added in this package.
-- The instance remains within the `$25` ceiling and 12 cumulative L4-hour guard by the
-  tracked runtime estimate. At 15:57 UTC, cumulative L4 time was about 4.82 hours; the
-  final cost must be reconciled after termination. AWS Budgets are notification-only.
-- Do not leave the instance running after the current bounded GPU work. Use the exact
-  project Terraform destroy plan and independently verify absence.
+- The two L4 lifecycles totaled 5h 12m 6s (5.2017 hours), under the 12-hour runtime
+  bound. The known compute estimate is `$4.19` at `$0.8048/hour`; IPv4, disk, shared
+  bootstrap usage, taxes, adjustments, and settled project billing are not included.
+  The total project spend cannot be confirmed from estimated account-wide Cost Explorer
+  data. AWS Budgets are notification-only.
+- Destroy plan `20261130T161917Z` had 14 deletes, zero creates/changes, and SHA-256
+  `476bf8d9312d29654b984dbc011d36f099b8fa0d4ac2d653440776715e7ef4d9`. Terraform
+  returned 0; the independent cleanup verifier and empty remote-state list passed.
 
 ## Evidence
 
@@ -117,7 +125,9 @@ provenance distinguish the changed workload.
 
 ## Remaining work and acceptance status
 
-**In progress.** The full v3 evaluation, governed release and recovery, alert/incident
-review, 7B evaluation if feasible, governed release and recovery, alert/incident drills,
-final evidence export, exact cost/runtime reconciliation, and scoped teardown are not
-yet complete. Do not mark Phases 8, 9, or 12 complete from this package alone.
+**In progress.** The v3 deterministic evaluation and Redis alert/recovery drill passed;
+the 7B redeploy guard refused before Compose. Teardown and scoped absence verification
+passed. Owner review, governed release/rejection/rollback, broader tenant and incident
+checks, dashboard/trace and profiler evidence, benchmark telemetry correlation, the
+one clean-room reproduction, final documents/PDF/Word, and this PR's new commit/CI/review
+remain open. Do not mark Phases 8, 9, or 12 complete from this package alone.

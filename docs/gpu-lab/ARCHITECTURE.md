@@ -1,8 +1,8 @@
 # Single-L4 GPU Lab Architecture
 
-**Status: PROPOSED.** These diagrams describe the intended isolated EC2 profile, not a deployment. Replace or qualify them when implementation and execution evidence establish what actually runs.
+**Status: IMPLEMENTED AND EXECUTED in a bounded lab (2026-11-30).** These diagrams describe the isolated EC2 profile as it ran on one L4 host. The GPU host and its scoped resources have since been destroyed; the diagrams do not imply a currently running service or production availability.
 
-## Proposed AWS topology
+## AWS topology used during the lab
 
 ```mermaid
 flowchart LR
@@ -20,24 +20,21 @@ flowchart LR
   Expiry[Boot-scheduled bounded shutdown timer] -. instance shutdown terminates EC2 .-> EC2
 ```
 
-The state bucket, lock table, and expiry are proposed controls, not deployed
-resources. The Terraform bootstrap root is designed to create the private, versioned
-state bucket, repository-scoped DynamoDB lock table, and budget alert. Read-only AWS
-inventory found those resources absent, so this backend cannot be used until the
-bootstrap plan is separately reviewed and applied. Then assign the GPU root a unique
-`gpu-ec2/` state-key namespace, and use Terraform's S3 lock file too. HashiCorp
-marks DynamoDB locking deprecated but documents support for both locks during
-migration; configure and test this with the selected Terraform release. The guest
-timer is a second independent runtime limit; it must shut down the machine while EC2
-terminates after a guest-initiated shutdown. Before any paid apply, test the actual
-startup path and expiry behavior. The instance must also delete its encrypted gp3
-volume on termination.
+The private versioned state bucket and repository-scoped DynamoDB lock table were
+created by the separately managed bootstrap root and retained after the GPU root was
+destroyed. The GPU root used a unique `gpu-ec2/` state-key namespace and both S3's
+native lock file and DynamoDB locking contract. The one-time Scheduler expiry and the
+guest timer were configured to stop the instance. Terraform's destroy plan also
+removed the project VPC, subnet, routes, security group, internet gateway, IAM,
+schedule, and GPU instance. The independent verifier found the scoped resources
+absent. The public subnet had outbound internet access, no inbound service rules, no
+NAT Gateway, and no SSM interface endpoint; retain the documented exposure trade-off.
 Session Manager access uses an instance role and outbound TCP 443; it does not need
 an inbound SSH rule. Package mirrors may also need outbound TCP 80. The public subnet
 still has an egress path, so limit it to the test window and document that the
 instance has a public address even when no inbound service port is open.
 
-## Proposed host and request path
+## Host and request path used during the lab
 
 ```mermaid
 flowchart LR
@@ -161,10 +158,12 @@ stateDiagram-v2
 
 Every transition must be safe to repeat, so a retry or cleanup path cannot decrement
 concurrency twice or count the same token usage twice. Unknown usage after a process
-crash needs an explicit conservative accounting policy. The detailed design and tests
-belong to the gateway integration package; this diagram is proposed only.
+crash needs an explicit conservative accounting policy. The diagram describes the
+intended reservation lifecycle. L4 execution verified shared Redis admission and
+fail-closed outage behavior, but did not prove every expiration, crash, or duplicate
+settlement transition under fault injection.
 
-## Proposed LLM request execution on the L4
+## LLM request execution on the L4
 
 ```mermaid
 flowchart LR
@@ -186,7 +185,7 @@ attention projections for earlier input/output tokens, which can lower decode wo
 but consumes more VRAM as context length and concurrent sequences grow. This is why
 model weights alone do not determine whether a request fits on the L4.
 
-## Proposed GPU observability flow
+## GPU observability flow (implemented; trace correlation not verified)
 
 ```mermaid
 flowchart LR
@@ -204,10 +203,12 @@ flowchart LR
   OTel --> Tempo[Tempo]
 ```
 
-This diagram is proposed. The actual metric names, labels, exporter versions, and
-vLLM trace propagation must be discovered and verified against the selected images;
-never assume dashboard expressions are live data. Prompt and completion text must
-not be labels or trace attributes.
+The L4 run verified all six Prometheus scrape targets and observed live DCGM, vLLM,
+and tenant-labeled gateway metrics. A controlled Redis outage fired the
+`RedisTargetUnavailable` alert. Exact image versions and metrics are recorded in the
+deployment manifests and evidence. Request-correlated vLLM traces and complete
+dashboard evidence were not verified. Prompt and completion text must not be labels
+or trace attributes.
 
 ## Why one EC2 host instead of Kubernetes
 

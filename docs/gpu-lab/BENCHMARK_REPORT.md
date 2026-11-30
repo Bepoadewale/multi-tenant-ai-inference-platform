@@ -7,8 +7,9 @@ short, medium, and long-context inputs, with client concurrency up to eight. One
 terminal-affected planned run was excluded and repeated in an isolated output
 directory; the resulting sanitized data contains 33 included runs, 3,300 completed
 requests, and zero request failures. These are lab measurements from one virtualized
-L4 host, not production SLOs. Telemetry correlation, cost-per-token analysis, and final
-cost reconciliation remain pending.
+L4 host, not production SLOs. The benchmark-window compute allocation is calculated
+below; full telemetry correlation and settled project-cost reconciliation remain
+pending.
 
 ## Purpose
 
@@ -46,7 +47,7 @@ only and excludes the terminal-affected sample. It is not a benchmark of the gat
 | Authenticated GPU requests | Three signed tenants served through both gateway replicas, including streaming | Authorization smoke passed; separate gateway benchmark and quota/failure tests remain |
 | GPU memory/utilization | DCGM and vLLM metrics are present in Prometheus; sampler captured time-series during the direct matrix | Full workload/telemetry join and capacity conclusions remain pending |
 | CUDA matmul | FP32, FP16, and BF16 timing/correctness checks passed for sizes 256, 512, and 1024 | CUDA timing and matrix correctness evidence are real; Nsight/Triton experiments remain pending |
-| AWS cost | The prior lifecycle estimate and current runtime estimate are in `COST_REPORT.md` | Project-tagged settled billing is unavailable; final runtime-based estimate remains pending teardown |
+| AWS cost | Benchmark-window compute allocation and complete lifecycle estimate are in `COST_REPORT.md` | These are estimates, not project-tagged settled billing; IPv4, storage, shared bootstrap resources, tax, and other adjustments are excluded |
 
 ## Direct vLLM results from the L4 batch
 
@@ -121,6 +122,40 @@ fairness, or prove a server-side latency SLO. See the sanitized
 [`gateway benchmark report`](benchmark-results/gateway-benchmark-20261130.json) and
 its compressed copy.
 
+## Benchmark-window compute allocation
+
+The 33 included direct-vLLM aggregates record 3,300 successful measured requests,
+5,318,100 prompt tokens, 345,600 generated tokens, and 3,157.599 seconds of benchmark
+run duration in total. The excluded terminal-affected original is not counted; its
+isolated replacement is included. The recorded On-Demand compute rate is `$0.8048` per
+hour. Allocating only the sum of the recorded run durations gives:
+
+```text
+benchmark hours = 3,157.599 seconds / 3,600 = 0.87711 hours
+compute estimate = 0.87711 hours × $0.8048/hour = $0.7059
+cost / 1M input tokens = $0.7059 × 1,000,000 / 5,318,100 = $0.133
+cost / 1M output tokens = $0.7059 × 1,000,000 / 345,600 = $2.043
+cost / 1M total tokens = $0.7059 × 1,000,000 / 5,663,700 = $0.125
+cost / successful request = $0.7059 / 3,300 = $0.000214
+```
+
+These are compute-only estimates for the measured benchmark windows. They do not
+include warm-up work if it fell outside recorded run duration, service idle time,
+driver/model setup, other inference and evaluation, public IPv4, encrypted disk,
+shared state/lock/Budget resources, tax, billing adjustments, or the cost of failed
+and rejected requests. They are not invoice rates and should not be compared with a
+production provider price without matching the same cost boundary and workload.
+
+For a deliberately conservative lifecycle allocation, assigning the entire second
+instance's 3.9522 hours (`$3.181` compute estimate) only to the 345,600 output tokens
+in this matrix yields about `$9.20 per million output tokens`. That figure also
+charges CUDA work, installation, model load, incidents, and other experiments to this
+one benchmark, so it is an upper-bound allocation exercise rather than a marginal
+serving cost. The lifecycle compute estimate across both GPU runs is `$4.19`; full
+project costs and settled billing remain unknown. The sanitized run aggregates in
+[`direct-vllm-summary.json`](benchmark-results/direct-vllm-summary.json) provide the
+token and duration totals used above.
+
 ## First L4 attempt — 2026-11-30
 
 Manual vLLM inference succeeded on the pinned L4 host. A direct chat request returned
@@ -165,8 +200,10 @@ need teardown-time reconciliation and must remain labeled as incomplete.
    interpretation remain outstanding.
 6. **First visible limit:** this matrix shows queueing above the configured two active
    sequences; it does not establish which production bottleneck would occur first.
-7. **Cost:** cost per request and per million tokens remains pending final lifecycle
-   duration and the documented shared-resource allocation method.
+7. **Cost:** the benchmark-window compute estimate is `$0.000214` per successful
+   direct request and `$2.043` per million output tokens. The conservative full-second-
+   lifecycle allocation is `$9.20` per million output tokens. Both exclude important
+   costs and are explained above; settled project billing remains unavailable.
 8. **Overload:** the authenticated concurrent run returned 12 HTTP 429 responses out
    of 18. Shared logical-capacity counters recorded the rejections; cancellation and
    reservation-leak recovery drills remain outstanding.

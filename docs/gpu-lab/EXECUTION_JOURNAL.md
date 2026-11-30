@@ -6459,3 +6459,44 @@ software or host configuration was changed.
   CI run, finish feasible alert/trace evidence, prepare and review the exact destroy
   plan, then destroy only the scoped GPU root and independently check resource absence.
   Continue final report/PDF/Word work after GPU teardown.
+
+## 2026-11-30 16:05 UTC — Trigger Redis alert and review the exact destroy plan
+
+- **Phase / PR:** Phases 2, 7, 10, and 12; PR #141 head `9ec8fd1`. The earlier head
+  `9e4a31c` passed all six required checks. CI for `9ec8fd1` is being monitored with one
+  watcher.
+- **Alert drill:** the first inline SSM command failed at `/bin/sh` with
+  `set: Illegal option -o pipefail` before executing any drill steps. It changed no
+  host state. The corrected command explicitly invoked Bash, verified the L4, stopped
+  only Redis for 75 seconds, queried the configured Prometheus rule, then restarted
+  Redis with an exit trap and verified `PONG`. Prometheus returned one firing
+  `RedisTargetUnavailable` warning for `redis-exporter:9121`. No inference request,
+  prompt, token, or completion was collected. External Alertmanager notification
+  delivery was not checked. See the live Redis incident report.
+- **Destroy plan:** verified AWS identity again and confirmed the running target is
+  still the project `g6.xlarge` in `us-east-1a`, Ubuntu AMI `ami-0a951420c495183dc`,
+  with IMDSv2 required. `make gpu-ec2-destroy-plan` produced a saved plan with digest
+  `950e5d6aed05007c97704471062bdc202e6895d61f03b6289cf9e7a181dfdcb8`. The reviewed
+  JSON contains 14 delete actions and zero creates/changes: one instance; project VPC,
+  subnet, route, internet gateway, and security group; expiry schedule/group; and
+  instance-specific IAM role/profile/policies. It does not delete the shared Terraform
+  state bucket, lock table, or Budget. The plan file remains private and uncommitted.
+- **Runtime and cost:** at 16:07 UTC, tracked GPU time was about 5.00 cumulative
+  instance-hours (about `$4.03` compute-only at `$0.8048/hour`), excluding disk, public
+  IPv4, shared bootstrap costs, tax, and billing adjustments. The host still has the
+  independent `17:30Z` expiry and the project ceiling remains `$25`.
+- **Next:** after final live evidence capture, apply only this reviewed digest through
+  the guarded destroy wrapper under a PID/log monitor; reconcile its terminal result
+  before any retry, then independently verify project resource absence. Continue
+  reports, CI, and remaining documentation without a GPU.
+
+## 2026-11-30 16:30 UTC — Destroy the GPU root and verify scoped cleanup
+
+- **Phase / branch / PR:** Phase 12 teardown; branch `codex/gpu-benchmark-evaluation-evidence`; draft PR #141 published head `9ec8fd1` passed all six required checks in run `46456711097`. Current documentation/evidence edits are local and need a follow-up commit and fresh CI.
+- **Starting state:** the first destroy attempt (`20261130T161113Z`) had been reconciled as a no-op: the instance was still running and remote Terraform state still held the 14 resources. No blind retry was made. A new destroy-only saved plan was reviewed and had exactly 14 deletes, zero creates, and zero changes. Its SHA-256 was `476bf8d9312d29654b984dbc011d36f099b8fa0d4ac2d653440776715e7ef4d9`.
+- **Monitored Terraform run:** run ID `20261130T161917Z-gpu-destroy-retry`; root `infrastructure/terraform/environments/gpu-ec2`; monitor PID `98846`; log `.local/terraform-runs/20261130T161917Z-gpu-destroy-retry/apply.log`. Start `2026-11-30T16:19:34.645161Z`; exit code `0`; finished `2026-11-30T16:29:34.723444Z`. Terraform reported `0 added, 0 changed, 14 destroyed`. It took about 6m42s for the instance and internet gateway to finish; no second Terraform process was launched.
+- **Independent cleanup verification:** `AWS_PROFILE=ai-platform-pilot-key AWS_SDK_LOAD_CONFIG=true EXPECTED_AWS_ACCOUNT_ID=[redacted] make gpu-ec2-verify-clean` exited `0`. The project-scoped verifier found no active instance, tagged EBS volume/snapshot, VPC, subnet, route table, security group, internet gateway, NAT gateway, network interface, Elastic IP, expiry role, instance role/profile, schedule group, or one-time schedule. A separate remote `terraform state list` exited `0` and returned no managed addresses. AWS CLI inspection of the exact terminated instance reported `g6.xlarge`, launch `2026-11-30T12:22:36Z`, and user-initiated termination at `2026-11-30T16:19:44Z`. Shared state bucket, DynamoDB lock table, and account Budget are separately scoped and remain outside this GPU-root destroy and verifier.
+- **Runtime and cost:** the first instance ran 1h 14m 58s; the second ran 3h 57m 8s. Total L4 instance time was 5h 12m 6s (about 5.2017 hours). At the researched `$0.8048/hour`, compute is estimated at `$4.19`. This omits public IPv4, disk, shared bootstrap services, taxes, adjustments, and settled billing. Cost Explorer is estimated and account-wide, so project-attributed final spend is unknown; the compute estimate alone does not establish total project spend.
+- **Failures and decisions:** the first detached destroy attempt produced no Terraform activity and was verified as a no-op. This successful retry used a foreground PID/log monitor and the exact reviewed plan. Terraform emitted a provider-backend deprecation warning (`dynamodb_table` versus `use_lockfile`); it did not block destroy and is a maintenance item, not a reason to edit shared backend configuration during teardown.
+- **Documentation/validation:** updated the goal, status, cost report, handbook, Terraform README, and final report to reflect completed L4 execution and teardown. Before these latest edits, `make gpu-docs-validate` passed for 136 Markdown files and `git diff --check` passed; rerun both after edits. Add this session to the evidence manifest. No raw plan, state, credential, private IP, or account identifier is included.
+- **Next:** validate the docs, append a sanitized teardown manifest entry, refresh the PR body and publish the follow-up commit, run one current-head CI watcher, then continue non-GPU deliverables and the remaining review-dependent gates.

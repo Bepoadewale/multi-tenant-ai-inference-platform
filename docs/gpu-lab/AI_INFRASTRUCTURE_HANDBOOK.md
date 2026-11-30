@@ -1,11 +1,11 @@
 # AI Infrastructure Handbook
 
 This handbook explains the ideas behind the single-L4 inference lab in plain
-language. It is an educational reference, not proof that the proposed AWS system is
-running. As of this revision, the repository has prepared source code and local CPU
-validation, but no NVIDIA L4 instance has been provisioned and no GPU inference or
-GPU benchmark has run. Read [Implementation Status](IMPLEMENTATION_STATUS.md) and
-the [execution journal](EXECUTION_JOURNAL.md) for current evidence.
+language. The lab has been provisioned, exercised on an NVIDIA L4, and torn down;
+the current evidence and remaining limits are listed in [Implementation Status](IMPLEMENTATION_STATUS.md)
+and the [execution journal](EXECUTION_JOURNAL.md). Its diagrams explain the deployed
+lab unless they are explicitly labeled as proposed. The project is still in progress:
+some acceptance checks, owner review, final evidence exports, and report files remain.
 
 ## 1. The platform in one picture
 

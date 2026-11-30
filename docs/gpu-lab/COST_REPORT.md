@@ -1,9 +1,34 @@
 # GPU Lab Cost Report — Preliminary Estimate
 
-**Status:** the `$18.60` envelope is a 12-hour planning estimate. The current bounded GPU batch is active on one `g6.xlarge` in `us-east-1a`; direct and gateway benchmarks are complete, and the 1.5B v3 deterministic evaluation passed with subjective review pending. AWS Scheduler and guest expiry are set to `2026-11-30T17:30:00Z`. At 15:57 UTC, the current lifecycle had run about 3.57 hours; including the first 1.2494-hour lifecycle, tracked GPU runtime was about 4.82 hours. This gives a compute-only estimate near `$3.88` at `$0.8048/hour`, before IPv4, storage, shared bootstrap resources, taxes, and rounding. A 7B redeployment attempt was blocked by source-commit validation before Compose ran. A live Redis fail-closed and recovery drill passed. Reconcile exact lifecycle costs after teardown. Settled project billing is not attributable from Cost Explorer.
+**Status (2026-11-30 16:30 UTC):** both bounded GPU lifecycles are over; the second instance was terminated at 16:19:44Z and the GPU Terraform root was destroyed. Cumulative instance time is 5h 12m 6s (about 5.2017 hours): the first lifecycle ran 1h 14m 58s and the second 3h 57m 8s. At the researched `$0.8048/hour` rate, the estimated compute subtotal is `$4.19`. This excludes public IPv4, EBS storage, shared bootstrap resources, tax, adjustments, and rounding. The scoped cleanup verifier and empty Terraform state were verified. Cost Explorer remains estimated and account-wide; it does not identify settled project-attributed spend. The `$18.60` 12-hour envelope is a planning estimate, not actual spend.
 **Pricing research date:** 2026-11-30 for EC2, public IPv4, gp3, S3, DynamoDB and internet egress; Scheduler pricing was rechecked on the official AWS page on the same date. Refresh all inputs before the GPU plan.
 **Hard initial ceiling:** USD $25 for this project's AWS usage.  
-**Current project-attributed spend:** unavailable from billing data; about 4.82 GPU instance-hours have been used across the completed and current compute batches as of 15:57 UTC. Do not interpret missing project-tagged data as a zero invoice. A read-only Cost Explorer query still reports estimated account-wide charges; it does not separate this project's cost and exact account service totals remain private.
+**Current project-attributed spend:** unavailable from billing data. The known GPU compute estimate is `$4.19`; it is only one part of project charges and is not a settled invoice. Do not interpret missing project-tagged data as a zero invoice. A read-only Cost Explorer query reports estimated account-wide charges; it does not separate this project's cost and exact account service totals remain private.
+
+## Measured benchmark compute allocation
+
+The sanitized direct-vLLM summary contains 33 included runs, 3,300 successful
+requests, 5,318,100 prompt tokens, 345,600 generated tokens, and 3,157.599 seconds
+of recorded run duration. At `$0.8048/hour`, the recorded benchmark windows use an
+estimated `$0.7059` of instance compute:
+
+```text
+benchmark compute = (3,157.599 / 3,600 hours) × $0.8048/hour = $0.7059
+input cost per 1M tokens = $0.7059 × 1,000,000 / 5,318,100 = $0.133
+output cost per 1M tokens = $0.7059 × 1,000,000 / 345,600 = $2.043
+all-token cost per 1M = $0.7059 × 1,000,000 / 5,663,700 = $0.125
+cost per successful request = $0.7059 / 3,300 = $0.000214
+```
+
+This allocation covers recorded benchmark run time only. It excludes setup, idle
+time, warm-ups outside the recorded durations, other inference/evaluation, public
+IPv4, storage, shared Terraform state/locking/Budget, tax, adjustments, and failed or
+rejected requests. It is not billed cost. A separate conservative view allocates the
+entire second lifecycle's `$3.181` compute estimate to the 345,600 generated tokens,
+or about `$9.20 per million output tokens`; this intentionally charges unrelated
+CUDA work, setup, incidents, and other experiments to the benchmark. See the
+[benchmark report](BENCHMARK_REPORT.md) and retained
+[`direct-vllm-summary.json`](benchmark-results/direct-vllm-summary.json).
 
 ## Current AWS billing visibility
 
@@ -25,9 +50,10 @@ tag inventory query also returned no tag values for this billing period. Cost Ex
 remains estimated. The latest account-wide total and service details are kept in an
 ignored private local file; they are not project attribution and are not copied into
 this public report. The account-wide `$10` notification Budget has crossed its actual
-cost thresholds. A second GPU environment has since been created in `us-east-1a` and is
-currently running under its own expiry schedule. The empty project-tag result cannot
-establish zero spend or a settled project total.
+cost thresholds. At the time of that query, a second GPU environment had been created
+in `us-east-1a` and was running under its expiry schedule; it was terminated at
+16:19:44 UTC on 2026-11-30. The empty project-tag result cannot establish zero spend or
+a settled project total.
 
 A fresh project-tag Cost Explorer query on 2026-11-30 again returned an estimated
 `$0` total and no service groups for the project tag. This is a reporting result, not
@@ -303,9 +329,10 @@ Cost Explorer's November month-to-date query is non-zero and `Estimated=true` fo
 whole account. The first project-tag filter returned no rows while tags were inactive;
 the `project` and `cost_scope` tags are now active, but billing data may lag. Exact
 account cost details remain in a private local evidence file, not this public
-repository. The latest GPU root has 14 resources in Terraform state; its EC2 host is
-stopped and the expiry schedule remains. The `$18.6023` project envelope is still a
-planning estimate, and project-attributed settled billing is not yet available. The
-exact 14-resource plan has been applied; its digest and launch record are in the
-private validation record. Reconcile state and expiry before restarting or destroying
-the environment.
+repository. The GPU root had 14 resources before teardown. The reviewed saved plan
+destroyed all 14, the scoped cleanup verifier found the queried GPU-root resources
+absent, and remote `terraform state list` returned no managed addresses. The separately
+managed state bucket, lock table, and account-wide notification Budget remain. The
+`$18.6023` envelope is a planning estimate; project-attributed settled billing remains
+unavailable. The destroy-plan digest and run evidence are in the execution journal;
+do not infer a settled invoice from instance-hour arithmetic.

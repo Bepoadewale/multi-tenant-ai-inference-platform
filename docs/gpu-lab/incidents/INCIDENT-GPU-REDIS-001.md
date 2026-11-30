@@ -7,9 +7,10 @@ their existing containers, the controlled Redis outage returned HTTP 503 and rec
 
 ## 2. Date and time
 
-2026-11-30, approximately 15:40–15:44 UTC. The sanitized host snapshot was captured
-at 15:40:58 UTC. The exact elapsed time from Redis stop to recovered readiness was not
-recorded; the drill's recovery wait is bounded to 60 seconds.
+2026-11-30, approximately 15:40–16:06 UTC. The sanitized host snapshot was captured
+at 15:40:58 UTC; the alert drill started at about 16:05 UTC. The exact elapsed time
+from Redis stop to recovered readiness was not recorded; the basic drill's recovery
+wait is bounded to 60 seconds.
 
 ## 3. Affected components
 
@@ -38,24 +39,30 @@ but no gateway containers running, with both gateway readiness values `null`. Th
 reason those gateway containers had stopped was not established. Starting the two
 existing gateway containers restored readiness. The actual Redis drill then observed
 HTTP 503 from both gateways while Redis was stopped, restarted Redis, and observed
-`PONG` plus HTTP 200 readiness for both gateways and vLLM.
+`PONG` plus HTTP 200 readiness for both gateways and vLLM. A second bounded
+75-second Redis outage caused the Prometheus alert to enter `firing`; Redis was
+restored and `PONG` was verified.
 
 ## 7. Detection mechanism
 
 The pre-drill smoke check detected unreachable gateway endpoints. During the controlled
-Redis outage, the drill asserted each gateway's HTTP status directly. The final smoke
-check verified recovery.
+Redis outage, the drill asserted each gateway's HTTP status directly. The extended
+outage made Prometheus's `RedisTargetUnavailable` alert enter `firing`; Redis recovery
+was independently verified with `PONG`.
 
 ## 8. Triggered alerts
 
-No alert event was captured as part of this drill. Alert delivery and alert history
-remain outstanding validation.
+The extended 75-second Redis outage caused Prometheus to report the configured
+`RedisTargetUnavailable` warning in the `firing` state. The alert uses the
+`redis_up == 0` rule with a one-minute pending period. Alertmanager's external
+notification delivery was not configured or verified; this proves Prometheus
+detection, not that an operator received a page.
 
 ## 9. Relevant dashboards
 
-The sanitized host snapshot recorded container state and readiness. No dashboard
-screenshot or time-aligned Prometheus query was captured, so dashboard correlation is
-not demonstrated by this report.
+The sanitized host snapshot recorded container state and readiness. The alert query
+was made through Prometheus's API, but no dashboard screenshot or time-aligned panel
+was captured, so dashboard correlation is not demonstrated by this report.
 
 ## 10. Investigation commands
 
@@ -78,10 +85,11 @@ was not copied to public Git.
 
 ## 11. Relevant logs
 
-The SSM command output recorded the two HTTP 503 results, Redis recovery, and three
-HTTP 200 readiness checks. No application logs, prompts, completions, tokens, or
-authentication values were collected. The first attempt's SSM result was
-`GPU inference smoke failed: URLError` before Redis was stopped.
+The SSM command output recorded the two HTTP 503 results, Redis recovery, three HTTP
+200 readiness checks, and one firing `RedisTargetUnavailable` result. No application
+logs, prompts, completions, tokens, or authentication values were collected. The
+first attempt's SSM result was `GPU inference smoke failed: URLError` before Redis was
+stopped.
 
 ## 12. Root cause
 
@@ -134,7 +142,7 @@ bounded recovery check, not a precise recovery-time objective measurement.
 - Preserve the readiness precheck before fault injection.
 - Add an explicit container-state snapshot before each incident drill.
 - Capture start/end timestamps around the Redis stop and recovery check.
-- Add a dashboard and alert-history capture to the drill evidence process.
+- Add a dashboard and Alertmanager-history capture to the drill evidence process.
 - Keep the safe restoration trap and bounded 60-second Redis recovery wait.
 
 ## 20. Production implications
@@ -148,8 +156,9 @@ measured end-to-end SLOs.
 ## 21. Remaining limitations
 
 The cause of the initially stopped gateways is unknown; exact Redis recovery duration,
-alerting, and dashboard correlation were not captured. This was a controlled lab drill,
-not a production incident. Other Phase 10 fault scenarios remain incomplete.
+Alertmanager delivery, and dashboard correlation were not captured. This was a
+controlled lab drill, not a production incident. Other Phase 10 fault scenarios remain
+incomplete.
 
 ## 22. References
 

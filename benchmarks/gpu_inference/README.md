@@ -81,8 +81,11 @@ python3 benchmarks/gpu_inference/run_vllm_matrix.py \
   --output-dir /var/tmp/gpu-lab/benchmark-results
 ```
 
-Do not treat the dry-run or static matrix as benchmark evidence. No GPU measurement
-has been recorded yet.
+Do not treat the dry-run or static matrix as benchmark evidence. The real L4 direct
+server matrix completed, with results in the
+[benchmark report](../../docs/gpu-lab/BENCHMARK_REPORT.md) and
+[evidence manifest](../../docs/gpu-lab/EVIDENCE_MANIFEST.md). These lab measurements
+do not establish production capacity or SLOs.
 
 The current serving profile sets vLLM `--max-num-seqs=2`. Client concurrency above
 two therefore measures the server's queueing and throughput at that engine limit; it

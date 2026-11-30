@@ -2,18 +2,18 @@
 
 > **Status: IN-PROGRESS PROJECT REPORT — NOT THE FINAL REPORT.** Real AWS L4 inference,
 > tenant-gateway requests, live metrics, a benchmark matrix, model evaluation, and a
-> Redis outage/recovery drill have run. One L4 host is still active under its scheduled
-> expiry. A 1.5B model passed six deterministic evaluation checks, with one subjective
+> Redis outage/alert/recovery drill have run. The bounded GPU environment was destroyed
+> and its scoped resource checks passed. A 1.5B model passed six deterministic evaluation checks, with one subjective
 > case pending owner review. The optional 7B redeployment was refused by a provenance
 > guard. Model release/rollback, remaining incidents and observability evidence,
-> teardown, final cost reconciliation, clean-room reproduction, and final report files
+> final cost reconciliation, clean-room reproduction, and final report files
 > remain open. Do not remove this banner before full review.
 
 ## Report status and evidence labels
 
-This draft collects project facts that can be explained before the L4 is available.
-It is not a substitute for the benchmark report, incident reports, manual guide, or
-evidence manifest. Use these labels in every chapter:
+This draft records project evidence and is not yet the final report. It complements the
+benchmark report, incident reports, manual guide, and evidence manifest. Use these
+labels in every chapter:
 
 - **Implemented:** source code exists in the current reviewed branch.
 - **Static/CI validated:** parsing, unit tests, mocks, or GitHub checks passed.
@@ -36,9 +36,9 @@ bounded benchmark/evaluation tools, governed sequential release controls, operat
 runbooks, and learning documents. The existing CPU ONNX service remains available and
 its validation evidence is preserved alongside the new GPU-backed inference path.
 
-**Observed result so far:** the approved single-GPU profile has provisioned two bounded
-L4 lifecycles; the first was destroyed, and the second is active under an independent
-expiry. On Ubuntu 24.04, manual driver/CUDA setup, Docker GPU access, synchronized
+**Observed result so far:** the approved single-GPU profile provisioned two bounded
+L4 lifecycles; both are now destroyed, and the scoped cleanup verifier passed. On
+Ubuntu 24.04, manual driver/CUDA setup, Docker GPU access, synchronized
 PyTorch computation, and a second idempotent Ansible run passed. Pinned Qwen 1.5B ran
 through vLLM, both authenticated gateway replicas, and streaming. Prometheus scraped
 live GPU and application metrics. The direct vLLM matrix recorded 33 included
@@ -50,14 +50,15 @@ Initial failures, including the CUDA threshold and stopped gateway containers, r
 documented rather than hidden. The optional 7B redeployment was blocked before Compose
 by a host source-commit mismatch.
 
-**Final outcome:** pending. The second GPU root still requires scoped destroy and
-independent cleanup verification. Human review, governed release/rollback, additional
-tenant and incident coverage, alert/trace evidence, cost reconciliation, clean-room
-reproduction, final learning materials, and downloadable reports remain incomplete.
+**Final outcome:** pending. Terraform reported 14 resources destroyed, and the independent
+scoped verifier plus empty Terraform state check passed. Human review, governed
+release/rollback, additional tenant and incident coverage, trace/dashboard evidence,
+cost/telemetry analysis, clean-room reproduction, final learning materials, and
+downloadable reports remain incomplete. Settled project-level AWS billing is unavailable.
 
-Complete this summary only after recording the final GPU batch, remaining acceptance
-gates, all-in cost estimate and billing status, teardown verification, and unresolved
-limitations.
+This remains an in-progress report because owner review, release/rollback, remaining
+incident and observability evidence, clean-room reproduction, final cost attribution,
+and downloadable reports are incomplete.
 
 ## Chapter 2 — Original repository baseline
 
@@ -115,9 +116,11 @@ controlled model-based judge. Latency and memory are also part of fitness: a mod
 that answers correctly but exceeds the GPU memory or latency budget is not a usable
 candidate for this host.
 
-**Add after L4 execution:** observed startup, prompt processing, token generation,
-streaming, and cache behavior for the pinned Qwen model. Explain which facts were
-confirmed from runtime metrics and which remain conceptual background.
+**Observed on the L4:** the pinned Qwen model started in vLLM, accepted real completion
+and streaming requests, and served through both authenticated gateway replicas. The
+retained evidence does not include a complete time-aligned trace of prefill, token
+generation, and KV-cache use; those mechanisms are explained conceptually and should
+not be presented as individually profiled events.
 
 ## Chapter 4 — GPU hardware and accelerator engineering
 
@@ -171,11 +174,11 @@ instance, and encrypted 100-GiB gp3 root volume. Systems Manager Session Manager
 the intended admin path. Guest systemd expiry and a one-time EventBridge Scheduler
 target are independent termination safeguards. See the [Terraform environment](../../infrastructure/terraform/environments/gpu-ec2/README.md).
 
-One reviewed plan created the first disposable host; Terraform destroyed 14 resources
-and independent checks found the GPU-root state empty. A later reviewed migration
-created one replacement `g6.xlarge` in `us-east-1a`. It is SSM-only, has no inbound
-rules, uses encrypted gp3 storage, and has guest and AWS expiry set to 17:30 UTC.
-Final destruction and independent absence checks for this second lifecycle remain.
+Two reviewed plans each created one disposable `g6.xlarge` at a time. The latest
+checksum-bound destroy reported 14 resources destroyed; `make gpu-ec2-verify-clean`
+found the scoped instance, EBS, network, IAM, and Scheduler resources absent, and
+`terraform state list` returned no managed addresses. The instance used SSM-only
+administration, no inbound rules, encrypted gp3, IMDSv2, and independent expiry controls.
 Shared bootstrap state, locking, and budget resources are separately scoped and must
 not be removed with the GPU root.
 
@@ -185,16 +188,18 @@ output, and provider-side absence checks. Do not commit saved plans or state.
 
 ## Chapter 6 — Architecture and request flow
 
-The proposed topology and flows are drawn in [architecture documentation](ARCHITECTURE.md)
+The topology and request flows used in the bounded lab are drawn in [architecture documentation](ARCHITECTURE.md)
 and [single-GPU deployment documentation](../../deployments/single-gpu/README.md).
 The intended path is client → signed identity and FastAPI gateway → tenant/model
 authorization → shared Redis admission → vLLM OpenAI-compatible endpoint → one L4.
 Prometheus, DCGM Exporter, Node Exporter, Grafana, Alertmanager, OpenTelemetry, Tempo,
 and MLflow are local supporting services with private or loopback-bound ports.
 
-Label diagrams as **proposed** until each link is exercised. Two gateway containers
-on one host do not make an HA service; they share the host, network, Redis instance,
-and GPU.
+The actual request path was exercised from signed clients through both gateway
+replicas, shared Redis admission, vLLM, and one L4. Some internal model stages and
+request-correlated traces were not individually profiled. Two gateway containers on
+one host do not make an HA service; they share the host, network, Redis instance, and
+GPU.
 
 At request time, the gateway validates the signed client identity and derives the
 tenant from that trusted identity. A client-supplied tenant header cannot override
@@ -261,8 +266,8 @@ served alias.
 streamed responses, and served authenticated traffic through both gateways. A pinned
 7B AWQ candidate was also loaded and evaluated; its first structured-output check
 failed, while a later single JSON-mode probe passed exact-object validation. It has
-not passed the complete revised suite. The 7B redeployment attempt on the current host
-was refused because the source-commit guard found the host checkout and private
+not passed the complete revised suite. The later 7B redeployment attempt on the second
+host, before teardown, was refused because the source-commit guard found the host checkout and private
 provenance value differed. No serving services were changed by that refusal.
 
 vLLM is a model-serving engine: it loads model weights, accepts generation requests,
@@ -330,9 +335,13 @@ Prometheus scrape targets were healthy during the L4 batch, and live GPU, vLLM, 
 tenant-labeled metrics were observed. Prompt and completion attributes are removed by
 profile configuration as defense in depth.
 
-**Pending:** retained dashboard evidence under a representative workload, a triggered
-and recovered alert, a request-correlated trace review, measured telemetry overhead,
-and further checks of emitted span attributes.
+One bounded Redis outage triggered Prometheus's `RedisTargetUnavailable` warning, and
+Redis recovery was verified. External Alertmanager delivery was not configured or
+verified.
+
+**Pending:** retained dashboard evidence under a representative workload, a
+request-correlated trace review, measured telemetry overhead, and further checks of
+emitted span attributes.
 
 Metrics are numeric time series for questions such as “how many requests are
 waiting?” or “how much device memory is occupied?” Prometheus scrapes exporters and
@@ -371,12 +380,13 @@ The current cost model is an estimate, with an initial project ceiling of USD $2
 It includes more than GPU time: public IPv4, encrypted disk, state/lock storage,
 scheduled expiry, transfer, tax assumptions, and contingency. See [cost report](COST_REPORT.md).
 
-At 15:33 UTC the second L4 lifecycle had run about 3.18 hours; cumulative tracked L4
-time across two lifecycles was about 4.43 hours. The compute-only estimate was about
-$3.56 at the recorded $0.8048/hour, before IPv4, storage, shared bootstrap resources,
-tax, and billing adjustments. This is not settled or project-attributed billing.
-Final estimates, exact stopped time, and available billing evidence must be added after
-teardown. Cost-per-token calculations must state how supporting costs are allocated.
+The two L4 lifecycles ran a combined 5h 12m 6s (about 5.2017 instance-hours). At the
+recorded `$0.8048/hour`, their compute estimate is `$4.19`, before public IPv4, storage,
+shared bootstrap resources, tax, billing adjustments, and rounding. The measured
+benchmark-window compute allocation is `$2.043` per million generated tokens and
+`$0.000214` per successful request; the [benchmark report](BENCHMARK_REPORT.md)
+explains its workload counts and exclusions. These are estimates, not settled or
+project-attributed billing.
 
 ## Chapter 15 — Security
 
@@ -427,9 +437,9 @@ availability.
 ## Chapter 17 — Incident history
 
 The local CI Redis incident and the real L4 Redis outage/recovery are both recorded.
-The L4 drill demonstrated fail-closed HTTP 503 behavior from both gateways and
-successful recovery; a stopped-gateway precondition and an SSM quoting error are also
-preserved in the report. See [local incident 001](incidents/INCIDENT-LOCAL-REDIS-001.md)
+The L4 drill demonstrated fail-closed HTTP 503 behavior from both gateways, a firing
+Prometheus alert, and successful Redis recovery; a stopped-gateway precondition and an
+SSM shell error are also preserved in the report. See [local incident 001](incidents/INCIDENT-LOCAL-REDIS-001.md)
 and [live GPU incident 001](incidents/INCIDENT-GPU-REDIS-001.md). Neither is a
 production incident. Other host, model, alert, and recovery drills remain.
 
@@ -445,11 +455,12 @@ the host after manual learning. Compose runs vLLM, two gateways, Redis, and moni
 on one node. Make commands offer preflight, plan, configure, deploy, smoke, benchmark,
 evaluation, evidence, and teardown paths.
 
-**Completed once:** remote-state plan/apply, manual host install, real GPU computation
-and manual model inference, Terraform destroy, and scoped resource-absence verification.
-The first Compose deployment failed before the gateway replicas started. Ansible
-convergence twice, a successful application deployment, and the final clean-room
-create-to-destroy run remain. Static validation does not satisfy these gates.
+**Executed on the bounded host:** remote-state plan/apply, manual host install, real GPU
+computation and manual model inference, two Ansible convergences (the second reported
+no changes), successful full Compose deployment, Terraform destroy, and scoped
+resource-absence verification. An initial Compose attempt failed before both gateway
+replicas started and was fixed. One clean-room create-to-destroy reproduction from the
+finalized guide remains; static validation does not satisfy that gate.
 
 ## Chapter 19 — CI/CD
 
@@ -473,22 +484,18 @@ fix needs verification.
 **Executed across two bounded lifecycles:** reviewed preflight/plans, one L4 instance
 at a time, manual driver/CUDA/PyTorch setup, CUDA computation, vLLM inference,
 authenticated multi-tenant requests, live metrics, benchmarks, evaluation, and a Redis
-fault drill. **Still pending for clean-room completion:** one complete reproduction
-from the current documented clean state, export of all required evidence, final
-scoped teardown, and independent resource-absence verification.
+fault drill. **Still pending for clean-room completion:** one end-to-end reproduction
+that follows the finalized guide from a clean starting state, final evidence packaging,
+and review of the latest PR and documentation. Teardown and scoped absence checks have
+already passed for the current GPU batch.
 
 ## Chapter 21 — Teardown
 
-The first project GPU host was terminated by Terraform; its plan listed 14 deletes and
-independent scoped inventory confirmed its GPU-root resources absent. A second bounded
-host is currently active. The destroy command is scoped to the isolated root and checks
-the reviewed plan digest. The guest and scheduled expiry are independent safeguards,
-not reasons to omit explicit teardown and verification.
-
-**Pending:** destroy only the current GPU root, verify EC2/EBS/network/IAM/scheduler
-resource absence by project scope, retain separately scoped shared state/lock/Budget
-resources unless their own procedure authorizes removal, and check billing settlement.
-Never use account-wide deletion.
+Two project GPU lifecycles were terminated using Terraform. Destroy run
+`20261130T161917Z` removed 14 resources. The independent project-scoped verifier found
+EC2/EBS/network/IAM/Scheduler resources absent, and the GPU Terraform state is empty.
+Shared state, lock table, and Budget are separately managed and were retained. Billing
+settlement remains unavailable. Never use account-wide deletion.
 
 ## Chapter 22 — Engineering decisions and trade-offs
 
@@ -510,10 +517,10 @@ background only; this project implements one L4 and no distributed training.
 This is a single EC2 host with one L4, not a high-availability or multi-GPU platform.
 Tenant quotas are logical and do not provide physical isolation. The 1.5B evaluation
 set is small, one subjective case needs owner review, the 7B v3 run was blocked by
-provenance validation, and no protected model release or rollback has run. Alert
+provenance validation, and no protected model release or rollback has run. Alertmanager
 delivery, dashboard/trace correlation, several failure scenarios, and exact recovery
-durations remain unverified. The final GPU lifecycle has not yet been destroyed, and
-settled project billing is not available. The results do not prove production SLOs,
+durations remain unverified. The final GPU lifecycle has been destroyed and scoped
+absence checks passed; settled project billing is not available. The results do not prove production SLOs,
 commercial impact, multi-node behavior, or distributed training. Preserve these limits
 in the final report.
 
@@ -565,12 +572,11 @@ used in this report; add observed runtime-specific definitions after GPU executi
 ## Chapter 28 — Evidence and implementation index
 
 The [evidence manifest](EVIDENCE_MANIFEST.md) classifies artifacts and their limits.
-The [evidence manifest](EVIDENCE_MANIFEST.md) classifies artifacts and their limits.
-Current evidence includes the benchmark result files, three 1.5B evaluation records,
-7B evaluation and probe reports, sanitized live host snapshot, and local plus live
-Redis incident reports. Add the final CI run, latest PR head, exact destroy-plan digest,
-AWS absence checks, and settled/estimated cost status after teardown. Include each
-artifact near the claim it supports.
+Current evidence includes benchmark results, three 1.5B evaluation records, 7B
+evaluation and probe reports, the sanitized live-host snapshot, local and live Redis
+incident reports, destroy-plan digest `476bf8d9…`, independent AWS absence checks, and
+the estimated-versus-settled cost distinction. Add the current PR follow-up CI result
+and final report files after publication. Include each artifact near the claim it supports.
 
 ## Final completion checklist
 
