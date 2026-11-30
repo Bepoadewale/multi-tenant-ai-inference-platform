@@ -6321,3 +6321,105 @@ neither run validates the outstanding L4 Ansible idempotency or corrected BF16 g
   release, then do a bounded recovery/incident drill, export evidence, and perform the
   scoped destroy and independent cleanup checks. Finish reports and remaining non-GPU
   documents after teardown.
+
+## 2026-11-30 15:25 UTC — Pass the v1.5B v3 deterministic gate
+
+- **Phase / PR / source:** Phase 9, draft PR #141 at commit
+  `2c9b5baf4edf3ac1f9601e4881d37c9b9d5d0502`. PR head `4807791` passed all six
+  required CI checks; the new-head checks are in progress. The committed suite-v3 file
+  was copied to the EC2 host through SSM and its SHA-256 matched
+  `225aa989955b8a5d39490aae39f57f82f3998c1aba72bb61ed7aded8813c79dc`. The host's
+  evaluation source field was set to the full 40-character commit SHA.
+- **Evaluation:** `make gpu-ec2-evaluate` rebuilt the pinned evaluator container and
+  ran the 1.5B model on the L4. MLflow run `0980dec967c6488396c7f311eff81aa8` has
+  suite `single-l4-qwen-smoke-v3`, source `2c9b5baf4edf3ac1f9601e4881d37c9b9d5d0502`,
+  model revision `989aa7980e4cf806f80c7fef2b1adb7bc71aa306`, and suite hash above. All
+  six deterministic checks passed; the subjective summary is marked for human review.
+  The automatic gate passes, but no approval or release has occurred. The Make command
+  exits `2` when human review is required; this is an expected review gate, not a
+  runtime or container failure. A sanitized report was fetched from MLflow without
+  reading any prompt or completion text.
+- **Runtime and cost:** at 15:25 UTC, current lifecycle time was about 3.04 hours and
+  tracked cumulative L4 usage was about 4.29 hours including the initial lifecycle.
+  Compute-only estimate is about `$3.45`, excluding public IP, storage, shared
+  bootstrap usage, tax, and final billing adjustments. The Scheduler and guest expiry
+  remain `17:30Z`; keep the `$25` project ceiling and 12-hour runtime bound.
+- **Troubleshooting:** Docker warned that the existing model-cache volume was created
+  outside the current Compose project; it remained usable. MLflow emitted warnings
+  because the evaluator image has no `/etc/passwd` entry for UID 65532 and no Git
+  executable. The run still completed and logged the sanitized artifact. The response
+  content was not returned in the Run Command output or written to the repo.
+- **Evidence:** report and note are in
+  `docs/gpu-lab/evidence/evaluations/2026-11-30-qwen-1.5b-v3-evaluation.*`. The v1/v2
+  rejection records remain unchanged. The subjective case has not been approved.
+- **Next:** optionally evaluate 7B AWQ sequentially under the same v3 suite, then
+  complete safe incident/alert and recovery evidence, export evidence, and destroy
+  project-scoped GPU resources before expiry. Ask the owner to review the subjective
+  response before any protected model release.
+
+## 2026-11-30 15:33 UTC — Record the failed-closed 7B deployment attempt
+
+- **Phase / PR / source:** Phase 9, draft PR #141 at `2c9b5ba`. All six required CI
+  checks passed in run `46449332741`.
+- **Starting infrastructure:** the same one `g6.xlarge` L4 was running in `us-east-1a`
+  with SSM-only access and AWS Scheduler plus guest expiry set to `17:30Z`. It had
+  accumulated about 4.43 tracked GPU hours across the two authorized lifecycles.
+- **Objective and command:** try the optional sequential 7B AWQ v3 deployment after
+  the 1.5B evaluation, without loading two models together. The SSM-run
+  `make gpu-ec2-deploy` action stopped in `gpu_ec2_deploy_preflight.py` with:
+  `refusing GPU Compose deployment: GPU_SOURCE_COMMIT must match the checked-out source commit`.
+- **Result and troubleshooting:** the provenance check is before `docker compose up`,
+  so no Compose service was changed and the 7B model was not deployed. The action
+  failed closed as designed. The local checkout is commit
+  `2c9b5baf4edf3ac1f9601e4881d37c9b9d5d0502`; the remote Git HEAD and private
+  deployment environment value have not yet been independently compared. Do not
+  weaken or bypass the guard. Reconcile those two values using read-only host commands
+  before deciding whether there is time for a safe retry.
+- **Cost and security:** the failed preflight added no EC2 resources and did not alter
+  running Compose services. At 15:33 UTC, tracked compute-only cost was about `$3.56`
+  (`4.43 h × $0.8048/h`), excluding storage, IPv4, shared bootstrap, tax, and billing
+  adjustments. This is an estimate, not settled cost. The independent expiry remains
+  `17:30Z`; stop GPU work at the $25 or 12-hour bound, whichever comes first.
+- **Next:** reconcile provenance read-only; prioritize incident/observability evidence
+  that can be safely completed, export sanitized evidence, and destroy only the scoped
+  GPU root before expiry. Continue final documentation and review without paid GPU.
+
+## 2026-11-30 15:40 UTC — Restore gateways and verify live Redis fail-closed recovery
+
+- **Phase / PR / source:** Phases 6 and 10, draft PR #141 at `2c9b5ba`; its six required
+  CI checks passed in run `46449332741`.
+- **Starting state:** one L4 host remained active. Read-only reconciliation showed the
+  EC2 repo at commit `1a4353bdb83ffb285bde61a5902279cdf77c1ea5`, while its private
+  `GPU_SOURCE_COMMIT` value was `2c9b5baf4edf3ac1f9601e4881d37c9b9d5d0502`. The
+  target commit object was absent from the host checkout. The worktree had modified
+  benchmark/evaluator/operator files and an untracked `=` file, so no checkout/reset
+  was attempted. This explains why deployment failed closed; it does not justify
+  changing or bypassing the source guard.
+- **Precheck failure:** the first live Redis-drill invocation failed before injecting
+  a fault because the smoke precheck returned `URLError`. A sanitized snapshot showed
+  vLLM and Redis healthy, both gateways absent from running Compose services, and both
+  gateway readiness endpoints unreachable. The reason the gateway containers had
+  stopped was not established. The snapshot reported 25 GiB disk free, 8.5 GiB system
+  memory available, L4 at 0% utilization, and `nvcc` unavailable on the SSM PATH.
+- **Recovery and incident:** checked the remote Redis drill script SHA-256 against the
+  local file; both matched `72cf7eacb8d848312f80011a777978a3aef816796a8138bd3aae01b6f72fe10b`.
+  Started only the two existing gateway containers; readiness then passed for both
+  gateways and vLLM. Reran the script: both gateways returned HTTP 503 while Redis was
+  stopped; Redis restarted and returned `PONG`; both gateways and vLLM then returned
+  HTTP 200 readiness. The command exited successfully and collected no inference
+  prompts or tokens. The exact recovery duration was not recorded; the drill's Redis
+  wait is bounded to 60 seconds.
+- **Troubleshooting:** an initial remote Python one-liner used incorrect shell quoting
+  while reading the sanitized snapshot. It failed without changing state; `cat` of the
+  existing snapshot succeeded. The first Redis drill was not described as a fault
+  injection because its readiness precheck failed before Redis was stopped.
+- **Evidence and cost:** detailed incident report:
+  `docs/gpu-lab/incidents/INCIDENT-GPU-REDIS-001.md`. The raw sanitized host snapshot
+  stays outside public Git on the instance. The SSM output is represented by the
+  report and evidence-manifest row; no credentials, endpoints, prompt data, or tokens
+  were retained. Total runtime/cost remain under their guardrails, with exact billing
+  to be reconciled after teardown.
+- **Next:** investigate the `nvcc` availability discrepancy using read-only checks;
+  capture the remaining feasible observability/evidence, then perform the exact scoped
+  destroy and independent cleanup verification. Keep final reports, CI, and review on
+  the non-GPU path.

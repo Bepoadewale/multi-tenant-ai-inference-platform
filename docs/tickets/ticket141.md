@@ -9,7 +9,8 @@ quality check.
 ## Current state
 
 - Branch: `codex/gpu-benchmark-evaluation-evidence`, based on main after PR #140.
-- PR: draft #141 is open at commit `4807791`; six required CI checks passed on that head.
+- PR: draft #141 is open at commit `2c9b5ba`; all six required checks passed in run
+  `46449332741`.
 - Phase: 8 benchmark evidence and 9 model evaluation.
 - One `g6.xlarge` L4 is active in `us-east-1a`, privately reachable through SSM, with
   guest and AWS Scheduler expiry at `2026-11-30T17:30:00Z`.
@@ -37,7 +38,13 @@ provenance distinguish the changed workload.
 - [x] Run the complete v2 suite against the L4 with provenance bound to committed
       source. The 1.5B model passed constrained JSON output but failed the terminology
       check; the report remains a rejection.
-- [ ] Run the clarified v3 suite against the L4 and retain its exact report.
+- [x] Run the clarified v3 suite against the L4 and retain its exact report. All six
+      deterministic checks passed; one subjective case remains for owner review.
+- [ ] Review the subjective summary with the owner and obtain protected-release
+      approval before making a release plan.
+- [x] Attempt a sequential 7B v3 deployment only after the 1.5B run. The host source-
+      commit guard refused it before Compose ran; no deployed service changed. Do not
+      retry until remote checkout and private deployment provenance are reconciled.
 - [ ] Complete release/restore and controlled incident evidence if the window allows.
 - [ ] Export all remaining evidence and destroy the scoped GPU environment.
 
@@ -63,6 +70,12 @@ provenance distinguish the changed workload.
 - The complete suite-v2 L4 run recorded five deterministic passes, one terminology
   failure, and one subjective human-review case; MLflow run
   `ccb3cc3b8a33437ab2f9503c7f98d0e4`.
+- The suite-v3 run recorded six deterministic passes and one subjective case pending
+  owner review; MLflow run `0980dec967c6488396c7f311eff81aa8`.
+- The optional 7B deployment command failed closed at `gpu_ec2_deploy_preflight.py`
+  with `GPU_SOURCE_COMMIT must match the checked-out source commit`. The guard ran
+  before Compose; no model change or service restart occurred. The exact remote Git
+  HEAD and private environment value still need a read-only comparison.
 
 ## Failures and troubleshooting
 
@@ -85,7 +98,7 @@ provenance distinguish the changed workload.
 - Prompts and completion text are synthetic and are not retained in public evidence.
 - AWS access used SSM; no inbound rule or new infrastructure was added in this package.
 - The instance remains within the `$25` ceiling and 12 cumulative L4-hour guard by the
-  tracked runtime estimate. At 15:15 UTC, cumulative L4 time was about 4.12 hours; the
+  tracked runtime estimate. At 15:33 UTC, cumulative L4 time was about 4.43 hours; the
   final cost must be reconciled after termination. AWS Budgets are notification-only.
 - Do not leave the instance running after the current bounded GPU work. Use the exact
   project Terraform destroy plan and independently verify absence.
@@ -96,6 +109,8 @@ provenance distinguish the changed workload.
 - `docs/gpu-lab/benchmark-results/gateway-benchmark-20261130.json`.
 - `docs/gpu-lab/evidence/benchmarks/2026-11-30-direct-vllm-matrix.md`.
 - `docs/gpu-lab/evidence/evaluations/2026-11-30-qwen-1.5b-initial-evaluation.md`.
+- `docs/gpu-lab/evidence/evaluations/2026-11-30-qwen-1.5b-v2-evaluation.md`.
+- `docs/gpu-lab/evidence/evaluations/2026-11-30-qwen-1.5b-v3-evaluation.md`.
 - `docs/gpu-lab/evidence/evaluations/2026-11-30-qwen-7b-awq-initial-evaluation.md`.
 - `docs/gpu-lab/evidence/evaluations/2026-11-30-qwen-7b-json-mode-probe.md`.
 - `docs/gpu-lab/EXECUTION_JOURNAL.md`.
@@ -103,5 +118,6 @@ provenance distinguish the changed workload.
 ## Remaining work and acceptance status
 
 **In progress.** The full v3 evaluation, governed release and recovery, alert/incident
-drills, final evidence export, exact cost/runtime reconciliation, and scoped teardown
-are not yet complete. Do not mark Phases 8, 9, or 12 complete from this package alone.
+review, 7B evaluation if feasible, governed release and recovery, alert/incident drills,
+final evidence export, exact cost/runtime reconciliation, and scoped teardown are not
+yet complete. Do not mark Phases 8, 9, or 12 complete from this package alone.
