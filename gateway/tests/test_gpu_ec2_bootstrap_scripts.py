@@ -132,7 +132,7 @@ def _fake_tools(tmp_path: Path) -> tuple[Path, Path, Path]:
         "  pathlib.Path(out).write_bytes(b'private fake plan')\n"
         "elif 'show' in args and '-json' in args: print(os.environ['FAKE_PLAN_JSON'])\n"
         "elif args[-2:] == ['state','list']:\n"
-        f"  print('\\n'.join({ADDRESSES!r}))\n"
+        f"  print('\\n'.join(['data.aws_caller_identity.current', *{ADDRESSES!r}]))\n"
         "elif 'apply' in args:\n"
         "  pathlib.Path(os.environ['FAKE_STATE_PATH']).write_text('fake state')\n",
     )
@@ -222,6 +222,25 @@ def test_bootstrap_apply_requires_confirmation_before_aws_or_terraform(tmp_path:
 
     assert result.returncode != 0
     assert "refusing apply" in result.stderr
+    assert not aws_log.exists()
+    assert not terraform_log.exists()
+
+
+def test_bootstrap_apply_rejects_dry_run_argument_before_aws_or_terraform(tmp_path: Path) -> None:
+    bin_dir, aws_log, terraform_log = _fake_tools(tmp_path)
+    env = _env(tmp_path, bin_dir)
+    env["GPU_EC2_BOOTSTRAP_CONFIRM"] = "apply"
+
+    result = subprocess.run(
+        [str(REPO_ROOT / "scripts/gpu-ec2-bootstrap-apply.sh"), "--dry-run"],
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+
+    assert result.returncode != 0
+    assert "accepts no positional arguments" in result.stderr
     assert not aws_log.exists()
     assert not terraform_log.exists()
 

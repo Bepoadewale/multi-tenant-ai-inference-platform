@@ -5,14 +5,17 @@ claim that any cloud or GPU phase has run. Every package uses its own focused br
 and pull request. Review and required CI checks must pass before merge; implementation
 pull requests must include the repository's clean-room evidence.
 
-**Current readiness update (2026-11-29):** the existing request is `CASE_CLOSED` and
-4.0 On-Demand G/VT vCPUs are applied in `us-east-1`. This clears the quota threshold
-for one `g6.xlarge`; it does not authorize provisioning. The project state bucket,
-lock table, and Budget are absent. The recipient is configured locally, but its
-subscription cannot be verified until the project Budget exists. Exact
-remote-state plan, updated price/AZ-capacity review, independent expiry check, and
-separate apply authorization remain required. The user-set $25 total ceiling remains.
-Old quota-denial statements below are dated historical snapshots, not current state.
+**Current readiness update (2026-11-30):** the approved AWS creation instruction covers
+the project resources and GPU work within the $25 ceiling. The exact seven-resource
+bootstrap apply completed: encrypted/versioned remote-state bucket controls, a
+pay-per-request lock table, and the $10 account-wide alert Budget are live. Budget
+notifications were delivered for 50%, 80%, and 100% actual-cost thresholds. The
+bootstrap state is local pending migration. A verifier bug treated Terraform's data
+source entry as an eighth managed resource; it is fixed in the current PR and its
+focused tests pass. No GPU instance exists. Next: merge that fix, migrate state to S3,
+refresh full cost/capacity inputs, then create and review a one-L4 plan with a strict
+expiry. The AWS Budget is alert-only; Cost Explorer's account-wide data cannot be
+attributed to the project. Old quota-denial statements below are dated history.
 
 **Latest PR and validation state (2026-11-30):** PR #131 merged as `7a8fb31`; all six checks passed in run `46330674074`, and automated review found no issues on final head `55211c5`. PR #132 is open for review. The 22:21 UTC read-only AWS inventory matched the expected account and found no exact-name state bucket, lock table, or Budget, and no active project-tagged EC2 instances; the bootstrap plan reconfirmed its exact resource names were absent. The private Budget-recipient variable is configured locally and verified without exposing its value; it is not in Git. The active deployment path is repository-managed; DavDeploy is not used. No AWS mutation or GPU execution occurred. Bootstrap resources await review and separate apply authorization; the full-project estimate is provisional. The exact remote-state GPU plan, per-apply expiry/cleanup verification, and separate GPU apply authorization remain. See tickets #118–#132.
 
