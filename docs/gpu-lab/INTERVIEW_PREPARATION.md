@@ -87,10 +87,10 @@ it.
 ### 8. How do you decide whether an EC2 quota is sufficient?
 
 Check the applied On-Demand G/VT quota in the target region and compare it with the
-instance's vCPU requirement. A `g6.xlarge` needs four vCPUs of this quota. A pending
-request, open case, or email appeal is not usable capacity; provisioning stays
-blocked until the applied value is at least four and the exact instance type is
-available in the selected Availability Zone.
+instance's vCPU requirement. A `g6.xlarge` needs four vCPUs of this quota. The latest
+read-only check found 4.0 applied vCPUs and `CASE_CLOSED` history for the request.
+That satisfies only the numeric quota check; it does not reserve host capacity or
+authorize a launch. The separate exact-plan and `$25` cost gates still apply.
 
 ### 9. What does an instance-type offering check tell you, and what does it not tell you?
 
@@ -121,7 +121,11 @@ Use a dedicated Terraform root, exact state key and reviewed destroy plan, proje
 tags, and resource-specific post-destroy queries. Never use broad account cleanup or
 global Docker cleanup. The final evidence should distinguish resources that were
 actually checked from possible untagged leftovers. This project provisioned one scoped
-L4 environment; its final destroy and independent absence verification are pending.
+L4 environment and destroyed it. The GPU Terraform state has zero managed resources,
+and direct EC2 queries returned no active or stopped project instance in `us-east-1`.
+The Resource Groups Tagging API still returns two instance ARNs that EC2
+`DescribeInstances` and `DescribeTags` do not return, so the inventory disagreement
+is recorded and full tag reconciliation remains open.
 
 ## GPU infrastructure
 
