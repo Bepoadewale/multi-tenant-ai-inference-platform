@@ -6853,6 +6853,6 @@ software or host configuration was changed.
   and requires stop/teardown and honest incomplete status at the ceiling.
 - **Validation:** `make gpu-docs-validate` passed for 143 Markdown files;
   `git diff --check` passed.
-- **PR:** publication and required checks remain pending.
+- **PR:** PR #148 is open; required checks and review remain pending.
 - **Next:** open PR #148, monitor its one check run, resolve review, and merge only after
   checks pass. Keep the GPU off during this documentation and CI work.

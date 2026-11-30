@@ -51,8 +51,8 @@ that all remaining work fits.
 ## Validation
 
 `make gpu-docs-validate` passed: local Markdown links and heading fragments are valid
-in 143 files. `git diff --check` passed. Required PR checks, review, and merge remain
-pending.
+in 143 files. `git diff --check` passed. PR #148 is open; required checks, review, and
+merge remain pending.
 
 ## Acceptance status
 
