@@ -23,6 +23,12 @@ repository-owned names. No resource was created, changed, or deleted.
 | Project-tag inventory | Five records: one Budget, one DynamoDB table, one S3 bucket, and two EC2 instance ARNs |
 | EC2 tag-index discrepancy | The two instance ARNs have project tags in Resource Groups Tagging API but are not returned by EC2 `DescribeInstances` or `DescribeTags`. Treat these as unresolved stale or inconsistent index records; do not count them as live hosts or claim all inventory checks agree. |
 
+At 22:26 UTC, a follow-up queried `DescribeInstances` separately for each of the two
+indexed instance ARNs, in the region encoded by the ARN. Both calls completed without
+an AWS error and returned an empty instance list. The tag index still returned two
+records. This confirms the mismatch was still present at the follow-up time; it does
+not explain why the index retains those records, and no resource mutation was attempted.
+
 ## Cost Explorer result
 
 The November month-to-date Cost Explorer result is marked `Estimated=true`.

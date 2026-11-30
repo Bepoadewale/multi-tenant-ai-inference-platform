@@ -18,6 +18,9 @@ Cost Explorer limits without exposing account identifiers or raw state.
   Budget remain intentionally retained.
 - Resource Groups Tagging API returns two tagged EC2 instance ARNs that EC2
   `DescribeInstances` and `DescribeTags` do not return. This discrepancy is unresolved.
+- Follow-up at 22:26 UTC queried each indexed ARN through EC2 in its encoded region;
+  both calls returned empty instance lists without an AWS error, while the tag index
+  still returned two records. This is evidence of the mismatch, not its root cause.
 - November Cost Explorer data is estimated: around `$25.02` account-wide, including
   unrelated services, and `$0.94` under the project tag. The project-tag amount appears
   only on Nov 30 and is inconsistent with the tracked `$4.84` GPU compute estimate.

@@ -81,9 +81,13 @@ absent, so its full alert configuration is covered by mocked preflight tests onl
 - AWS resources created by this goal: seven bootstrap resources (state bucket and
   controls, lock table, and notification Budget). Their state is in encrypted S3 at
   `bootstrap/us-east-1/terraform.tfstate`; see ticket #134 for verification evidence.
-- The previous GPU root was independently destroyed. A fresh 14-resource root is now
-  applied in `us-east-1c`; its single `g6.xlarge` is stopped between work sessions,
-  but its EBS and network/IAM resources remain. This is not a clean AWS environment.
+- The current GPU root was destroyed after the fresh-host run. Its 14 resources were
+  independently checked absent and the remote GPU-root state is empty. No GPU host,
+  EBS volume, or GPU-root network/IAM resource should remain. A stale Tagging API index
+  still returns two EC2 instance ARNs that EC2's instance and tag queries do not find;
+  PR #152 records this unresolved inventory discrepancy. Shared state storage,
+  Terraform locking, and the account notification Budget are retained outside the GPU
+  root.
 - On-Demand G/VT applied quota: **4.0 vCPUs**. `g6.xlarge` is listed in five
   `us-east-1` zones. Neither quota nor offering guarantees available host capacity.
 - The `$10` notification Budget is account-wide and alert-only. Its notices fired
