@@ -9,9 +9,10 @@ quality check.
 ## Current state
 
 - Branch: `codex/gpu-benchmark-evaluation-evidence`, based on main after PR #140.
-- PR: draft #141 is open at published commit `9ec8fd1`; all six required checks passed
-  in run `46456711097`. The follow-up docs/evidence edits described below are local and
-  need a new commit and current-head CI.
+- PR: draft #141 is open at published commit `810da45`. Previous head `9ec8fd1` passed
+  all six required checks in run `46456711097`; current head `810da45` passed all six in
+  run `46466503766`. A small follow-up cost/handbook/interview documentation update is
+  local and will need a fresh CI run.
 - Phase: live work across Phases 2–10 is complete for this bounded batch; Phase 12
   evidence, clean-room reproduction, final docs, and PR review are active.
 - GPU state: the L4 host was terminated at `2026-11-30T16:19:44Z`; the 14-resource

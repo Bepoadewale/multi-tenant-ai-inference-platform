@@ -14,9 +14,10 @@ Prometheus GPU/application metrics, a real benchmark matrix, model evaluation, a
 controlled Redis outage/recovery drill. The 1.5B evaluation passed six deterministic
 checks; one subjective case still needs owner review. The optional 7B v3 deployment
 was blocked by a source-commit guard. Governed release/rollback, more incident and
-alert evidence, final teardown, settled billing, and the remaining final-report
-artifacts are not complete. These are single-host lab results, not production SLOs or
-commercial impact.
+alert evidence, one clean-room reproduction, settled project billing, and the
+remaining final-report artifacts are not complete. The GPU root was destroyed and
+scoped cleanup checks passed. These are single-host lab results, not production SLOs
+or commercial impact.
 
 When answering about the L4, identify what was actually measured and what is still a
 design or unverified gate. Useful repository references include the [architecture](ARCHITECTURE.md),

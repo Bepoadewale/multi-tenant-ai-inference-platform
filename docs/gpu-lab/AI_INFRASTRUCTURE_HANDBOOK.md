@@ -266,11 +266,14 @@ runtime limit. It should record raw tool output and GPU telemetry. Change one ma
 factor at a time where possible. Report observed values and sample sizes; do not
 label a small laboratory run as a production service-level objective (SLO).
 
-The benchmark matrix planned here uses vLLM's serving benchmark plus a gateway
-benchmark. The gateway adds authentication, Redis admission, routing, stream
-handling, and accounting overhead, so direct-runtime and gateway measurements are
-both useful. They must use comparable prompts and the same model. The benchmark
-tools have local dry-run validation, but no L4 measurement has yet been captured.
+The lab ran vLLM's serving benchmark and an authenticated gateway benchmark on one
+L4. The direct matrix contains 33 included runs and 3,300 successful requests; the
+gateway run shows accepted and quota-rejected requests under shared tenant admission.
+The gateway adds authentication, Redis admission, routing, streaming, and accounting
+overhead, so direct-runtime and gateway results answer different questions. Read
+[`BENCHMARK_REPORT.md`](BENCHMARK_REPORT.md) for exact workloads, measured latency and
+throughput, compute-only cost formulas, and limits. These results do not establish
+production SLOs, and full time-aligned telemetry correlation remains incomplete.
 
 ## 6. Multi-tenant controls and distributed state
 
