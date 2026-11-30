@@ -664,3 +664,19 @@ GPU operation, or spend occurred.
   in billing results.
 - **Limits:** this does not prove remote-state migration, GPU operation, model inference,
   or final project costs. The `$10` Budget is account-wide, alert-only, and not a cap.
+
+## 2026-11-30 — Migrate bootstrap Terraform state to remote S3
+
+- **Run:** `20261130T061331Z`; private root `.local/gpu-ec2-bootstrap-20261130T000619Z`,
+  PID `7855`, outer log `.local/terraform-runs/20261130T061331Z-bootstrap-state-migration.log`.
+- **Operation:** repository migration script moved the seven-resource state into the
+  encrypted S3 backend using the S3 lock file and the existing DynamoDB lock table.
+- **Verification:** Terraform metadata shows backend `s3` and key
+  `bootstrap/us-east-1/terraform.tfstate`; exactly seven managed resources remain;
+  remote key inventory has no unexpected entries; the lock table has no active lock;
+  the independent GPU cleanup check finds no GPU resources.
+- **Cost/security:** state migration created no AWS resource. State and logs remain
+  private. Account Cost Explorer data is estimated and not project attribution;
+  `project` and `cost_scope` cost-allocation tags are active but may take time to appear.
+- **Limits:** this does not prove GPU capacity, GPU inference, exact full GPU cost, or
+  any GPU acceptance criterion.
