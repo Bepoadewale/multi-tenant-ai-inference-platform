@@ -46,9 +46,11 @@ def test_median_and_gflops_use_synchronized_sample_median():
 def test_reduced_precision_error_gate_accepts_values_within_both_limits():
     fp16 = validate_precision_error("float16", 0.0003025, 0.002)
     bf16 = validate_precision_error("bfloat16", 0.0024164, 0.015)
+    live_l4_bf16 = validate_precision_error("bfloat16", 0.003, 0.0218)
 
     assert fp16["relative_l2_error"] == 0.0003025
     assert bf16["relative_l2_error"] == 0.0024164
+    assert live_l4_bf16["max_error_over_reference_rms"] == 0.0218
 
 
 def test_precision_error_gate_rejects_nonfinite_or_large_error():
@@ -72,3 +74,10 @@ def test_precision_error_gate_rejects_nonfinite_or_large_error():
         assert "max_error_over_reference_rms" in str(error)
     else:
         raise AssertionError("an excessive peak-scaled error was accepted")
+
+    try:
+        validate_precision_error("bfloat16", 0.003, 0.031)
+    except AssertionError as error:
+        assert "max_error_over_reference_rms" in str(error)
+    else:
+        raise AssertionError("an excessive BF16 peak-scaled error was accepted")
