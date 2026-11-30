@@ -33,7 +33,7 @@ The 20-hour target and $25 project ceiling remain unchanged.
 
 - `make gpu-docs-validate` passed for 146 Markdown files.
 - `git diff --check` passed.
-- PR CI and review are pending.
+- PR #151 opened at `c63800f`; CI and review are pending.
 
 ## Open work
 
