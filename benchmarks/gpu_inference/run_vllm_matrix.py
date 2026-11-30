@@ -173,6 +173,24 @@ def benchmark_command(
     return command
 
 
+def runtime_versions(compose: list[str]) -> dict[str, str]:
+    """Read pinned runtime versions using the executable present in the image."""
+    return json.loads(
+        subprocess.check_output(
+            [
+                *compose,
+                "exec",
+                "-T",
+                "vllm",
+                "python3",
+                "-c",
+                "import json, torch, vllm; print(json.dumps({'vllm': vllm.__version__, 'pytorch': torch.__version__, 'torch_cuda': torch.version.cuda}))",
+            ],
+            text=True,
+        )
+    )
+
+
 def stop_benchmark_container(name: str) -> None:
     try:
         subprocess.run(
@@ -251,20 +269,7 @@ def base_metadata(args: argparse.Namespace) -> dict[str, str]:
         except (ValueError, IndexError) as error:
             raise ValueError(f"running vLLM command does not include {flag}") from error
 
-    versions = json.loads(
-        subprocess.check_output(
-            [
-                *compose,
-                "exec",
-                "-T",
-                "vllm",
-                "python",
-                "-c",
-                "import json, torch, vllm; print(json.dumps({'vllm': vllm.__version__, 'pytorch': torch.__version__, 'torch_cuda': torch.version.cuda}))",
-            ],
-            text=True,
-        )
-    )
+    versions = runtime_versions(compose)
     return {
         "git_sha": commit,
         "region": args.region,

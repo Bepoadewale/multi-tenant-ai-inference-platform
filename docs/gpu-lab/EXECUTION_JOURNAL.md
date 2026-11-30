@@ -1,3 +1,181 @@
+## 2026-11-30 12:00 UTC — Verify the shell fix and refresh the cost boundary
+
+- **Phase / branch / PR:** Phase 2 migration gate; PR #140, stacked on #139. Previous
+  head `9da0c88` passed all six required checks in run `46412343658`; the shell fix and
+  regression test are being published now and will require a new CI run.
+- **Apply failure resolution:** the attempted apply wrapper stopped during parsing on
+  the unmatched apostrophe in an environment-variable error string. It ran before the
+  migration initialization function, so there was no AWS request, Terraform init, or
+  resource mutation. The error string is fixed. New regression coverage verifies Bash
+  syntax for the migration plan/apply/common scripts and modified preflight.
+- **Local verification:** 68 migration, initial-plan, and GPU EC2 script tests passed;
+  Ruff passed; Terraform format, validate, and all 12 GPU-root tests passed with the
+  configured AWS profile; docs links passed for 135 Markdown files; `git diff --check`
+  passed. The full Python suite previously passed 299 tests with 2 skipped. An earlier
+  `make gpu-ec2-validate` attempt without AWS profile environment failed before a
+  Terraform test; rerunning with `AWS_PROFILE=ai-platform-pilot-key` and
+  `AWS_SDK_LOAD_CONFIG=true` passed.
+- **Cost refresh:** AWS Price List reports shared Linux `g6.xlarge` at `$0.8048/hour`.
+  Cost Explorer month-to-date remains `$21.41` account-wide and `Estimated=true`; the
+  leading services remain RDS, KMS, Secrets Manager, tax, Bedrock, and EC2-Other. The
+  project-tag query has no groups, so project-attributed cost is unknown. The full
+  project 12-hour estimate remains `$18.60`, under the `$25` ceiling, and cumulative
+  L4 runtime is about 1.75 hours. Budget notices are not hard stops.
+- **AWS state:** the saved migration plan `20261130T114652Z` still passes validation
+  and is bound to digest
+  `3318ec9c84ffdee9136e7f083c014218188f9901fb43bc2805491dd0b38d2544`. It changes
+  exactly three resources by replacement and two by update. The source host remains
+  stopped in `us-east-1c`; the 17:30Z Scheduler expiry is enabled. No migration apply,
+  host start, or additional GPU time occurred.
+- **Next:** publish the shell correction and wait for every required check on the new
+  PR #140 head. Before trying again, verify that head and its CI, the current account,
+  stopped source, exact expiry, budget, plan digest, and remaining cost/runtime. Apply
+  only through the script's PID/log monitor; if it fails or is uncertain, reconcile
+  cloud and remote state without repeating the call.
+
+## 2026-11-30 11:58 UTC — Fix the migration apply wrapper before any cloud call
+
+- **Phase / branch / PR:** Phase 2 migration gate; draft PR #140, branch
+  `codex/guard-gpu-az-migration`. The validated saved plan remains run
+  `20261130T114652Z`; code at `9da0c88` previously passed all six PR checks in run
+  `46412343658`.
+- **Attempt:** after the successful CI run and current-head/identity check, invoking
+  `make gpu-ec2-migration-apply` stopped at Bash parse time with an unmatched-quote
+  error in the required-run-ID error message. The shell parsed the script before any
+  function body or AWS call ran. No preflight, Terraform init, Terraform apply, or
+  AWS mutation occurred; the reviewed host remains stopped.
+- **Fix:** removed an apostrophe from the message and added a Python regression test
+  that runs `bash -n` over the migration common, plan, apply, and modified preflight
+  scripts. Direct `bash -n` now passes. This source update requires a fresh PR #140
+  current-head CI run before applying the plan.
+- **Saved plan and cost:** the exact previously validated plan digest remains
+  `3318ec9c84ffdee9136e7f083c014218188f9901fb43bc2805491dd0b38d2544`, but it is
+  bound to unchanged Terraform configuration and will be rechecked after the code fix.
+  The latest AWS Price List CLI query still returns `$0.8048/hour` for shared Linux
+  `g6.xlarge`. Cost Explorer shows `$21.41` account-wide month-to-date and estimated;
+  the project tag query has no groups and does not prove zero project costs. The
+  project estimate remains `$18.60` for the full 12-hour envelope, under `$25`.
+- **Next:** run the focused shell/Python tests and docs checks, publish the correction,
+  wait for current-head CI to pass, reverify the account and exact saved-plan digest,
+  then invoke apply through the recorded PID/log monitor. Do not bypass the script or
+  run Terraform directly.
+
+## 2026-11-30 11:49 UTC — Validate the fresh alternate-zone plan
+
+- **Phase / PR / commit:** Phase 2 migration gate; draft PR #140, branch
+  `codex/guard-gpu-az-migration`, latest source commit `9da0c88`. Current-head CI run
+  `46412343658` has Ansible and GPU-observability passing; Python, manifests,
+  supply-chain, and local end-to-end are pending. PR #139's updated head passed all
+  six required checks in run `46410426751`.
+- **Plan:** with the corrected validator, the fresh authenticated preflight and
+  remote-state plan succeeded. Plan run ID `20261130T114652Z`, source zone
+  `us-east-1c`, target zone `us-east-1a`, Canonical AMI unchanged, exact expiry
+  `2026-11-30T17:30:00Z`. The validator accepted exactly three replacements
+  (`aws_instance.gpu`, `aws_subnet.gpu`, and `aws_route_table_association.gpu`) and
+  two in-place updates (`aws_iam_role_policy.expiry` and
+  `aws_scheduler_schedule.expiry`); the other managed resources are no-ops. The new
+  host stays one `g6.xlarge`, 100 GiB encrypted gp3, IMDSv2, existing tags, no inbound
+  rules, and the same UTC deadline. The guest user-data is a provider-computed hash in
+  plan JSON; configuration references the tested `local.expiry_systemd` template.
+- **Exact saved-plan digest:**
+  `3318ec9c84ffdee9136e7f083c014218188f9901fb43bc2805491dd0b38d2544`. The binary
+  plan and run record remain in ignored private `.local/` storage. The PR body records
+  this digest and sanitized action summary. No AWS apply or resource mutation has
+  occurred; the host remains stopped.
+- **Cost/runtime:** the full-project planning estimate remains `$18.60` for the
+  12-hour envelope under the `$25` cap. Approximate cumulative L4 runtime is 1.75
+  hours. This plan launches no running instance; a zone offering does not guarantee
+  capacity. The $25 Budget remains an alert, not a hard stop.
+- **Next:** wait for every required PR #140 check to pass. Immediately before apply,
+  refresh caller identity, stopped-instance state, exact termination schedule, quota,
+  selected offering, remaining expiry, and cost/runtime envelope. Apply only this
+  saved plan with `GPU_EC2_MIGRATION_CONFIRM=migrate` and the recorded digest. If any
+  check fails or the result is uncertain, reconcile AWS and remote state before any
+  retry. Independently verify the replacement, SSM, timer, schedule, and one-instance
+  count before GPU tests.
+
+## 2026-11-30 11:43 UTC — Inspect the first saved migration plan and correct validator assumptions
+
+- **Phase / branch / PR:** Phases 2–4; draft PR #140, branch
+  `codex/guard-gpu-az-migration`. The plan code commit was `6596be9`; a follow-up
+  configuration-load change is local and will be published with this correction. CI
+  for the earlier head is still running and no AWS mutation occurred.
+- **Plan:** `make gpu-ec2-migration-plan` reverified account, Budget, remote state,
+  stopped host, Canonical AMI, quota, and target-zone offering. Terraform generated a
+  private remote-state plan for the unchanged 17:30Z expiry. The first validator pass
+  reached its final expiry check and refused because it expected plaintext guest
+  `user_data` in the Terraform JSON plan.
+- **Finding:** AWS provider plan values expose a SHA-1 hash for EC2 `user_data`, not its
+  cloud-init text. Read-only plan inspection confirmed the planned user-data value was
+  such a hash and the Terraform configuration still bound the instance to
+  `local.expiry_systemd`. The migration validator now checks this configuration
+  reference, while the existing Terraform regression test checks the rendered output
+  is exactly 24-hour formatted. No plan was applied. The rejected saved plan remains in
+  ignored private storage and will not be reused.
+- **Additional local failure:** repeating `make gpu-ec2-validate` in a fresh shell
+  without AWS profile/config variables caused Terraform to report “No valid credential
+  sources found”; this was a local validation environment issue, not a resource action.
+  Rerunning with the existing key profile, region, and `AWS_SDK_LOAD_CONFIG=true`
+  passed formatting, validation, and all 12 Terraform tests. The migration wrapper
+  now exports the configuration-load variable explicitly.
+- **Other validation:** migration and initial-plan validator tests passed 38 cases;
+  Ruff and docs links passed; full-suite testing and shell syntax checks had already
+  passed earlier in this work session. The clean-worktree test setup needed the two
+  generated ONNX fixtures, and those were created with repository scripts.
+- **Cost/security:** planning used no GPU runtime and made no resource change. Terraform
+  uses the private encrypted remote backend; plan artifacts and AWS query outputs stay
+  private. Keep the $25 and 12-hour limits, stopped host, and 17:30Z expiry.
+- **Next:** publish the validator correction and explicit profile-loading fix, let
+  current-head CI complete, then generate a new exact migration plan with a new run ID.
+  Apply only after validator success and a manual review of the complete saved plan.
+
+## 2026-11-30 11:37 UTC — Open the guarded AZ migration PR and reconcile the stopped host
+
+- **Phase / branch / PR:** phases 2–4, PR #140 `codex/guard-gpu-az-migration`
+  (draft, stacked on #139), commit `6596be9`. PR #139's documentation update is
+  published as `3812b04`. PR #140 current-head CI is run `46410691092`; PR #139's
+  updated-head run `46410426751` is still running. Existing watchers are attached to
+  both PRs.
+- **Objective:** make safe progress after AWS could not start the stopped L4 in
+  `us-east-1c`, and fix the discovered expiry-template defect before any replacement.
+- **AWS reconciliation:** read-only CLI verified the expected account; exactly the
+  planned `g6.xlarge` is stopped in `us-east-1c`; its `expires_at` tag is
+  `2026-11-30T17:30:00Z`; and the EventBridge Scheduler remains enabled for that exact
+  UTC time and targets `TerminateInstances`. A new start was not attempted. The prior
+  start request failed with `InsufficientInstanceCapacity`. No AWS mutation or GPU
+  runtime occurred during this work session.
+- **Root cause and fix:** Terraform `formatdate` pattern `HH` is a 12-hour clock and
+  `hh` is a 24-hour clock. That is why a 17:30 UTC deadline rendered as 05:30 with a
+  UTC label. PR #140 changes the template to `hh` and updates the Terraform test to
+  compare the actual guest user-data output with the 24-hour formatting of the input.
+- **Migration guard:** PR #140 adds a dedicated plan/apply wrapper. It confirms remote
+  state matches the one stopped live project instance and preserves its expiry; the
+  validator permits only the instance, subnet, and route-association replacements
+  plus updates to the scoped IAM expiry policy and Scheduler target. It verifies the
+  new guest timer, network references, IMDSv2, encrypted gp3 disk, resource tags, and
+  plan SHA-256 before apply. The original create-only flow remains intact.
+- **Validation:** `make gpu-ec2-validate` passed Terraform format, validation, and 12
+  tests. Migration and initial-plan validator tests passed 38 cases. The full Python
+  suite first failed collection because generated ONNX fixtures were missing; after
+  running the documented model-creation commands, it passed 299 tests with 2 skipped
+  and an existing Starlette/httpx deprecation warning. Ruff passed over all source,
+  tests, benchmarks, evaluations, and scripts. Shell syntax checks passed. `make
+  gpu-docs-validate` passed 135 Markdown files and `git diff --check` passed.
+- **Failed approaches:** the previous private alternate-zone plan was absent from this
+  worktree. It was not reused. A test command first targeted a venv that did not exist
+  in the new worktree; the already-installed shared venv was used. These local failures
+  caused no infrastructure action.
+- **PR/cost/security:** PR #140 is draft and CI is running. No Terraform plan or AWS
+  mutation has been performed by the new migration path yet. The host remains stopped;
+  the project stays within one L4, `$25`, and 12 cumulative GPU hours. The exact AWS
+  outputs and account number remain private in the terminal history/local evidence.
+- **Next:** wait for the current PR checks; once green, regenerate a new remote-state
+  migration plan using the recorded source AZ, currently offered target, existing AMI,
+  and exact 17:30Z expiry. Review full actions and digest; apply through the recorded
+  PID/log monitor only if every boundary passes. Then independently verify state,
+  SSM, guest/Scheduler expiry, GPU capacity, and cost before resuming the consolidated
+  GPU validation batch.
+
 ## 2026-11-30 11:16 UTC — Record capacity failure and prepare a scoped AZ migration
 
 - **Phase / branch / PR:** Phases 2–4; `codex/fix-ansible-idempotency`, stacked PR
@@ -22,6 +200,19 @@
   The previous private ad-hoc plan file was not found in this worktree; it will not be
   reused. A new plan must be generated from the remote state after the validator is
   implemented.
+- **Expiry root cause:** source inspection found the Cloud-init timer formatted the
+  hour with Terraform `formatdate("HH", ...)`. HashiCorp documents `HH` as a 12-hour
+  clock and `hh` as 24-hour; therefore 17:30 became 05:30 while the template appended
+  a misleading `UTC` label. The root Terraform template now uses `hh`, and its test
+  checks that rendered user data matches the 24-hour representation of the approved
+  expiry. This explains the observed mismatch; the manually corrected live timer
+  remains the active safeguard until scheduled termination.
+- **Implementation:** a focused migration-only path is being added. It requires the
+  existing project instance to be the sole tagged L4 and stopped, compares AWS live
+  state with remote Terraform state, accepts only the one instance/subnet/route
+  association replacement plus two expiry-target updates, checks IMDSv2/storage/tags
+  and the preserved deadline, and binds apply to the reviewed saved-plan digest. The
+  initial create-only plan path remains unchanged.
 - **CI/local issue:** `gh pr checks 139 --watch --interval 120` remains the sole
   watcher for run `46404265213`; five jobs pass and Ansible is pending. An inspection
   command was first run from the wrong worktree and could not find the ignored private
@@ -5854,3 +6045,183 @@ neither run validates the outstanding L4 Ansible idempotency or corrected BF16 g
   the provider/plan/user-data path without printing secrets; correct source and add the
   regression before the clean-room deployment is accepted. Keep the guest and
   independent AWS expiry controls separate.
+
+## 2026-11-30 12:22–13:13 UTC — Migrate and validate the single-L4 GPU host
+
+- **Active phases:** Phase 2 migration and resource verification; Phase 3 host setup;
+  Phases 4–8 live CUDA, inference, tenancy, observability, and benchmark validation.
+- **Branch / PR:** `codex/guard-gpu-az-migration`, PR #140 stacked on #139. Starting
+  source head was `1a4353b`; runtime-probe fix is `e3e348c`, pushed while the host
+  batch continued. The six current-head CI jobs are running; the preceding PR #140
+  head passed six jobs in workflow run `46414648630`.
+- **Starting infrastructure state:** the existing project-only `g6.xlarge` was
+  stopped in `us-east-1c` after the real `InsufficientInstanceCapacity` start failure.
+  Its exact migration plan had already passed scope validation and checksum review;
+  the independent expiry remained 17:30Z.
+- **Objective:** move only the approved single L4 to an available zone, complete the
+  pinned GPU software setup, validate the platform and capture real workload evidence
+  in one bounded batch.
+- **Infrastructure operation:** the PID-monitored Terraform apply used migration run
+  `20261130T114652Z` and reviewed plan SHA-256
+  `3318ec9c84ffdee9136e7f083c014218188f9901fb43bc2805491dd0b38d2544`. It completed
+  successfully. The prior instance was terminated and exactly one replacement
+  `g6.xlarge` launched in `us-east-1a`. Independent queries confirmed running state,
+  SSM Online, Ubuntu 24.04, IMDSv2, zero inbound security rules, one L4, and matching
+  one-time AWS Scheduler plus guest systemd expiry at `2026-11-30T17:30:00Z`.
+- **Manual software setup:** installed the pinned Ubuntu headers/build tools, NVIDIA
+  driver `580.196.11`, CUDA Toolkit `13.0.3`, Docker Engine `29.9.3`, NVIDIA Container
+  Toolkit `1.20.2`, and hash-locked PyTorch `2.14.0+cu130`. `nvidia-smi` identifies an
+  NVIDIA L4 with CUDA driver support 13.0; `nvcc` is 13.0.88. The NVIDIA CUDA image
+  was pulled by immutable digest and accessed the GPU. Synchronized PyTorch FP16
+  matrix multiplication succeeded. CUDA vector-add correctness passed for 1,048,576
+  elements; medians were CPU `0.381123 ms`, GPU kernel `0.008192 ms`, host-to-device
+  `0.793824 ms`, device-to-host `0.393056 ms`. These are single-run microbenchmark
+  results, not general performance claims. The effective vector bandwidth can be
+  cache-influenced and is not interpreted as sustained DRAM bandwidth.
+- **Ansible:** the first real run reported `ok=35 changed=5 failed=0`; the second
+  reported `ok=34 changed=0 failed=0`. This is actual repeat-run idempotency evidence
+  for this Ubuntu host. A previously missing `python3.12-venv` package caused the
+  first manual virtual-environment attempt to fail; the package was installed and the
+  pinned Python environment was then created. An earlier Ansible command exited its
+  root shell before redirection to the protected evidence directory; that attempt did
+  not run, and a new SSM root shell completed the idempotency pass.
+- **Model and vLLM:** retrieved Qwen/Qwen2.5-1.5B-Instruct at revision
+  `989aa7980e4cf806f80c7fef2b1adb7bc71aa306`. The weight file (3,087,467,144 bytes)
+  matched SHA-256
+  `dd924a11b4c220f385b51ffa522daea7c9f3d850e31b162bb5661df483c6d3ee`; the complete
+  pinned snapshot-tree digest is
+  `652f86cb10fcfa9e511f91dbd6c2269bba0192e2019a7d479da1fddd4acee278`. Manual
+  vLLM `0.34.0` served a real completion and a stream. A local package command first
+  failed because `python3.12-venv` was absent; this was fixed before the inference
+  attempt. Private logs and response metadata are in host `/var/tmp`, not Git.
+- **Compose, tenant, and metrics checks:** the complete single-GPU Compose stack
+  passed readiness for vLLM and both gateways. Signed requests for all three
+  synthetic tenants completed real inference through both gateway replicas, including
+  a streamed request. A wrong token returned 401; customer-support access to the
+  unauthorized embeddings model returned 403; a spoofed tenant header did not change
+  the signed identity's routing. Prometheus reports all six scrape targets healthy;
+  Prometheus health is healthy, Grafana API health/database are `ok`, and live DCGM,
+  vLLM, and gateway counters are present. One idle DCGM sample reported 19,367,264,256
+  of 24,152,899,584 framebuffer bytes used. No alert, trace-correlation, or dashboard
+  screenshot acceptance is claimed yet.
+- **Benchmark bug and recovery:** the first `run_vllm_matrix.py` invocation failed
+  before starting a benchmark because the vLLM image has `python3`, not `python`. A
+  direct `python3` metadata probe returned vLLM `0.34.0`, PyTorch `2.14.0+cu130`, and
+  CUDA `13.0`. The local source was refactored to use `python3`, a focused regression
+  test was added, four runner tests passed, Ruff passed, and commit `e3e348c` was
+  pushed. The same one-line runtime-probe correction was applied to the host clone so
+  the workload could run. Its run metadata contains source commit `1a4353b`, with the
+  local host-only probe correction recorded separately; the benchmark workload
+  arguments are otherwise unchanged. A terminal sampler command was mistakenly sent
+  while the benchmark held the foreground session; benchmark progress continued, but
+  the affected first result will be reviewed and excluded if the raw output shows any
+  sign it was affected. By 13:13Z, five of 33 planned benchmark runs had completed
+  and the sixth was active; the runner's overall runtime bound is 90 minutes and each
+  case has a 300-second timeout.
+- **AWS cost:** the read-only November Cost Explorer query still reports estimated
+  account-wide charges, but does not identify this project's share. Exact account
+  service totals remain private and are not copied into the public repository.
+  Project-tag attribution is unavailable, so track project cost from exact resource
+  lifetime and the existing approved estimate.
+  The GPU instance launch was `2026-11-30T12:22:36Z`; the active host's real runtime
+  is still accumulating and is subject to the 17:30Z expiry. The cumulative instance
+  runtime must be reconciled from both lifecycle records before cleanup.
+- **Security:** no SSH or other inbound rules were added. `.env`, signing keys,
+  synthetic tenant tokens, Terraform plans, GPU logs, and raw inference outputs remain
+  private and excluded from public Git. No prompt or response text is included in the
+  evidence summary.
+- **Remaining:** finish the benchmark inside its run cap; perform gateway benchmark,
+  real LLM evaluation, sequential model release/rejection/restore, and reversible
+  Redis/target-down incident drills; query stored metrics for benchmark correlation;
+  export sanitized evidence; stop and destroy only this project's resources; verify
+  project-resource absence; update reports, cost, manifest, goal, PR, and final static
+  validation.
+
+## 2026-11-30 13:31 UTC — Merge the validated Compose fix and restack the numeric fix
+
+- **Phase / PR state:** live single-L4 validation continues. PR #137 was ready for
+  review after its fresh-host Compose, gateway, and real inference checks passed; all
+  six required CI jobs had passed. It was squash-merged as `33a39f259804fea0fc11071e2141cde962d8fc25`.
+- **Branch cleanup:** GitHub had already removed the remote source ref after merge.
+  Its local branch was checked out in the old `gpu-handoff` worktree, so that worktree
+  was moved to detached `origin/main` before the merged local source branch was
+  deleted. An unrelated untracked `uv.lock` in that worktree was preserved. No
+  worktree or local file was deleted.
+- **Merge blocker:** attempting to merge PR #138 initially failed because its old
+  stacked comparison included the already squash-merged #137 changes. GitHub reported
+  that a clean merge commit could not be created. We did not merge the conflicted PR or
+  change `main` directly.
+- **Recovery:** the #138 worktree was clean. Its six commits after the #137 head were
+  rebased onto current `origin/main` (now including merge commit `33a39f2`) and pushed
+  with `--force-with-lease` to the same PR source branch. The new source head is
+  `1435090f603c9b601fdb4aa8e4e8f6b43fbc19c0`; PR #138 remains open with fresh CI
+  running. Its live CUDA correctness evidence and comments were preserved. The PR
+  will be merged only after its new head passes CI.
+- **Next:** merge PR #138 after its fresh checks pass, then restack the Ansible and AZ
+  migration PRs as needed. Do not claim the PR chain is complete until GitHub confirms
+  each merge and the merged source branches are removed.
+
+## 2026-11-30 13:40–13:44 UTC — Merge CUDA fix and restack Ansible repeatability
+
+- PR #138's rebased head `1435090` passed all six required jobs in GitHub Actions run
+  `46429675599`. Its five focused CUDA numerical-gate tests and Ruff check also passed
+  locally. After confirming the GitHub merge, PR #138 was squash-merged as
+  `b0375e53d2e7df1387770cb34a4fa82b1d8bde6d`; its remote source ref had already been
+  removed by GitHub. The local branch was detached in its worktree and then deleted.
+  An unrelated untracked lock file in that worktree was retained.
+- PR #139 had been stacked on the old #138 head. Its worktree was clean, so the four
+  #139-specific commits were restacked onto the new `origin/main` after #138's merge,
+  then pushed with `--force-with-lease`. The new source head was `5ff2e9a` before the
+  final ticket update and is `18a811f` afterward. No `main` branch changes were pushed
+  directly.
+- The live Ansible result is now recorded in ticket #139: first pass
+  `ok=35 changed=5 failed=0`, second pass `ok=34 changed=0 failed=0`. The goal,
+  status, and ticket documents continue to distinguish host-specific idempotency from
+  universal kernel/AMI compatibility.
+- **Static validation:** the first `make gpu-ansible-validate` attempt in the PR #139
+  worktree stopped because that worktree has no Ansible executable; no playbook ran.
+  Reusing the already installed pinned Ansible 2.21.6 executable from the now-detached
+  PR #138 worktree, the PR #139 playbook syntax check passed. Documentation links
+  passed for 134 Markdown files; `git diff --check` passed. The new current-head CI
+  for PR #139 is running and must pass before merge.
+- **Current live run:** the official vLLM benchmark has completed 20 of its 33 planned
+  runs at the last check. Keep model evaluation, release tests, incidents, evidence
+  export, and teardown after this bounded benchmark, inside the existing expiry and
+  cumulative cost/runtime caps.
+
+## 2026-11-30 14:52 UTC — Merge Ansible repeatability and continue live benchmark
+
+- **Starting state:** the single `g6.xlarge` L4 was running in `us-east-1a`, SSM
+  Online, with empty inbound rules and AWS/guest expiry at `17:30Z`. The official vLLM
+  matrix was in progress. The instance launched at `12:22:36Z`; cumulative runtime
+  was approximately 3.75 instance-hours including the previous completed lifecycle.
+- **PR #139:** current head `18a811f` had all six required jobs pass in run
+  `46431363179`; GitHub showed `MERGEABLE` and `CLEAN`. Marked ready and squash-merged
+  as `eba5a7a06813013602e8471139da505916981a34`. GitHub confirmed `MERGED` at
+  `13:52:21Z`. Its source worktree remains checked out for safe branch cleanup; no
+  files have been deleted.
+- **PR #140:** remains open as a draft at `f305c28`; current GitHub merge state is
+  `DIRTY`, so the branch needs inspection/restacking before its final CI and merge.
+  No PR check currently exists for this exact head.
+- **Live benchmark:** reached 27 of 33 planned runs by about `14:52Z`. Raw JSON
+  outputs remain on the host under `/var/tmp/gpu-lab/benchmark-results`; do not treat
+  the matrix as complete until all planned cases and any excluded terminal-affected
+  run have been reviewed. Continue with remaining bounded GPU-only work.
+- **Current validated capability:** real synchronized PyTorch/CUDA compute, CUDA
+  vector/matrix experiments, second Ansible pass with `changed=0`, pinned Qwen 1.5B
+  direct/streaming vLLM inference, full Compose deployment, signed synthetic-tenant
+  requests through both gateway replicas, basic authorization failures, all six
+  configured Prometheus targets healthy, live DCGM/vLLM/gateway metrics, and healthy
+  Grafana/Prometheus APIs.
+- **Limitations still open:** full cross-replica quota/cancellation/failure behavior,
+  live LLM evaluation and model release/recovery, incident/alert drills, complete
+  trace/dashboard evidence, benchmark analysis and cost reconciliation, sanitized
+  evidence export, scoped teardown and independent absence verification, and final
+  project documents/PDF.
+- **Cost and security:** Cost Explorer still cannot attribute the project's share;
+  it remains an estimated account-level view. No credentials, prompt/response content,
+  raw state, or saved plans were copied to public Git. Keep the `$25` ceiling, 12
+  cumulative GPU-hour guard, single-instance limit, and exact-scope teardown.
+- **Next:** complete the current matrix, run only the highest-value remaining GPU
+  checks within the approved time/cost window, export evidence, then stop and destroy
+  the GPU environment and independently verify absence before finishing docs.

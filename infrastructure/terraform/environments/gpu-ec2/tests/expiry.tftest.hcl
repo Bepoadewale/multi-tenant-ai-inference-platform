@@ -100,11 +100,12 @@ run "expiry_is_bounded_and_uses_two_independent_paths" {
       strcontains(aws_instance.gpu.user_data, "Persistent=true") &&
       strcontains(aws_instance.gpu.user_data, "shutdown --poweroff now") &&
       strcontains(aws_instance.gpu.user_data, "OnCalendar=") &&
-      strcontains(aws_instance.gpu.user_data, formatdate("YYYY-MM-DD HH:mm:ss 'UTC'", var.expires_at))
+      strcontains(aws_instance.gpu.user_data, formatdate("YYYY-MM-DD hh:mm:ss 'UTC'", var.expires_at))
     )
     error_message = "Cloud-init must install a persistent guest-side expiry timer."
   }
 }
+
 
 run "rejects_expiry_beyond_twelve_hours" {
   command = plan

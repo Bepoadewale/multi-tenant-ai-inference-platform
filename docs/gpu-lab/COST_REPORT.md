@@ -1,9 +1,9 @@
 # GPU Lab Cost Report — Preliminary Estimate
 
-**Status:** the `$18.60` envelope is a 12-hour planning estimate. A second bounded GPU batch is in progress; its EC2 host is currently stopped while local code is corrected. The first GPU lifecycle's runtime-based direct cost estimate is about `$1.03`; the second lifecycle adds roughly half an instance-hour based on the launch and stop request timestamps. Settled project billing is not yet attributable.
+**Status:** the `$18.60` envelope is a 12-hour planning estimate. The current bounded GPU batch is active on one `g6.xlarge` in `us-east-1a`; the official vLLM matrix is running and the independent expiry is `2026-11-30T17:30:00Z`. At the last check, about 2.67 cumulative GPU instance-hours had been used across the earlier validated lifecycle and the current host (the stopped `us-east-1c` instance accrued no GPU compute). The first lifecycle's runtime-based direct estimate was about `$1.03`; the current host cost continues to accrue and will be reconciled from launch-to-termination records after teardown. Settled project billing is not yet attributable.
 **Pricing research date:** 2026-11-30 for EC2, public IPv4, gp3, S3, DynamoDB and internet egress; Scheduler pricing was rechecked on the official AWS page on the same date. Refresh all inputs before the GPU plan.
 **Hard initial ceiling:** USD $25 for this project's AWS usage.  
-**Current project-attributed spend:** unavailable from billing data; about 1.75 GPU instance-hours have been used across the first and second batches. Do not interpret missing project-tagged data as a zero invoice.
+**Current project-attributed spend:** unavailable from billing data; about 2.67 GPU instance-hours have been used across the completed and current compute batches. Do not interpret missing project-tagged data as a zero invoice. A read-only Cost Explorer query still reports estimated account-wide charges; it does not separate this project's cost and exact account service totals remain private.
 
 ## Current AWS billing visibility
 

@@ -1,8 +1,8 @@
 # GPU Lab Implementation Status
 
-**Updated:** 2026-11-30 11:16 UTC. PRs #137–#139 are open drafts. The second approved GPU lifecycle applied the exact 14-create plan; its L4 host is currently **stopped** with the expiry schedule still active. Starting in `us-east-1c` failed with AWS `InsufficientInstanceCapacity`; the host remains stopped and no GPU compute started. A focused AZ-migration plan guard is now required before trying a different offered zone. The guest timer was manually corrected after it rendered 05:30Z instead of the approved 17:30Z; the Terraform source mismatch remains unexplained. Ansible installed the pinned NVIDIA driver, CUDA Toolkit, Docker, NVIDIA Container Toolkit, and PyTorch environment. The second pass verified the host's L4, CUDA compiler, PyTorch computation, and container runtime but reported `changed=3`, so idempotency is not yet demonstrated. A digest-pinned CUDA container exposed the L4. The matrix experiment found BF16 peak/RMS error `0.0218` above the previous `0.02` limit and stopped before writing timings. PR #138 adjusts the lab threshold to `0.03` based on that measured output; its six required CI jobs passed in run `46401063363`, but a live rerun is required. PR #139 corrects likely Ansible repeat-run causes and all six required CI jobs passed in run `46402766486`; live host validation remains. A fresh project-tag Cost Explorer query still has no rows, and is estimated. Compose, authenticated tenants, telemetry, evaluation, release/rollback, and incident drills remain unverified on this batch. See tickets #138–#139 and the journal.
+**Updated:** 2026-11-30 14:52 UTC. PR #137 (`33a39f2`), #138 (`b0375e5`), and #139 (`eba5a7a`) are merged after their required checks passed; their source branches were removed. Draft PR #140 is open with migration and benchmark fixes, but needs a clean final review/CI pass before merge. The reviewed migration moved the single `g6.xlarge` L4 from an unavailable `us-east-1c` to `us-east-1a`; SSM is online, inbound rules are empty, and guest plus AWS expiry controls are set for 17:30Z. Ubuntu/NVIDIA/CUDA/PyTorch setup, real synchronized GPU computation, CUDA vector and matrix experiments, Ansible repeatability (`changed=0` on pass two), pinned Qwen 1.5B direct and streamed vLLM inference, and the full Compose deployment have passed. Signed inference through both gateway replicas passed for three synthetic tenants; invalid identity, unauthorized model access, and tenant-header spoofing were handled as expected. Prometheus sees all six configured targets and live L4, vLLM, and tenant-labeled gateway metrics; Grafana and Prometheus health checks pass. The official vLLM matrix is currently at 27 of 33 planned runs. Model evaluation and release/recovery, controlled alert/incident drills, final benchmark analysis, evidence export, and teardown remain outstanding. Cost Explorer is estimated and account-wide; project-tag attribution is unavailable. Track spend against the `$25` ceiling using resource lifetimes and the approved estimate. See tickets #138–#140 and the journal.
 
-**Current deployment implementation:** `make gpu-ec2-configure` and `make gpu-ec2-deploy` invoke `scripts/gpu-ec2-host-action.sh`. The first live Compose attempt found that the pinned vLLM image has `python3`, not `python`, and vLLM 0.34 expects the model ID positionally. Commit `f061acd` fixes both and adds a regression test. Rerun the Compose path on EC2 after PR #137 merges; it has not passed yet. See the [GPU batch runbook](GPU_BATCH_RUNBOOK.md), [Ansible host guide](../../infrastructure/ansible/README.md), and [single-GPU profile](../../deployments/single-gpu/README.md).
+**Current deployment implementation:** `make gpu-ec2-configure` and `make gpu-ec2-deploy` invoke `scripts/gpu-ec2-host-action.sh`. After the earlier Compose correction (`f061acd`), the fresh L4 host successfully ran the full profile, including vLLM, MLflow, Redis, two gateways, DCGM Exporter, Node Exporter, Prometheus, Grafana, Alertmanager, OpenTelemetry Collector, and Tempo. The benchmark exposed a separate image portability bug in the runtime-version probe (`python` versus `python3`); commit `e3e348c` fixes it and adds a regression test. See the [GPU batch runbook](GPU_BATCH_RUNBOOK.md), [Ansible host guide](../../infrastructure/ansible/README.md), and [single-GPU profile](../../deployments/single-gpu/README.md).
 
 **Owner direction update (2026-11-29):** finish the project without DavDeploy. The earlier handoff instruction is superseded. `DAVDEPLOY_HANDOFF.md` is deprecated and points to the repository-owned deployment instructions. No AWS infrastructure or GPU phase is claimed complete by this change.
 
@@ -49,22 +49,22 @@ absent, so its full alert configuration is covered by mocked preflight tests onl
 | Phase | Status | Evidence / next gate |
 | --- | --- | --- |
 | 1. Audit, research, architecture | Complete | Direct source audit, baseline validation, proposed diagrams, official-source research, risk register, backlog, and evidence records are merged and linked. |
-| 2. Single-L4 EC2 Terraform | First create/destroy cycle verified; clean-room recreation pending | One `g6.xlarge` was created from a reviewed plan and expiry controls, then Terraform destroyed 14 resources. Independent scoped inventory found no active instance or GPU-root resources. Shared bootstrap/state/Budget resources remain. |
-| 3. Ubuntu/NVIDIA/CUDA/Ansible | Manual setup verified; Ansible idempotency pending | Ubuntu 24.04, driver 580.196.11, CUDA Toolkit 13.0.3, Docker 29.9.3, NVIDIA Container Toolkit 1.20.2, and PyTorch 2.14.0+cu130 ran on L4. CUDA container access and real synchronized PyTorch matrix multiplication passed. Ansible has not yet been run twice on the GPU host. |
-| 4. CUDA performance lab | Local numerical-gate fix; L4 rerun pending | The prior FP16 elementwise threshold rejected 257/1,048,576 values and stopped before writing timing results. Draft PR #138 adds relative L2 and peak-error/RMS checks with unit tests. No timing is accepted until the new criteria pass on the L4. |
-| 5. vLLM and Qwen serving | Manual inference verified; Compose fix pending | Pinned Qwen revision `989aa7980e4cf806f80c7fef2b1adb7bc71aa306` was downloaded and the full snapshot digest verified. vLLM 0.34.0 passed health/model listing, direct completion, and streaming. Compose failed on missing `python`; commit `f061acd` changes the healthcheck to `python3` and uses positional model syntax, but needs EC2 revalidation. |
-| 6. Multi-tenant GPU gateway | Pending live validation | The first Compose run did not start either gateway. Real authenticated requests, shared Redis quotas, tenant controls, stream cancellation, overload, and gateway token accounting remain unverified on L4. |
-| 7. GPU/AI observability | Prepared — live telemetry pending | Exporters, Prometheus, Grafana, Alertmanager, OpenTelemetry, Tempo, rules, and dashboards exist. No live DCGM scrape, alert, dashboard panel, or correlated GPU trace was verified. |
-| 8. Benchmarks and FinOps | Prepared — measured results pending | Direct and gateway benchmark tools and a corrected provisional cost report are present. No L4 benchmark, measured inference cost, or token-throughput measurement exists. |
-| 9. Evaluation and releases | Code and synthetic evaluation prepared — model execution pending | Evaluation cases, MLflow reporting, immutable release plans, approval, and sequential rollout controls are implemented/static-tested. No real LLM evaluation, governed model release, candidate rejection, or model rollback has been executed. |
-| 10. Incidents and recovery | Local incident evidence exists; GPU drills pending | A real local Redis-related failure and recovery are documented. The GPU batch also captured the Compose health-check failure and CUDA numerical-check failure; formal L4 incident drills, alerts, root-cause reports, and recovery measurements remain. |
-| 11. Automation and CI | Terraform create/destroy and local checks executed; host automation pending | Terraform created one L4 host and destroyed 14 GPU-root resources; independent cleanup checks passed. The guarded host action reached Compose, where the vLLM check failed. Ansible repeatability, successful deployment, and final clean-room lifecycle remain. Paid cloud steps are not in ordinary PR CI. |
-| 12. Clean-room and teardown | First teardown verified; final clean-room pending | The first host was terminated, 14 Terraform-managed resources were destroyed, and scoped inventory/state were independently checked. This was not the required final clean-room reproduction; that must be repeated after fixes. |
+| 2. Single-L4 EC2 Terraform | Migrated host and expiry verified; final destroy pending | The exact checksum-reviewed migration replaced the unavailable AZ with one `g6.xlarge` in `us-east-1a`. SSM is Online, ingress is empty, and guest plus AWS expiry both resolve to 17:30Z. Final teardown and independent cleanup verification remain. |
+| 3. Ubuntu/NVIDIA/CUDA/Ansible | Manual and automated setup passed on the fresh host | Ubuntu 24.04, driver 580.196.11, CUDA Toolkit 13.0.3, Docker 29.9.3, NVIDIA Container Toolkit 1.20.2, and hash-locked PyTorch 2.14.0+cu130 ran on the L4. A pinned CUDA container and real synchronized PyTorch computation passed. Ansible's second real run reported `changed=0`; repeat idempotency is demonstrated for this host. |
+| 4. CUDA performance lab | Real computation measured; profiling and Triton remain | The corrected BF16 and FP16 numerical gates passed for matrix sizes 256, 512, and 1024. The vector-add correctness check passed; CPU, CUDA kernel, H2D, and D2H medians were captured. Nsight profiling and Triton execution have not yet been validated. |
+| 5. vLLM and Qwen serving | Manual and Compose inference passed | Pinned Qwen revision `989aa7980e4cf806f80c7fef2b1adb7bc71aa306` and artifact digests were verified. vLLM 0.34.0 passed health, model listing, real completion, and stream checks; the Compose vLLM service and both gateways became ready on the L4. |
+| 6. Multi-tenant GPU gateway | Real tenant inference and basic authorization passed; quota/failure coverage remains | Three signed tenants completed real inference through both gateway replicas; streamed inference passed. Invalid identity returned 401, model denial returned 403, and tenant-header spoofing did not override signed identity. Explicit cross-replica quota exhaustion, cancellation accounting, overload, and Redis outage remain. |
+| 7. GPU/AI observability | Live target and metric checks passed; alert/trace/dashboard evidence remains | Prometheus reports all six scrape targets healthy; DCGM L4, vLLM, and tenant-labeled gateway metrics are present; Grafana and Prometheus health checks pass. Controlled alert detection/recovery, dashboard evidence, and trace correlation remain. |
+| 8. Benchmarks and FinOps | L4 vLLM benchmark in progress | The official vLLM serving runner completed 27 of 33 runs at 14:52 UTC; it records raw aggregate metrics and pinned runtime metadata. Gateway comparison, analysis/charts, cost-per-token calculation, and final project runtime/cost reconciliation remain. |
+| 9. Evaluation and releases | Static preparation complete; actual model evaluation/release pending | Synthetic evaluation, MLflow reporting, immutable release plans, approval, and sequential controller are implemented and tested locally. No live LLM evaluation, governed release, candidate rejection, or verified recovery has yet been executed. |
+| 10. Incidents and recovery | Prior real failures recorded; controlled GPU drills pending | The Compose startup and CUDA numeric-gate failures were real and investigated; the stack now runs. A reversible live gateway/Redis/exporter incident, alert, root-cause report, and measured recovery remain. |
+| 11. Automation and CI | Terraform, Ansible, and Compose host paths used successfully; clean-room proof pending | Terraform applied the reviewed migration; Ansible configured the host idempotently; guarded deployment started the full Compose stack. Static/CI and local validations continue; final repeatable automation and teardown evidence remain. Paid cloud steps are excluded from ordinary PR CI. |
+| 12. Clean-room and teardown | One fresh-AMI GPU lifecycle is underway | The fresh Ubuntu host was configured manually, automated with Ansible, deployed, and is being validated. Capture and export evidence, finish remaining live gates, destroy only project resources, and independently verify absence before acceptance. |
 
 ## Baseline verified directly
 
 - FastAPI gateway with Ed25519 signed identities, tenant/model authorization, Redis-backed request/token/concurrency admission and metering, routing, streaming, telemetry, CPU ONNX and vLLM adapter modules.
-- Historical local Compose and clean-room evidence use CPU ONNX. The 2026-11-30 batch demonstrated GPU computation and direct vLLM inference, but not an integrated GPU gateway deployment.
+- Historical local Compose and clean-room evidence use CPU ONNX. The 2026-11-30 batch now also demonstrated authenticated GPU inference through both gateway replicas for three synthetic tenants; remaining cross-replica quota, failure, and cancellation acceptance checks are still open.
 - Existing Terraform root is an EKS and managed-services contract; existing Kubernetes vLLM manifests are not the EC2 deployment.
 - Gateway vLLM response accounting and token estimation need direct tests and design review before GPU integration.
 - Baseline on `main` reported 84 advisory records across seven transitive packages and failed `make verify`. PR #31 added shared minimum-version constraints and is merged as `17879ae`; local verification, image build, clean-room evidence, and required GitHub checks passed. See ticket #31 and `docs/governance/VALIDATION.md`.
@@ -101,24 +101,23 @@ absent, so its full alert configuration is covered by mocked preflight tests onl
 
 **GPU batch runbook:** [GPU batch runbook](GPU_BATCH_RUNBOOK.md) groups preflight,
 manual driver/CUDA/container/PyTorch setup, vLLM, tenant validation, telemetry,
-benchmark/evaluation, evidence export, and teardown. A first batch has demonstrated
-manual GPU access and inference. The integrated gateway, automation repeatability,
-telemetry, benchmark results, evaluation, incident drills, and final clean-room run
-remain unverified. The EC2 Compose profile configures one vLLM service, two loopback-
-only gateways, and shared Redis. Its first L4 deployment failed before gateway startup
-because the health check used an unavailable executable. Commit `f061acd` fixes the
-observed healthcheck and CLI syntax; live revalidation is pending.
+benchmark/evaluation, evidence export, and teardown. On the current fresh host, manual
+GPU setup, Ansible idempotency, Compose deployment, real tenant inference, and basic
+metrics have passed. The official vLLM matrix is running. Evaluation/release recovery,
+controlled incident drills, full dashboard/alert/trace checks, evidence export, and
+independent teardown verification remain. The Compose profile uses one vLLM service,
+two loopback-only gateways, and shared Redis; it is one host and does not provide high
+availability or physical tenant isolation.
 
 ## Current Next Actions
 
-1. Apply only the exact saved plan after confirming its private checksum, 17:30Z expiry,
-   live quota, budget guard, zone offering, and remaining project estimate still pass.
-2. Start the consolidated bounded GPU batch. Run Ansible twice, deploy the fixed Compose
-   profile, validate authenticated tenant requests, execute the CUDA gates, collect live
-   telemetry, evaluate and release/reject/rollback a model, and conduct safe incident drills.
-3. Export sanitized evidence, stop the paid work, destroy only the GPU root resources,
-   and independently verify absence. Continue all later report writing without GPU
-   infrastructure. Do not repeat the designated local CPU clean-room run unless a
-   failed or materially changed implementation requires it.
+1. Finish the current capped vLLM matrix; then run the bounded gateway benchmark and
+   remaining GPU-only evaluation/release and incident checks while the host is active.
+2. Export and review sanitized evidence; calculate actual cumulative instance-hours and
+   estimated project cost; stop paid work within the 17:30Z expiry and `$25` ceiling.
+3. Destroy only the scoped GPU environment and independently verify project-resource
+   absence. Complete final analysis, reports, PDF/Word artifacts, PR review, and static
+   validation without a running GPU. Do not repeat the designated local CPU clean-room
+   run unless a failure or material fix requires it.
 
 Update this table and the detailed goal after each implementation package. A phase is complete only when its acceptance gate has actual evidence.

@@ -724,3 +724,19 @@ def test_single_gpu_vllm_healthcheck_matches_the_pinned_image_runtime() -> None:
     assert "        - python\n" not in vllm_service
     assert "      - --model\n" not in vllm_service
     assert "      - ${GPU_MODEL_ID:?set GPU_MODEL_ID}\n" in vllm_service
+
+
+def test_gpu_ec2_migration_shell_scripts_parse() -> None:
+    for name in (
+        "gpu-ec2-preflight.sh",
+        "gpu-ec2-migration-common.sh",
+        "gpu-ec2-migration-plan.sh",
+        "gpu-ec2-migration-apply.sh",
+    ):
+        result = subprocess.run(
+            ["bash", "-n", str(REPO_ROOT / "scripts" / name)],
+            text=True,
+            capture_output=True,
+            check=False,
+        )
+        assert result.returncode == 0, f"{name}: {result.stderr}"
