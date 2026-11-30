@@ -215,8 +215,10 @@ phase exit does not authorize payment.
 ### Package 2 — Isolated EC2 Terraform and expiry controls
 
 **Status:** static Terraform and guardrail implementation is merged in PR #32 and
-follow-up PRs. Billable resources remain gated by missing remote state/Budget and
-recipient, exact plan/cost review, expiry verification, and separate authorization.
+follow-up PRs. The owner-provided Budget recipient is configured locally, and a
+non-mutating bootstrap plan validates exactly seven creates. Billable resources remain
+gated by applying the remote state/Budget, current total-cost review, GPU-root exact
+plan, expiry verification, and separate authorization.
 
 - [x] Create a separate Terraform root with account, region, type, project-tag, and
   IMDSv2 guards. One `aws_instance` resource and a quota/resource preflight limit the
@@ -247,10 +249,13 @@ recipient, exact plan/cost review, expiry verification, and separate authorizati
   unavailable image before plan/apply; keep destroy planning independent of AMI lookup.
 - [x] Refresh and inspect a pinned-AMI local-state preview. Its plan contains 14
   creates for one `g6.xlarge`; it is ignored locally and is not suitable for apply.
-- [ ] Create and inspect the final remote-state saved plan and confirm the full current
-  cost and budget recipient. The quota is now approved at 4.0 vCPUs, but do not apply
-  until the remote state, recipient/Budget, $25 total cost, exact plan, expiry, and
-  separate authorization gates are cleared.
+- [x] Generate and validate a private-local bootstrap plan with exactly seven create
+  actions; record its digest without committing the plan or recipient.
+- [ ] Review its exact resources and cost, then obtain separate authorization before
+  applying. After backend creation, generate the final GPU-root remote-state plan and
+  confirm the total cost. The quota is approved at 4.0 vCPUs, but do not apply the GPU
+  plan until the $25 ceiling, exact plan, expiry, cleanup, and separate authorization
+  gates are cleared.
 
 **Exit gate:** exact plan creates one authorized L4 and only enumerated project
 resources, estimated total remains below $25 with safety margin, expiry is tested,
@@ -402,10 +407,13 @@ captured and described with units and limits.
 design, and the authenticated gateway benchmark are merged and CI-validated. Actual GPU
 performance, live model evaluation, and release/rollback behavior remain outstanding.
 
-The existing ONNX release API still does not support the one-target vLLM profile. PR
-#52 adds a private MLflow tracking service and evaluator report publication, while PR
-#51 documents the separate sequential LLM release path. No candidate has been
-registered or deployed. Immutable release plans and approval enforcement remain open.
+The legacy `/release/v1` API continues to manage the existing ONNX canary flow. A
+separate `/gpu-release/v1` API handles authenticated vLLM release planning and
+independent approval, and the host-only controller implements sequential deployment,
+readiness checks, and rollback. These components have static and mocked local test
+coverage; they have not yet been exercised against live MLflow, a running L4 model, or
+real model artifacts. The remaining release gate is an actual evaluated candidate,
+approval, rejection, and verified rollback on the single L4.
 
 - [x] Prepare the official `vllm bench serve` runner, context-bounded synthetic
   workloads, gated high concurrency, repeated aggregates, and hardware/software
@@ -420,8 +428,11 @@ registered or deployed. Immutable release plans and approval enforcement remain 
 - [x] Prepare versioned synthetic tasks with deterministic quality/format gates and
   a human-review marker for subjective summarization. The runner's dry-run makes no
   network requests; no LLM has been evaluated yet.
+- [x] Implement immutable candidate/champion manifests, evaluation-bound plan creation,
+  independent authenticated approval, stale-plan checks, host-side sequential deploy,
+  and rollback control flow with local tests.
 - [ ] Demonstrate sequential candidate approval, rejection, known-good reload, and
-  verified rollback on the single L4.
+  verified rollback against the live L4 deployment.
 
 **Exit gate:** actual run metadata, raw data, charts, evaluation decisions, cost formula,
 and rollback evidence exist and fit the budget.
