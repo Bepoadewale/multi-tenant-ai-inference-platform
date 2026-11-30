@@ -1,3 +1,50 @@
+## 2026-11-30 11:37 UTC — Open the guarded AZ migration PR and reconcile the stopped host
+
+- **Phase / branch / PR:** phases 2–4, PR #140 `codex/guard-gpu-az-migration`
+  (draft, stacked on #139), commit `6596be9`. PR #139's documentation update is
+  published as `3812b04`. PR #140 current-head CI is run `46410691092`; PR #139's
+  updated-head run `46410426751` is still running. Existing watchers are attached to
+  both PRs.
+- **Objective:** make safe progress after AWS could not start the stopped L4 in
+  `us-east-1c`, and fix the discovered expiry-template defect before any replacement.
+- **AWS reconciliation:** read-only CLI verified the expected account; exactly the
+  planned `g6.xlarge` is stopped in `us-east-1c`; its `expires_at` tag is
+  `2026-11-30T17:30:00Z`; and the EventBridge Scheduler remains enabled for that exact
+  UTC time and targets `TerminateInstances`. A new start was not attempted. The prior
+  start request failed with `InsufficientInstanceCapacity`. No AWS mutation or GPU
+  runtime occurred during this work session.
+- **Root cause and fix:** Terraform `formatdate` pattern `HH` is a 12-hour clock and
+  `hh` is a 24-hour clock. That is why a 17:30 UTC deadline rendered as 05:30 with a
+  UTC label. PR #140 changes the template to `hh` and updates the Terraform test to
+  compare the actual guest user-data output with the 24-hour formatting of the input.
+- **Migration guard:** PR #140 adds a dedicated plan/apply wrapper. It confirms remote
+  state matches the one stopped live project instance and preserves its expiry; the
+  validator permits only the instance, subnet, and route-association replacements
+  plus updates to the scoped IAM expiry policy and Scheduler target. It verifies the
+  new guest timer, network references, IMDSv2, encrypted gp3 disk, resource tags, and
+  plan SHA-256 before apply. The original create-only flow remains intact.
+- **Validation:** `make gpu-ec2-validate` passed Terraform format, validation, and 12
+  tests. Migration and initial-plan validator tests passed 38 cases. The full Python
+  suite first failed collection because generated ONNX fixtures were missing; after
+  running the documented model-creation commands, it passed 299 tests with 2 skipped
+  and an existing Starlette/httpx deprecation warning. Ruff passed over all source,
+  tests, benchmarks, evaluations, and scripts. Shell syntax checks passed. `make
+  gpu-docs-validate` passed 135 Markdown files and `git diff --check` passed.
+- **Failed approaches:** the previous private alternate-zone plan was absent from this
+  worktree. It was not reused. A test command first targeted a venv that did not exist
+  in the new worktree; the already-installed shared venv was used. These local failures
+  caused no infrastructure action.
+- **PR/cost/security:** PR #140 is draft and CI is running. No Terraform plan or AWS
+  mutation has been performed by the new migration path yet. The host remains stopped;
+  the project stays within one L4, `$25`, and 12 cumulative GPU hours. The exact AWS
+  outputs and account number remain private in the terminal history/local evidence.
+- **Next:** wait for the current PR checks; once green, regenerate a new remote-state
+  migration plan using the recorded source AZ, currently offered target, existing AMI,
+  and exact 17:30Z expiry. Review full actions and digest; apply through the recorded
+  PID/log monitor only if every boundary passes. Then independently verify state,
+  SSM, guest/Scheduler expiry, GPU capacity, and cost before resuming the consolidated
+  GPU validation batch.
+
 ## 2026-11-30 11:16 UTC — Record capacity failure and prepare a scoped AZ migration
 
 - **Phase / branch / PR:** Phases 2–4; `codex/fix-ansible-idempotency`, stacked PR
