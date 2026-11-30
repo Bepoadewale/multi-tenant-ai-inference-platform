@@ -1,7 +1,7 @@
 # Documentation
 
-Start with the [main README](../README.md). It explains what the platform does, what
-has run locally, and what the AWS plan reviewed.
+Start with the [main README](../README.md). It explains what the platform does, the
+real L4 work completed so far, and which project gates remain.
 
 | If you want to know… | Read… |
 | --- | --- |
@@ -80,6 +80,7 @@ has run locally, and what the AWS plan reviewed.
 | migrate and independently verify encrypted remote Terraform state | [ticket 134](tickets/ticket134.md) · [implementation status](gpu-lab/IMPLEMENTATION_STATUS.md) · [evidence manifest](gpu-lab/EVIDENCE_MANIFEST.md) |
 | refresh launch pricing, AWS cost visibility, and the current GPU launch gates | [ticket 135](tickets/ticket135.md) · [cost report](gpu-lab/COST_REPORT.md) · [persistent goal](goals/SINGLE_L4_GPU_INFRASTRUCTURE_GOAL.md) |
 | record the first real L4 batch, manual Qwen/vLLM results, Compose health-check fix, benchmark failure, and verified teardown | [PR #137](https://github.com/Bepoadewale/multi-tenant-ai-inference-platform/pull/137) · [ticket 137](tickets/ticket137.md) · [GPU validation](gpu-lab/VALIDATION.md) · [evidence manifest](gpu-lab/EVIDENCE_MANIFEST.md) · [execution journal](gpu-lab/EXECUTION_JOURNAL.md) |
+| record the L4 benchmark/evaluation, Redis alert and recovery, 14-resource teardown, and final documentation status | [draft PR #141](https://github.com/Bepoadewale/multi-tenant-ai-inference-platform/pull/141) · [ticket 141](tickets/ticket141.md) · [persistent goal](goals/SINGLE_L4_GPU_INFRASTRUCTURE_GOAL.md) · [implementation status](gpu-lab/IMPLEMENTATION_STATUS.md) · [cost report](gpu-lab/COST_REPORT.md) · [evidence manifest](gpu-lab/EVIDENCE_MANIFEST.md) · [execution journal](gpu-lab/EXECUTION_JOURNAL.md) |
 | reconcile PR #126 merge and current project readiness | [ticket 127](tickets/ticket127.md) · [persistent goal](goals/SINGLE_L4_GPU_INFRASTRUCTURE_GOAL.md) · [execution journal](gpu-lab/EXECUTION_JOURNAL.md) |
 | record repository-side non-GPU handoff readiness and remaining AWS/GPU gates | [ticket 110](tickets/ticket110.md) · [implementation status](gpu-lab/IMPLEMENTATION_STATUS.md) · [persistent goal](goals/SINGLE_L4_GPU_INFRASTRUCTURE_GOAL.md) |
 | reconcile PR #110 merge state and record missing exact launch inputs | [ticket 111](tickets/ticket111.md) · [implementation status](gpu-lab/IMPLEMENTATION_STATUS.md) · [execution journal](gpu-lab/EXECUTION_JOURNAL.md) |

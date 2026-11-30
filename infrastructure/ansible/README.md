@@ -75,8 +75,11 @@ external command, so it does not replace review or the cost/runtime gates.
 
 Ansible's return to `changed=0` is necessary but not sufficient: verify `nvidia-smi`,
 `nvcc --version`, `docker info`, and a digest-pinned CUDA container as described in
-the runbook. The playbook includes a small PyTorch GPU computation, but it has not yet
-run on an EC2 host.
+the runbook. On the bounded EC2 L4 host, the playbook and small PyTorch GPU computation
+were executed; the second Ansible run reported `changed=0`. This is one host and one
+configuration cycle, not proof of fleet-wide configuration reliability. See the
+[implementation status](../../docs/gpu-lab/IMPLEMENTATION_STATUS.md) and execution
+journal for the recorded versions and limitations.
 
 After this manual learning pass, the repository has an optional guarded wrapper:
 

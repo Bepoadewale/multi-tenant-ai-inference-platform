@@ -6189,21 +6189,20 @@ neither run validates the outstanding L4 Ansible idempotency or corrected BF16 g
   export, and teardown after this bounded benchmark, inside the existing expiry and
   cumulative cost/runtime caps.
 
-## 2026-11-30 14:52 UTC — Merge Ansible repeatability and continue live benchmark
+## 2026-11-30 14:01 UTC — Merge Ansible repeatability and continue live benchmark
 
 - **Starting state:** the single `g6.xlarge` L4 was running in `us-east-1a`, SSM
   Online, with empty inbound rules and AWS/guest expiry at `17:30Z`. The official vLLM
   matrix was in progress. The instance launched at `12:22:36Z`; cumulative runtime
-  was approximately 3.75 instance-hours including the previous completed lifecycle.
+  was approximately 2.9 instance-hours including the previous completed lifecycle.
 - **PR #139:** current head `18a811f` had all six required jobs pass in run
   `46431363179`; GitHub showed `MERGEABLE` and `CLEAN`. Marked ready and squash-merged
   as `eba5a7a06813013602e8471139da505916981a34`. GitHub confirmed `MERGED` at
   `13:52:21Z`. Its source worktree remains checked out for safe branch cleanup; no
   files have been deleted.
-- **PR #140:** remains open as a draft at `f305c28`; current GitHub merge state is
-  `DIRTY`, so the branch needs inspection/restacking before its final CI and merge.
-  No PR check currently exists for this exact head.
-- **Live benchmark:** reached 27 of 33 planned runs by about `14:52Z`. Raw JSON
+- **PR #140:** remains open as a draft at `bc4948a`, restacked on current `main` after
+  removing already merged PR history. Current-head CI is running.
+- **Live benchmark:** reached 30 of 33 planned runs by about `14:01Z`. Raw JSON
   outputs remain on the host under `/var/tmp/gpu-lab/benchmark-results`; do not treat
   the matrix as complete until all planned cases and any excluded terminal-affected
   run have been reviewed. Continue with remaining bounded GPU-only work.
@@ -6225,3 +6224,312 @@ neither run validates the outstanding L4 Ansible idempotency or corrected BF16 g
 - **Next:** complete the current matrix, run only the highest-value remaining GPU
   checks within the approved time/cost window, export evidence, then stop and destroy
   the GPU environment and independently verify absence before finishing docs.
+
+## 2026-11-30 14:51 UTC — Finish benchmarks and inspect both live evaluations
+
+- **Phase / branch / PR:** Phase 8 benchmark evidence and Phase 9 model evaluation;
+  branch `codex/gpu-benchmark-evaluation-evidence`; proposed PR #141 is not open yet.
+  PR #140 (`3d9233a`) and PRs #137–#139 are merged after required checks passed.
+- **Starting state:** one `g6.xlarge` L4 remained running in `us-east-1a`, SSM
+  Online, no inbound security rules, and an enabled Scheduler termination plus guest
+  expiry at `17:30Z`. It launched at `12:22:36Z`; at this check, current lifecycle time
+  was about 2.48 hours and cumulative instance time including the earlier 1.2494-hour
+  lifecycle was about 3.73 hours. No Terraform apply or destroy ran in this entry.
+- **Benchmarks:** the direct-vLLM matrix is complete with 33 included run aggregates
+  (3,300 successful requests, zero reported failures) and one isolated replacement
+  for the terminal-affected original sample. The authenticated gateway comparison
+  is complete: five sequential direct/gateway requests per phase and 18 concurrent
+  tenant requests, 6 HTTP 200 and 12 HTTP 429. Sanitized JSON, compressed copies,
+  chart, analysis, and evidence notes are in the working tree. The chart was generated
+  from recorded aggregate results; raw per-request output remains private on the host.
+- **7B evaluation:** read the sanitized MLflow report for run
+  `3c080877884742f2830f7b0918671437` without reading prompt or completion text. Model
+  `Qwen/Qwen2.5-7B-Instruct-AWQ`, pinned revision
+  `b25037543e9394b818fdfca67ab2a00ecc7dd641`, had five deterministic passes, one
+  failure (`structured-json`, response was not valid JSON), and one subjective case
+  requiring human review. The automatic gate failed; the candidate remains rejected.
+  Sanitized JSON and an evidence note were added locally.
+- **Constrained JSON probe:** a separate real request to the running 7B model with
+  vLLM `response_format: {"type":"json_object"}` returned a parseable object that
+  exactly matched the expected two-field object. The request used 47 input and 18
+  output tokens and took 918.95 ms. The response content was checked in memory and not
+  saved. This is a focused probe, not a full suite or passing release evaluation.
+- **Local evaluator change:** versioned the suite as
+  `single-l4-qwen-smoke-v2`; the JSON task opts into only the supported JSON-object
+  mode. The runner validates that option and still checks exact parsed-object
+  equality. Added focused tests for the request and invalid option use. Local tests
+  passed: 33 across the evaluator and host operator; Ruff passed after sorting the
+  plotting script imports; Bash syntax, 135 Markdown links, and `git diff --check`
+  passed. An initial formatter check reported pre-existing formatting differences in
+  the evaluator files; no broad reformat was applied. An initial SSM metadata command
+  had a Python syntax error while formatting output; it made no change, and a corrected
+  read-only command retrieved the intended sanitized metadata.
+- **Documentation/evidence:** updated the goal, implementation status, benchmark and
+  cost reports, evaluation guide, evidence manifest, and this journal. Historical
+  1.5B and 7B v1 failure reports remain intact.
+- **Cost and security:** AWS Price List estimate for the current instance remains
+  `$0.8048/hour`, plus public IPv4, disk, and shared resources. The 3.73-hour runtime
+  implies roughly `$3.00` in compute alone; this is not a settled bill or complete
+  project cost. The `$25` ceiling and 12-hour runtime guard remain. No prompt,
+  completion, token, private key, or AWS credential was added to public evidence.
+- **Next:** verify the sanitized 7B report and suite-v2 digest, run the full v2 suite
+  against the live host only if the repository evaluator source can be bound to its
+  committed version and it fits the current expiry, then complete the highest-value
+  release/recovery and incident checks. Export evidence and teardown before `17:30Z`;
+  finish reports, PR checks, and clean-room documentation without paid GPU time.
+
+## 2026-11-30 15:15 UTC — Run the committed suite-v2 evaluation
+
+- **Phase / PR / commit:** Phase 9, draft PR #141, commit `4807791`. All six required
+  checks passed for this head in GitHub Actions run `46446360921`. The current local
+  follow-up makes a new v3 prompt clearer; it is not yet committed or deployed.
+- **GPU and runtime state:** one `g6.xlarge` L4 remains in `us-east-1a`, SSM Online,
+  no ingress, with AWS Scheduler and guest expiry at `17:30Z`. At 15:15 UTC, this
+  lifecycle was about 2.88 hours and total tracked L4 runtime across the first and
+  current lifecycles was about 4.12 hours. A compute-only estimate is about `$3.32`
+  at the recorded `$0.8048/hour`; this excludes IP, disk, bootstrap, tax, and rounding.
+  The final project cost is not yet settled or attributable in Cost Explorer.
+- **Suite-v2 execution:** copied the committed evaluator and suite files to the host
+  using SSM and checked both SHA-256 values against commit `4807791`. Updated the host
+  source-commit field to that commit. `make gpu-ec2-evaluate` rebuilt the evaluator,
+  served the 1.5B pinned model, and completed MLflow run
+  `ccb3cc3b8a33437ab2f9503c7f98d0e4`. The v2 suite hash is
+  `6f80b0b55c7179474a08aee46524b781490f6ccda56821a4a4dba93163a082f9`. Five
+  deterministic cases passed; `structured-json` passed exact-object validation under
+  vLLM JSON mode; `technical-explanation` failed because required terms were absent;
+  `short-summary` still requires human review. Automatic gate failed, so the candidate
+  was rejected. The Make target returned exit code 1 because this quality gate failed;
+  it was not a runner/build failure. The MLflow run is FINISHED and the sanitized
+  report was fetched without response text.
+- **Troubleshooting:** the evaluator Docker image built and ran from the host copy.
+  Docker warned that the existing named model-cache volume predates Compose, but the
+  cache remained available and vLLM became healthy. MLflow warned that the container
+  lacks an OS user entry for UID 65532 and a Git executable; these warnings did not
+  stop report logging. The evaluation itself was an expected quality-gate failure.
+- **Follow-up decision:** the terminology check looked for `timeout` and `wait`, while
+  the prompt did not explicitly require those exact words. The candidate failed this
+  objective check; the v2 failure is preserved. Suite v3 now asks for those literal
+  terms, with no change to the required-term assertion. Local evaluator tests passed
+  (13), Ruff, docs links (136 files), JSON parsing, and whitespace checks passed. Run
+  v3 as a new suite and keep its result distinct from v2.
+- **Evidence:** sanitized v2 result is in
+  `docs/gpu-lab/evidence/evaluations/2026-11-30-qwen-1.5b-v2-evaluation.json`; the
+  explanatory record is adjacent. The 7B v1 rejection and separate one-request 7B JSON
+  probe remain separate evidence. Prompts and completion text are not in public files.
+- **Remaining:** commit and push suite v3 to PR #141; run it on the L4 within the
+  existing expiry, review the subjective output with the owner before any protected
+  release, then do a bounded recovery/incident drill, export evidence, and perform the
+  scoped destroy and independent cleanup checks. Finish reports and remaining non-GPU
+  documents after teardown.
+
+## 2026-11-30 15:25 UTC — Pass the v1.5B v3 deterministic gate
+
+- **Phase / PR / source:** Phase 9, draft PR #141 at commit
+  `2c9b5baf4edf3ac1f9601e4881d37c9b9d5d0502`. PR head `4807791` passed all six
+  required CI checks; the new-head checks are in progress. The committed suite-v3 file
+  was copied to the EC2 host through SSM and its SHA-256 matched
+  `225aa989955b8a5d39490aae39f57f82f3998c1aba72bb61ed7aded8813c79dc`. The host's
+  evaluation source field was set to the full 40-character commit SHA.
+- **Evaluation:** `make gpu-ec2-evaluate` rebuilt the pinned evaluator container and
+  ran the 1.5B model on the L4. MLflow run `0980dec967c6488396c7f311eff81aa8` has
+  suite `single-l4-qwen-smoke-v3`, source `2c9b5baf4edf3ac1f9601e4881d37c9b9d5d0502`,
+  model revision `989aa7980e4cf806f80c7fef2b1adb7bc71aa306`, and suite hash above. All
+  six deterministic checks passed; the subjective summary is marked for human review.
+  The automatic gate passes, but no approval or release has occurred. The Make command
+  exits `2` when human review is required; this is an expected review gate, not a
+  runtime or container failure. A sanitized report was fetched from MLflow without
+  reading any prompt or completion text.
+- **Runtime and cost:** at 15:25 UTC, current lifecycle time was about 3.04 hours and
+  tracked cumulative L4 usage was about 4.29 hours including the initial lifecycle.
+  Compute-only estimate is about `$3.45`, excluding public IP, storage, shared
+  bootstrap usage, tax, and final billing adjustments. The Scheduler and guest expiry
+  remain `17:30Z`; keep the `$25` project ceiling and 12-hour runtime bound.
+- **Troubleshooting:** Docker warned that the existing model-cache volume was created
+  outside the current Compose project; it remained usable. MLflow emitted warnings
+  because the evaluator image has no `/etc/passwd` entry for UID 65532 and no Git
+  executable. The run still completed and logged the sanitized artifact. The response
+  content was not returned in the Run Command output or written to the repo.
+- **Evidence:** report and note are in
+  `docs/gpu-lab/evidence/evaluations/2026-11-30-qwen-1.5b-v3-evaluation.*`. The v1/v2
+  rejection records remain unchanged. The subjective case has not been approved.
+- **Next:** optionally evaluate 7B AWQ sequentially under the same v3 suite, then
+  complete safe incident/alert and recovery evidence, export evidence, and destroy
+  project-scoped GPU resources before expiry. Ask the owner to review the subjective
+  response before any protected model release.
+
+## 2026-11-30 15:33 UTC — Record the failed-closed 7B deployment attempt
+
+- **Phase / PR / source:** Phase 9, draft PR #141 at `2c9b5ba`. All six required CI
+  checks passed in run `46449332741`.
+- **Starting infrastructure:** the same one `g6.xlarge` L4 was running in `us-east-1a`
+  with SSM-only access and AWS Scheduler plus guest expiry set to `17:30Z`. It had
+  accumulated about 4.43 tracked GPU hours across the two authorized lifecycles.
+- **Objective and command:** try the optional sequential 7B AWQ v3 deployment after
+  the 1.5B evaluation, without loading two models together. The SSM-run
+  `make gpu-ec2-deploy` action stopped in `gpu_ec2_deploy_preflight.py` with:
+  `refusing GPU Compose deployment: GPU_SOURCE_COMMIT must match the checked-out source commit`.
+- **Result and troubleshooting:** the provenance check is before `docker compose up`,
+  so no Compose service was changed and the 7B model was not deployed. The action
+  failed closed as designed. The local checkout is commit
+  `2c9b5baf4edf3ac1f9601e4881d37c9b9d5d0502`; the remote Git HEAD and private
+  deployment environment value have not yet been independently compared. Do not
+  weaken or bypass the guard. Reconcile those two values using read-only host commands
+  before deciding whether there is time for a safe retry.
+- **Cost and security:** the failed preflight added no EC2 resources and did not alter
+  running Compose services. At 15:33 UTC, tracked compute-only cost was about `$3.56`
+  (`4.43 h × $0.8048/h`), excluding storage, IPv4, shared bootstrap, tax, and billing
+  adjustments. This is an estimate, not settled cost. The independent expiry remains
+  `17:30Z`; stop GPU work at the $25 or 12-hour bound, whichever comes first.
+- **Next:** reconcile provenance read-only; prioritize incident/observability evidence
+  that can be safely completed, export sanitized evidence, and destroy only the scoped
+  GPU root before expiry. Continue final documentation and review without paid GPU.
+
+## 2026-11-30 15:40 UTC — Restore gateways and verify live Redis fail-closed recovery
+
+- **Phase / PR / source:** Phases 6 and 10, draft PR #141 at `2c9b5ba`; its six required
+  CI checks passed in run `46449332741`.
+- **Starting state:** one L4 host remained active. Read-only reconciliation showed the
+  EC2 repo at commit `1a4353bdb83ffb285bde61a5902279cdf77c1ea5`, while its private
+  `GPU_SOURCE_COMMIT` value was `2c9b5baf4edf3ac1f9601e4881d37c9b9d5d0502`. The
+  target commit object was absent from the host checkout. The worktree had modified
+  benchmark/evaluator/operator files and an untracked `=` file, so no checkout/reset
+  was attempted. This explains why deployment failed closed; it does not justify
+  changing or bypassing the source guard.
+- **Precheck failure:** the first live Redis-drill invocation failed before injecting
+  a fault because the smoke precheck returned `URLError`. A sanitized snapshot showed
+  vLLM and Redis healthy, both gateways absent from running Compose services, and both
+  gateway readiness endpoints unreachable. The reason the gateway containers had
+  stopped was not established. The snapshot reported 25 GiB disk free, 8.5 GiB system
+  memory available, L4 at 0% utilization, and `nvcc` unavailable on the SSM PATH.
+- **Recovery and incident:** checked the remote Redis drill script SHA-256 against the
+  local file; both matched `72cf7eacb8d848312f80011a777978a3aef816796a8138bd3aae01b6f72fe10b`.
+  Started only the two existing gateway containers; readiness then passed for both
+  gateways and vLLM. Reran the script: both gateways returned HTTP 503 while Redis was
+  stopped; Redis restarted and returned `PONG`; both gateways and vLLM then returned
+  HTTP 200 readiness. The command exited successfully and collected no inference
+  prompts or tokens. The exact recovery duration was not recorded; the drill's Redis
+  wait is bounded to 60 seconds.
+- **Troubleshooting:** an initial remote Python one-liner used incorrect shell quoting
+  while reading the sanitized snapshot. It failed without changing state; `cat` of the
+  existing snapshot succeeded. The first Redis drill was not described as a fault
+  injection because its readiness precheck failed before Redis was stopped.
+- **Evidence and cost:** detailed incident report:
+  `docs/gpu-lab/incidents/INCIDENT-GPU-REDIS-001.md`. The raw sanitized host snapshot
+  stays outside public Git on the instance. The SSM output is represented by the
+  report and evidence-manifest row; no credentials, endpoints, prompt data, or tokens
+  were retained. Total runtime/cost remain under their guardrails, with exact billing
+  to be reconciled after teardown.
+- **Next:** investigate the `nvcc` availability discrepancy using read-only checks;
+  capture the remaining feasible observability/evidence, then perform the exact scoped
+  destroy and independent cleanup verification. Keep final reports, CI, and review on
+  the non-GPU path.
+
+### Follow-up — CUDA compiler path check
+
+The sanitized collector's `nvcc --version` call failed because its non-login SSM PATH
+omits `/usr/local/cuda/bin`; this was not a missing Toolkit. A read-only SSM check
+confirmed `cuda-toolkit-13-0` is installed at `13.0.3-1` and
+`/usr/local/cuda/bin/nvcc --version` reports `Build cuda_13.0.r13.0/compiler.36424714_0`.
+The manual guide now uses the full path and explains the shell PATH difference. No
+software or host configuration was changed.
+
+## 2026-11-30 15:57 UTC — Refresh project status and export sanitized host evidence
+
+- **Phase / PR:** Phases 3, 6–10, and 12; PR #141 head `9e4a31c`. All six checks passed
+  in run `46454462180`. A follow-up documentation commit is now prepared locally and
+  will trigger fresh checks after it is pushed.
+- **Repository state:** added the sanitized v3 evaluation report, live Redis incident
+  report, a sanitized summary of the actual host snapshot, and updated the persistent
+  goal, cost/status reports, manual guide, interview guide, and final report draft.
+  The report now distinguishes executed L4 evidence from unfinished release, alert,
+  teardown, and billing gates. The interview guide no longer says the GPU work is only
+  planned. The manual guide uses the actual full `nvcc` path for non-login SSM shells.
+- **Evidence provenance:** host snapshot captured at `2026-11-30T15:40:58Z`; the
+  sanitized repository summary is
+  `docs/gpu-lab/evidence/infrastructure/2026-11-30-host-snapshot.json`. It omits
+  account/instance IDs, private addresses, logs, prompts, completions, and credentials.
+  The private raw snapshot remains outside public Git.
+- **Checks:** `make gpu-docs-validate` passed for 136 Markdown files;
+  `git diff --check` and JSON parsing passed. No new unit tests were needed for this
+  documentation-only package.
+- **Infrastructure/cost:** the same one L4 remained active under the 17:30Z expiry.
+  Cumulative runtime was estimated at 4.82 hours, with compute-only estimate about
+  `$3.88`; other costs and settled billing remain unverified.
+- **Next:** commit/push this reviewable update on PR #141, monitor its single current
+  CI run, finish feasible alert/trace evidence, prepare and review the exact destroy
+  plan, then destroy only the scoped GPU root and independently check resource absence.
+  Continue final report/PDF/Word work after GPU teardown.
+
+## 2026-11-30 16:05 UTC — Trigger Redis alert and review the exact destroy plan
+
+- **Phase / PR:** Phases 2, 7, 10, and 12; PR #141 head `9ec8fd1`. The earlier head
+  `9e4a31c` passed all six required checks. CI for `9ec8fd1` is being monitored with one
+  watcher.
+- **Alert drill:** the first inline SSM command failed at `/bin/sh` with
+  `set: Illegal option -o pipefail` before executing any drill steps. It changed no
+  host state. The corrected command explicitly invoked Bash, verified the L4, stopped
+  only Redis for 75 seconds, queried the configured Prometheus rule, then restarted
+  Redis with an exit trap and verified `PONG`. Prometheus returned one firing
+  `RedisTargetUnavailable` warning for `redis-exporter:9121`. No inference request,
+  prompt, token, or completion was collected. External Alertmanager notification
+  delivery was not checked. See the live Redis incident report.
+- **Destroy plan:** verified AWS identity again and confirmed the running target is
+  still the project `g6.xlarge` in `us-east-1a`, Ubuntu AMI `ami-0a951420c495183dc`,
+  with IMDSv2 required. `make gpu-ec2-destroy-plan` produced a saved plan with digest
+  `950e5d6aed05007c97704471062bdc202e6895d61f03b6289cf9e7a181dfdcb8`. The reviewed
+  JSON contains 14 delete actions and zero creates/changes: one instance; project VPC,
+  subnet, route, internet gateway, and security group; expiry schedule/group; and
+  instance-specific IAM role/profile/policies. It does not delete the shared Terraform
+  state bucket, lock table, or Budget. The plan file remains private and uncommitted.
+- **Runtime and cost:** at 16:07 UTC, tracked GPU time was about 5.00 cumulative
+  instance-hours (about `$4.03` compute-only at `$0.8048/hour`), excluding disk, public
+  IPv4, shared bootstrap costs, tax, and billing adjustments. The host still has the
+  independent `17:30Z` expiry and the project ceiling remains `$25`.
+- **Next:** after final live evidence capture, apply only this reviewed digest through
+  the guarded destroy wrapper under a PID/log monitor; reconcile its terminal result
+  before any retry, then independently verify project resource absence. Continue
+  reports, CI, and remaining documentation without a GPU.
+
+## 2026-11-30 16:30 UTC — Destroy the GPU root and verify scoped cleanup
+
+- **Phase / branch / PR:** Phase 12 teardown; branch `codex/gpu-benchmark-evaluation-evidence`; draft PR #141 published head `9ec8fd1` passed all six required checks in run `46456711097`. Current documentation/evidence edits are local and need a follow-up commit and fresh CI.
+- **Starting state:** the first destroy attempt (`20261130T161113Z`) had been reconciled as a no-op: the instance was still running and remote Terraform state still held the 14 resources. No blind retry was made. A new destroy-only saved plan was reviewed and had exactly 14 deletes, zero creates, and zero changes. Its SHA-256 was `476bf8d9312d29654b984dbc011d36f099b8fa0d4ac2d653440776715e7ef4d9`.
+- **Monitored Terraform run:** run ID `20261130T161917Z-gpu-destroy-retry`; root `infrastructure/terraform/environments/gpu-ec2`; monitor PID `98846`; log `.local/terraform-runs/20261130T161917Z-gpu-destroy-retry/apply.log`. Start `2026-11-30T16:19:34.645161Z`; exit code `0`; finished `2026-11-30T16:29:34.723444Z`. Terraform reported `0 added, 0 changed, 14 destroyed`. It took about 6m42s for the instance and internet gateway to finish; no second Terraform process was launched.
+- **Independent cleanup verification:** `AWS_PROFILE=ai-platform-pilot-key AWS_SDK_LOAD_CONFIG=true EXPECTED_AWS_ACCOUNT_ID=[redacted] make gpu-ec2-verify-clean` exited `0`. The project-scoped verifier found no active instance, tagged EBS volume/snapshot, VPC, subnet, route table, security group, internet gateway, NAT gateway, network interface, Elastic IP, expiry role, instance role/profile, schedule group, or one-time schedule. A separate remote `terraform state list` exited `0` and returned no managed addresses. AWS CLI inspection of the exact terminated instance reported `g6.xlarge`, launch `2026-11-30T12:22:36Z`, and user-initiated termination at `2026-11-30T16:19:44Z`. Shared state bucket, DynamoDB lock table, and account Budget are separately scoped and remain outside this GPU-root destroy and verifier.
+- **Runtime and cost:** the first instance ran 1h 14m 58s; the second ran 3h 57m 8s. Total L4 instance time was 5h 12m 6s (about 5.2017 hours). At the researched `$0.8048/hour`, compute is estimated at `$4.19`. This omits public IPv4, disk, shared bootstrap services, taxes, adjustments, and settled billing. Cost Explorer is estimated and account-wide, so project-attributed final spend is unknown; the compute estimate alone does not establish total project spend.
+- **Failures and decisions:** the first detached destroy attempt produced no Terraform activity and was verified as a no-op. This successful retry used a foreground PID/log monitor and the exact reviewed plan. Terraform emitted a provider-backend deprecation warning (`dynamodb_table` versus `use_lockfile`); it did not block destroy and is a maintenance item, not a reason to edit shared backend configuration during teardown.
+- **Documentation/validation:** updated the goal, status, cost report, handbook, Terraform README, and final report to reflect completed L4 execution and teardown. Before these latest edits, `make gpu-docs-validate` passed for 136 Markdown files and `git diff --check` passed; rerun both after edits. Add this session to the evidence manifest. No raw plan, state, credential, private IP, or account identifier is included.
+- **Next:** validate the docs, append a sanitized teardown manifest entry, refresh the PR body and publish the follow-up commit, run one current-head CI watcher, then continue non-GPU deliverables and the remaining review-dependent gates.
+
+## 2026-11-30 16:56 UTC — Publish teardown/cost records and reconcile current PR checks
+
+- **Phase / branch / PR:** Phase 12; branch `codex/gpu-benchmark-evaluation-evidence`; PR #141 is draft at `810da45`. The prior published head `9ec8fd1` passed all six checks in run `46456711097`.
+- **Published package:** commit `810da45` records the 14-resource GPU-root destroy, independent absence checks, the 5h 12m 6s cumulative L4 runtime, the `$4.19` compute estimate, updated architecture/status/cost/benchmark reports, and the Redis alert evidence. The PR description was updated to summarize the live evidence and remaining limitations.
+- **Current CI:** one `gh pr checks 141 --watch --interval 120` watcher owns current-head run `46466503766`. At 16:54 UTC, Ansible, GPU observability, manifests, Python, and supply-chain checks had passed; local end-to-end was pending. No redundant status watcher was started.
+- **Additional local edits:** fixed stale pre-L4 claims in the learning handbook and interview guide. They remain uncommitted while the existing PR watcher runs. These need Markdown-link validation, whitespace validation, and a follow-up PR commit/CI run.
+- **Local checks for commit `810da45`:** Markdown links passed in 136 files; `git diff --check` passed; JSON parsing and an independent aggregation check confirmed 33 included direct-vLLM runs, 3,300 requests, 5,318,100 input tokens, 345,600 output tokens, and 3,157.599 seconds of measured run duration.
+- **Current gates:** GPU infrastructure remains absent; settled project-attributed billing is unavailable. Continue non-GPU report work. The 1.5B subjective evaluation needs owner review; governed release/rollback, broader tenant/incident checks, time-aligned telemetry, one clean-room reproduction, and final PDF/Word artifacts remain incomplete.
+
+## 2026-11-30 16:56 UTC — Refresh estimated AWS billing visibility
+
+- **Phase / PR:** Phase 12 FinOps/status; branch `codex/gpu-benchmark-evaluation-evidence`; PR #141 is at `810da45` with run `46466503766` in progress (five required jobs passed; local end-to-end pending at the latest watcher output).
+- **Read-only billing query:** AWS Cost Explorer returned `Estimated=true` for November month-to-date. Summed account-wide service groups are a little above `$25`; the biggest categories are Aurora/RDS, KMS keys, Secrets Manager, tax, Bedrock, EC2 compute, and Cost Explorer API requests. These account charges include resources whose project ownership is not established; do not assign them to this repo. Exact account service amounts remain in the private billing view and are not copied here.
+- **Project tag query:** the `project=multi-tenant-ai-inference-platform` filter currently returns under `$1` estimated, mainly EC2 compute. This is inconsistent with the independently calculated `$4.19` GPU compute estimate from the terminated instance runtime and current rate, so the tag view is incomplete or delayed. It does not prove zero or total project spend.
+- **Cost boundary:** two L4 lifecycles used 5h 12m 6s; the `$4.19` compute estimate excludes public IPv4, EBS, shared state/lock/Budget usage, tax, and adjustments. The exact settled GPU-project cost is unavailable. Cost Explorer amounts are estimates, not invoices.
+- **Documentation:** updated `COST_REPORT.md` and `IMPLEMENTATION_STATUS.md` to distinguish account-wide estimated charges, the incomplete project-tag amount, and the lifecycle compute estimate. These edits are local and need validation and publication with the current handbook/interview correction after the existing CI run reaches a terminal state.
+
+## 2026-11-30 16:58 UTC — Confirm PR checks and refresh the billing caveat
+
+- **CI result:** the existing watcher for PR #141 completed successfully on head `810da45`; all six required jobs passed in run `46466503766`, including local end-to-end. No second watcher was started for that head.
+- **Read-only billing refresh:** November month-to-date Cost Explorer remains `Estimated=true`. Summed service groups are a little above `$25` account-wide, with larger services including Aurora/RDS, KMS keys, Secrets Manager, tax, Bedrock, and EC2. Those are not attributed to this GPU project. A project-tag filter returns under `$1` estimated, which is incomplete versus the `$4.19` known GPU compute estimate. Do not use either amount as a settled project bill or infer ownership of unrelated services. Exact account totals remain private.
+- **New local edits:** corrected the handbook's old statement that no L4 benchmark had run, updated interview-guide teardown status, and recorded the cost-query lag/coverage caveat in the cost and implementation status docs. The edits are not yet in PR #141. `make gpu-docs-validate` and `git diff --check` passed after these local changes; interview guide count is 106 and final-report chapter count is 28.
+- **Next:** commit and push the local documentation update to PR #141, update its description, start one fresh current-head CI watcher, and continue final documentation and review work.
+
+
+## 2026-11-30 17:08 UTC — Reconcile latest PR head and CI
+
+- **Phase / PR:** Phase 12; branch `codex/gpu-benchmark-evaluation-evidence`; draft PR #141 at `2eedae6`. PRs #137–#140 remain merged.
+- **CI:** existing watcher for run `46468661057` reached a terminal success on head `2eedae6`; all six required checks passed, including local end-to-end. The watcher exited after reporting success. No PR reviews are present.
+- **Documentation validation:** `make gpu-docs-validate` passed for 136 Markdown files; `git diff --check` passed on the clean published worktree before this status reconciliation.
+- **State:** the GPU Terraform root remains destroyed and independently verified empty. The compute-only estimate remains `$4.19` for 5h 12m 6s; settled project billing remains unavailable. No AWS mutation or GPU runtime occurred in this session.
+- **Remaining:** the draft PR needs review and resolution; owner review of one subjective evaluation is still needed before any protected release. Clean-room reproduction, remaining evidence gates, and final educational artifacts remain incomplete.

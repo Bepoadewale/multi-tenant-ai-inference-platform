@@ -1,12 +1,15 @@
 # Single-L4 GPU Batch Runbook
 
-**Status:** the first L4 batch completed and the current remote-state plan passed its
-read-only gates; this is the prepared procedure for the remaining live validation.
-Manual host discovery, NVIDIA/CUDA setup, CUDA container access, PyTorch computation,
-Qwen download, and direct vLLM health/completion/streaming were executed on an L4.
-The first Compose deployment and CUDA timing gate failed and have code fixes awaiting
-live validation; gateway tenants, automated Ansible, observability, evaluations,
-releases, incidents, and final clean-room lifecycle are not yet demonstrated.
+**Status:** the bounded L4 work is complete and its GPU Terraform root has been
+destroyed and independently checked. This is the reproduction procedure for a future
+authorized run. On the L4, manual NVIDIA/CUDA setup, container GPU access, PyTorch
+computation, Ansible idempotency, Qwen/vLLM streaming, the Compose platform, signed
+tenant inference, live metrics, benchmarks, deterministic evaluation, and a Redis
+alert/recovery drill were demonstrated. The first Compose deployment and initial CUDA
+timing gate failed; both issues were corrected and retested. Governed release/rollback,
+several tenant and incident checks, full trace/dashboard correlation, and one clean-room
+reproduction remain incomplete. The latest lifecycle ran 5h 12m 6s across both hosts;
+the known compute estimate is `$4.19`, but settled project billing is not available.
 **Last source review:** AWS prices, quota, G6 zone offerings,
 package indexes, vLLM image metadata, and Qwen revision refreshed 2026-11-30.
 The model revision, Apache-2.0 metadata, safetensors digest and size, vLLM latest

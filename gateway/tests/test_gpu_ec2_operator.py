@@ -279,3 +279,4 @@ def test_host_action_allows_first_boot_configuration_without_nvidia_driver():
     assert "--require-l4" not in configure
     for action in (deploy, evaluate, benchmark):
         assert '"${l4_guard[@]}"' in action
+    assert "run --build --rm -T evaluator" in evaluate

@@ -1,9 +1,16 @@
 # Single-L4 language-model evaluation preparation
 
 This folder contains a small, versioned evaluation suite and a Python runner for an
-OpenAI-compatible chat endpoint. It is preparation only: no model is contacted by the
-dry-run, and no model-quality result exists until the runner is used against a real
-deployment.
+OpenAI-compatible chat endpoint. Suite `single-l4-qwen-smoke-v3` asks vLLM for JSON
+object output on its structured-output case, then still checks that the parsed object
+exactly matches the expected fields and values. Constrained JSON generation improves
+syntax reliability; it does not establish factual quality or bypass the exact-content
+check. The v1 suite ran against pinned 1.5B and 7B models on a real L4; both candidates
+were rejected after deterministic failures. Suite v2 enabled constrained JSON and
+passed that task, but the 1.5B model failed a terminology check. Suite v3 made the
+required words explicit; the 1.5B model passed all deterministic checks, while one
+subjective summary still needs owner review before release. Dry-run commands contact
+no model.
 
 ## Why this suite exists
 

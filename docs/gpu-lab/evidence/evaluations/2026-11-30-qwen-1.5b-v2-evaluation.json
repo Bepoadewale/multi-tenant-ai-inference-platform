@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "suite_id": "single-l4-qwen-smoke-v2",
+  "suite_sha256": "6f80b0b55c7179474a08aee46524b781490f6ccda56821a4a4dba93163a082f9",
+  "model": "gpu-default",
+  "model_id": "Qwen/Qwen2.5-1.5B-Instruct",
+  "model_revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+  "runtime_config": {
+    "served_model_name": "gpu-default",
+    "dtype": "bfloat16",
+    "max_model_len": 8192,
+    "max_num_seqs": 2,
+    "max_num_batched_tokens": 8192,
+    "gpu_memory_utilization": 0.85,
+    "tensor_parallel_size": 1
+  },
+  "provenance": {
+    "source_commit": "4807791de41b8b9d1ae1ac1877417045a9bb2f49",
+    "model_artifact_sha256": "652f86cb10fcfa9e511f91dbd6c2269bba0192e2019a7d479da1fddd4acee278",
+    "vllm_image": "vllm/vllm-openai@sha256:cf5b2fdd087eb4f6d261736967cc5cde974bd22ff4df50365f8fa419b6b4c484",
+    "runtime_config_sha256": "415d13e5d0cd7586398bb8e760ec6ee2504d51b5a2cb699ba5710e66497f6c75"
+  },
+  "started_at": "2026-11-30T15:11:08.325441+00:00",
+  "finished_at": "2026-11-30T15:11:12.423173+00:00",
+  "automatic_gate": "fail",
+  "human_review_required": true,
+  "case_count": 7,
+  "passed_count": 5,
+  "failed_count": 1,
+  "results": [
+    {"case_id":"factual-arithmetic","category":"factual-question-answering","http_status":200,"passed":true,"manual_review_required":false,"latency_ms":421.84,"input_tokens":42,"output_tokens":13,"check_summary":"expected number present"},
+    {"case_id":"structured-json","category":"structured-output","http_status":200,"passed":true,"manual_review_required":false,"latency_ms":765.95,"input_tokens":47,"output_tokens":18,"check_summary":"JSON matches expected object"},
+    {"case_id":"three-instructions","category":"instruction-following","http_status":200,"passed":true,"manual_review_required":false,"latency_ms":453.31,"input_tokens":51,"output_tokens":33,"check_summary":"found 3 numbered/list lines"},
+    {"case_id":"short-summary","category":"summarization","http_status":200,"passed":null,"manual_review_required":true,"latency_ms":375.26,"input_tokens":68,"output_tokens":27,"check_summary":"subjective response requires human review"},
+    {"case_id":"word-problem","category":"basic-reasoning","http_status":200,"passed":true,"manual_review_required":false,"latency_ms":1184.89,"input_tokens":54,"output_tokens":88,"check_summary":"expected number present"},
+    {"case_id":"technical-explanation","category":"technical-explanation","http_status":200,"passed":false,"manual_review_required":false,"latency_ms":892.53,"input_tokens":48,"output_tokens":66,"check_summary":"required terms missing"},
+    {"case_id":"invalid-json-request","category":"invalid-input-handling","http_status":400,"passed":true,"manual_review_required":false,"latency_ms":2.55,"check_summary":"malformed request rejected"}
+  ],
+  "content_policy": "prompts and completion text are not stored"
+}

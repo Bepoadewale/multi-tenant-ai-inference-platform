@@ -1,0 +1,52 @@
+{
+  "captured_at_utc": "2026-11-30T15:40:58.364507+00:00",
+  "source_commit_on_host": "1a4353bdb83ffb285bde61a5902279cdf77c1ea5",
+  "region": "us-east-1",
+  "instance_type": "g6.xlarge",
+  "gpu": {
+    "model": "NVIDIA L4",
+    "driver_version": "580.196.11",
+    "memory_total_mib": 23034,
+    "memory_used_mib": 18471,
+    "utilization_percent": 0,
+    "temperature_celsius": 47,
+    "power_watts": 28.35
+  },
+  "host": {
+    "kernel": "Linux 7.0.0-1018-aws #19~24.04.1-Ubuntu SMP PREEMPT Thu Nov 12 17:17:32 UTC 2026 x86_64",
+    "memory_total_gib_rounded": 15,
+    "memory_available_gib_rounded": 8.5,
+    "root_disk_total_gib_rounded": 96,
+    "root_disk_used_gib_rounded": 71,
+    "root_disk_available_gib_rounded": 25,
+    "docker_server_version": "29.9.3"
+  },
+  "compose_services": [
+    {"service": "alertmanager", "state": "running"},
+    {"service": "dcgm-exporter", "state": "running"},
+    {"service": "grafana", "state": "running"},
+    {"service": "mlflow", "state": "running", "health": "healthy"},
+    {"service": "node-exporter", "state": "running"},
+    {"service": "otel-collector", "state": "running"},
+    {"service": "prometheus", "state": "running"},
+    {"service": "redis", "state": "running", "health": "healthy"},
+    {"service": "redis-exporter", "state": "running"},
+    {"service": "tempo", "state": "running"},
+    {"service": "vllm", "state": "running", "health": "healthy"}
+  ],
+  "readiness_http_status": {
+    "vllm": 200,
+    "gateway_1_before_recovery": null,
+    "gateway_2_before_recovery": null
+  },
+  "cuda_compiler_probe": {
+    "non_login_ssm_path_probe": "nvcc not found on PATH",
+    "follow_up": "cuda-toolkit-13-0 13.0.3-1 is installed; /usr/local/cuda/bin/nvcc reports CUDA 13.0 build cuda_13.0.r13.0/compiler.36424714_0"
+  },
+  "evidence_scope": "Sanitized values transformed from the actual private host snapshot. No account ID, instance ID, private address, application logs, request content, credentials, prompts, or completions included.",
+  "limitations": [
+    "This snapshot shows a single point in time and is not a production reliability measurement.",
+    "The GPU utilization value was zero at capture time, after inference work had stopped.",
+    "The host checkout was older than the private GPU_SOURCE_COMMIT value; deployment was blocked by the provenance guard."
+  ]
+}

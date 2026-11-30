@@ -1,24 +1,26 @@
 # AI Infrastructure Interview Preparation
 
 This guide contains 106 questions with answers grounded in this repository. It is
-designed for a DevOps engineer moving into AI infrastructure work. Explain the
-reasoning in your own words; do not present a planned GPU experiment as experience
-that has already happened.
+designed for a DevOps engineer moving into AI infrastructure work. Distinguish measured
+single-host lab evidence from production experience, and do not claim business impact
+that was not measured.
 
 ## How to describe the evidence honestly
 
-The repository has an executed CPU inference path, tenant authentication and
-Redis-backed admission controls, local multi-gateway failure drills, and CI-checked
-preparation for an isolated single-L4 environment. Terraform, Ansible, the GPU
-Compose profile, vLLM model serving, GPU benchmarks, live GPU metrics, and rollback
-are prepared or statically validated. They have not run on an AWS L4. The latest
-recorded read-only CLI query reports 4.0 applied On-Demand G/VT vCPUs and request
-history `CASE_CLOSED`; no GPU launch or execution evidence exists. Do not claim a GPU
-result, AWS deployment, production incident, or measured cloud cost.
+The existing CPU inference path and EKS planning contract remain intact. This project
+has also run one `g6.xlarge` with an NVIDIA L4: manual Ubuntu and NVIDIA setup, Ansible
+idempotency, CUDA and PyTorch computation, vLLM inference, signed tenant requests,
+Prometheus GPU/application metrics, a real benchmark matrix, model evaluation, and a
+controlled Redis outage/recovery drill. The 1.5B evaluation passed six deterministic
+checks; one subjective case still needs owner review. The optional 7B v3 deployment
+was blocked by a source-commit guard. Governed release/rollback, more incident and
+alert evidence, one clean-room reproduction, settled project billing, and the
+remaining final-report artifacts are not complete. The GPU root was destroyed and
+scoped cleanup checks passed. These are single-host lab results, not production SLOs
+or commercial impact.
 
-When answering a question about the L4, say what the prepared design intends to do,
-what local/static evidence exists, and what exact observation is still needed on the
-real host. Useful repository references include the [architecture](ARCHITECTURE.md),
+When answering about the L4, identify what was actually measured and what is still a
+design or unverified gate. Useful repository references include the [architecture](ARCHITECTURE.md),
 [manual reproduction guide](MANUAL_REPRODUCTION_GUIDE.md), [GPU batch runbook](GPU_BATCH_RUNBOOK.md),
 [benchmark preparation](../../benchmarks/gpu_inference/README.md),
 [single-GPU deployment](../../deployments/single-gpu/README.md), and the real
@@ -118,16 +120,17 @@ application handling remain necessary.
 Use a dedicated Terraform root, exact state key and reviewed destroy plan, project
 tags, and resource-specific post-destroy queries. Never use broad account cleanup or
 global Docker cleanup. The final evidence should distinguish resources that were
-actually checked from possible untagged leftovers; the current project has not
-provisioned its lab resources.
+actually checked from possible untagged leftovers. This project provisioned one scoped
+L4 environment; its final destroy and independent absence verification are pending.
 
 ## GPU infrastructure
 
 ### 13. What is the NVIDIA L4 in this project?
 
 It is the only accelerator type allowed for the lab, exposed by one `g6.xlarge` EC2
-instance. The planned first experiment uses one GPU and a small instruct model. The
-project does not claim bare-metal access, multi-GPU execution, Multi-Instance GPU
+instance. The lab served a pinned 1.5B instruct model and tested a 7B AWQ candidate,
+which failed the initial structured-output gate. The project does not claim bare-metal
+access, multi-GPU execution, Multi-Instance GPU
 (MIG) partitioning, or physical tenant isolation.
 
 ### 14. How do the GPU driver, CUDA Toolkit, and CUDA runtime differ?
@@ -466,9 +469,10 @@ This makes a deployment reviewable and reproducible.
 ### 58. Why does the project use sequential single-GPU releases?
 
 Two copies of even a small model may not fit safely alongside the active engine on one
-L4. The prepared controller stops gateways, switches vLLM, checks readiness, and
-restores the known-good configuration on failure. Until actually run on the L4, this
-is a locally tested design, not evidence of zero downtime or successful GPU rollback.
+L4. The intended controller is designed to stop gateways, switch vLLM, check readiness,
+and restore the known-good configuration on failure. It has not completed a real
+approved release and rollback on this host, so the project does not claim a successful
+GPU rollback or zero downtime.
 
 ### 59. Why require an independent approver?
 
@@ -716,13 +720,14 @@ increases repeated decode work and retains more KV-cache entries during generati
 Concurrent requests combine these memory demands, so benchmark shape and concurrency
 must remain within the configured context and observed VRAM limit.
 
-### 92. What does the prepared benchmark matrix tell you about a concurrency limit?
+### 92. What did the measured benchmark matrix show about concurrency limits?
 
-It explores short, medium, and long prompts at increasing concurrency, with
-concurrency 16 withheld until lower levels show adequate memory and error margin. The
-serving engine is prepared with a two-sequence limit, so higher client concurrency
-mostly tests waiting and throughput around that constraint. Only a real L4 run can
-establish useful safe values.
+The direct vLLM matrix ran 33 included aggregates and 3,300 successful requests across
+the configured prompt and concurrency cases, replacing one terminal-affected sample
+in isolation. This describes the observed lab configuration only. The gateway load
+comparison separately sent 18 concurrent tenant requests; 6 succeeded and 12 were
+rejected by logical admission. Neither result establishes a production capacity limit
+or hardware tenant isolation.
 
 ## FinOps
 

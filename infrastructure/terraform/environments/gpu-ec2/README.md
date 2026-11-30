@@ -1,8 +1,12 @@
 # Standalone single-L4 EC2 environment
 
-This Terraform root is a separate, static-only design for one Ubuntu EC2 instance
-with one NVIDIA L4. It does not deploy EKS, Kubernetes, Redis, databases, or managed
-monitoring. It has not been applied to AWS.
+This Terraform root manages a separate Ubuntu EC2 environment with one NVIDIA L4. It
+does not deploy EKS, Kubernetes, databases, or managed monitoring. It was applied for
+two bounded L4 lifecycles and the GPU root was destroyed on 2026-11-30. The independent
+cleanup verifier found all queried GPU-environment resources absent and remote state
+contains no managed addresses. Shared state, locking, and the Budget are outside this
+root and were retained. See the [implementation status](../../../../docs/gpu-lab/IMPLEMENTATION_STATUS.md)
+and [execution journal](../../../../docs/gpu-lab/EXECUTION_JOURNAL.md) for evidence.
 
 ## What the root plans
 
@@ -47,13 +51,15 @@ its Snap or Debian systemd service and fails visibly if neither service exists. 
 documents this as common for Ubuntu Server AMIs; verify the instance is online before
 relying on Session Manager.
 
-The planned backend uses the repository's private, versioned state bucket and
-DynamoDB lock table managed by `infrastructure/terraform/bootstrap/`, with a separate
-key such as `gpu-ec2/us-east-1/terraform.tfstate`. The bootstrap design has not been
-applied: the latest exact-name AWS reads found no bucket, lock table, or budget. Apply
-the separately reviewed bootstrap plan before initializing this root with remote
-state. The S3 backend is configured to use both its native lock file and the
-repository's DynamoDB locking contract. Never put state or saved plans in Git.
+The backend uses the repository's private, versioned state bucket and DynamoDB lock
+table managed by `infrastructure/terraform/bootstrap/`, with a separate key such as
+`gpu-ec2/us-east-1/terraform.tfstate`. Those shared resources were provisioned and
+verified separately; the bootstrap Terraform state remains at
+`bootstrap/us-east-1/terraform.tfstate`. The GPU state was used for two L4 lifecycles,
+then its 14 managed resources were destroyed and `terraform state list` returned no
+addresses. The shared bucket and lock table were intentionally retained. The S3
+backend is configured to use both its native lock file and the repository's DynamoDB
+locking contract. Never put state or saved plans in Git.
 
 The Scheduler one-time schedule remains in the Terraform state after firing with the
 repository's currently pinned AWS provider. The normal Terraform destroy removes it;

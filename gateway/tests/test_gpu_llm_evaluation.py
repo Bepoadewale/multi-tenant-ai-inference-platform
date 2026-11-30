@@ -23,6 +23,9 @@ def test_gpu_evaluation_suite_has_versioned_synthetic_cases():
     suite = load_suite(Path("evaluations/gpu_llm/tasks.json"))
 
     assert suite["schema_version"] == 1
+    assert suite["suite_id"] == "single-l4-qwen-smoke-v3"
+    explanation = next(row for row in suite["cases"] if row["id"] == "technical-explanation")
+    assert "literal words timeout and wait" in explanation["messages"][0]["content"]
     assert len(suite["cases"]) == 7
     assert any(case.get("request_kind") == "malformed_json" for case in suite["cases"])
 
@@ -42,6 +45,54 @@ def test_json_output_gate_checks_the_expected_object():
 
     assert check_completion('{"name":"Ada","role":"engineer"}', check)[0] is True
     assert check_completion("not json", check)[0] is False
+
+
+def test_json_object_case_uses_vllm_json_mode_without_relaxing_exact_content_check():
+    suite = load_suite(Path("evaluations/gpu_llm/tasks.json"))
+    case = next(row for row in suite["cases"] if row["id"] == "structured-json")
+    response = MagicMock()
+    response.__enter__.return_value = response
+    response.status = 200
+    response.read.return_value = json.dumps(
+        {
+            "choices": [{"message": {"content": '{"name":"Ada","role":"engineer"}'}}],
+            "usage": {"prompt_tokens": 10, "completion_tokens": 8},
+        }
+    ).encode("utf-8")
+
+    with patch(
+        "evaluations.gpu_llm.run_evaluation.EVALUATION_OPENER.open",
+        return_value=response,
+    ) as open_request:
+        result = request_case(
+            "http://127.0.0.1:8000/v1", "gpu-default", case, "", 1, False
+        )
+
+    body = json.loads(open_request.call_args.args[0].data)
+    assert body["response_format"] == {"type": "json_object"}
+    assert result["passed"] is True
+    assert result["check_summary"] == "JSON matches expected object"
+
+
+def test_json_mode_is_rejected_for_non_json_evaluation_cases(tmp_path):
+    suite = {
+        "schema_version": 1,
+        "suite_id": "invalid-v1",
+        "cases": [
+            {
+                "id": "invalid",
+                "category": "test",
+                "messages": [{"role": "user", "content": "test"}],
+                "response_format": {"type": "json_object"},
+                "check": {"type": "exact_number", "value": "1"},
+            }
+        ],
+    }
+    path = tmp_path / "suite.json"
+    path.write_text(json.dumps(suite))
+
+    with pytest.raises(ValueError, match="only supported for JSON-object checks"):
+        load_suite(path)
 
 
 def test_subjective_summary_is_left_for_human_review():

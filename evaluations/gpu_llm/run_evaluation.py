@@ -53,6 +53,14 @@ def load_suite(path: Path) -> dict:
             raise ValueError(f"{case_id}: unsupported deterministic check")
         if case.get("request_kind") != "malformed_json" and not case.get("messages"):
             raise ValueError(f"{case_id}: messages are required")
+        response_format = case.get("response_format")
+        if response_format is not None and (
+            check.get("type") != "json_object"
+            or response_format != {"type": "json_object"}
+        ):
+            raise ValueError(
+                f"{case_id}: response_format is only supported for JSON-object checks"
+            )
         seen.add(case_id)
     return suite
 
@@ -168,15 +176,16 @@ def request_case(
         request_body = b'{"model":'
         expected = case["check"]["accepted"]
     else:
-        request_body = json.dumps(
-            {
-                "model": model,
-                "messages": case["messages"],
-                "temperature": 0,
-                "max_tokens": 128,
-                "stream": False,
-            }
-        ).encode("utf-8")
+        payload = {
+            "model": model,
+            "messages": case["messages"],
+            "temperature": 0,
+            "max_tokens": 128,
+            "stream": False,
+        }
+        if case.get("response_format") is not None:
+            payload["response_format"] = case["response_format"]
+        request_body = json.dumps(payload).encode("utf-8")
         expected = None
     headers = {"Content-Type": "application/json"}
     if token:

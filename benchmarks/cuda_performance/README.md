@@ -207,7 +207,9 @@ warmups, and repetitions.
 ## Limitations before runtime validation
 
 The local workstation has no NVIDIA driver or `nvcc`. The `.cu` source therefore has
-not been compiled or run. The first L4 run used the pinned PyTorch build but stopped at
-the old correctness assertion, so it produced no timing numbers. The updated tolerance
-gate has only local unit coverage until it is rerun on the pinned Linux/L4 environment.
-Do not describe the failed attempt as performance evidence.
+not been compiled or run. The first L4 matrix run used the pinned PyTorch build but
+stopped at the old correctness assertion, so it produced no timing numbers. The
+corrected tolerance gate was later rerun on the L4: FP16 and BF16 checks passed for
+matrix sizes 256, 512, and 1024, and synchronized CPU, GPU, and transfer timings were
+retained. The original failed check remains documented and is not included as a
+successful performance result. Triton and Nsight have not been validated on the L4.

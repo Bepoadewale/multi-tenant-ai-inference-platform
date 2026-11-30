@@ -51,7 +51,7 @@ case "${1:-}" in
     [[ "${EUID}" -eq 0 ]] || { echo "run the Docker evaluation from a root shell" >&2; exit 1; }
     "${l4_guard[@]}"
     timeout 20m docker compose --env-file "${profile}/.env" \
-      -f "${profile}/compose.yaml" --profile gpu-evaluation run --build --rm evaluator
+      -f "${profile}/compose.yaml" --profile gpu-evaluation run --build --rm -T evaluator
     ;;
   benchmark)
     require_confirmation GPU_EC2_BENCHMARK_CONFIRM run
