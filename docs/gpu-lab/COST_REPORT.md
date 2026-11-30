@@ -251,8 +251,8 @@ The applied quota satisfies the one-instance vCPU requirement, but the cost/plan
 is not passed: the refreshed `$18.6023` estimate is provisional, the exact GPU-root
 remote-state Terraform plan does not exist, and the project Budget and remote state have
 not been applied. The owner-provided recipient is configured only in the local shell
-environment, but cannot be verified as a Budget subscriber until the Budget exists. No
-Billing alternate contact exists. The private-local bootstrap plan previews the seven
+environment, but cannot be verified as a Budget subscriber until the Budget exists. The
+private-local bootstrap plan previews the seven
 required creates but has not been applied. Request history
 reports `CASE_CLOSED` with desired value `4.0`, matching the applied quota. This does
 not reserve instance capacity or authorize provisioning. AWS spend recorded for this
