@@ -70,4 +70,4 @@ project billing is unavailable, and additional workload/capacity questions remai
 
 ## Acceptance status
 
-**In progress.**
+**Accepted.** PR #146 merged as `dfa098c` on 2026-11-30 at 20:37 UTC after all six required CI jobs passed in run `46506884706`. Local documentation validation passed for 141 files. The source branch was deleted after merge verification.

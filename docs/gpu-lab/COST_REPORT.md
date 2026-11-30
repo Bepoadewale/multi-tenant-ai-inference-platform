@@ -1,6 +1,6 @@
 # GPU Lab Cost Report — Preliminary Estimate
 
-**Status (2026-11-30 19:39 UTC):** the fresh 14-resource root in `us-east-1d` was destroyed and independently verified empty. Its single `g6.xlarge` launched at 18:57:38Z and AWS records user-initiated termination at 19:27:20Z, for 29m 42s. The previous cumulative L4 runtime was 5h 30m 56s; total tracked instance runtime is 6h 00m 38s (6.0106 hours). At `$0.8048/hour`, the compute-only estimate is `$4.84` total. This excludes public IPv4, EBS storage, shared bootstrap resources, tax, adjustments, and rounding. The scoped verifier found no tagged GPU resources, temporary IAM roles, or expiry schedule; remote GPU-root state is empty. The latest Cost Explorer query is estimated, account-wide, and includes unrelated services. The project-tag view remains incomplete. Neither is a settled project bill. The `$18.60` 12-hour envelope is a planning estimate, not actual spend.
+**Status (2026-11-30 20:40 UTC):** the fresh 14-resource root in `us-east-1d` was destroyed and independently verified empty. Its single `g6.xlarge` launched at 18:57:38Z and AWS records user-initiated termination at 19:27:20Z, for 29m 42s. The previous three L4 instances accumulated 5h 30m 56s; the fourth ran 29m 42s, bringing tracked runtime across four instance lifecycles to 6h 00m 38s (6.0106 hours). At `$0.8048/hour`, the compute-only estimate is `$4.84` total. This excludes public IPv4, EBS storage, shared bootstrap resources, tax, adjustments, and rounding. The scoped verifier found no tagged GPU resources, temporary IAM roles, or expiry schedule; remote GPU-root state is empty. The latest Cost Explorer query is estimated, account-wide, and includes unrelated services. The project-tag view remains incomplete. Neither is a settled project bill. The `$18.60` 12-hour envelope is a planning estimate, not actual spend.
 **Pricing research date:** 2026-11-30 for EC2, public IPv4, gp3, S3, DynamoDB and internet egress; Scheduler pricing was rechecked on the official AWS page on the same date. Refresh all inputs before the GPU plan.
 **Hard initial ceiling:** USD $25 for this project's AWS usage.  
 **Current project-attributed spend:** unavailable from settled billing data. The known GPU compute estimate is `$4.84`; it is only one part of project charges and is not a settled invoice. A Cost Explorer project-tag query currently returns under `$1` estimated, which is inconsistent with the measured GPU runtime and therefore does not capture the full project cost. Do not treat it as zero or as complete attribution. The account-wide estimated service details remain private and include unrelated resources.
@@ -23,10 +23,11 @@ cost per successful request = $0.7059 / 3,300 = $0.000214
 This allocation covers recorded benchmark run time only. It excludes setup, idle
 time, warm-ups outside the recorded durations, other inference/evaluation, public
 IPv4, storage, shared Terraform state/locking/Budget, tax, adjustments, and failed or
-rejected requests. It is not billed cost. A separate conservative view allocates the
-entire second lifecycle's `$3.181` compute estimate to the 345,600 generated tokens,
-or about `$9.20 per million output tokens`; this intentionally charges unrelated
-CUDA work, setup, incidents, and other experiments to the benchmark. See the
+rejected requests. It is not billed cost. A separate conservative view allocates the entire tracked project L4 compute estimate
+of `$4.84` to the 345,600 generated tokens, or about `$14.00 per million output
+tokens`; this intentionally charges unrelated CUDA work, setup, incidents, and other
+experiments to this benchmark. The calculation is illustrative and not marginal
+inference cost. See the
 [benchmark report](BENCHMARK_REPORT.md) and retained
 [`direct-vllm-summary.json`](benchmark-results/direct-vllm-summary.json).
 

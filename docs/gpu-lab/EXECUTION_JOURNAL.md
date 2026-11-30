@@ -6802,3 +6802,33 @@ software or host configuration was changed.
 - **PR:** publishing remains pending; required CI and automated review have not run.
 - **Next:** publish the focused PR, monitor its one CI run, resolve review, and merge
   only after all requirements pass.
+
+
+## 2026-11-30 20:37–20:45 UTC — Merge benchmark reconciliation and refresh current cost notes
+
+- **Phase / branch / PR:** Phase 8 documentation reconciliation PR #146 merged as
+  `dfa098c4` at 20:37:19 UTC. All six required CI jobs passed in run `46506884706`.
+  Automated review had no submitted review or requested changes. The local and remote
+  source branch `codex/reconcile-benchmark-report` was deleted after merge verification.
+  `main` is clean at the merge commit.
+- **AWS state:** no cloud calls or mutations occurred. The GPU root remains destroyed;
+  no instance is running.
+- **Next issue found:** current-facing cost/runbook/final-report/backlog text still had
+  earlier two-lifecycle totals and status. Historical dated journal and evidence
+  records correctly retain the values known at their capture time.
+- **PR #147 changes prepared:** update current project totals to four L4 instance lifecycles,
+  6h 00m 38s, and `$4.84` compute-only; refresh the cost-per-output-million full-
+  lifecycle allocation to `$14.00`; distinguish current backlog from historical notes;
+  mark ticket #146 accepted. Settled billing remains unavailable.
+- **Validation:** `make gpu-docs-validate` passed for 142 Markdown files;
+  `git diff --check` passed. No AWS resources, credentials, raw plans/state, prompts, or
+  completions were used.
+- **PR:** PR #147 is open; required checks and review remain pending.
+- **Next:** publish PR #147, monitor its one CI run, resolve any review, merge after
+  checks pass, then identify the next non-billable task while GPU remains off.
+
+
+- **PR #147 review correction:** automated review found that the saved journal lists
+  four instance lifecycles, not three: 5h 12m 6s across the first two, 18m 50s for the
+  third, and 29m 42s for the fourth. The total remains 6h 00m 38s. Updated current
+  summaries to four instances and retained the original durations.
