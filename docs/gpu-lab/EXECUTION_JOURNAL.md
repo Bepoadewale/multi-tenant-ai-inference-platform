@@ -6188,3 +6188,40 @@ neither run validates the outstanding L4 Ansible idempotency or corrected BF16 g
   runs at the last check. Keep model evaluation, release tests, incidents, evidence
   export, and teardown after this bounded benchmark, inside the existing expiry and
   cumulative cost/runtime caps.
+
+## 2026-11-30 14:52 UTC — Merge Ansible repeatability and continue live benchmark
+
+- **Starting state:** the single `g6.xlarge` L4 was running in `us-east-1a`, SSM
+  Online, with empty inbound rules and AWS/guest expiry at `17:30Z`. The official vLLM
+  matrix was in progress. The instance launched at `12:22:36Z`; cumulative runtime
+  was approximately 3.75 instance-hours including the previous completed lifecycle.
+- **PR #139:** current head `18a811f` had all six required jobs pass in run
+  `46431363179`; GitHub showed `MERGEABLE` and `CLEAN`. Marked ready and squash-merged
+  as `eba5a7a06813013602e8471139da505916981a34`. GitHub confirmed `MERGED` at
+  `13:52:21Z`. Its source worktree remains checked out for safe branch cleanup; no
+  files have been deleted.
+- **PR #140:** remains open as a draft at `f305c28`; current GitHub merge state is
+  `DIRTY`, so the branch needs inspection/restacking before its final CI and merge.
+  No PR check currently exists for this exact head.
+- **Live benchmark:** reached 27 of 33 planned runs by about `14:52Z`. Raw JSON
+  outputs remain on the host under `/var/tmp/gpu-lab/benchmark-results`; do not treat
+  the matrix as complete until all planned cases and any excluded terminal-affected
+  run have been reviewed. Continue with remaining bounded GPU-only work.
+- **Current validated capability:** real synchronized PyTorch/CUDA compute, CUDA
+  vector/matrix experiments, second Ansible pass with `changed=0`, pinned Qwen 1.5B
+  direct/streaming vLLM inference, full Compose deployment, signed synthetic-tenant
+  requests through both gateway replicas, basic authorization failures, all six
+  configured Prometheus targets healthy, live DCGM/vLLM/gateway metrics, and healthy
+  Grafana/Prometheus APIs.
+- **Limitations still open:** full cross-replica quota/cancellation/failure behavior,
+  live LLM evaluation and model release/recovery, incident/alert drills, complete
+  trace/dashboard evidence, benchmark analysis and cost reconciliation, sanitized
+  evidence export, scoped teardown and independent absence verification, and final
+  project documents/PDF.
+- **Cost and security:** Cost Explorer still cannot attribute the project's share;
+  it remains an estimated account-level view. No credentials, prompt/response content,
+  raw state, or saved plans were copied to public Git. Keep the `$25` ceiling, 12
+  cumulative GPU-hour guard, single-instance limit, and exact-scope teardown.
+- **Next:** complete the current matrix, run only the highest-value remaining GPU
+  checks within the approved time/cost window, export evidence, then stop and destroy
+  the GPU environment and independently verify absence before finishing docs.
