@@ -51,7 +51,7 @@ passed in run `46506884706`; PR #147 is the current documentation package.
   independently verified empty after Terraform run
   `20261130T192711Z-gpu-destroy-phase3`; remote GPU-root state is empty. No GPU instance
   should be running during documentation or CI.
-- **Cost/runtime:** tracked L4 use is 6h 00m 38s across three lifecycles. The compute-
+- **Cost/runtime:** tracked L4 use is 6h 00m 38s across four L4 instance lifecycles. The compute-
   only estimate is `$4.84` at `$0.8048/hour`. Settled project-attributed billing is not
   available; the `$25` project ceiling and 12-hour cumulative runtime target remain.
 - **Completed GPU evidence:** Ubuntu/NVIDIA/CUDA setup, CUDA and PyTorch computation,

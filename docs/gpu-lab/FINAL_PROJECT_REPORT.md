@@ -36,8 +36,8 @@ bounded benchmark/evaluation tools, governed sequential release controls, operat
 runbooks, and learning documents. The existing CPU ONNX service remains available and
 its validation evidence is preserved alongside the new GPU-backed inference path.
 
-**Observed result so far:** the approved single-GPU profile provisioned three bounded
-L4 lifecycles; all are now destroyed, and the scoped cleanup verifier passed. On
+**Observed result so far:** the approved single-GPU profile provisioned four bounded
+L4 instance lifecycles; all are now destroyed, and the scoped cleanup verifier passed. On
 Ubuntu 24.04, manual driver/CUDA setup, Docker GPU access, synchronized
 PyTorch computation, and a second idempotent Ansible run passed. Pinned Qwen 1.5B ran
 through vLLM, both authenticated gateway replicas, and streaming. Prometheus scraped
@@ -380,7 +380,7 @@ The current cost model is an estimate, with an initial project ceiling of USD $2
 It includes more than GPU time: public IPv4, encrypted disk, state/lock storage,
 scheduled expiry, transfer, tax assumptions, and contingency. See [cost report](COST_REPORT.md).
 
-The three L4 lifecycles ran a combined 6h 00m 38s (about 6.0106 instance-hours). At the
+The four L4 instance lifecycles ran a combined 6h 00m 38s (about 6.0106 instance-hours). At the
 recorded `$0.8048/hour`, their compute-only estimate is about `$4.84`, before public IPv4, storage,
 shared bootstrap resources, tax, billing adjustments, and rounding. The measured
 benchmark-window compute allocation is `$2.043` per million generated tokens and
@@ -481,7 +481,7 @@ from a clean project state, after automation and documentation are ready. Do not
 repeat it for routine documentation changes; repeat only if it fails or a material
 fix needs verification.
 
-**Executed across three bounded lifecycles:** reviewed preflight/plans, one L4 instance
+**Executed across four bounded L4 instance lifecycles:** reviewed preflight/plans, one L4 instance
 at a time, manual driver/CUDA/PyTorch setup, CUDA computation, vLLM inference,
 authenticated multi-tenant requests, live metrics, benchmarks, evaluation, and a Redis
 fault drill. **Still pending for clean-room completion:** one end-to-end reproduction
@@ -491,7 +491,7 @@ already passed for the current GPU batch.
 
 ## Chapter 21 — Teardown
 
-Three project GPU lifecycles were terminated using Terraform. The latest destroy run
+Four project GPU instance lifecycles were terminated using Terraform. The latest destroy run
 `20261130T192711Z-gpu-destroy-phase3` removed 14 resources. The independent project-scoped verifier found
 EC2/EBS/network/IAM/Scheduler resources absent, and the GPU Terraform state is empty.
 Shared state, lock table, and Budget are separately managed and were retained. Billing

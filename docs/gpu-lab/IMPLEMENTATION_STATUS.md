@@ -77,7 +77,7 @@ absent, so its full alert configuration is covered by mocked preflight tests onl
 - Initial project ceiling: **USD $25 maximum**. The owner authorized AWS resource
   creation, including the GPU deployment, within this ceiling and the documented
   single-L4, exact-plan, expiry, and teardown controls.
-- GPU instance-hours used: **6h 00m 38s tracked cumulative runtime** across three L4 lifecycles. Compute-only estimate: about `$4.84` at `$0.8048/hour`; billing granularity and non-compute costs may differ.
+- GPU instance-hours used: **6h 00m 38s tracked cumulative runtime** across four L4 instance lifecycles. Compute-only estimate: about `$4.84` at `$0.8048/hour`; billing granularity and non-compute costs may differ.
 - AWS resources created by this goal: seven bootstrap resources (state bucket and
   controls, lock table, and notification Budget). Their state is in encrypted S3 at
   `bootstrap/us-east-1/terraform.tfstate`; see ticket #134 for verification evidence.

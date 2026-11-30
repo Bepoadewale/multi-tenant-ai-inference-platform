@@ -2,8 +2,8 @@
 
 ## Objective
 
-Bring current cost and implementation summaries in line with the verified third L4
-lifecycle, PR #146, and the remaining project acceptance criteria. Preserve earlier
+Bring current cost and implementation summaries in line with the verified fourth L4
+instance lifecycle, PR #146, and the remaining project acceptance criteria. Preserve earlier
 execution entries as historical records.
 
 ## Current state
@@ -17,7 +17,7 @@ compute-only estimate of `$4.84`. Some current-facing documentation still report
 
 - Update the cost report's conservative lifecycle allocation to use `$4.84` and
   345,600 measured output tokens (`$14.00` per million, illustrative allocation only).
-- Update the batch runbook and final-report draft to show three L4 lifecycles and the
+- Update the batch runbook and final-report draft to show four L4 instance lifecycles and the
   current tracked runtime/compute estimate.
 - Refresh the implementation backlog's current state and distinguish historical
   snapshots from present infrastructure status.
@@ -25,10 +25,17 @@ compute-only estimate of `$4.84`. Some current-facing documentation still report
   execution journal.
 - Keep unsettled billing, missing telemetry join, and remaining phases open.
 
+## Review feedback and resolution
+
+Automated review found that the retained execution journal records four distinct L4
+instance lifecycles, not three: the first two total 5h 12m 6s, a third ran 18m 50s,
+and the fourth ran 29m 42s. Their sum is 6h 00m 38s. Current-facing summaries now say
+four instances; the runtime and compute estimate did not change.
+
 ## Acceptance criteria
 
 - Current-facing runtime, lifecycle count, and compute estimate match the source of
-  truth: 6h 00m 38s, three L4 lifecycles, `$4.84` compute-only.
+  truth: 6h 00m 38s, four L4 instance lifecycles, `$4.84` compute-only.
 - Older values remain only in dated historical records where they were true at capture.
 - No document claims the goal, clean-room run, settled billing, or GPU incidents are
   complete without evidence.
