@@ -506,6 +506,50 @@ Ubuntu kernel or L4 compatibility, or validate the full installed combination.
 The host run must refresh signed repository metadata and verify the actual package
 downloads immediately before installation.
 
+## 2026-11-30 — Final metadata and compatibility refresh before the GPU plan
+
+The exact NVIDIA CUDA Ubuntu 24.04 package index still contains the pinned R580 driver
+pin, headless driver, utilities, and CUDA Toolkit packages. The NVIDIA Container Toolkit
+index contains all four pinned `1.20.2-1` packages; Docker's Noble amd64 index contains
+all five pinned Engine, CLI, containerd, Buildx, and Compose packages. The package
+versions and SHA-256 values match the records above. The official PyTorch CUDA 13.0
+index still contains the pinned CPython 3.12 Linux x86_64 `torch==2.14.0+cu130` wheel
+with the recorded SHA-256. These were read-only metadata downloads; APT repository
+signature verification, package installation, and GPU execution remain required on
+the actual Ubuntu host.
+
+The official vLLM `v0.34.0` GitHub release metadata says its default OpenAI Docker image
+uses CUDA 13.0 and PyTorch 2.14.0. A metadata-only registry inspection returned the
+same multi-architecture OCI index and `linux/amd64` child digest already pinned in the
+Compose environment; it fetched no image layers. The versioned vLLM GPU installation
+page displayed a CUDA 12.9 binary path, while the release page identifies the Docker
+image as CUDA 13.0. These are different installation paths. This project uses the
+release's digest-pinned Docker image and must not install a separate vLLM wheel into
+that image. A direct request to the versioned Docker documentation returned HTTP 403;
+the official release metadata and registry manifest were used for the image facts.
+
+NVIDIA's CUDA 13.0 release notes specify `580.65.06` as the minimum driver for minor
+version compatibility; the selected `580.196.11` branch is newer. AWS still reports
+the pinned Ubuntu 24.04 amd64 image as available. This is a paper compatibility match,
+not proof that the host kernel module, toolkit, container runtime, vLLM kernels, and
+L4 work together.
+
+The pinned Qwen Hub revision was fetched again from the Hugging Face API. Its license is
+`apache-2.0`, its architecture is `Qwen2ForCausalLM`, the repository includes its
+license, configuration, tokenizer and generation files, and `model.safetensors` is
+3,087,467,144 bytes with SHA-256
+`dd924a11b4c220f385b51ffa522daea7c9f3d850e31b162bb5661df483c6d3ee`. vLLM `v0.34.0`
+lists `Qwen2ForCausalLM` as a supported architecture. Download only this immutable
+revision and verify the actual artifact digest on the GPU host.
+
+The version tuple remains a candidate to test on the L4: standard Ubuntu 24.04 amd64,
+NVIDIA R580.196.11, CUDA Toolkit 13.0.3, NVIDIA Container Toolkit 1.20.2-1, Docker
+Engine 29.9.3/Compose 5.8.1, isolated PyTorch 2.14.0+cu130, vLLM OpenAI image 0.34.0
+by amd64 digest, and Qwen2.5-1.5B-Instruct at the immutable revision above. Use the
+container's bundled PyTorch/CUDA stack for vLLM; use the separate hash-locked Python
+environment for CUDA learning experiments. Do not claim the combination works until
+the single-L4 runtime checks pass.
+
 ## 2026-11-27 — small CUDA container digest
 
 `docker buildx imagetools inspect nvidia/cuda:13.0.2-base-ubuntu24.04` read the

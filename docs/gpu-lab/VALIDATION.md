@@ -680,3 +680,25 @@ GPU operation, or spend occurred.
   `project` and `cost_scope` cost-allocation tags are active but may take time to appear.
 - **Limits:** this does not prove GPU capacity, GPU inference, exact full GPU cost, or
   any GPU acceptance criterion.
+
+## 2026-11-30 — Refreshed launch prices and current AWS cost visibility
+
+- **Read-only AWS checks:** Cost Explorer month-to-date and project-tag queries,
+  Service Quotas, EC2 instance-type offerings and scoped GPU-instance inventory, S3
+  bucket metadata, DynamoDB table metadata, AWS Price List API, and the official AWS
+  EventBridge pricing page retrieved by `curl`.
+- **Results:** account-wide November cost remains estimated; the active project-tag
+  query returned zero and no service rows. Do not infer zero project spend. The current
+  quota is 4.0 G/VT vCPUs; G6 is listed in five `us-east-1` zones; no active project GPU
+  instance is present. The exact account cost snapshot is private at
+  `.local/cost-evidence/aws-cost-explorer-20261130T063435Z.txt`.
+- **Price validation:** shared Linux `g6.xlarge` `$0.8048/hour`, in-use IPv4
+  `$0.005/hour`, gp3 `$0.08/GB-month`, first-tier S3 Standard `$0.023/GB-month`, S3
+  requests, DynamoDB request units and first-tier internet egress matched the cost
+  report. AWS's official EventBridge page again displayed 14 million scheduled
+  invocations per month free and `$1` per million beyond that.
+- **Correction:** one initial S3 lookup failed due to shell parsing of a location value
+  containing spaces; quoting full filter arguments corrected the read-only request.
+- **Limits:** catalog rates are not actual charges; AZ listings are not a capacity
+  guarantee; the tag query is not proof of no spend; the exact GPU plan, tax, actual
+  runtime, project billing, GPU operation and inference remain unverified.
