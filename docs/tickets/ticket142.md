@@ -55,9 +55,10 @@ AWS services or persistent public endpoints.
 
 - Read `docs/gpu-lab/INCIDENT_RESPONSE_HANDBOOK.md` and
   `docs/gpu-lab/IMPLEMENTATION_BACKLOG.md` to align the scenarios with current plans.
-- Updated the handbook, backlog, implementation status, persistent goal, and execution
-  journal. `git diff --check` is the planned local whitespace validation; the focused
-  PR's required CI will provide repository validation.
+- Updated the handbook, backlog, implementation status, persistent goal, execution
+  journal, cost report, evidence manifest, and sanitized host evidence. `git diff
+  --check` passed and referenced incident/evidence files exist. Required PR CI is
+  pending for current head `3e00d44`.
 - No new tests were added or run for this documentation-only package.
 
 ## Issues and decisions

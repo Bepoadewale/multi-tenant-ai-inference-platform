@@ -6582,3 +6582,31 @@ software or host configuration was changed.
   current identity, stopped instance, expiry, full resource scope, and budget/runtime;
   verify the `nvcc` path, then proceed with bounded manual CUDA, Docker, and PyTorch
   checks. Destroy the exact GPU root after the batch and independently verify cleanup.
+
+## 2026-11-30 18:34 UTC — Publish the expanded incident plan
+
+- **Phase / branch / PR:** Phase 10 documentation package; branch
+  `codex/gpu-final-evidence-followup`; commit `3e00d44`; PR #142 is open at
+  https://github.com/Bepoadewale/multi-tenant-ai-inference-platform/pull/142.
+- **Changes:** documented noisy-tenant queue saturation, one gateway replica stop and
+  recovery, and EC2 reboot and recovery in the incident handbook and Phase 10 backlog.
+  Updated the persistent goal, current status, cost report, evidence manifest, and
+  `ticket142.md`. Added a sanitized excerpt of genuine SSM output confirming the exact
+  pinned driver and CUDA Toolkit versions, DKMS installation, and L4 visibility.
+- **Evidence boundaries:** all three added incident scenarios are planned only. The
+  full list now has nine scenarios; the live Redis outage is the one completed
+  GPU-backed drill, leaving eight GPU-backed checks. The single-host replica test must
+  not be described as high availability.
+- **Validation and CI:** `git diff --check` passed and the linked incident/evidence
+  files exist. No local test suite was run for this documentation-only change. Required
+  PR CI and review are pending on the initial head `3e00d44`.
+- **Cloud state and cost:** no AWS mutation occurred in this documentation package.
+  The exact fresh `g6.xlarge` remains stopped in `us-east-1c`; the 14-resource
+  Terraform root and its EBS/supporting resources remain. Tracked L4 runtime is
+  5h 30m 56s and the compute-only estimate is `$4.44`; settled total project spend is
+  unknown. No compute charges accrue while the instance is stopped, but storage and
+  other retained-resource charges may continue.
+- **Next:** wait on the single PR #142 current-head CI watcher, resolve any findings,
+  and merge only after required checks pass. Then resume GPU work only after fresh
+  identity, expiry, runtime, state, and full-cost checks; destroy the project GPU root
+  after the final authorized batch and verify absence independently.

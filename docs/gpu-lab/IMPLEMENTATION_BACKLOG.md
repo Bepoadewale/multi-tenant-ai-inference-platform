@@ -41,7 +41,7 @@ behavior is proven by these checks.
 
 ## Current state
 
-The per-package PR-state notes below are historical snapshots; use this current-state block and the persistent goal for present status. The latest reconciled PR is #141, merged as `aecc98e`; the current documentation follow-up has not yet been opened as a PR.
+The per-package PR-state notes below are historical snapshots; use this current-state block and the persistent goal for present status. PR #141 merged as `aecc98e`; documentation follow-up PR #142 is open at `3e00d44` with required CI and review pending.
 
 - **Active phase:** Phase 3, manual NVIDIA and CUDA configuration on a fresh host.
 - **Latest AWS state (2026-11-30 18:23 UTC):** a fresh 14-resource GPU root is applied
