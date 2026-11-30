@@ -58,14 +58,16 @@ the two expiry controls. The resolved Canonical Ubuntu 24.04 image was
 `ami-0a951420c495183dc`.
 
 Together these older previews show 21 proposed resource creates, but they are not
-remote-state plans and are not suitable for apply. On 2026-11-30, a fresh private-local
-bootstrap plan was generated and validated: exactly seven creates for the state bucket
-and controls, lock table, and a $10 monthly actual-cost alert Budget. The owner-provided
-recipient is in the plan, but the summary hides it. The plan hash and run ID are in
-ticket #130; the saved plan and logs remain ignored under `.local/` and must not be
-committed. This bootstrap plan does not include the GPU resources and is not applied.
-The GPU root still needs a final plan against the migrated backend, plus exact cost/tax
-review and verification of resource scope, expiry and teardown controls.
+remote-state plans and are not suitable for apply. On 2026-11-30, the separately
+reviewed seven-resource bootstrap plan was applied, its encrypted/versioned S3 state
+was migrated, and its lock table and notification Budget were independently verified;
+see tickets #130–#134. A new GPU-root plan against that remote backend was generated on
+2026-11-30 after current CI and read-only preflight passed. Its validator confirms 14
+creates, zero updates, and zero deletes: one `g6.xlarge`, the isolated network, scoped
+IAM, and two expiry controls. It is tied to the pinned Ubuntu AMI, `us-east-1c`, and
+`2026-11-30T17:30:00Z`. The plan binary and logs remain ignored under `.local/`; the
+digest is in `VALIDATION.md`. This plan is not yet applied and must not be used after
+its expiry or if a fresh preflight changes any reviewed assumption.
 
 ## What this estimate covers
 

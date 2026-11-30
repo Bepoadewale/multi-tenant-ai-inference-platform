@@ -1,5 +1,30 @@
 # GPU Lab Validation Record
 
+## 2026-11-30 — Current-head CI and guarded GPU plan
+
+- **GitHub CI:** PR #138 run `46389245685` completed with all six required jobs
+  passing: Python, Ansible, GPU observability, manifests, supply chain, and local
+  end-to-end. The prior local end-to-end failure is not reproduced; its original cause
+  remains unknown.
+- **Read-only AWS preflight:** `make gpu-ec2-preflight` passed for the configured AWS
+  identity, `us-east-1`, pinned Canonical Ubuntu 24.04 image, 4-vCPU On-Demand G/VT
+  quota, `g6.xlarge` AZ offering, no existing project GPU instance, migrated remote
+  state, and the existing monthly notification Budget with its three verified alerts.
+- **Saved plan:** `make gpu-ec2-plan` used the S3 backend and produced exactly 14
+  creates, zero updates, and zero deletes. The validated summary specifies one
+  encrypted `g6.xlarge` in `us-east-1c`, no inbound service rules, and two independent
+  expiry controls set to `2026-11-30T17:30:00Z`. Private plan SHA-256:
+  `b3031bd2efc5dc93f59acae54451f43fae2e1f7029581618b5e8214d63598e20`. The binary
+  plan remains in ignored `.local/` and is not committed.
+- **Cost gate:** the current cost report's full 12-hour envelope is `$18.60` including
+  the first GPU run, bootstrap allowances, 25% tax contingency, and `$5` reserve.
+  Actual settled project allocation remains unavailable. Recheck the expiry and all
+  cost/preflight gates immediately before apply; do not use the plan if stale.
+- **Limitations:** no resource was created by preflight or planning. The plan does not
+  reserve EC2 capacity. No apply has occurred for this plan; actual live Compose, tenant,
+  corrected CUDA benchmark, observability, evaluation, and incident validation remain
+  pending.
+
 ## 2026-11-30 — Scale-aware CUDA numerical check (PR #138 draft)
 
 - **Change:** replace the near-zero-sensitive elementwise FP16/BF16 threshold with

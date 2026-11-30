@@ -1,3 +1,44 @@
+## 2026-11-30 09:29 UTC — Reconcile current CI and prepare the next L4 batch
+
+- **Phase / branch / PR:** Phase 6 GPU integration; `codex/fix-gpu-matmul-tolerance`,
+  draft PR #138 stacked on draft PR #137. The branch head is `c9e1075`; no source files
+  were changed in this session.
+- **Starting state:** the first GPU lifecycle was already destroyed and independently
+  verified. PR #138's current-head run `46389245685` was still running when work began;
+  the repository worktree contained the ignored, private first-batch evidence and an
+  untracked `uv.lock` only in the separate PR #137 worktree. No G6 instance was listed.
+- **Objective:** reconcile current CI and AWS launch readiness without starting paid
+  work until the next exact saved plan and expiry are reviewed.
+- **CI:** the existing `gh pr checks 138 --watch --interval 120` watcher completed.
+  All six jobs passed, including local end-to-end. The previous run's local-e2e failure
+  was not reproduced; its original failed command remains unknown.
+- **AWS readiness:** the first preflight attempt stopped locally because its required
+  expected-account, AZ, AMI, and expiry inputs were not supplied; no AWS operation ran.
+  With the previously approved account, `us-east-1`, reviewed Canonical Ubuntu AMI,
+  `us-east-1c`, and an exact eight-hour expiry, read-only `make gpu-ec2-preflight`
+  passed identity, AMI, quota, type offering, no-active-instance, remote-state, and
+  Budget/notification checks. It created no cloud resources.
+- **Plan:** `make gpu-ec2-plan` initialized the existing S3 backend and produced a
+  saved plan. Independent inspection and `gpu_ec2_plan_summary.py` confirmed exactly
+  14 creates, zero updates, zero deletes, one `g6.xlarge`, encrypted 100-GiB gp3,
+  no inbound rules, IMDSv2, and the guest plus Scheduler expiry at 17:30Z. The exact
+  plan checksum is
+  `b3031bd2efc5dc93f59acae54451f43fae2e1f7029581618b5e8214d63598e20`; the binary
+  stays ignored in `.local/`. The 12-hour project envelope remains `$18.60` including
+  the earlier 1.25 GPU-hours and contingency. The account Cost Explorer remains
+  estimated and account-wide, so settled project spend is not known.
+- **Validation:** PR #138 CI passed all six jobs. Both `make gpu-cuda-plan` and
+  `make gpu-benchmark-plan` completed in dry-run mode with zero GPU operations and zero
+  network requests. The saved plan summary passed the repository's fail-closed validator.
+- **Blockers/limits:** this plan is not an authorization to exceed the $25 project
+  ceiling or 12 cumulative GPU hours, does not reserve AZ capacity, and becomes stale
+  at its expiry. It has not been applied. PRs remain drafts until the corrected live
+  Compose and CUDA workflows, cleanup, and relevant evidence pass.
+- **Next:** immediately before apply, rerun the preflight and verify plan checksum,
+  expiry, actual current capacity/cost assumptions, and run-monitor/log setup. If all
+  guards still pass, apply this exact plan and start the prepared one-L4 validation
+  batch. Export evidence and destroy/independently verify before doing later work.
+
 ## 2026-11-30 09:09 UTC — Add scale-aware CUDA numerical validation
 
 - **Phase / branch:** Phase 4 benchmark correctness; `codex/fix-gpu-matmul-tolerance`, stacked on draft PR #137. Implementation commit `1aaa692`; draft PR #138 is open.

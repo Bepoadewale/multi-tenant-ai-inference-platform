@@ -1,6 +1,6 @@
 # GPU Lab Implementation Status
 
-**Updated:** 2026-11-30 09:17 UTC. PR #136 merged; a bounded `g6.xlarge` batch verified manual L4 access, Ubuntu/NVIDIA/CUDA, GPU containers, PyTorch computation, Qwen download and verification, and direct vLLM health/completion/streaming. Draft PR #137 fixes the observed Compose health-check executable and model argument; all six CI jobs passed, but the real Compose gateway remains unverified. The CUDA matmul benchmark failed an overly strict FP16 elementwise threshold; commit `1aaa692` in stacked draft PR #138 replaces it with relative L2 and peak-error/RMS gates. The full local suite passed 291 tests (2 skipped), Ruff passed, and docs links validate. PR #138's first CI run failed only `local-e2e` during the operational-evidence demo; the underlying command was not surfaced, and the same demo passed on PR #137. A fresh current-head run is required. No timing result is accepted until the new check passes on L4. Terraform destroyed 14 resources and independent inventory found no active project instance or residual GPU-root resources. Cost Explorer remains estimated and cannot isolate project spend. The first L4 batch lasted about 1.25 instance-hours. See tickets #137–#138 and the journal.
+**Updated:** 2026-11-30 09:29 UTC. PR #136 merged; a bounded `g6.xlarge` batch verified manual L4 access, Ubuntu/NVIDIA/CUDA, GPU containers, PyTorch computation, Qwen download and verification, and direct vLLM health/completion/streaming. Draft PRs #137 and #138 have all six CI jobs green on their current heads, including PR #138 run `46389245685`; the earlier local end-to-end failure remains unexplained. A fresh read-only preflight passed. The saved remote-state plan validates exactly 14 creates, zero updates/deletes, one encrypted `g6.xlarge` in `us-east-1c`, and expiry at 17:30Z; its private SHA-256 is recorded in the goal. The guarded apply has not run. The real Compose gateway and corrected CUDA numerical gates remain unverified on L4. Terraform destroyed the first batch's 14 resources and independent inventory found no active GPU host. Cost Explorer is account-wide and estimated and cannot isolate settled project spend. The first L4 batch lasted about 1.25 instance-hours. See tickets #137–#138 and the journal.
 
 **Current deployment implementation:** `make gpu-ec2-configure` and `make gpu-ec2-deploy` invoke `scripts/gpu-ec2-host-action.sh`. The first live Compose attempt found that the pinned vLLM image has `python3`, not `python`, and vLLM 0.34 expects the model ID positionally. Commit `f061acd` fixes both and adds a regression test. Rerun the Compose path on EC2 after PR #137 merges; it has not passed yet. See the [GPU batch runbook](GPU_BATCH_RUNBOOK.md), [Ansible host guide](../../infrastructure/ansible/README.md), and [single-GPU profile](../../deployments/single-gpu/README.md).
 
@@ -111,19 +111,12 @@ observed healthcheck and CLI syntax; live revalidation is pending.
 
 ## Current Next Actions
 
-1. Resolve CI/review for draft PR #137 and keep it draft until a successful clean
-   L4 deployment verifies the fix.
-2. Correct the CUDA FP16/BF16 numerical validation against a defensible reference and
-   add tests; do not report the failed timing attempt as a benchmark.
-3. Generate a fresh saved plan against the migrated S3 backend. Review its digest, exact
-   resource count and scope, live zone offering, budget configuration, expiry schedule,
-   host shutdown timer, complete cost estimate and remaining room under `$25`.
-4. If every existing authorization and safety condition passes, apply the plan. Start
-   the consolidated bounded GPU batch promptly, using the manual host
-   steps first, then Ansible and the Compose profile. The actual L4, CUDA, vLLM, tenant,
-   observability, benchmark, evaluation, incident, recovery, and teardown evidence
-   remains partially unexecuted. Do not mark those phases complete based on source or CI alone.
-5. Export sanitized evidence, stop the paid work, destroy only the GPU root resources,
+1. Apply only the exact saved plan after confirming its private checksum, 17:30Z expiry,
+   live quota, budget guard, zone offering, and remaining project estimate still pass.
+2. Start the consolidated bounded GPU batch. Run Ansible twice, deploy the fixed Compose
+   profile, validate authenticated tenant requests, execute the CUDA gates, collect live
+   telemetry, evaluate and release/reject/rollback a model, and conduct safe incident drills.
+3. Export sanitized evidence, stop the paid work, destroy only the GPU root resources,
    and independently verify absence. Continue all later report writing without GPU
    infrastructure. Do not repeat the designated local CPU clean-room run unless a
    failed or materially changed implementation requires it.
