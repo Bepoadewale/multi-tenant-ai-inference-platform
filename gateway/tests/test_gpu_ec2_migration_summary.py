@@ -106,6 +106,7 @@ def _migration_plan() -> dict[str, Any]:
                         "expressions": {
                             "subnet_id": {"references": ["aws_subnet.gpu.id", "aws_subnet.gpu"]},
                             "vpc_security_group_ids": {"references": ["aws_security_group.gpu.id", "aws_security_group.gpu"]},
+                            "user_data": {"references": ["path.module", "local.expiry_systemd"]},
                         },
                     },
                     {
@@ -187,9 +188,13 @@ def test_rejects_changed_expiry_or_unencrypted_disk() -> None:
         _validate(plan)
 
     plan = _migration_plan()
-    resource = next(item for item in plan["resource_changes"] if item["address"] == "aws_instance.gpu")
-    resource["change"]["after"]["user_data"] = "OnCalendar=2026-11-30 05:30:00 UTC"
-    with pytest.raises(ValueError, match="24-hour UTC"):
+    instance_configuration = next(
+        item
+        for item in plan["configuration"]["root_module"]["resources"]
+        if item["address"] == "aws_instance.gpu"
+    )
+    instance_configuration["expressions"]["user_data"] = {"references": ["local.other"]}
+    with pytest.raises(ValueError, match="reviewed expiry template"):
         _validate(plan)
 
 

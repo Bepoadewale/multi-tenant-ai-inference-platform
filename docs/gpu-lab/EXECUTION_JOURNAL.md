@@ -1,3 +1,38 @@
+## 2026-11-30 11:43 UTC — Inspect the first saved migration plan and correct validator assumptions
+
+- **Phase / branch / PR:** Phases 2–4; draft PR #140, branch
+  `codex/guard-gpu-az-migration`. The plan code commit was `6596be9`; a follow-up
+  configuration-load change is local and will be published with this correction. CI
+  for the earlier head is still running and no AWS mutation occurred.
+- **Plan:** `make gpu-ec2-migration-plan` reverified account, Budget, remote state,
+  stopped host, Canonical AMI, quota, and target-zone offering. Terraform generated a
+  private remote-state plan for the unchanged 17:30Z expiry. The first validator pass
+  reached its final expiry check and refused because it expected plaintext guest
+  `user_data` in the Terraform JSON plan.
+- **Finding:** AWS provider plan values expose a SHA-1 hash for EC2 `user_data`, not its
+  cloud-init text. Read-only plan inspection confirmed the planned user-data value was
+  such a hash and the Terraform configuration still bound the instance to
+  `local.expiry_systemd`. The migration validator now checks this configuration
+  reference, while the existing Terraform regression test checks the rendered output
+  is exactly 24-hour formatted. No plan was applied. The rejected saved plan remains in
+  ignored private storage and will not be reused.
+- **Additional local failure:** repeating `make gpu-ec2-validate` in a fresh shell
+  without AWS profile/config variables caused Terraform to report “No valid credential
+  sources found”; this was a local validation environment issue, not a resource action.
+  Rerunning with the existing key profile, region, and `AWS_SDK_LOAD_CONFIG=true`
+  passed formatting, validation, and all 12 Terraform tests. The migration wrapper
+  now exports the configuration-load variable explicitly.
+- **Other validation:** migration and initial-plan validator tests passed 38 cases;
+  Ruff and docs links passed; full-suite testing and shell syntax checks had already
+  passed earlier in this work session. The clean-worktree test setup needed the two
+  generated ONNX fixtures, and those were created with repository scripts.
+- **Cost/security:** planning used no GPU runtime and made no resource change. Terraform
+  uses the private encrypted remote backend; plan artifacts and AWS query outputs stay
+  private. Keep the $25 and 12-hour limits, stopped host, and 17:30Z expiry.
+- **Next:** publish the validator correction and explicit profile-loading fix, let
+  current-head CI complete, then generate a new exact migration plan with a new run ID.
+  Apply only after validator success and a manual review of the complete saved plan.
+
 ## 2026-11-30 11:37 UTC — Open the guarded AZ migration PR and reconcile the stopped host
 
 - **Phase / branch / PR:** phases 2–4, PR #140 `codex/guard-gpu-az-migration`

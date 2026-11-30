@@ -58,8 +58,8 @@ process ID, saved plan and log path.
 - [x] Add stopped-instance/source-state gate to the existing preflight's opt-in migration mode.
 - [x] Add separate migration plan/apply scripts and Make targets.
 - [x] Document migration recovery and current execution limitations.
-- [ ] Run complete local tests, Terraform tests, shell checks, and docs validation.
-- [ ] Open focused draft PR and pass all required CI checks.
+- [x] Run complete local tests, Terraform tests, shell checks, and docs validation.
+- [x] Open focused draft PR #140; required current-head CI is still running.
 - [ ] Reconcile the existing instance and regenerate the exact remote-state plan.
 - [ ] Apply only the reviewed, checksum-bound migration.
 - [ ] Independently verify new host, expiry, SSM, and resource count.
@@ -80,8 +80,9 @@ process ID, saved plan and log path.
 - The first focused test command could not run because the new worktree had no virtual environment; the shared existing project venv was used instead. No install or AWS mutation was performed by that failed command.
 - The first full test run also failed before collection completed for the same missing generated ONNX fixtures. Fixture generation is part of local setup; no tracked fixture files were created.
 - The earlier ad-hoc Terraform initialization did not load the configured AWS profile until `AWS_SDK_LOAD_CONFIG=true` was set. The migration wrapper now exports this setting before remote-state initialization so it does not depend on an interactive shell's environment.
+- The first guarded remote-state migration plan passed the account, Budget, state, stopped-host, AMI, quota, and AZ checks and generated a private saved plan, then stopped before apply because the validator expected plaintext user data. The AWS provider exposes only a SHA-1 hash for planned EC2 user data. The validator now verifies the instance configuration references the tested `local.expiry_systemd` template; the Terraform regression test verifies its rendered 24-hour UTC value. The rejected private plan is not being reused.
+- The first repeat of `make gpu-ec2-validate` omitted `AWS_PROFILE` and `AWS_SDK_LOAD_CONFIG` in a fresh shell, so Terraform could not find credentials. No resource operation ran. Rerunning with the existing key profile, region, and configuration loading passed all 12 Terraform tests. The migration wrapper exports the config-loading flag explicitly.
 - A plan-inspection attempt in the wrong worktree found no private saved plan. No cloud operation ran; the old artifact will not be reused.
-- Full Terraform and broader validator test results are pending.
 
 ## Security and cost
 
@@ -102,7 +103,8 @@ captured.
 
 ## Acceptance status
 
-**In progress.** Code and focused tests are prepared, but no migration plan has been
-generated or applied. Do not mark the migration accepted until current-head CI passes,
-the exact remote-state plan passes the migration validator, and the resulting host and
-expiry behavior are verified independently.
+**In progress.** Code and focused tests are prepared, but no migration plan has passed
+the validator or been applied. The first generated plan was rejected by a validator
+assumption and remains private and unapplied. Do not mark the migration accepted until
+current-head CI passes, a new exact remote-state plan passes the validator, and the
+resulting host and expiry behavior are verified independently.

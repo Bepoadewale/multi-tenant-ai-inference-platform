@@ -104,9 +104,6 @@ def validate(
         or not 100 <= root.get("volume_size", 0) <= 120
     ):
         raise ValueError("replacement instance must preserve IMDSv2 and encrypted disposable gp3 storage")
-    expected_timer = f"OnCalendar={expiry[:10]} {expiry[11:19]} UTC"
-    if not isinstance(after.get("user_data"), str) or expected_timer not in after["user_data"]:
-        raise ValueError("replacement guest timer must render the exact 24-hour UTC expiry")
     expected_tags = {
         "project": PROJECT,
         "environment": "gpu-ec2",
@@ -187,6 +184,11 @@ def validate(
     for address, argument, references in expected_references:
         if _references(_resource_expressions(plan, address).get(argument)) != references:
             raise ValueError("migration must keep the replacement bound to the isolated project network")
+    if _references(_resource_expressions(plan, "aws_instance.gpu").get("user_data")) != {
+        "path.module",
+        "local.expiry_systemd",
+    }:
+        raise ValueError("replacement guest user-data must remain bound to the reviewed expiry template")
     return changed
 
 
