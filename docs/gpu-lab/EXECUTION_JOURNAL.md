@@ -6524,3 +6524,12 @@ software or host configuration was changed.
 - **Read-only billing refresh:** November month-to-date Cost Explorer remains `Estimated=true`. Summed service groups are a little above `$25` account-wide, with larger services including Aurora/RDS, KMS keys, Secrets Manager, tax, Bedrock, and EC2. Those are not attributed to this GPU project. A project-tag filter returns under `$1` estimated, which is incomplete versus the `$4.19` known GPU compute estimate. Do not use either amount as a settled project bill or infer ownership of unrelated services. Exact account totals remain private.
 - **New local edits:** corrected the handbook's old statement that no L4 benchmark had run, updated interview-guide teardown status, and recorded the cost-query lag/coverage caveat in the cost and implementation status docs. The edits are not yet in PR #141. `make gpu-docs-validate` and `git diff --check` passed after these local changes; interview guide count is 106 and final-report chapter count is 28.
 - **Next:** commit and push the local documentation update to PR #141, update its description, start one fresh current-head CI watcher, and continue final documentation and review work.
+
+
+## 2026-11-30 17:08 UTC — Reconcile latest PR head and CI
+
+- **Phase / PR:** Phase 12; branch `codex/gpu-benchmark-evaluation-evidence`; draft PR #141 at `2eedae6`. PRs #137–#140 remain merged.
+- **CI:** existing watcher for run `46468661057` reached a terminal success on head `2eedae6`; all six required checks passed, including local end-to-end. The watcher exited after reporting success. No PR reviews are present.
+- **Documentation validation:** `make gpu-docs-validate` passed for 136 Markdown files; `git diff --check` passed on the clean published worktree before this status reconciliation.
+- **State:** the GPU Terraform root remains destroyed and independently verified empty. The compute-only estimate remains `$4.19` for 5h 12m 6s; settled project billing remains unavailable. No AWS mutation or GPU runtime occurred in this session.
+- **Remaining:** the draft PR needs review and resolution; owner review of one subjective evaluation is still needed before any protected release. Clean-room reproduction, remaining evidence gates, and final educational artifacts remain incomplete.

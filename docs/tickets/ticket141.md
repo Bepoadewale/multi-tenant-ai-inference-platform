@@ -9,10 +9,9 @@ quality check.
 ## Current state
 
 - Branch: `codex/gpu-benchmark-evaluation-evidence`, based on main after PR #140.
-- PR: draft #141 is open at published commit `810da45`. Previous head `9ec8fd1` passed
-  all six required checks in run `46456711097`; current head `810da45` passed all six in
-  run `46466503766`. A small follow-up cost/handbook/interview documentation update is
-  local and will need a fresh CI run.
+- PR: draft #141 is open at published commit `2eedae6`. Previous head `810da45` passed
+  all six required checks in run `46466503766`; current head `2eedae6` passed all six in
+  run `46468661057`, including local end-to-end. No PR review has been submitted.
 - Phase: live work across Phases 2–10 is complete for this bounded batch; Phase 12
   evidence, clean-room reproduction, final docs, and PR review are active.
 - GPU state: the L4 host was terminated at `2026-11-30T16:19:44Z`; the 14-resource
@@ -67,10 +66,10 @@ provenance distinguish the changed workload.
 - `PYTHONPATH=. uv run --no-project --python 3.12 --with pytest pytest gateway/tests/test_gpu_llm_evaluation.py gateway/tests/test_gpu_ec2_operator.py -q` — 33 passed.
 - Ruff lint passed for the evaluator, tests, host wrapper test, and chart generator.
 - `bash -n scripts/gpu-ec2-host-action.sh` passed.
-- `make gpu-docs-validate` passed for 135 Markdown files.
+- `make gpu-docs-validate` passed for 136 Markdown files.
 - `git diff --check` passed.
-- Latest docs package will require fresh Markdown-link and whitespace validation before
-  it is committed.
+- The current status correction passed Markdown-link validation for 136 files and
+  `git diff --check`; the follow-up commit will trigger another CI run.
 - A real L4 JSON-mode request returned valid JSON exactly matching the expected object;
   it used 47 input and 18 output tokens and took 918.95 ms.
 - The complete suite-v2 L4 run recorded five deterministic passes, one terminology
