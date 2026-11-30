@@ -65,7 +65,9 @@ Ansible 2.21.6 also warned that top-level injected facts such as `ansible_kernel
   deprecation warning remains.
 - `git diff --check`: passed.
 - No AWS API mutation, GPU execution, or deployment was performed for this PR yet.
-- Required CI checks remain pending for the final PR head.
+- GitHub Actions run `46402766486` passed all six required jobs on PR head
+  `d5457928972c2d103d349c78af193ebaab6bba51`. PR #139 remains draft until a real
+  post-reboot repeat run demonstrates `changed=0` on the authorized GPU host.
 
 ## Issues and alternatives
 

@@ -29,6 +29,11 @@ cost thresholds. A second GPU environment has since been created; its EC2 host i
 currently stopped and still has an expiry schedule. The empty project-tag result cannot
 establish zero spend or a settled project total.
 
+A fresh project-tag Cost Explorer query on 2026-11-30 again returned an estimated
+`$0` total and no service groups for the project tag. This is a reporting result, not
+proof that the GPU lab incurred no cost. Same-day billing data may be delayed, and the
+project resource tags were only recently activated for Cost Explorer.
+
 The first GPU instance lifecycle ran for 1 hour, 14 minutes, 58 seconds (about 1.2494
 hours). At `$0.8048/hour`, compute is about `$1.01`; in-use public IPv4 adds about
 `$0.006`, and 100-GiB gp3 storage adds about `$0.014` for this duration. The resulting

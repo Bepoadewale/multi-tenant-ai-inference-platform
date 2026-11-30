@@ -5767,3 +5767,25 @@ The PR #66 source now includes the project-state and evidence-manifest update ma
   edits, commit/push the focused PR, inspect its CI/review, and perform the real
   post-reboot idempotency rerun on the approved host. Do not claim zero-change behavior
   until Ansible reports `changed=0` on the live host.
+
+## 2026-11-30 10:42 UTC — Recheck project cost attribution
+
+- **Phase:** cost tracking during the stopped-instance interval; PR #139 worktree.
+- **Read-only command:** AWS Cost Explorer `get-cost-and-usage` for November, filtered
+  by the activated `project` tag. The query returned an estimated zero total and no
+  service groups. The full account-wide service values remain in private ignored
+  `.local/cost-evidence/` output; no account total is copied into this public journal.
+- **Interpretation:** the tag-filter result does not demonstrate zero project spend.
+  Cost Explorer is delayed/estimated and project-tag reporting has not yet attributed
+  the current GPU batch. The account-level monthly estimate and forecast are not the
+  project total and are not evidence that the `$25` project ceiling is consumed.
+- **AWS / cost:** no resource or billing configuration changed; the L4 remains stopped.
+- **Next:** reconcile billing again after the GPU root has been destroyed and Cost
+  Explorer has had time to settle; retain runtime-based estimates as estimates.
+
+### PR checks completed
+
+PR #139 head `d5457928972c2d103d349c78af193ebaab6bba51` passed all six required jobs in
+GitHub Actions run `46402766486`. PR #138 head `c669d58ab31b47398cdf3658d175c90513e18636`
+passed all six required jobs in run `46401063363`. These are static/local CI results;
+neither run validates the outstanding L4 Ansible idempotency or corrected BF16 gate.
