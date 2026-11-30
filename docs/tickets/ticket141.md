@@ -98,7 +98,7 @@ provenance distinguish the changed workload.
 - Prompts and completion text are synthetic and are not retained in public evidence.
 - AWS access used SSM; no inbound rule or new infrastructure was added in this package.
 - The instance remains within the `$25` ceiling and 12 cumulative L4-hour guard by the
-  tracked runtime estimate. At 15:33 UTC, cumulative L4 time was about 4.43 hours; the
+  tracked runtime estimate. At 15:57 UTC, cumulative L4 time was about 4.82 hours; the
   final cost must be reconciled after termination. AWS Budgets are notification-only.
 - Do not leave the instance running after the current bounded GPU work. Use the exact
   project Terraform destroy plan and independently verify absence.

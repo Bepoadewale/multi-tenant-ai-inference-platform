@@ -431,13 +431,14 @@ nvidia-smi
 nvidia-smi -L
 nvidia-smi -q
 nvidia-smi topo -m
-nvcc --version
+/usr/local/cuda/bin/nvcc --version
 ```
 
 `nvidia-smi` should show one NVIDIA L4 and a healthy driver. `nvcc --version` shows
 the installed Toolkit compiler. Its CUDA version can differ from the version printed
 by `nvidia-smi`: the latter describes the driver API capability, not the Toolkit on
-disk.
+disk. Use the full compiler path in a non-login Systems Manager shell because its
+default `PATH` may omit `/usr/local/cuda/bin`; an interactive shell may already add it.
 
 **If it fails:** inspect `journalctl -k -b | grep -i nvidia`, `dkms status`,
 `dpkg -l 'nvidia*'`, `/var/log/apt/term.log`, and the headers path. Do not change

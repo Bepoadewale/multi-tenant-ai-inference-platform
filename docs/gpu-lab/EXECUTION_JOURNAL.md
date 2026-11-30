@@ -6423,3 +6423,39 @@ neither run validates the outstanding L4 Ansible idempotency or corrected BF16 g
   capture the remaining feasible observability/evidence, then perform the exact scoped
   destroy and independent cleanup verification. Keep final reports, CI, and review on
   the non-GPU path.
+
+### Follow-up — CUDA compiler path check
+
+The sanitized collector's `nvcc --version` call failed because its non-login SSM PATH
+omits `/usr/local/cuda/bin`; this was not a missing Toolkit. A read-only SSM check
+confirmed `cuda-toolkit-13-0` is installed at `13.0.3-1` and
+`/usr/local/cuda/bin/nvcc --version` reports `Build cuda_13.0.r13.0/compiler.36424714_0`.
+The manual guide now uses the full path and explains the shell PATH difference. No
+software or host configuration was changed.
+
+## 2026-11-30 15:57 UTC — Refresh project status and export sanitized host evidence
+
+- **Phase / PR:** Phases 3, 6–10, and 12; PR #141 head `9e4a31c`. All six checks passed
+  in run `46454462180`. A follow-up documentation commit is now prepared locally and
+  will trigger fresh checks after it is pushed.
+- **Repository state:** added the sanitized v3 evaluation report, live Redis incident
+  report, a sanitized summary of the actual host snapshot, and updated the persistent
+  goal, cost/status reports, manual guide, interview guide, and final report draft.
+  The report now distinguishes executed L4 evidence from unfinished release, alert,
+  teardown, and billing gates. The interview guide no longer says the GPU work is only
+  planned. The manual guide uses the actual full `nvcc` path for non-login SSM shells.
+- **Evidence provenance:** host snapshot captured at `2026-11-30T15:40:58Z`; the
+  sanitized repository summary is
+  `docs/gpu-lab/evidence/infrastructure/2026-11-30-host-snapshot.json`. It omits
+  account/instance IDs, private addresses, logs, prompts, completions, and credentials.
+  The private raw snapshot remains outside public Git.
+- **Checks:** `make gpu-docs-validate` passed for 136 Markdown files;
+  `git diff --check` and JSON parsing passed. No new unit tests were needed for this
+  documentation-only package.
+- **Infrastructure/cost:** the same one L4 remained active under the 17:30Z expiry.
+  Cumulative runtime was estimated at 4.82 hours, with compute-only estimate about
+  `$3.88`; other costs and settled billing remain unverified.
+- **Next:** commit/push this reviewable update on PR #141, monitor its single current
+  CI run, finish feasible alert/trace evidence, prepare and review the exact destroy
+  plan, then destroy only the scoped GPU root and independently check resource absence.
+  Continue final report/PDF/Word work after GPU teardown.
