@@ -1,3 +1,21 @@
+## 2026-11-30 00:53 UTC — PR #131 merged; bootstrap apply awaits owner approval
+
+- **Phase:** Phase 2 non-GPU AWS setup gate; no cloud mutation.
+- **PR and commit:** PR #131 merged as `7a8fb31` at 00:52 UTC. All six CI jobs passed
+  in run `46330674074`, including local end-to-end; automated review found no issues on
+  final head `55211c5`. GitHub removed the source branch. The local branch was deleted
+  after switching to detached `origin/main`; `git fetch --prune` confirmed the remote
+  ref was absent.
+- **Current readiness:** all repository-side source, static automation, manuals, and
+  learning documents are prepared. The exact seven-create bootstrap plan and private
+  Budget-recipient config are documented in ticket #130. The plan remains private and
+  unapplied. The $18.6023 full-project estimate is provisional; the latest read-only
+  Price List check reconfirmed the `g6.xlarge` rate only. No GPU or AWS resource exists.
+- **Next:** request owner review and explicit approval for the exact bootstrap plan. If
+  approved, recheck identity, exact resource absence, current applicable prices, and
+  plan digest, then apply only those seven resources. Verify the Budget subscriber and
+  remote-state migration before creating a separate exact GPU plan.
+
 ## 2026-11-30 00:40 UTC — PR #130 merged; non-GPU plan is ready for owner review
 
 - **Phase:** Phase 2 launch readiness; no cloud mutation.

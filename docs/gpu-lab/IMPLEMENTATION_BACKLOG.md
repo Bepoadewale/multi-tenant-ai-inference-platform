@@ -14,7 +14,7 @@ remote-state plan, updated price/AZ-capacity review, independent expiry check, a
 separate apply authorization remain required. The user-set $25 total ceiling remains.
 Old quota-denial statements below are dated historical snapshots, not current state.
 
-**Latest PR and validation state (2026-11-30):** PR #130 merged as `456bf3a`; all six checks passed in run `46329302071`, and automated review found no issues on final head `fc84e04`. PR #131 is open for review. The 22:21 UTC read-only AWS inventory matched the expected account and found no exact-name state bucket, lock table, or Budget, and no active project-tagged EC2 instances; the bootstrap plan reconfirmed its exact resource names were absent. The private Budget-recipient variable is configured locally and verified without exposing its value; it is not in Git. The active deployment path is repository-managed; DavDeploy is not used. No AWS mutation or GPU execution occurred. Bootstrap resources await review and separate apply authorization; the full-project estimate is provisional. The exact remote-state GPU plan, per-apply expiry/cleanup verification, and separate GPU apply authorization remain. See tickets #118–#131.
+**Latest PR and validation state (2026-11-30):** PR #131 merged as `7a8fb31`; all six checks passed in run `46330674074`, and automated review found no issues on final head `55211c5`. PR #132 is open for review. The 22:21 UTC read-only AWS inventory matched the expected account and found no exact-name state bucket, lock table, or Budget, and no active project-tagged EC2 instances; the bootstrap plan reconfirmed its exact resource names were absent. The private Budget-recipient variable is configured locally and verified without exposing its value; it is not in Git. The active deployment path is repository-managed; DavDeploy is not used. No AWS mutation or GPU execution occurred. Bootstrap resources await review and separate apply authorization; the full-project estimate is provisional. The exact remote-state GPU plan, per-apply expiry/cleanup verification, and separate GPU apply authorization remain. See tickets #118–#132.
 
 **Historical PR state (10:25 UTC):** PR #92 merged as `95567bc` at 10:17:50
 UTC; all six required checks passed in run `46251075930`. PR #93 was then open; an earlier
@@ -36,7 +36,7 @@ behavior is proven by these checks.
 
 ## Current state
 
-The per-package PR-state notes below are historical snapshots; use this current-state block and the persistent goal for present status. PRs #30–#130 are merged; PR #131 is the only open PR at the 2026-11-30 00:40 UTC reconciliation.
+The per-package PR-state notes below are historical snapshots; use this current-state block and the persistent goal for present status. PRs #30–#131 are merged; PR #132 is the only open PR at the 2026-11-30 00:53 UTC reconciliation.
 
 - **Active phase:** Phase 2 static launch readiness. The approved quota is 4 On-Demand
   G/VT vCPUs in `us-east-1`, enough by quota for one `g6.xlarge`; quota is not capacity
