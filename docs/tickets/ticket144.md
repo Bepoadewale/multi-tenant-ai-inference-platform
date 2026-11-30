@@ -53,5 +53,7 @@ plans. The `$25` project ceiling remains binding for any future GPU batch.
 
 ## Acceptance status
 
-**In progress.** Reconciliation is complete in the current head. PR #144's CI and
-review are pending.
+**Accepted.** All six required CI jobs passed in run `46501501032`. Automated review
+found no issues on commit `2da809d`. PR #144 merged as `c895518` at 2026-11-30
+20:09:18 UTC; its local and remote source branches were removed after merge
+verification.

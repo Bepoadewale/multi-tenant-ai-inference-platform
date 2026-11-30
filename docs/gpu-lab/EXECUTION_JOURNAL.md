@@ -6751,3 +6751,22 @@ software or host configuration was changed.
 - **Next:** validate the final PR #144 head, monitor its one CI run, resolve any
   review feedback, and merge only after required checks pass. Then continue authorized
   non-GPU work without launching another paid GPU host during documentation or CI.
+
+## 2026-11-30 20:07–20:10 UTC — Merge PR 144 and verify clean branch state
+
+- **PR / CI / review:** PR #144 final head `2da809d` passed all six required jobs in
+  run `46501501032`. Automated review found no issues. PR #144 merged by squash as
+  `c895518c516a95aac844838f7f04714f8196390c` at 20:09:18 UTC.
+- **Branch cleanup:** after GitHub confirmed merge, switched to `main`, fast-forwarded
+  to `origin/main`, deleted local branch `codex/reconcile-pr143`, and fetched with
+  pruning. GitHub had already removed the remote branch. The worktree was clean at the
+  merge commit. No direct push to `main` occurred.
+- **Goal record:** PR #144 reconciled PR #143's merge, phase status, root cleanup,
+  runtime estimate, cost note, and accepted ticket. This entry records the PR #144
+  merge and its validation. GitHub had no other open PR immediately after this merge.
+- **AWS:** no cloud calls or mutations occurred. The GPU root remains absent; shared
+  backend, lock table, and Budget remain separately managed.
+- **Next:** continue non-GPU analysis and documentation with no GPU instance running.
+  Before any next GPU batch, prepare all tasks and evidence steps, verify the cost and
+  runtime budget, and recheck live AWS identity, capacity, Terraform state, expiry,
+  and GitHub PR status.
