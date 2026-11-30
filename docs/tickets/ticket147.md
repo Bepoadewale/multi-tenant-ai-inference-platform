@@ -39,8 +39,8 @@ compute-only estimate of `$4.84`. Some current-facing documentation still report
 ## Validation
 
 `make gpu-docs-validate` passed: local Markdown links and heading fragments are valid
-in 142 files. `git diff --check` passed. Required PR checks, review, and merge remain
-pending.
+in 142 files. `git diff --check` passed. PR #147 is open; required checks, review, and
+merge remain pending.
 
 ## Security and financial considerations
 

@@ -6823,6 +6823,6 @@ software or host configuration was changed.
 - **Validation:** `make gpu-docs-validate` passed for 142 Markdown files;
   `git diff --check` passed. No AWS resources, credentials, raw plans/state, prompts, or
   completions were used.
-- **PR:** publication, required checks, and review remain pending.
+- **PR:** PR #147 is open; required checks and review remain pending.
 - **Next:** publish PR #147, monitor its one CI run, resolve any review, merge after
   checks pass, then identify the next non-billable task while GPU remains off.
