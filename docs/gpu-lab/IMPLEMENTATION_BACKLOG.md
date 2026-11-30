@@ -44,7 +44,7 @@ behavior is proven by these checks.
 Use this block and the persistent goal for present status. Older PR-state notes below
 are historical snapshots. PR #146 merged as `dfa098c` after all six required CI jobs
 passed in run `46506884706`; PR #147 merged as `784f844`; PR #148 merged as `21ae1e0` after six required checks
-passed in run `46515311654`; PR #149 merged as `4b27fce` after all six required checks passed. Its source branch was deleted. PR #150 merged as `eade3a6` after all six checks passed in run `46519178357`; review found no issues and its source branch was deleted. PR #151 merged as `9b0c5d9`; PR #152 is being prepared to record the latest read-only AWS cost and state checks.
+passed in run `46515311654`; PR #149 merged as `4b27fce` after all six required checks passed. Its source branch was deleted. PR #150 merged as `eade3a6` after all six checks passed in run `46519178357`; review found no issues and its source branch was deleted. PR #151 merged as `9b0c5d9`; PR #152 merged as `f55a4fd` after all six required checks passed in run `46527810380`. It records the read-only AWS cost and state checks, including an unresolved Tagging API / EC2 mismatch. The review summary found no issues; both source branches were removed.
 
 - **Active work:** non-billable documentation reconciliation; the overall goal remains
   active across the remaining Phase 4, 6–12 acceptance gates.
@@ -86,18 +86,20 @@ The old 10-hour batch estimate
 does not include validated time for these additions; refresh the runtime and full cost
 estimate before including them in a GPU batch.
 
-PR #95's Budget preflight is merged as `e66a6cf`. It rejects Budget filters,
+**Historical note — PR #95's initial preflight state:** the Budget preflight is merged as `e66a6cf`. It rejects Budget filters,
 filter expressions/parameters, and custom billing views that could omit GPU charges;
 27 focused tests and the final six-job PR workflow passed. This verifies mocked
-guard behavior only. The actual project Budget remains absent, so live configuration
-is not verified and the bootstrap plan cannot proceed without the private recipient.
+guard behavior only. At that time the project Budget was absent, so live configuration
+was not verified and the bootstrap plan could not proceed without the private recipient.
+The later PR #152 read-only inventory found the `$10` monthly account notification
+Budget present. This does not verify its exact recipient or all alert configuration.
 
 **Saved-plan validator follow-up:** the bootstrap validator already had tests in
 `gateway/tests/test_gpu_ec2_bootstrap_scripts.py`; a review found its numeric conversion
 accepted `50.5` as `50`. PR #94 tightens the accepted Budget thresholds and adds tests for
 alert, S3, lock-table, and teardown-plan boundaries. These remain local/static checks.
 
-**Current static follow-up:** read-only AWS checks reconfirmed the 4-vCPU quota and
+**Historical static follow-up (before bootstrap resources were created):** read-only AWS checks reconfirmed the 4-vCPU quota and
 absence of the project state bucket, lock table, Budget, and tagged resources. The
 read-only EC2 preflight previously checked only for a Budget name; PR #95 prepares a
 check of the monthly USD amount, exact actual-cost alert thresholds, and one valid email
