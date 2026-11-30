@@ -1,3 +1,31 @@
+## 2026-11-30 00:40 UTC — PR #130 merged; non-GPU plan is ready for owner review
+
+- **Phase:** Phase 2 launch readiness; no cloud mutation.
+- **PR and commit:** PR #130 merged as `456bf3a` at 00:39 UTC. All six CI jobs passed
+  in run `46329302071`, including local end-to-end. Automated review of final head
+  `fc84e04` found no issues. GitHub deleted the remote branch; `git fetch --prune`
+  confirmed it was absent, and the local source branch was deleted after switching to
+  detached `origin/main`.
+- **Non-GPU preparation:** PR #130 records the private recipient setup, validated
+  seven-create bootstrap plan, repository-owned deployment workflow, and the ten-hour
+  planned batch / twelve-hour hard expiry guard. Docs validation passed for 69 files;
+  ticket #130 passed direct link validation. The project Budget and remote state remain
+  absent. The bootstrap plan is not applied and needs exact cost review and separate
+  owner authorization.
+- **Price refresh:** an initial AWS CLI JMESPath filter over serialized Price List
+  entries failed with a syntax error. No AWS data was changed. The retry parsed the
+  returned catalog records in Python and confirmed the Linux shared On-Demand
+  `g6.xlarge` remains `$0.8048/hour`, SKU `TPKUC6XYSUQ3VFK2`. The other full-estimate
+  inputs remain from the 2026-11-29 Price List refresh and must be refreshed before
+  applying a paid plan.
+- **AWS / GPU / cost:** identity matched the expected account during plan generation;
+  exact bootstrap resource names were absent. No AWS resource, GPU run, model download,
+  or project spend occurred.
+- **Next:** review the exact seven-create plan and current support-resource cost; obtain
+  separate authorization before bootstrap apply. Afterward verify the Budget subscriber
+  and migrate the remote state. Only then prepare and separately authorize the exact
+  GPU-root plan with a fresh price/capacity check and per-instance expiry.
+
 ## 2026-11-30 00:06 UTC — Configure the private Budget-recipient input
 
 - **Phase:** Phase 2 static readiness; no AWS mutation.

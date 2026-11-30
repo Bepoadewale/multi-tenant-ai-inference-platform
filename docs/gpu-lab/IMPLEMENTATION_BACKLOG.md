@@ -14,7 +14,7 @@ remote-state plan, updated price/AZ-capacity review, independent expiry check, a
 separate apply authorization remain required. The user-set $25 total ceiling remains.
 Old quota-denial statements below are dated historical snapshots, not current state.
 
-**Latest PR and validation state (2026-11-30):** PR #129 merged as `7c8e1e4`; all six checks passed in run `46324421475`, and automated review found no issues. PR #130 is open for review. The 22:21 UTC read-only AWS inventory matched the expected account and found no exact-name state bucket, lock table, or Budget, and no active project-tagged EC2 instances. The private Budget-recipient variable is configured locally and verified without exposing its value; it is not in Git. The active deployment path is repository-managed; DavDeploy is not used. No AWS mutation or GPU execution occurred. The project Budget and remote state, current cost review, per-apply expiry/cleanup verification, and separate apply authorization remain. See tickets #118–#130.
+**Latest PR and validation state (2026-11-30):** PR #130 merged as `456bf3a`; all six checks passed in run `46329302071`, and automated review found no issues on final head `fc84e04`. PR #131 is open for review. The 22:21 UTC read-only AWS inventory matched the expected account and found no exact-name state bucket, lock table, or Budget, and no active project-tagged EC2 instances; the bootstrap plan reconfirmed its exact resource names were absent. The private Budget-recipient variable is configured locally and verified without exposing its value; it is not in Git. The active deployment path is repository-managed; DavDeploy is not used. No AWS mutation or GPU execution occurred. Bootstrap resources await review and separate apply authorization; the full-project estimate is provisional. The exact remote-state GPU plan, per-apply expiry/cleanup verification, and separate GPU apply authorization remain. See tickets #118–#131.
 
 **Historical PR state (10:25 UTC):** PR #92 merged as `95567bc` at 10:17:50
 UTC; all six required checks passed in run `46251075930`. PR #93 was then open; an earlier
@@ -36,7 +36,7 @@ behavior is proven by these checks.
 
 ## Current state
 
-The per-package PR-state notes below are historical snapshots; use this current-state block and the persistent goal for present status. PRs #30–#129 are merged; GitHub showed no open PRs at the 2026-11-30 00:06 UTC reconciliation.
+The per-package PR-state notes below are historical snapshots; use this current-state block and the persistent goal for present status. PRs #30–#130 are merged; PR #131 is the only open PR at the 2026-11-30 00:40 UTC reconciliation.
 
 - **Active phase:** Phase 2 static launch readiness. The approved quota is 4 On-Demand
   G/VT vCPUs in `us-east-1`, enough by quota for one `g6.xlarge`; quota is not capacity
@@ -58,11 +58,12 @@ The per-package PR-state notes below are historical snapshots; use this current-
 - **Deployment path:** `make gpu-ec2-configure` and `make gpu-ec2-deploy` call the guarded
   host-action script. This path is statically prepared but has not yet been executed on
   a real EC2 L4 host.
-- **Next:** complete remaining non-GPU source, documentation, and static validation;
-  prepare exact bootstrap and GPU plans with refreshed price/capacity evidence. The
-  recipient is configured locally, but the project Budget and remote state are absent.
-  Exact expiry is selected at apply time as a hard resource lifetime, not a scheduled
-  appointment. Do not
+- **Next:** review and separately authorize the exact seven-create bootstrap plan, then
+  apply only after current cost and resource checks pass. Verify the Budget subscriber
+  and remote-state migration. Then refresh price/capacity and produce the exact GPU-root
+  remote-state plan. The recipient is configured locally; the project Budget and remote
+  state are absent. Exact GPU expiry is set at apply time as a hard resource lifetime,
+  not a scheduled appointment. Do not
   create cloud resources without exact-plan review, expiry/cleanup verification, and
   separate owner authorization.
 
