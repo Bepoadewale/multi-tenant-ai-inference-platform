@@ -5,22 +5,23 @@ claim that any cloud or GPU phase has run. Every package uses its own focused br
 and pull request. Review and required CI checks must pass before merge; implementation
 pull requests must include the repository's clean-room evidence.
 
-**Current readiness update (2026-11-30):** the approved AWS creation instruction covers
-the project resources and GPU work within the $25 ceiling. The exact seven-resource
-bootstrap apply completed: encrypted/versioned remote-state bucket controls, a
-pay-per-request lock table, and the $10 account-wide alert Budget are live. Budget
-notifications were delivered for 50%, 80%, and 100% actual-cost thresholds. The seven
-managed resources are verified in the encrypted S3 backend with S3-native and
-DynamoDB locking; no unexpected state keys or active locks remain. A verifier bug that
-counted Terraform's data source as an eighth managed resource was fixed and merged in
-PR #133. No GPU instance exists. Next: refresh full cost/capacity inputs, then create
-and review a one-L4 plan with a strict expiry. The AWS Budget is alert-only;
-Cost Explorer's account-wide data cannot be attributed to the project. Old quota-denial
-statements below are dated history.
+**Current readiness update (2026-11-30):** the owner's authorization covers AWS
+resource creation, including GPU work, within the $25 project ceiling. The seven
+bootstrap resources are live and verified in encrypted/versioned S3 state with
+S3-native and DynamoDB locking. PR #133 fixed the managed-resource verifier; PR #134
+records and verifies the state migration. No GPU instance exists. The $10 Budget is
+account-wide and alert-only; its notifications fired because the whole account had
+already crossed the thresholds. Cost Explorer is estimated and the active project-tag
+filter still returns no rows, so current project-attributed spend is unknown. Prices,
+quota and five-zone offering were refreshed read-only on 2026-11-30; these do not
+guarantee AZ capacity. Official package/model metadata is refreshed, but signatures,
+installation and L4 compatibility remain to be validated during the paid batch. Next:
+review the exact one-L4 plan and cost, verify expiry and teardown controls, and launch
+the authorized batch only if the full estimate remains below $25.
 
 **Earlier PR and validation state (2026-11-29):** PR #131 merged as `7a8fb31`; all six checks passed in run `46330674074`, and automated review found no issues on final head `55211c5`. This paragraph records the prior read-only inventory and the state before bootstrap creation; those older findings are not the current AWS state. See tickets #118–#132.
 
-**Current PR and validation state (2026-11-30):** PR #133 merged as `daaf0d3` after all six checks passed. PR #134 is being prepared to record bootstrap state migration. Seven bootstrap resources now reside in encrypted/versioned S3 state with S3-native and DynamoDB locking; remote state and lock inventories are clean. The project GPU root remains empty and no GPU instance is running. The owner's authorization covers AWS resource creation, including GPU work, within the $25 project ceiling and existing single-L4, exact-plan, expiry, and teardown controls. The private Budget-recipient variable is configured locally and verified without exposing it. The active deployment path is repository-managed; DavDeploy is not used. Next: merge PR #134, refresh complete current cost and capacity inputs, then prepare and review the exact one-L4 plan. See tickets #133–#134 and the [persistent goal](../goals/SINGLE_L4_GPU_INFRASTRUCTURE_GOAL.md).
+**Current PR and validation state (2026-11-30):** PR #134 merged as `7dc5562`; all six CI jobs passed in run `46365998829`, automated review found no findings, and the source branches were deleted after GitHub confirmed the merge. Seven bootstrap resources are verified in encrypted/versioned S3 state with S3-native and DynamoDB locking; state and lock inventories are clean. The project GPU state is empty and no GPU instance is running. The owner authorized AWS resource creation, including GPU work, under the $25 project ceiling and existing single-L4, exact-plan, expiry, and teardown controls. Cost Explorer is estimated and project-tagged costs are still absent from the current report; no project cost is inferred from this result. The active deployment path is repository-managed; DavDeploy is not used. Next: finish official software/model compatibility checks, review the exact one-L4 plan and current cost, verify expiry and teardown controls, and launch the authorized batch if every gate passes. See tickets #133–#134 and the [persistent goal](../goals/SINGLE_L4_GPU_INFRASTRUCTURE_GOAL.md).
 
 **Historical PR state (10:25 UTC):** PR #92 merged as `95567bc` at 10:17:50
 UTC; all six required checks passed in run `46251075930`. PR #93 was then open; an earlier
@@ -42,19 +43,23 @@ behavior is proven by these checks.
 
 ## Current state
 
-The per-package PR-state notes below are historical snapshots; use this current-state block and the persistent goal for present status. PRs #30–#131 are merged; PR #132 is the only open PR at the 2026-11-30 00:53 UTC reconciliation.
+The per-package PR-state notes below are historical snapshots; use this current-state block and the persistent goal for present status. PRs #30–#134 are merged; no PR is open at the 2026-11-30 06:30 UTC reconciliation.
 
-- **Active phase:** Phase 2 static launch readiness. The approved quota is 4 On-Demand
-  G/VT vCPUs in `us-east-1`, enough by quota for one `g6.xlarge`; quota is not capacity
-  or spending authorization.
-- **Latest scoped AWS inventory (2026-11-29 22:21 UTC, ticket #121):** identity matched; exact-name checks found no project state bucket, lock table, or Budget, and the project tag matched zero active EC2 instances. The 17:22 quota/AZ/AMI preflight remains the latest evidence for those inputs. These reads do not rule out untagged resources or reserve capacity. The preflight stopped at the missing state bucket.
-- **Open launch gates:** project state bucket/locking and Budget creation, verifying the
-  configured private recipient is subscribed, live capacity, exact remote-state plan,
-  final cost/tax/free-allowance review, independent expiry and teardown verification,
-  and the owner's separate apply authorization. The `$25` total ceiling is unchanged.
-- **Cloud and GPU evidence:** no project AWS resource, billable GPU hour, model download,
-  L4 computation, or project spend has occurred. Phase 2 is not complete; GPU execution
-  acceptance remains unverified.
+- **Active phase:** Phase 2, exact GPU-root plan and deployment launch readiness. The
+  On-Demand G/VT quota is 4.0 vCPUs and `g6.xlarge` is listed in five `us-east-1` zones;
+  neither result reserves instance capacity.
+- **Latest scoped AWS inventory (2026-11-30):** the bootstrap backend and pay-per-request
+  lock table are active; remote Terraform state has exactly seven managed resources and
+  no active locks or unexpected keys. The independent GPU inventory is empty. This
+  does not prove an AZ has launch capacity.
+- **Open launch gates:** finish current official compatibility checks, generate and
+  review the exact remote-state GPU plan and full cost, confirm expiry/teardown controls,
+  and verify the estimate remains under the existing `$25` ceiling. The owner already
+  authorized all project AWS resource creation within those bounds; no repeated apply
+  approval is required unless the exact scope exceeds them.
+- **Cloud and GPU evidence:** bootstrap AWS resources exist, but no GPU instance, GPU
+  hours, model download, L4 computation, or inference has been recorded. GPU acceptance
+  remains unverified.
 - **Local clean-room constraint:** the single designated GPU-goal clean-room run has
   already been completed in prior CI evidence. Do not repeat it unless a failed or
   materially changed implementation requires it.
@@ -64,14 +69,11 @@ The per-package PR-state notes below are historical snapshots; use this current-
 - **Deployment path:** `make gpu-ec2-configure` and `make gpu-ec2-deploy` call the guarded
   host-action script. This path is statically prepared but has not yet been executed on
   a real EC2 L4 host.
-- **Next:** review and separately authorize the exact seven-create bootstrap plan, then
-  apply only after current cost and resource checks pass. Verify the Budget subscriber
-  and remote-state migration. Then refresh price/capacity and produce the exact GPU-root
-  remote-state plan. The recipient is configured locally; the project Budget and remote
-  state are absent. Exact GPU expiry is set at apply time as a hard resource lifetime,
-  not a scheduled appointment. Do not
-  create cloud resources without exact-plan review, expiry/cleanup verification, and
-  separate owner authorization.
+- **Next:** refresh software/model compatibility inputs; generate the exact GPU plan
+  from the verified S3 backend; inspect every resource and cost assumption; confirm the
+  guest and AWS Scheduler expiry paths; then apply within the existing authorization.
+  Begin the prepared GPU work batch promptly, export evidence, and terminate/destroy the
+  GPU resources when the session ends. Keep all later analysis non-billable.
 
 PR #95's Budget preflight is merged as `e66a6cf`. It rejects Budget filters,
 filter expressions/parameters, and custom billing views that could omit GPU charges;

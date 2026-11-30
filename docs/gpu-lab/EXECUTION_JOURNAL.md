@@ -1,3 +1,44 @@
+## 2026-11-30 06:34 UTC — Reconcile cost, price and GPU launch inputs
+
+- **Phase / branch:** Phase 2; `codex/refresh-gpu-launch-readiness`, based on merged
+  `7dc5562`. PR #134 is merged; PR #135 is being prepared.
+- **Starting AWS state:** bootstrap state and lock infrastructure were independently
+  verified after PR #134's migration. The GPU root has no state or resources. Quota is
+  4.0 On-Demand G/VT vCPUs; `g6.xlarge` is listed in five zones.
+- **Commands and results:** Cost Explorer account-wide current-month query was
+  `Estimated=true`; the user-defined project-tag filter returned zero with no service
+  rows. This is not proof of zero project spend. Exact totals and line items were saved
+  in mode-600 `.local/cost-evidence/aws-cost-explorer-20261130T063435Z.txt` and are
+  excluded from the public repository. Current Price List API lookups matched
+  `$0.8048/hour` for shared Linux `g6.xlarge`, `$0.005/hour` for in-use public IPv4,
+  `$0.08/GB-month` gp3, `$0.023/GB-month` first-tier S3 storage, existing S3 request and
+  DynamoDB request rates, and `$0.09/GB` first-tier US East internet egress. The
+  official EventBridge page again reported the Scheduler Free Tier and overage rate.
+- **Failure and correction:** the first S3 storage catalog command failed because the
+  AWS CLI parsed an unquoted location containing spaces as malformed filters. Quoting
+  each complete filter argument returned the expected S3 price. No resource mutation
+  occurred.
+- **Compatibility research follow-up (06:40–06:45 UTC):** current official package
+  indexes still contain all exact pinned NVIDIA, Docker and PyTorch package versions
+  and matching hashes. The vLLM `v0.34.0` release identifies the default Docker image
+  as CUDA 13.0/PyTorch 2.14.0; the pinned multi-arch and AMD64 registry digests match.
+  NVIDIA CUDA 13.0 release notes specify a 580.65.06 minor-compatibility floor; the
+  candidate 580.196.11 is above it. The pinned Qwen revision remains Apache-2.0,
+  Qwen2ForCausalLM, and matches the saved safetensors hash/size; vLLM lists that
+  architecture. One direct vLLM Docker documentation request returned HTTP 403; the
+  official release and registry metadata were used instead. The versioned GPU install
+  page shows CUDA 12.9 for the wheel path; this project uses the distinct pinned CUDA
+  13.0 Docker image. No package or model was installed/downloaded.
+- **Budget:** the `$10` notification Budget is account-wide, already over its thresholds,
+  and alert-only. It does not measure the project's `$25` limit or stop spend.
+- **Documentation:** updated the launch runbook, goal, implementation status/backlog,
+  cost report, evidence manifest and validation record. Current authorization covers a
+  bounded GPU apply within the exact plan, one-L4, $25, expiry and teardown constraints;
+  no repeated approval request is needed inside that scope.
+- **Next:** create and independently inspect the exact remote-state GPU plan and its
+  cost, confirm all expiry and teardown guards, and apply only within the $25 ceiling.
+  No GPU instance, model download, or GPU hour exists yet.
+
 ## 2026-11-30 06:15 UTC — Bootstrap state migration to encrypted S3
 
 - **Phase / branch:** Phase 2; `codex/migrate-bootstrap-state`, based on merged

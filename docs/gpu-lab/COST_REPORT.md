@@ -1,7 +1,7 @@
 # GPU Lab Cost Report — Preliminary Estimate
 
 **Status:** the `$18.60` project envelope remains a planning estimate. Bootstrap state and alert resources were created on 2026-11-30; no GPU instance has been created.
-**Pricing research date:** 2026-11-30 for `g6.xlarge`; remaining targeted DynamoDB, S3 request, and data-transfer lookups were last matched on 2026-11-29. Refresh all inputs before the GPU plan.
+**Pricing research date:** 2026-11-30 for EC2, public IPv4, gp3, S3, DynamoDB and internet egress; Scheduler pricing was rechecked on the official AWS page on the same date. Refresh all inputs before the GPU plan.
 **Hard initial ceiling:** USD $25 for this project's AWS usage.  
 **Current project-attributed spend:** not yet available from billing data; GPU instance hours: 0. Do not interpret this as a zero invoice.
 
@@ -18,6 +18,14 @@ are kept in a private local note and are not committed because this repository i
 public. The project GPU instance inventory was empty at the same check. The seven
 bootstrap resources were created that day, and their small usage may not yet be visible
 in Cost Explorer.
+
+A later November query on 2026-11-30 still returned no rows for the activated
+`project=multi-tenant-ai-inference-platform` tag. Cost Explorer remains estimated. The
+latest account-wide total and service details are in a mode-600 ignored file under
+`.local/cost-evidence/`; they are not project attribution and are not copied into this
+public report. The account-wide $10 notification Budget had already crossed its actual
+cost thresholds. No active GPU instance was found. The empty project-tag result cannot
+establish zero spend because tag activation and billing reporting can lag.
 
 The configured `$10/month` Budget is an **account-wide notification**, not a project
 cost filter or hard stop. AWS delivered notifications for its 50%, 80%, and 100% actual
@@ -45,8 +53,8 @@ and controls, lock table, and a $10 monthly actual-cost alert Budget. The owner-
 recipient is in the plan, but the summary hides it. The plan hash and run ID are in
 ticket #130; the saved plan and logs remain ignored under `.local/` and must not be
 committed. This bootstrap plan does not include the GPU resources and is not applied.
-The GPU root still needs a final plan after backend setup, plus current price/tax review
-and verification that the live Budget has the expected subscriber.
+The GPU root still needs a final plan against the migrated backend, plus exact cost/tax
+review and verification of resource scope, expiry and teardown controls.
 
 ## What this estimate covers
 
@@ -73,8 +81,8 @@ no inbound service rules. One public IPv4 address is billed while allocated.
 
 | Resource / assumption | Formula | Planning amount |
 | --- | --- | ---: |
-| Linux shared `g6.xlarge`, 12 hours | 12 × $0.8048/hour (AWS Price List API lookup, 2026-11-29) | $9.6576 |
-| In-use public IPv4, 12 hours | 12 × $0.005/hour (AWS Price List API lookup, 2026-11-29) | $0.0600 |
+| Linux shared `g6.xlarge`, 12 hours | 12 × $0.8048/hour (AWS Price List API lookup, 2026-11-30) | $9.6576 |
+| In-use public IPv4, 12 hours | 12 × $0.005/hour (AWS Price List API lookup, 2026-11-30) | $0.0600 |
 | 100 GiB `gp3`, 12 hours | $0.08/GB-month × 107.3742 GB × 12/(24×30), converting 100 GiB to decimal GB | $0.1432 |
 | State bucket and versions, up to 1 GiB-month | $0.023/GB-month × 1.0737 GB for 1 GiB; first S3 Standard tier | $0.0247 |
 | S3 state/lock requests | Up to 1,000 write/list requests at $0.005/1,000; GET allowance | $0.0100 |
@@ -104,17 +112,15 @@ totals use full precision.
 
 ## Pricing sources and limitations
 
-The 2026-11-29 refresh matched the instance, public IPv4, gp3, and S3 storage
-catalog rows below. Targeted DynamoDB and S3 API-request queries matched read, write,
-Tier 1, and Tier 2 terms. A targeted `AWSDataTransfer` query also matched the
-US East (N. Virginia) internet-egress product. AWS Price List service discovery did not
-return a distinct Scheduler service definition; a command-line retrieval of AWS’s
-official EventBridge pricing page confirmed the Scheduler rate and Free Tier below. The
-account-wide Scheduler and data-transfer Free Tier usage are unknown. These limits
-remain planning assumptions, not a settled bill; repeat all prices and review usage before
-a billable plan.
+The 2026-11-30 refresh matched the instance, public IPv4, gp3, S3 storage and request,
+DynamoDB read/write, and US East internet-egress catalog rows below. AWS Price List
+service discovery still did not return a distinct Scheduler service definition; a
+command-line retrieval of AWS’s official EventBridge pricing page again confirmed the
+Scheduler rate and Free Tier below. The account-wide Scheduler and data-transfer Free
+Tier usage are unknown. These remain planning assumptions, not a settled bill; refresh
+all prices and review usage against the exact plan before a billable apply.
 
-- On 2026-11-29, read-only AWS Price List API queries for `us-east-1` returned
+- On 2026-11-30, read-only AWS Price List API queries for `us-east-1` returned
   `$0.8048/Hrs` for the `g6.xlarge` `BoxUsage` On-Demand term (Linux, no preinstalled
   software, shared tenancy, US East (N. Virginia)); the term's effective date is
   `2026-11-01T00:00:00Z` (SKU `TPKUC6XYSUQ3VFK2`). The same query returned separate unused-capacity-reservation
@@ -134,14 +140,14 @@ a billable plan.
   page](https://aws.amazon.com/ec2/pricing/on-demand/) describes the shared free-tier
   context; recheck the Price List and account usage before the final plan.
 - The AWS Price List API returned `USE1-PublicIPv4:InUseAddress` at `$0.005/Hrs` on
-  2026-11-29 (SKU `4GQUNXTFWVSGPUZK`, effective 2026-11-17). AWS's [VPC pricing page](https://aws.amazon.com/vpc/pricing/) says
+  2026-11-30 (SKU `4GQUNXTFWVSGPUZK`, effective 2026-11-17). AWS's [VPC pricing page](https://aws.amazon.com/vpc/pricing/) says
   in-use public IPv4 is billed in seconds with a 60-second minimum.
 - The AWS Price List API returned `EBS:VolumeUsage.gp3` with the `GB-Mo` unit at
-  `$0.08/GB-Mo` on 2026-11-29 (SKU `JG3KUJMBRGHV3N8G`, effective 2026-11-01). AWS's [EBS pricing page](https://aws.amazon.com/ebs/pricing/)
+  `$0.08/GB-Mo` on 2026-11-30 (SKU `JG3KUJMBRGHV3N8G`, effective 2026-11-01). AWS's [EBS pricing page](https://aws.amazon.com/ebs/pricing/)
   describes provisioned volume storage billing by time. The estimate converts the
   Terraform size of 100 GiB to 107.3742 decimal GB before applying the catalog unit;
   confirm the billing quantity and actual retained duration against the final plan.
-- On 2026-11-29, the AWS Price List API returned S3 Standard storage at `$0.023/GB-Mo`
+- On 2026-11-30, the AWS Price List API returned S3 Standard storage at `$0.023/GB-Mo`
   for the first 50 TB in `us-east-1` (SKU `WP9ANXZGBYYSGJEA`, effective 2026-11-01).
   One GiB is 1.0737 decimal GB, so the report reserves `$0.0247` for 1 GiB-month.
   Targeted S3 API-request products were published 2026-11-27 22:33:27 UTC
@@ -152,7 +158,7 @@ a billable plan.
   the allowance. This fixes the earlier use of the storage SKU for request prices and
   the broad-filter no-match statement. Versioned buckets retain old state versions
   until explicitly cleaned up; keep the bucket short-lived and count them.
-- A targeted 2026-11-29 AWS Price List API lookup matched the DynamoDB On-Demand
+- A targeted 2026-11-30 AWS Price List API lookup matched the DynamoDB On-Demand
   `ReadRequestUnits` and `WriteRequestUnits` in `us-east-1`. The catalog published
   2026-11-25 (`20261125150209`); both terms are effective 2026-11-01. The read rate is
   `$0.125` per million request units (SKU `4W4ZMC46EHE8XTTZ`); the write rate is
@@ -173,7 +179,7 @@ a billable plan.
   the final plan.
 - AWS says notification-only budgets are free ([AWS Budgets pricing](https://aws.amazon.com/aws-cost-management/aws-budgets/pricing/)). The bootstrap plan creates a `$10` monthly account-alert budget as an early warning; that figure is not the project's `$25` ceiling and does not stop an instance. Confirm this account's currently active budget count before apply.
 - AWS’s official [EventBridge pricing page](https://aws.amazon.com/eventbridge/pricing/)
-  was retrieved with `curl` on 2026-11-29 after the Price List API did not return a
+  was retrieved with `curl` on 2026-11-30 after the Price List API did not return a
   Scheduler product. It lists a 14-million monthly invocation Free Tier and `$1` per
   million scheduled invocations beyond that allowance. AWS describes Free Tier usage as
   aggregated monthly across Regions other than GovCloud. The account’s remaining shared

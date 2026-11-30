@@ -1,6 +1,6 @@
 # GPU Lab Implementation Status
 
-**Updated:** 2026-11-30 06:15 UTC. PR #133 merged as `daaf0d3`; its bootstrap apply created seven resources and fixed the post-apply verifier. The owner authorized all AWS resource creation, including GPU work, within the existing $25 project ceiling and safety controls. Bootstrap state now resides in the encrypted S3 backend at `bootstrap/us-east-1/terraform.tfstate`; verification confirms seven managed resources, no active locks, and no unexpected state keys. S3 encryption, versioning, ownership controls, and public-access block are live; the lock table is ACTIVE and pay-per-request. The $10/month account-wide Budget has 50%, 80%, and 100% actual-cost notifications, and AWS delivered all three messages to its configured subscriber. Cost Explorer reports non-zero account-wide month-to-date costs, marked estimated. The `project` and `cost_scope` cost-allocation tags are active, but tagged data may take time to appear. Exact account billing detail is held in a mode-600 local note, not this public repository. No active project GPU instance exists. Next: refresh the full GPU cost/capacity inputs and build a fresh one-L4 plan with verified expiry safeguards.
+**Updated:** 2026-11-30 06:45 UTC. PR #134 merged as `7dc5562` after all six checks passed and automated review found no findings. It records the verified migration of the seven-resource bootstrap state to encrypted S3 with S3-native and DynamoDB locking. The owner authorized AWS resource creation, including GPU work, within the existing $25 project ceiling and safety controls. The $10/month Budget is account-wide and alert-only; its thresholds fired because account-wide estimated charges were already above them. Cost Explorer still returns no project-tagged rows, which does not prove zero project spend. Exact account billing details remain in a mode-600 ignored file and are not committed. Current price, package-index, vLLM image, CUDA driver compatibility, and Qwen model metadata checks match the documented candidate matrix; installation and L4 compatibility remain unverified. The 4-vCPU quota and five G6 zone listings do not guarantee capacity. No active project GPU instance exists. Next: create and inspect the exact GPU plan and current cost, then proceed under existing authorization only if all safeguards and the $25 ceiling pass. See ticket #135.
 
 **Current deployment implementation:** `make gpu-ec2-configure` and `make gpu-ec2-deploy` invoke `scripts/gpu-ec2-host-action.sh`. That script requires explicit per-action confirmation, verifies the host identity and L4, runs the pinned Ansible playbook, validates deployment configuration, then builds and starts the checked-in Compose profile with bounded timeouts and readiness checks. This is repository code, not evidence that it has run on EC2 or an L4. See the [GPU batch runbook](GPU_BATCH_RUNBOOK.md), [Ansible host guide](../../infrastructure/ansible/README.md), and [single-GPU profile](../../deployments/single-gpu/README.md).
 
@@ -20,16 +20,15 @@
 
 **Artifact metadata refresh (2026-11-29):** the current vLLM latest-release API still returns `v0.34.0`; Docker Registry metadata returns the same multi-platform and AMD64 digests already pinned in the host manifest. Hugging Face metadata for the exact Qwen commit still reports Apache-2.0 and the recorded BF16 weight size and SHA-256. These are metadata checks only; no weights or image layers were downloaded and no L4 compatibility was demonstrated. Four observability images pulled for local validation were removed after use; no containers remained. The host filesystem still reports 2.3 GiB free.
 
-**Current launch gates:** Phase 2 has created the backend/Budget resources but has not
-created or run a GPU host. The approved 4.0 On-Demand G/VT quota is enough by quota for
-one `g6.xlarge`; it does not reserve capacity. The bootstrap state is migrated to the
-encrypted S3 backend with locking. Refresh every Price List
-input and AZ offering, calculate the exact GPU plan cost against the `$25` project
-ceiling, and verify both independent expiry controls before launch. The `$18.60`
-envelope is an estimate, not settled project billing. Account-wide Cost Explorer spend
-is not an attribution source for this project. The current user authorization covers
-the planned AWS resource creation; stop if a fresh exact plan exceeds the existing
-ceiling or any scope guard fails.
+**Current launch gates:** Phase 2 bootstrap resources exist, and their state is
+migrated to encrypted S3 with locking. No GPU host has been created. The applied
+4.0-vCPU quota is enough on paper for one `g6.xlarge`, and the type is listed in five
+zones; neither guarantees capacity. The refreshed AWS price inputs match the existing
+`$18.60` 12-hour planning envelope, but the exact GPU plan and cost are not yet reviewed.
+Project-tag Cost Explorer results are still empty, so project-attributed settled spend
+is unknown. Finish the compatibility review, create and inspect the exact plan, confirm
+both expiry controls and scoped teardown, and proceed only if the total estimate stays
+below `$25`.
 
 **Read-only AWS reconciliation (2026-11-29 12:03 UTC):** the configured CLI identity
 matched the expected account without printing its number. The approved quota reads
@@ -58,7 +57,7 @@ absent, so its full alert configuration is covered by mocked preflight tests onl
 | Phase | Status | Evidence / next gate |
 | --- | --- | --- |
 | 1. Audit, research, architecture | Complete | Direct source audit, baseline validation, proposed diagrams, official-source research, risk register, backlog, and evidence records are merged and linked. |
-| 2. Single-L4 EC2 Terraform | In progress — static only; live launch gates absent | Dedicated guarded Terraform root and static tests are merged. The latest read-only reconciliation confirmed identity, 4.0-vCPU quota, five AZ offerings, and zero exact-tag project instances; exact-name state bucket, lock table, and project Budget counts were zero. The budget recipient, remote backend, fresh exact preflight, exact saved plan, current capacity, independent expiry/cleanup verification, and separate apply authorization remain. |
+| 2. Single-L4 EC2 Terraform | In progress — bootstrap is live, GPU root not yet planned/applied | Seven bootstrap resources are verified in the encrypted S3 backend with dual locking; the alert Budget and its subscriber exist. Current quota and AZ offerings support one `g6.xlarge` on paper, but live capacity is not reserved. Official package, image, and model metadata is refreshed; installation and L4 compatibility remain unverified. Next: run the fresh exact preflight/plan, review cost, verify guest and Scheduler expiry plus scoped teardown, then apply within the owner's existing authorization if below $25. |
 | 3. Ubuntu/NVIDIA/CUDA/Ansible | Prepared — host execution pending | Pinned manual-install sequence, package locks, and Ansible roles are in the repository; all relevant CI/static checks pass. No EC2 host, NVIDIA driver, CUDA compute, Docker GPU access, PyTorch GPU run, or Ansible idempotency run has been executed. |
 | 4. CUDA performance lab | Prepared — GPU execution pending | CUDA vector-add, synchronized PyTorch experiments, and bounded benchmark scripts are present and statically validated. The CUDA source has not been compiled; no L4 measurements or profiler evidence exists. |
 | 5. vLLM and Qwen serving | Prepared — GPU execution pending | Pinned vLLM/model configuration, single-GPU Compose profile, and manual deployment guidance are present. No model weights were downloaded and no L4 load, inference, health, or streaming result exists. |
@@ -82,17 +81,29 @@ absent, so its full alert configuration is covered by mocked preflight tests onl
 
 ## Authorization and resource tracking
 
-- Initial project ceiling: **USD $25 maximum**. No billable apply is authorized until the full bounded execution estimate and exact resource plan fit under that ceiling and the expiry/teardown controls are ready.
+- Initial project ceiling: **USD $25 maximum**. The owner authorized AWS resource
+  creation, including the GPU deployment, within this ceiling and the documented
+  single-L4, exact-plan, expiry, and teardown controls.
 - GPU instance-hours used: **0 verified in this goal**.
-- AWS resources created by this goal: **none**.
-- Exact-name read-only checks on 2026-11-26 found the planned repository state bucket,
-  DynamoDB lock table, and `$10` budget were all absent. They appear as creates in the
-  7-resource bootstrap preview; no bootstrap apply has occurred.
-- Read-only `us-east-1` resource-group tag and EC2 instance lookups for the exact project tag: **no matches**. Untagged or differently tagged leftovers are not excluded.
-- EC2 instance type offerings list G6 in multiple `us-east-1` AZs; this is not a capacity reservation.
-- On-Demand G and VT applied quota (`L-DB2E81BA`): **4.0 vCPUs** in `us-east-1`; read-only history reports `CASE_CLOSED`. No new request is needed. This quota does not reserve instance capacity or permit an apply.
-- Price List API on 2026-11-26: Linux shared On-Demand `g6.xlarge` **$0.8048/hour**. An 8–12 hour instance window costs **$6.44–$9.66** before all other charges. A provisional 12-hour envelope including IPv4, gp3, repository S3/DynamoDB state requests, expiry, egress, tax contingency, and reserve is about **$18.35**; see `COST_REPORT.md` for assumptions and exclusions. This is not a final quote or authorization.
-- Credentials are never recorded here.
+- AWS resources created by this goal: seven bootstrap resources (state bucket and
+  controls, lock table, and notification Budget). Their state is in encrypted S3 at
+  `bootstrap/us-east-1/terraform.tfstate`; see ticket #134 for verification evidence.
+- Independent GPU inventory on 2026-11-30 found no GPU state or GPU resources. This
+  does not rule out unrelated or untagged account resources.
+- On-Demand G/VT applied quota: **4.0 vCPUs**. `g6.xlarge` is listed in five
+  `us-east-1` zones. Neither quota nor offering guarantees available host capacity.
+- The `$10` notification Budget is account-wide and alert-only. Its notices fired
+  because the account's estimated total had already crossed the thresholds. The
+  project `$25` ceiling is controlled by scope review, runtime limits, and teardown;
+  AWS Budget alerts do not stop spend.
+- Cost Explorer is marked estimated and the project-tag query has no rows. Do not treat
+  this as zero project spend or as settled billing. Exact account totals remain private.
+- 2026-11-30 Price List refresh: shared Linux `g6.xlarge` **$0.8048/hour**, in-use
+  public IPv4 **$0.005/hour**, gp3 **$0.08/GB-month**. S3, DynamoDB, Scheduler and
+  egress terms match the existing estimate; the exact plan and account-level tax remain
+  to be checked. See `COST_REPORT.md`.
+- Credentials, account identifiers, private contact details, raw state and saved plans
+  are not recorded in public documentation.
 
 **GPU preparation:** [GPU batch runbook](GPU_BATCH_RUNBOOK.md) groups preflight,
 manual driver/CUDA/container/PyTorch setup, vLLM, tenant validation, telemetry,
@@ -107,21 +118,20 @@ unit-tested; the profile has not run on an L4.
 
 ## Current Next Actions
 
-1. Continue Phase 2 launch readiness using the repository-managed AWS path. The owner
-   has configured the private Budget recipient locally; the exact seven-create
-   bootstrap plan is saved privately and recorded in ticket #130. The owner must review
-   its resource list and estimated ongoing cost, then explicitly authorize that exact
-   apply. The project state bucket, lock table, and Budget have not been created.
-2. After bootstrap is authorized and applied, verify the live Budget subscriber and
-   migrate state. Refresh prices and capacity, prepare the exact remote-state GPU plan,
-   verify expiry/teardown safeguards, then request separate authorization for that GPU
-   apply. Select the per-instance stop deadline at that time; it is not a calendar
-   appointment. The $25 ceiling and approved quota are not apply authorization.
-3. Once those gates are satisfied, run one bounded GPU batch using the manual host
+1. Finish official compatibility checks for the Ubuntu image/kernel, NVIDIA driver,
+   CUDA toolkit, NVIDIA Container Toolkit, Docker, PyTorch, vLLM image and Qwen model.
+   Refresh package signatures, artifact digests and model revision; update the runbook.
+2. Generate a saved plan against the migrated S3 backend. Review its digest, exact
+   resource count and scope, live zone offering, budget configuration, expiry schedule,
+   host shutdown timer, complete cost estimate and remaining room under `$25`.
+3. If every existing authorization and safety condition passes, apply the plan. Start
+   the consolidated bounded GPU batch promptly, using the manual host
    steps first, then Ansible and the Compose profile. The actual L4, CUDA, vLLM, tenant,
    observability, benchmark, evaluation, incident, recovery, and teardown evidence
    remains unexecuted. Do not mark those phases complete based on source or CI alone.
-4. Do not repeat the designated local CPU clean-room run unless a failed or materially
-   changed implementation requires it.
+4. Export sanitized evidence, stop the paid work, destroy only the GPU root resources,
+   and independently verify absence. Continue all later report writing without GPU
+   infrastructure. Do not repeat the designated local CPU clean-room run unless a
+   failed or materially changed implementation requires it.
 
 Update this table and the detailed goal after each implementation package. A phase is complete only when its acceptance gate has actual evidence.

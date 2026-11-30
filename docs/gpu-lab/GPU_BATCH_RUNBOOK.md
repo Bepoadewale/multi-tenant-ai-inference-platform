@@ -1,8 +1,8 @@
 # Single-L4 GPU Batch Runbook
 
 **Status:** prepared procedure; no host step or GPU command in this document has
-been executed on an L4. **Last source review:** model/runtime metadata refreshed
-2026-11-29; Ubuntu/NVIDIA/Docker package-index candidates last checked 2026-11-28.
+been executed on an L4. **Last source review:** AWS prices, quota, G6 zone offerings,
+package indexes, vLLM image metadata, and Qwen revision refreshed 2026-11-30.
 The model revision, Apache-2.0 metadata, safetensors digest and size, vLLM latest
 release, and AMD64 image digest were rechecked through command-line public metadata
 endpoints. These checks do not verify APT signatures, download artifacts, or prove
@@ -10,9 +10,10 @@ L4 compatibility. Recheck prices, quota, package indexes, signatures, image dige
 and model revision immediately before any paid session.
 
 This runbook turns the prepared repository into one short, evidence-rich GPU work
-window after AWS approves the quota. It groups paid work so the instance is not left
-running while code, documents, CI, or reviews are handled. It is a plan, not approval
-to create resources.
+window. The quota is now approved and the owner has already authorized project AWS
+resource creation, including GPU work, within the $25 ceiling and these safeguards. It
+groups paid work so the instance is not left running while code, documents, CI, or
+reviews are handled. The authorization does not permit scope or cost overrun.
 
 ## Gates before any paid operation
 
@@ -29,15 +30,23 @@ All checks below must pass before the GPU root is applied.
    harness, evaluation set, incident drill, and evidence export commands are already
    prepared. Avoid spending GPU time to edit scripts.
 3. **Tools and state:** run `aws --version`, `terraform version`, `ansible --version`,
-   `docker compose version`, and the project validation target. The current read-only
-   baseline says the shared encrypted/versioned Terraform state bucket, DynamoDB lock
-   table, and project budget are absent. Bootstrap those only through their own
-   reviewed and authorized plan. The GPU Terraform root requires both lock mechanisms.
-4. **Price and budget:** refresh the EC2 G6, public IPv4, 100-GiB gp3, object storage,
-   state-lock, scheduler, data transfer, and tax/reserve estimates from current AWS
-   sources. Calculate the whole experiment, not just instance runtime. The hard cap is
-   **USD $25 total**. Stop if the full estimate or a reasonable overrun reserve cannot
-   fit under $25. A budget alert is not a hard limit.
+   `docker compose version`, and the project validation target. The encrypted,
+   versioned state bucket and pay-per-request lock table already exist. Ticket #134
+   records the verified seven-resource bootstrap state at `bootstrap/us-east-1/terraform.tfstate`;
+   use a separate `gpu-ec2/us-east-1/terraform.tfstate` key. Confirm both S3 lock files
+   and the existing DynamoDB table are available before planning.
+4. **Price and budget:** on 2026-11-30, the AWS Price List API reconfirmed shared Linux
+   `g6.xlarge` at `$0.8048/hour`, in-use public IPv4 at `$0.005/hour`, and gp3 at
+   `$0.08/GB-month`. S3 Standard, S3 request, DynamoDB request and data-egress rates
+   also matched the existing cost report; AWS's EventBridge pricing page still lists
+   14 million scheduled calls free and `$1` per million beyond that. Recheck these
+   before the exact plan, plus account-level tax and transfer use. The current `$18.60`
+   12-hour envelope is still an estimate; the hard project ceiling is **USD $25 total**.
+   Stop if the exact full estimate plus reasonable overrun reserve cannot fit below it.
+   The `$10` AWS Budget is account-wide and alert-only, and its notices have fired; it
+   is not a project-level hard limit or a stop mechanism. Cost Explorer is estimated;
+   the project-tag query currently returns no rows, which does not prove zero project
+   cost.
 5. **Exact plan and expiry:** run the account/region/quota/AMI/availability preflight,
    save and review the exact remote-state plan, record its SHA-256, and independently
    count resources. The work-block table totals a ten-hour planned batch; set the
@@ -46,10 +55,12 @@ All checks below must pass before the GPU root is applied.
    timer is rendered and the separate one-time AWS scheduled-termination path is
    configured. Record the run-monitor ID, root, PID, and log path for Terraform
    mutation. Do not run concurrent Terraform operations against this state.
-6. **Approval:** obtain explicit owner approval for that exact plan, total estimated
-   cost, maximum session runtime, resource list, and teardown procedure. Quota
-   approval alone does not authorize apply. If any prerequisite fails, do static
-   work only.
+6. **Authorization:** the owner has already authorized AWS resource creation, including
+   the GPU work, within the $25 ceiling and stated safeguards. Do not ask for repeated
+   approval if the exact plan stays inside that scope. If the plan changes the approved
+   instance count/type, region, resource boundary, runtime ceiling, cleanup behavior, or
+   total project estimate, stop and obtain new authorization. If any prerequisite fails,
+   do not apply.
 
 ## Batch design
 
@@ -511,17 +522,21 @@ variable does not grant spending approval.
 
 ## Current research set and compatibility decision
 
-The 2026-11-28 research record contains provisional candidates: Ubuntu 24.04 amd64;
+The 2026-11-30 research record contains metadata-verified candidates: Ubuntu 24.04 amd64;
 NVIDIA driver R580.196.11; CUDA Toolkit 13.0.3; NVIDIA Container Toolkit `1.20.2-1`;
 Docker Engine 29.9.3 and Compose plugin 5.8.1; PyTorch `2.14.0+cu130` for CPython
 3.12; and the vLLM OpenAI image `v0.34.0` with an AMD64 digest. These are **not final
-pins** and no compatibility has been proven on the L4. vLLM's current official Docker guide says CUDA 13 images need
-an R580-or-newer host driver normally and describe an explicit compatibility mode
-for selected older driver branches; prefer a compatible native driver instead of
-enabling compatibility implicitly. PyTorch should be installed from the official
-selector for the chosen CUDA build. The standalone container provides its own CUDA
-user-space libraries, so the host CUDA Toolkit is needed for `nvcc`/CUDA C++ labs but
-not merely to run that container.
+hardware-validated pins** and no compatibility has been proven on the L4. The vLLM
+`v0.34.0` release identifies its default Docker image as CUDA 13.0/PyTorch 2.14.0;
+the versioned package-install guide displayed a CUDA 12.9 binary path. This project
+uses the pinned Docker image, not the separate vLLM wheel path. NVIDIA CUDA 13.0
+release notes require driver 580.65.06 for minor-version compatibility, and the
+selected R580.196.11 driver meets that floor. The standalone PyTorch CUDA 13.0 wheel
+is isolated from vLLM's bundled stack. The host CUDA Toolkit is needed for
+`nvcc`/CUDA C++ labs, but not merely to run the vLLM container. Recheck signed APT
+metadata on the host, then treat all package pins as unverified until GPU computation
+and inference succeed. See the dated evidence in
+[`RESEARCH_NOTES.md`](RESEARCH_NOTES.md#2026-11-30-final-metadata-and-compatibility-refresh-before-the-gpu-plan).
 
 Before launch, recheck these official sources and update the compatibility record:
 
