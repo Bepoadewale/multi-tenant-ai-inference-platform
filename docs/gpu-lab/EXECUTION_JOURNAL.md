@@ -6770,3 +6770,35 @@ software or host configuration was changed.
   Before any next GPU batch, prepare all tasks and evidence steps, verify the cost and
   runtime budget, and recheck live AWS identity, capacity, Terraform state, expiry,
   and GitHub PR status.
+
+
+## 2026-11-30 20:27 UTC — Reconcile stale benchmark report placeholders
+
+- **Phase / branch / PR:** Phase 8 documentation follow-up; branch
+  `codex/reconcile-benchmark-report`; proposed PR #146. Starting `main` was clean at
+  `964aaab`, after PR #145 merged. GitHub showed no open PRs.
+- **Starting infrastructure state:** read-only project checks from the preceding
+  verified cleanup show the GPU root destroyed and no GPU instance running. No AWS
+  command or mutation was performed in this work session.
+- **Objective:** reconcile the benchmark report's stale “not measured” and pending
+  metadata blocks against already committed sanitized L4 aggregates.
+- **Data checked:** a local read-only Python aggregation filtered to integrity notes
+  beginning `included`; it found 33 rows, 3,300 completed requests, zero reported
+  failures, 5,318,100 input tokens, 345,600 output tokens, and 3,157.599 seconds.
+  Run-level P50 TTFT spans 22.682–5,476.111 ms; P95 end-to-end spans 876.261–7,280.784
+  ms. These are ranges across run aggregates, not request-level percentiles.
+- **Corrections prepared:** record pinned runtime/model metadata, replace the empty
+  results placeholder, correct the concurrent gateway count from a 60-request cap to
+  the actual 18 requests, use the current 6h 00m 38s / `$4.84` lifecycle estimate,
+  retain the `$0.7059` benchmark-window allocation, and state honestly that raw files
+  are unavailable and the telemetry join is not committed.
+- **Limitations preserved:** no peak VRAM in sanitized data, no complete telemetry join,
+  and no settled project-attributed billing. No claims of production SLO or cost-per-
+  request invoice rate.
+- **Local validation:** `make gpu-docs-validate` passed for 141 Markdown files;
+  `git diff --check` passed. No cloud spend or resources were created. The report and
+  aggregate JSON were manually cross-checked for totals, cost formulas, units, and
+  uncertainty labels.
+- **PR:** publishing remains pending; required CI and automated review have not run.
+- **Next:** publish the focused PR, monitor its one CI run, resolve review, and merge
+  only after all requirements pass.

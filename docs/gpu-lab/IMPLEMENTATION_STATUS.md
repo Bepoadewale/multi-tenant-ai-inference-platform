@@ -55,7 +55,7 @@ absent, so its full alert configuration is covered by mocked preflight tests onl
 | 5. vLLM and Qwen serving | Manual and Compose inference passed | Pinned Qwen revision `989aa7980e4cf806f80c7fef2b1adb7bc71aa306` and artifact digests were verified. vLLM 0.34.0 passed health, model listing, real completion, and stream checks; the Compose vLLM service and both gateways became ready on the L4. |
 | 6. Multi-tenant GPU gateway | Real tenant inference and fail-closed Redis outage passed; other quota/failure coverage remains | Three signed tenants completed real inference through both gateway replicas; streamed inference passed. Invalid identity returned 401, model denial returned 403, tenant-header spoofing did not override signed identity, and the live Redis outage returned HTTP 503 from both gateways before successful recovery. Explicit cross-replica quota exhaustion, cancellation accounting, and overload remain. |
 | 7. GPU/AI observability | Live scrape/metric checks and one Prometheus alert firing passed; dashboard/trace evidence remains | Prometheus reports all six scrape targets healthy; DCGM L4, vLLM, and tenant-labeled gateway metrics are present; Grafana and Prometheus health checks pass. A bounded Redis outage triggered `RedisTargetUnavailable` and Redis recovered. External Alertmanager delivery, dashboard screenshots, and trace correlation remain. |
-| 8. Benchmarks and FinOps | Direct and gateway benchmarks executed; cost/telemetry analysis remains | The official vLLM runner completed 33 included runs (3,300 successful requests), replacing one terminal-affected run in isolation. The authenticated gateway comparison completed with 18 concurrent requests, 6 successful and 12 rejected by logical admission. Sanitized aggregates and chart are in `benchmark-results/`; calculate cost per token and correlate telemetry before acceptance. |
+| 8. Benchmarks and FinOps | Direct and gateway benchmarks executed; cost/telemetry analysis remains | The official vLLM runner completed 33 included runs (3,300 successful requests), replacing one terminal-affected run in isolation. The authenticated gateway comparison completed with 18 concurrent requests, 6 successful and 12 rejected by logical admission. Sanitized aggregates and chart are in `benchmark-results/`; benchmark-window cost per token is now documented in PR #146; settled billing and a sanitized time-aligned GPU telemetry join remain unavailable. |
 | 9. Evaluation and releases | 1.5B v3 deterministic gate passed; human review and release/recovery remain | 1.5B v1 failed two checks; 7B v1 failed JSON; 1.5B v2 passed JSON but failed terminology. 1.5B v3 passed all six deterministic checks on the L4. The summary case still requires owner review and the candidate has not been approved or released. Governed release/rollback remains open. |
 | 10. Incidents and recovery | Live Redis outage, Prometheus alert, and recovery passed; eight GPU-backed scenarios remain planned | The bounded Redis drill returned HTTP 503 from both gateways; a 75-second follow-up triggered `RedisTargetUnavailable`; Redis recovered. The expanded plan includes live stream cancellation, request timeout, model-startup failure/restore, GPU memory pressure, scrape interruption/recovery, noisy-tenant queue saturation, one gateway replica loss/recovery, and host reboot recovery. Local cancellation evidence does not satisfy the live vLLM check. See `INCIDENT_RESPONSE_HANDBOOK.md` and `incidents/INCIDENT-GPU-REDIS-001.md`. |
 | 11. Automation and CI | Terraform, Ansible, and Compose host paths used successfully; clean-room proof pending | Terraform applied the reviewed migration; Ansible configured the host idempotently; guarded deployment started the full Compose stack. Static/CI and local validations continue; final repeatable automation and teardown evidence remain. Paid cloud steps are excluded from ordinary PR CI. |
@@ -77,7 +77,7 @@ absent, so its full alert configuration is covered by mocked preflight tests onl
 - Initial project ceiling: **USD $25 maximum**. The owner authorized AWS resource
   creation, including the GPU deployment, within this ceiling and the documented
   single-L4, exact-plan, expiry, and teardown controls.
-- GPU instance-hours used: **5h 30m 56s tracked cumulative runtime** across earlier lifecycles and the latest fresh host (launch 17:57:15 UTC, stop request 18:16:05 UTC; billing granularity may differ). Compute-only estimate: about `$4.44`.
+- GPU instance-hours used: **6h 00m 38s tracked cumulative runtime** across three L4 lifecycles. Compute-only estimate: about `$4.84` at `$0.8048/hour`; billing granularity and non-compute costs may differ.
 - AWS resources created by this goal: seven bootstrap resources (state bucket and
   controls, lock table, and notification Budget). Their state is in encrypted S3 at
   `bootstrap/us-east-1/terraform.tfstate`; see ticket #134 for verification evidence.
@@ -116,8 +116,9 @@ availability or physical tenant isolation.
 
 ## Current Next Actions
 
-1. Finish evidence and cost notes. The tracked L4 runtime is 5h 30m 56s and the known
-   compute estimate is `$4.44`; total settled project billing is unavailable.
+1. Reconcile Phase 8 benchmark documentation in PR #146. The tracked L4 runtime is
+   6h 00m 38s and the known compute estimate is `$4.84`; total settled project billing
+   is unavailable, and no time-aligned telemetry join is committed.
 2. Complete the human review and release/rollback gates if they can be done without
    overstating evidence. Record the subjective summary as unresolved if owner review is
    unavailable. Do not bypass the failed 7B provenance guard.

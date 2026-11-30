@@ -36,8 +36,10 @@ The current run was performed on one EC2 `g6.xlarge` with an NVIDIA L4, driver
 `989aa7980e4cf806f80c7fef2b1adb7bc71aa306`. The benchmark metadata records source
 commit `1a4353b`; the runtime-version probe was patched on the host to use the image's
 `python3` executable, with the repository fix reviewed separately. The raw result
-files remain private on the EC2 host. The committed summary contains aggregate metrics
-only and excludes the terminal-affected sample. It is not a benchmark of the gateway.
+files were private on the EC2 host and are not part of the retained repository
+evidence; the host has since been destroyed. The committed summary contains aggregate
+metrics only and excludes the terminal-affected sample. It is not a benchmark of the
+gateway.
 
 | Result class | Current state | May be reported as |
 | --- | --- | --- |
@@ -146,13 +148,14 @@ shared state/lock/Budget resources, tax, billing adjustments, or the cost of fai
 and rejected requests. They are not invoice rates and should not be compared with a
 production provider price without matching the same cost boundary and workload.
 
-For a deliberately conservative lifecycle allocation, assigning the entire second
-instance's 3.9522 hours (`$3.181` compute estimate) only to the 345,600 output tokens
-in this matrix yields about `$9.20 per million output tokens`. That figure also
-charges CUDA work, installation, model load, incidents, and other experiments to this
-one benchmark, so it is an upper-bound allocation exercise rather than a marginal
-serving cost. The lifecycle compute estimate across both GPU runs is `$4.19`; full
-project costs and settled billing remain unknown. The sanitized run aggregates in
+For a deliberately conservative lifecycle allocation, assigning all tracked L4
+compute across the project to the 345,600 output tokens in this matrix yields about
+`$14.00 per million output tokens` (`$4.84 × 1,000,000 / 345,600`). That allocation
+also charges CUDA work, installation, model load, incidents, and other experiments to
+this one benchmark, so it is an upper-bound allocation exercise rather than a marginal
+serving cost. Tracked L4 runtime across three lifecycles is 6h 00m 38s, with a
+compute-only estimate of `$4.84`; full project costs and settled billing remain
+unknown. The sanitized run aggregates in
 [`direct-vllm-summary.json`](benchmark-results/direct-vllm-summary.json) provide the
 token and duration totals used above.
 
@@ -202,7 +205,7 @@ need teardown-time reconciliation and must remain labeled as incomplete.
    sequences; it does not establish which production bottleneck would occur first.
 7. **Cost:** the benchmark-window compute estimate is `$0.000214` per successful
    direct request and `$2.043` per million output tokens. The conservative full-second-
-   lifecycle allocation is `$9.20` per million output tokens. Both exclude important
+   lifecycle allocation is about `$14.00` per million output tokens. Both exclude important
    costs and are explained above; settled project billing remains unavailable.
 8. **Overload:** the authenticated concurrent run returned 12 HTTP 429 responses out
    of 18. Shared logical-capacity counters recorded the rejections; cancellation and
@@ -226,10 +229,10 @@ client requests run simultaneously on the GPU. The context window candidate is 8
 tokens; actual rendered token counts must be checked before sending a workload.
 
 The authenticated gateway benchmark uses three synthetic identities and a bounded
-request set. Its 15-second request timeout and 60-request concurrent phase are hard
-client bounds. It records status, latency, token usage, and client-side semaphore
-wait, but not prompts, completions, bearer tokens, response bodies, or raw error
-details.
+request set. Its client timeout is 15 seconds and the runner permits at most 60
+requests; the executed concurrent phase sent 18 requests at concurrency six. It
+records status, latency, token usage, and client-side semaphore wait, but not prompts,
+completions, bearer tokens, response bodies, or raw error details.
 
 ## Method
 
@@ -266,29 +269,34 @@ server's queue.
 
 | Field | Value |
 | --- | --- |
-| Capture timestamp (UTC) | Pending real L4 run |
-| Source commit | Pending real L4 run |
-| AWS region and instance type | Pending real L4 run |
-| GPU model and reported memory | Pending real L4 run |
-| NVIDIA driver / CUDA driver API | Pending real L4 run |
-| CUDA Toolkit / PyTorch | Pending real L4 run |
-| vLLM image digest and version | Pending real L4 run |
-| Model ID, revision, license, artifact digest | Pending real L4 run |
-| Precision / context / sequence cap | Pending real L4 run |
-| Warm-up and repetitions | Record actual command and output |
-| Request shape / concurrency / duration | Record actual command and output |
-| Instance start/stop and cumulative GPU hours | Pending real L4 run |
-| Estimated full-batch cost and assumptions | Pending refreshed cost calculation |
+| Capture timestamp (UTC) | 2026-11-30; run timestamps span 13:08:35–14:13:27 UTC |
+| Source commit | `1a4353bdb83ffb285bde61a5902279cdf77c1ea5` |
+| AWS region and instance type | `us-east-1`, `g6.xlarge` |
+| GPU model and reported memory | NVIDIA L4, 23,034 MiB |
+| NVIDIA driver / CUDA driver API | Driver `580.196.11`; `nvidia-smi` reports CUDA compatibility `13.0` |
+| CUDA Toolkit / PyTorch | CUDA Toolkit `13.0.3` (`nvcc 13.0.88`); PyTorch `2.14.0+cu130`, runtime CUDA `13.0` |
+| vLLM image digest and version | vLLM `0.34.0`, `sha256:cf5b2fdd087eb4f6d261736967cc5cde974bd22ff4df50365f8fa419b6b4c484` |
+| Model ID, revision, license, artifact digest | `Qwen/Qwen2.5-1.5B-Instruct`; revision `989aa7980e4cf806f80c7fef2b1adb7bc71aa306`; Apache-2.0; `model.safetensors` SHA-256 `dd924a11b4c220f385b51ffa522daea7c9f3d850e31b162bb5661df483c6d3ee` |
+| Precision / context / sequence cap | BF16; maximum context 8,192 tokens; `max-num-seqs=2`; GPU memory utilization `0.85` |
+| Warm-up and repetitions | Five warm-ups and 100 measured requests per repetition; three repetitions per case |
+| Request shape / concurrency / duration | 11 cases: 256/64 tokens at concurrency 1, 2, 4, 8; 1,024/128 at 1, 2, 4, 8; 4,096/128 at 1, 2, 4. Included run durations total 3,157.599 seconds. |
+| Instance start/stop and cumulative GPU hours | This matrix recorded 0.87711 benchmark hours; cumulative project L4 runtime is 6h 00m 38s across three lifecycles. |
+| Estimated full-batch cost and assumptions | Benchmark-window compute allocation `$0.7059` at `$0.8048/hour`; it excludes idle/setup and other services. Full lifecycle compute-only estimate is `$4.84`, not settled billing. |
 | Actual settled billing | Pending AWS billing settlement |
 
 ## Results
 
-No measurements have been collected. Replace this notice only after the authorized
-GPU execution and evidence export.
+The table in “Direct vLLM results from the L4 batch” reports the median of three
+run-level aggregates for each of 11 workload cases. Across the 33 included runs, the
+sanitized file records 3,300 successful requests, 5,318,100 input tokens, 345,600
+output tokens, and 3,157.599 seconds of measured run duration. The ranges below are
+minimum to maximum across those 33 run-level aggregates; they are not per-request
+percentiles or confidence intervals. See the committed JSON for per-case values and
+the chart generated from those values.
 
 | Shape | Concurrency | Successful requests | Failures | TTFT P50/P95/P99 | TPOT / ITL | Output tokens/s | Peak VRAM | GPU utilization |
 | --- | ---: | ---: | ---: | --- | --- | ---: | ---: | ---: |
-| Not measured | — | — | — | — | — | — | — | — |
+| All 33 included runs, min–max of run-level aggregates | 1–8 | 3,300 total | 0 | TTFT P50: 22.682–5,476.111 ms; P95: 23.798–5,496.041 ms; P99: 27.144–5,499.927 ms | TPOT P50: 13.497–14.828 ms; P95: 13.537–14.859 ms; P99: 13.547–14.870 ms; P95 ITL: 14.293–15.610 ms | 64.188–141.860 | Not retained in the sanitized run summary | Not retained in the sanitized run summary |
 
 Report each value with units, sample count, repetition count, and source artifact.
 Include failed runs and partial results. Do not replace a failed sample with a
@@ -343,11 +351,11 @@ For every experiment, answer:
 | --- | --- |
 | Sanitized direct vLLM aggregate JSON | Captured: 33 planned results plus one isolated replacement; one uncertain raw result marked excluded |
 | Sanitized authenticated gateway report | Captured; 18 concurrent requests, six successes, 12 logical capacity rejections |
-| GPU/host telemetry samples | Captured privately on host; sanitized summary and benchmark join pending |
+| GPU/host telemetry samples | Prometheus and DCGM metrics were sampled during the run; no sanitized time-aligned run/telemetry join is committed. The host has been destroyed, so do not claim a completed correlation. |
 | Benchmark charts generated from actual data | Direct vLLM chart generated from included raw aggregates |
 | Exact commands and source SHA | Captured in per-run metadata; benchmark run used source SHA `1a4353b` |
-| Cost estimate and settled billing status | Runtime estimate being reconciled; project-tagged settled billing unavailable |
-| Evidence manifest entry and PR/commit | Pending final evidence review and commit |
+| Cost estimate and settled billing status | Benchmark-window compute allocation and full project compute-only estimate recorded above; project-tagged settled billing unavailable |
+| Evidence manifest entry and PR/commit | See evidence manifest, direct benchmark evidence note, and this report's reconciliation PR |
 
 ## Current static evidence
 
@@ -357,7 +365,8 @@ For every experiment, answer:
   and [interview preparation](INTERVIEW_PREPARATION.md).
 - Current price assumptions and runtime-based project estimates: see
   [cost report](COST_REPORT.md). Cost Explorer remains estimated and account-wide.
-- The direct matrix is real L4 execution. It does not measure gateway overhead,
+- The direct matrix is real L4 execution. Its evidence was exported before the
+  project GPU root was destroyed and independently verified empty. It does not measure gateway overhead,
   establish production SLOs, prove physical tenant isolation, or represent settled AWS
-  billing. GPU evidence came from the authorized, bounded host and is being exported
-  before scoped teardown.
+  billing. Sanitized GPU evidence was exported before the authorized host was
+  destroyed and the scoped cleanup was independently verified.
