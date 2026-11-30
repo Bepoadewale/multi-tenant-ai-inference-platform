@@ -1,3 +1,38 @@
+## 2026-11-30 06:57 UTC — Fix live Budget notification preflight compatibility
+
+- **Phase / branch:** Phase 2; `codex/fix-budget-guard-api-default`, based on merged
+  PR #135 (`dea3ee3`). PR #136 is being prepared.
+- **Starting AWS state:** remote bootstrap state contains seven managed resources;
+  project GPU state and active GPU inventory are empty. No GPU plan exists.
+- **Objective:** diagnose a failed read-only preflight without weakening the Budget
+  guard or making any AWS mutation.
+- **Commands and findings:** the first preflight stopped because the live Budget
+  notification objects omitted `ThresholdType`. A first diagnostic AWS CLI query used
+  a guessed Budget name and returned `NotFoundException`; using the exact repository
+  name returned the three `ACTUAL`, `GREATER_THAN` alerts at 50, 80 and 100, with the
+  type omitted. The AWS API model says `ThresholdType` is optional and `Threshold` is a
+  percentage. A scoped private-state query confirmed all three stored Terraform
+  notification blocks have `threshold_type = PERCENTAGE`. No subscriber address or raw
+  state was printed.
+- **Change:** the live guard accepts a missing type only with the exact expected actual
+  percentage alert shape; explicit non-percentage values still fail. The regression
+  fixture now matches AWS's live response, and an explicit `ABSOLUTE_VALUE` case is
+  rejected.
+- **Validation:** `uv run pytest gateway/tests/test_gpu_ec2_scripts.py -q` passed **28**
+  tests. PR #135's six checks and automated review passed; GitHub merged it as
+  `dea3ee3`. The AWS preflight has not yet been rerun with this fix.
+- **Preflight rerun:** after the local fix, the repository GPU preflight passed in
+  read-only mode for the verified identity, pinned Canonical Ubuntu AMI, `us-east-1`,
+  4-vCPU quota, `g6.xlarge` offering in `us-east-1c`, absence of an active project GPU
+  instance, remote state and lock table, and exact live Budget alerts. The expiry input
+  was bounded to ten hours from the check. No plan or resource was created. Ruff,
+  `git diff --check`, and docs validation for 131 Markdown files also passed.
+- **AWS / cost:** all AWS operations in this entry were reads. No GPU plan/apply,
+  instance, or GPU-hour spend occurred. The existing $10 Budget is account-wide and
+  alert-only; current Cost Explorer totals remain estimates and tagged rows are empty.
+- **Next:** open PR #136 and wait for its CI/review. Then create and inspect the exact
+  saved GPU plan and cost before any apply.
+
 ## 2026-11-30 06:34 UTC — Reconcile cost, price and GPU launch inputs
 
 - **Phase / branch:** Phase 2; `codex/refresh-gpu-launch-readiness`, based on merged

@@ -59,7 +59,12 @@ def validate_budget(
             or threshold not in (50, 80, 100)
             or notification.get("NotificationType") != "ACTUAL"
             or notification.get("ComparisonOperator") != "GREATER_THAN"
-            or notification.get("ThresholdType") != "PERCENTAGE"
+            # The AWS DescribeNotificationsForBudget response omits ThresholdType
+            # for the existing notification even though Terraform state confirms
+            # PERCENTAGE. The AWS API model describes Notification.Threshold as
+            # always a percentage; accept an omitted type for this legacy response
+            # while still rejecting an explicit ABSOLUTE_VALUE setting.
+            or notification.get("ThresholdType") not in (None, "PERCENTAGE")
         ):
             raise ValueError("project Budget alerts must be actual-cost percentage alerts at 50, 80, and 100")
         thresholds.add(int(threshold))

@@ -6,8 +6,23 @@ Research was started on 2026-11-26 and updated on 2026-11-29. This remains a Pha
 and the applied On-Demand G/VT quota reads `4.0` vCPUs. The read-only request-history
 query now reports `CASE_CLOSED` with desired value `4.0`; earlier `CASE_OPENED` and
 zero-quota records below are historical. EC2 lists `g6.xlarge` in five us-east-1 AZs;
-this does not reserve launch capacity. The state bucket, lock table, and project Budget
-are absent; see the cost and readiness records before planning any apply.
+this does not reserve launch capacity. Bootstrap state is now in the encrypted,
+versioned project S3 bucket with S3 and DynamoDB locking. The project Budget exists;
+see the current launch records for its account-wide alert-only behavior.
+
+**AWS Budget notification response check (2026-11-30):** the live `DescribeNotificationsForBudget`
+response for the project Budget contains the three expected `ACTUAL`, `GREATER_THAN`
+alerts at 50, 80, and 100, but the response omits `ThresholdType`. The private
+Terraform state for this exact Budget records `threshold_type = PERCENTAGE` in all
+three blocks. AWS's [Budgets Notification API](https://docs.aws.amazon.com/aws-cost-management/latest/APIReference/API_Notification.html)
+marks `ThresholdType` optional and its API model describes `Threshold` as always a
+percentage. The live guard now accepts that omitted response field only with the exact
+threshold set and still rejects an explicit `ABSOLUTE_VALUE`. This is a narrow
+compatibility accommodation, not a spending cap: the Budget remains an alert, and the
+project's $25 cap is enforced by the exact plan, resource bounds, expiry and teardown.
+The first preflight failed closed before a GPU plan or mutation. A first diagnostic
+call used a guessed Budget name and returned `NotFoundException`; querying the
+repository's exact name corrected the read-only check. No AWS resource was changed.
 
 **Metadata-only runtime and model refresh (2026-11-29):** the official vLLM GitHub
 release API still identifies `v0.34.0` as latest, published 2026-11-16. Docker Hub's

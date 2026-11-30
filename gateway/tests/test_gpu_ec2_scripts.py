@@ -34,7 +34,6 @@ def _budget_guard_payloads() -> tuple[dict[str, object], dict[str, object], list
             {
                 "NotificationType": "ACTUAL",
                 "ComparisonOperator": "GREATER_THAN",
-                "ThresholdType": "PERCENTAGE",
                 "Threshold": threshold,
             }
             for threshold in (50, 80, 100)
@@ -467,6 +466,7 @@ def test_live_budget_guard_accepts_private_monthly_cost_alerts() -> None:
         ),
         ("notifications", lambda value: value["Notifications"][0].update(Threshold=50.5), "50, 80, and 100"),
         ("notifications", lambda value: value["Notifications"][0].update(NotificationType="FORECASTED"), "actual-cost"),
+        ("notifications", lambda value: value["Notifications"][0].update(ThresholdType="ABSOLUTE_VALUE"), "actual-cost percentage"),
         ("subscribers", lambda value: value[0].update(Subscribers=[]), "exactly one subscriber"),
         (
             "subscribers",
