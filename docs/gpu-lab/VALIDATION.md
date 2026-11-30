@@ -812,7 +812,10 @@ GPU operation, or spend occurred.
   approved network, IAM, state, and expiry controls. The private run monitor, saved
   plan, exact checksum, and raw AWS output remain outside Git. The guest expiry timer
   was corrected and independently verified at the approved 17:30Z trigger; the
-  independent AWS scheduled termination remains configured.
+  independent AWS scheduled termination remains configured. The guest template's
+  original 05:30Z rendering did not match the 17:30Z expiry. The live timer was
+  corrected manually, but the Terraform source mismatch remains unexplained and must
+  be independently reproduced and fixed before clean-room acceptance.
 - **Host configuration:** the first Ansible pass installed the pinned NVIDIA driver,
   CUDA Toolkit, Docker Engine, NVIDIA Container Toolkit, and isolated PyTorch build. It
   correctly required a reboot. The second pass succeeded after reboot, identifying one

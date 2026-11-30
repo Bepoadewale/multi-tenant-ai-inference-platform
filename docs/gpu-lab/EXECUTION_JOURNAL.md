@@ -1,3 +1,41 @@
+## 2026-11-30 11:16 UTC — Record capacity failure and prepare a scoped AZ migration
+
+- **Phase / branch / PR:** Phases 2–4; `codex/fix-ansible-idempotency`, stacked PR
+  #139. Starting source commit `6484c87`; PR #139's current CI run `46404265213`
+  has five required jobs passing while its Ansible job remains pending.
+- **Starting AWS state:** the project L4 instance was stopped, with its one-time
+  EventBridge expiry schedule enabled for 17:30Z. No GPU compute was running.
+- **Objective:** resume the second validation batch after AWS reported no launch
+  capacity in the instance's current Availability Zone.
+- **Capacity failure:** after rechecking the expected AWS identity, project instance
+  type/state/expiry, and enabled termination schedule, `start-instances` returned
+  `InsufficientInstanceCapacity` in `us-east-1c`. No start succeeded. The instance
+  remains stopped, so this attempt added no GPU compute time. Read-only offerings
+  list `g6.xlarge` in `us-east-1a`, `1b`, `1c`, `1d`, and `1f`; this list does not
+  guarantee live capacity.
+- **Migration investigation:** the existing initial-create preflight and plan
+  validator deliberately reject an existing instance and permit create-only plans.
+  A migration therefore needs its own narrow contract: verify the one existing
+  project instance is stopped, permit only the expected instance/subnet/route
+  association replacements and expiry-resource updates, preserve all security and
+  cost controls, bind apply to the reviewed saved-plan digest, and retain expiry.
+  The previous private ad-hoc plan file was not found in this worktree; it will not be
+  reused. A new plan must be generated from the remote state after the validator is
+  implemented.
+- **CI/local issue:** `gh pr checks 139 --watch --interval 120` remains the sole
+  watcher for run `46404265213`; five jobs pass and Ansible is pending. An inspection
+  command was first run from the wrong worktree and could not find the ignored private
+  migration plan; no cloud operation ran. Continue from the right worktree and record
+  only a newly generated exact plan.
+- **Security/cost:** no Terraform mutation occurred in the alternate-zone
+  investigation. The instance is stopped, one L4 remains the limit, and the approved
+  project ceiling remains `$25` with no more than 12 cumulative GPU hours. The
+  independent scheduled expiry remains enabled at 17:30Z.
+- **Next:** complete the migration-only plan/apply guard through a focused stacked PR,
+  regenerate and review a remote-state plan for one offered alternate AZ, verify the
+  stopped source instance and expiry before mutation, apply through the run monitor,
+  then resume only the prepared GPU checks and export evidence before teardown.
+
 ## 2026-11-30 09:43 UTC — Finish offline deployment checks and reconcile runbooks
 
 - **Phase / branch / PR:** Phase 6 preparation; PR #138 worktree on branch
@@ -5789,3 +5827,30 @@ PR #139 head `d5457928972c2d103d349c78af193ebaab6bba51` passed all six required 
 GitHub Actions run `46402766486`. PR #138 head `c669d58ab31b47398cdf3658d175c90513e18636`
 passed all six required jobs in run `46401063363`. These are static/local CI results;
 neither run validates the outstanding L4 Ansible idempotency or corrected BF16 gate.
+
+## 2026-11-30 10:50 UTC — Investigate the guest-expiry template discrepancy
+
+- **Phase:** Phase 2 safety follow-up; PR #139 worktree, GPU instance stopped.
+- **Finding:** the live Terraform-created Ubuntu host initially had
+  `OnCalendar=2026-11-30 05:30:00 UTC` while the approved instance tag and AWS schedule
+  were set to `2026-11-30T17:30:00Z`. SSM replaced the guest timer with 17:30 UTC,
+  reloaded systemd, restarted the timer, and verified the next trigger at 17:30 UTC.
+  This live manual repair does not correct Terraform source or prove a clean-room run.
+- **Investigation:** source review found `formatdate("YYYY-MM-DD HH:mm:ss 'UTC'",
+  var.expires_at)` in the local and an expiry test that repeats the same expression.
+  A `terraform show` attempt from the environment path initially could not find the
+  private plan file. Running `terraform show` at the correct path then failed because
+  this worktree had no provider schema. `terraform init -backend=false` installed the
+  locked AWS provider locally without configuring the backend or contacting remote
+  state; the saved plan's JSON exposes `aws_instance.gpu.user_data` as a hash, so it
+  did not reveal the rendered line. No root cause is assigned.
+- **Safety status:** the separately scoped AWS schedule is configured and the guest
+  timer's live next-fire time is correct. The schedule has not yet been observed firing.
+  The host remains stopped and the 17:30Z expiry controls remain in place.
+- **AWS / cost:** no AWS mutation or GPU runtime occurred during this local
+  investigation. The Terraform initialization used only local provider cache/download.
+- **Next:** use a focused reproduction test that independently asserts a fixed input
+  such as `2026-11-30T17:30:00Z` renders `OnCalendar=2026-11-30 17:30:00 UTC`; inspect
+  the provider/plan/user-data path without printing secrets; correct source and add the
+  regression before the clean-room deployment is accepted. Keep the guest and
+  independent AWS expiry controls separate.
