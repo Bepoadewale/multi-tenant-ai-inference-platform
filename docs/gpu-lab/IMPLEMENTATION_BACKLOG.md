@@ -43,8 +43,8 @@ behavior is proven by these checks.
 
 Use this block and the persistent goal for present status. Older PR-state notes below
 are historical snapshots. PR #146 merged as `dfa098c` after all six required CI jobs
-passed in run `46506884706`; PR #147 merged as `784f844`; PR #148 is the current
-remaining-GPU-batch planning package.
+passed in run `46506884706`; PR #147 merged as `784f844`; PR #148 merged as `21ae1e0` after six required checks
+passed in run `46515311654`. GitHub showed no open PRs immediately after the merge; PR #149 is now open for status reconciliation.
 
 - **Active work:** non-billable documentation reconciliation; the overall goal remains
   active across the remaining Phase 4, 6–12 acceptance gates.
@@ -67,7 +67,8 @@ remaining-GPU-batch planning package.
   evidence review, and PDF/Word output.
 - **Owner direction:** complete the project with repository-managed Terraform,
   Ansible, Session Manager, and Compose. Do not use DavDeploy.
-- **Next:** finish the remaining-GPU-batch planning PR. Prepare all GPU
+- **Next:** continue non-billable readiness. The 20-hour cost model exceeds `$25`; recheck
+  exact current cost and project billing before any GPU apply. Prepare all GPU
   work before requesting another paid batch. Check AWS identity, exact Terraform state,
   expiry, availability, and cost before any authorized launch; tear down immediately
   after the bounded GPU batch and independently verify cleanup.
