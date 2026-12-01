@@ -824,6 +824,23 @@ host limit, per-request timeouts, a 45-second overlap bound, and explicit confir
 If either gauge is absent, or support only succeeds after research ends, the result is
 incomplete. This tests logical scheduling on one shared L4, not physical isolation.
 
+### Bounded retry-amplification drill
+
+`make gpu-ec2-retry-amplification` requires
+`GPU_EC2_RETRY_AMPLIFICATION_CONFIRM=run`. The helper checks the expected L4, both
+gateway readiness endpoints, vLLM readiness, and clear tenant admission state. It
+then stops only the named `vllm` Compose service, sends exactly two authenticated
+requests through gateway 8081 as one original client operation plus one retry, and
+requires the gateway to return HTTP 502 for both. It records status codes and the
+number of distinct request IDs, never the prompt, response body, or token. This gives
+a measured 2x client-attempt factor under an explicitly bounded retry; the gateway
+adapter itself does not retry inference calls. The helper restores vLLM in a
+`finally` block, waits at most four minutes for readiness, runs the authenticated
+multi-tenant smoke, and confirms Redis admission state and gateway active gauges are
+zero. The host wrapper allows eight minutes for recovery and verification. The test
+briefly makes the model backend unavailable on this single-host lab, so schedule it
+only within the live instance window and never run it during another GPU operation.
+
 ## Evidence export and teardown
 
 Before ending the paid window, copy sanitized outputs to the reviewed evidence
