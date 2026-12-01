@@ -7548,7 +7548,8 @@ software or host configuration was changed.
   installed four packages (`python3.12-dev`, `libpython3.12-dev`, `libexpat1-dev`,
   `zlib1g-dev`), upgraded `libexpat1`, and reported 32.5 MB additional disk use. No
   reboot was required. This is a manual host change; add the package to Ansible and
-  rerun the playbook before claiming reproducibility.
+  rerun the playbook before claiming reproducibility. A later read-only
+  `dpkg-query -W` reported installed package version `3.12.3-1ubuntu0.17`.
 - **Triton run:** `GPU_EC2_TRITON_CONFIRM=run make gpu-ec2-triton` passed its AWS
   metadata guard and identified one NVIDIA L4. The Python 3.12 header resolved the
   earlier compiler failure. Triton 3.8.0 compiled and ran a vector addition over
@@ -7586,6 +7587,94 @@ software or host configuration was changed.
   incident checks. Export evidence and destroy the GPU root before the scheduled
   expiry; no extension is assumed.
 
+## 2026-12-01 03:42–03:49 UTC — Merge release fix and open Triton reproducibility PR
+
+- **PR #156:** run `46569136992` finished with all six required jobs passing. The
+  cancellation review thread was resolved after the code required a content-bearing
+  stream event, a real `outcome=cancelled` counter increment, zero active gauges, and
+  zero Redis leases. PR #156 merged at `03:42:01 UTC` as `c699042`. GitHub had already
+  removed the remote source branch; `git ls-remote` confirmed its absence and the
+  local `codex/gpu-batch-launch-recovery` branch was deleted after merge verification.
+- **Branch recovery:** after merge, the first new local branch was based on stale
+  `origin/main` because it had not yet been fetched; applying the saved Triton
+  follow-up conflicted with the old goal/status/journal versions. No edits were lost:
+  the tracked patch and stash were preserved, `origin/main` was fetched to `c699042`,
+  and the saved patch then applied cleanly on top of the merge commit. The untracked
+  Triton evidence file was preserved. The follow-up work is now on
+  `codex/gpu-triton-evidence-ansible`.
+- **PR #157:** added `python3.12-dev` to the Ansible GPU host role; exports the
+  verified instance type, region, and Git commit after the host guard passes; removes
+  the stale statement that no L4 result exists; retains the sanitized Triton JSON and
+  interpretation; and adds wrapper/result regression tests. Ticket #157 contains the
+  acceptance checklist, command history, security/cost limits, and outstanding live
+  verification.
+- **Local validation:** 14 focused Triton tests passed, Ruff passed, Markdown link
+  validation passed for 151 files, Bash syntax parsing passed, JSON evidence parsed,
+  and `git diff --check` passed. `make gpu-ansible-validate` could not run locally
+  because Ansible is absent from the Mac environment; the required GitHub Actions
+  Ansible job will validate the playbook. PR #157 was opened at `ad7d5ef`; its CI
+  watcher is active. No tests or checks have yet been claimed on any newer head.
+- **AWS state and cost:** read-only identity and instance reconciliation at
+  `03:49:54 UTC` matched the expected account and exactly one running project
+  `g6.xlarge` in `us-east-1`, launched at `01:58:47 UTC`. The existing expiry remains
+  `12:50 UTC`. Cumulative runtime is about 7h51m45s; compute-only arithmetic at
+  `$0.8048/hour` is about `$6.33`, excluding all ancillary charges. Settled project
+  billing is unavailable. The $25 ceiling remains binding, and the modeled 20-hour
+  plan exceeds it. No AWS resources were created or expiry extended.
+- **Next:** wait for PR #157 CI through its existing watcher, resolve review feedback,
+  and merge only when clear. Then update the host checkout to the merged commit, run
+  the playbook twice to prove package installation and idempotency, and rerun Triton
+  through the updated wrapper to verify the metadata fields. Continue the cancellation,
+  model-release, remaining incident, observability, clean-room, cost, and teardown work.
+
+## 2026-12-01 03:49–04:03 UTC — Initialize champion and find cancellation metric parser defect
+
+- **PR #157:** all six checks passed on its initial head `ad7d5ef` in run
+  `46571348101`; no review thread was present, and GitHub reported a clean merge state.
+  Subsequent goal/journal/package-version updates are local and will need a fresh CI
+  run before merge.
+- **Host checkout:** confirmed `/opt/multi-tenant-ai-inference-platform` was clean at
+  `c32b446`, then fast-forwarded it to merged main `c699042` so the new release
+  controller and cancellation helper could be exercised. This changed only the host
+  repository checkout, not AWS infrastructure or the running services.
+- **Cancellation helper attempt:** ran
+  `GPU_EC2_CANCEL_STREAM_CONFIRM=run make gpu-ec2-cancel-stream`. It exited nonzero
+  and printed only `GPU stream-cancellation drill failed: RuntimeError`; the helper
+  intentionally hid the safe message, so the exact failing iteration/assertion was
+  not captured. Post-run checks found customer-support active gauges at zero on both
+  gateways and Redis active-lease hash length zero. The cancelled counter series
+  existed, with values 3.0 on gateway 8081 and 1.0 on 8082, but no pre-run baseline was
+  saved; do not claim an exact counter delta or cancellation count from this attempt.
+  A short signed customer-support inference to gateway 8082 then returned HTTP 200,
+  with 35 total tokens and one choice; response text and token were not printed.
+- **Root-cause investigation:** live Prometheus exposition orders the counter labels as
+  `model`, `outcome`, `tenant`, while the helper parser expected `tenant`, `model`,
+  `outcome`. Its fixture used only the latter order. The parser therefore cannot
+  recognize the real counter exposition and may produce a false failure despite
+  correct cleanup. A local fix now parses labels independent of their order, adjusts
+  the fixture to match actual exposition, adds a permutation test, and reports the
+  sanitized exception text. That change is held for a separate PR; no corrected live
+  cancellation result is claimed yet.
+- **Champion initialization:** on merged source `c699042`, ran
+  `python3.12 scripts/gpu_release_controller.py initialize
+  .local/gpu-release/champion.json`. It reported that the initial champion passed
+  runtime, artifact, and gateway checks. The private `.local/gpu-release/active-release.json`
+  exists with mode `0600`; vLLM `/health` and gateway `/healthz` returned HTTP 200.
+  A sanitized evidence record was prepared. This initializes the current champion; it
+  does not demonstrate candidate rejection, independent approval, deployment, or
+  rollback.
+- **AWS/runtime/cost:** a read-only identity check at `04:03:24 UTC` confirmed one
+  running project `g6.xlarge` in `us-east-1`, launched at `01:58:47 UTC`. Cumulative
+  L4 time is about 8h05m15s, or `$6.51` compute-only at `$0.8048/hour`; ancillary
+  resources and settled billing are unavailable. The original expiry remains
+  `2026-12-01T12:50:00Z`; the hard `$25` project cap remains binding.
+- **Next:** commit the current #157 goal/journal/ticket/evidence updates, rerun CI, then
+  merge after checks and review. Run Ansible twice and Triton once through the merged
+  wrapper. Open a separate focused cancellation-metric PR with an incident report and
+  rerun the helper only after that fix is merged. Continue sequential release,
+  remaining incidents, telemetry, clean-room work, evidence export, and authorized
+  teardown within the cost and expiry boundary.
+
 ## 2026-12-01 03:15 UTC — Address PR #156 cancellation evidence review
 
 - **Review state:** the initial PR head `e6625be` passed all six checks in GitHub run
@@ -7606,3 +7695,37 @@ software or host configuration was changed.
 - **Remaining:** commit and push this correction plus the timeout/startup-memory
   evidence reports. Re-run all checks and respond to the review thread after the code
   is published. Do not merge until review is resolved and the new head's checks pass.
+
+## 2026-12-01 04:08–04:09 UTC — Reconcile live GPU state and runtime allowance
+
+- **Objective:** resume from the repository and AWS state after the owner set a 20-hour
+  cumulative runtime target. Preserve the separate `$25` total project spending cap.
+- **Repository/PR:** current branch is `codex/gpu-triton-evidence-ansible` at `ad7d5ef`.
+  PR #157 is open and clean; its six checks passed on that head, with no submitted
+  reviews. The current status, journal, and evidence changes are local and need a new
+  CI run. `git diff --check` passed before this journal entry; the documentation link
+  validator passed for 151 Markdown files. The first JSON command used `python`, which
+  is not installed under that name on this Mac; rerun with `python3`.
+- **AWS identity/inventory:** read-only `sts get-caller-identity` matched account
+  `654654474502` under `ai-platform-pilot-key`. EC2 shows one running `g6.xlarge` in
+  `us-east-1b`, launched at `01:58:47 UTC`; SSM reports Online. Remote Terraform state
+  lists 14 managed resources. The EC2 tag `expires_at` is `2026-12-01T12:50:00Z`.
+- **Expiry check:** an initial read used the wrong Scheduler group name and returned
+  `ResourceNotFoundException`; this was a read-only query error. Listing groups exposed
+  the project-specific group. Its one-time schedule is `ENABLED`, targets EC2
+  `TerminateInstances`, and its Terraform state records `at(2026-12-01T12:50:00)` UTC.
+  No expiry or infrastructure mutation occurred.
+- **Runtime/cost:** at `04:08:54 UTC`, cumulative L4 runtime was about 8h 10m 45s,
+  including the prior 6h 00m 38s, with `$6.59` compute-only arithmetic at
+  `$0.8048/hour`. The fixed expiry leaves about 8h 41m in this lifecycle, projecting
+  about 16h 51m 51s cumulative if it runs until then. The 20-hour request remains a
+  target only; the current conservative full-duration estimate is `$26.82`, exceeding
+  the unchanged `$25` ceiling. Settled project billing is unavailable.
+- **Changes:** updated the current goal, cost report, PR ticket, and runbook to distinguish
+  the owner's 20-hour target from the authorized cost/runtime window. Added the
+  champion initialization evidence row to the manifest. No cloud resources were
+  created, modified, or destroyed.
+- **Next:** verify the local changes, commit and push them to PR #157, run a single CI
+  watcher, and merge only after checks and applicable review requirements are clear.
+  Continue GPU-dependent work inside the fixed expiry and reviewed cost ceiling; do not
+  extend the schedule to reach 20 hours.

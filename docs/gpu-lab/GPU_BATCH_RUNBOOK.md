@@ -97,9 +97,13 @@ All checks below must pass before the GPU root is applied.
 5. **Exact plan and expiry:** run the account/region/quota/AMI/availability preflight,
    save and review the exact remote-state plan, record its SHA-256, and independently
    count resources. The remaining-work table below is an unvalidated 11-hour planning
-   allowance. Current tracked use is 6h 00m 38s, so it would end at 17h 00m 38s, below
-   the revised 20-hour target. The modeled total is `$23.7489` with `$1.2511` headroom,
-   but this does not authorize apply; refresh and review exact cost before provisioning.
+   allowance. At the 2026-12-01 01:58 UTC launch, tracked use was 6h 00m 38s; the
+   approved 11-hour instance window therefore modeled 17h 00m 38s total, below the
+   revised 20-hour target. The modeled total was `$23.7489` with `$1.2511` headroom.
+   By the 04:08 UTC live-state check, about 8h 10m 45s had accrued and about 8h 41m
+   remained before the fixed 12:50 UTC expiry, projecting roughly 16h 51m 51s total if
+   the host runs until expiry. This is a runtime projection, not evidence of settled
+   cost; stop earlier if refreshed charges or the cost reserve require it.
    Set each instance's exact expiry to the authorized work session, subject to Terraform's per-plan 12-hour
    guard. Verify the guest shutdown timer and separate one-time AWS scheduled-
    termination path. Record the run-monitor ID, root, PID, and log path for Terraform

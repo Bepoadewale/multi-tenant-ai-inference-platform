@@ -12,12 +12,17 @@ bandwidth.
 
 - PR #156 merged as `c699042` after six CI checks passed in run `46569136992`; its
   review finding about false cancellation evidence was resolved.
+- This ticket is tracked by PR #157 at head `ad7d5ef`; its six required CI checks
+  passed on that head, and no review has been submitted. A local status/evidence
+  update requires a fresh check run before merge.
 - One approved `g6.xlarge` L4 is running in `us-east-1b` under the existing
   `2026-12-01T12:50:00Z` expiry. Do not extend its expiry. The $25 AWS ceiling remains
   binding beneath the 20-hour cumulative runtime target.
 - Triton 3.8.0 initially failed to compile because
   `/usr/include/python3.12/Python.h` was missing. The host Ansible role installed
   `python3.12-venv` but not `python3.12-dev`.
+- The manual Ubuntu package install was confirmed with `dpkg-query` as
+  `python3.12-dev` version `3.12.3-1ubuntu0.17`.
 - After a manual `python3.12-dev` install, Triton ran on the L4 and passed exact output
   comparison against PyTorch. The sanitized result is
   `docs/gpu-lab/evidence/benchmarks/2026-12-01-triton-vector-add.json`.
@@ -142,7 +147,7 @@ host; automation validation and PR review are non-billable.
 
 ## Outstanding work
 
-- Confirm the PR number and CI results.
+- Complete PR #157 CI and resolve any review feedback.
 - Run Ansible on the host once to install the new package and again to confirm
   idempotency; record exact changed counts.
 - Re-run the Triton kernel through the merged wrapper and verify the result records
