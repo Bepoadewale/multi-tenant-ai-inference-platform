@@ -1,6 +1,6 @@
 # Single-L4 GPU Lab Implementation Backlog
 
-**Current PR #172 result (2026-12-01 15:40 UTC):** head `74822f43d00791f234fb8d927d3eb59a986477fa` passed all six jobs in run `46680518866`, including clean-room. The gauge-startup review finding is fixed in source and tested (22 focused tests); the finding is fixed and the thread is resolved; obtain a fresh review. Noisy-tenant live validation remains unrun. Refresh AWS, host, expiry, runtime, and cost state before a bounded trial.
+**Historical PR #172 review snapshot (2026-12-01 15:40 UTC; superseded by the live result below):** head `74822f43d00791f234fb8d927d3eb59a986477fa` passed all six jobs in run `46680518866`, including clean-room. The gauge-startup review finding is fixed in source and tested (22 focused tests); the finding is fixed and the thread is resolved; obtain a fresh review. Noisy-tenant live validation remains unrun. Refresh AWS, host, expiry, runtime, and cost state before a bounded trial.
 
 This is the ordered work plan for the single-L4 goal. Package status is tracked in the
 current-state section below; older PR notes are retained as historical records. Every
@@ -8,7 +8,7 @@ package uses a focused branch and pull request. Review and required CI checks mu
 before merge; implementation pull requests must include the repository's clean-room
 evidence.
 
-**Current execution update (2026-12-01 15:31 UTC):** PR #170 is merged, and its real
+**Historical execution update (2026-12-01 15:31 UTC; superseded):** PR #170 is merged, and its real
 L4 cross-gateway request-concurrency test passed with one admitted research request,
 one tenant-ledger rejection, and independently verified zero cleanup counters. PR #172
 has passed CI and is ready for review, but automated review found that simultaneous
@@ -65,6 +65,9 @@ behavior is proven by these checks.
 
 ## Current state
 
+**Current execution update (2026-12-01 16:09 UTC):** PR #172 merged as `71964c4`; all six CI checks passed on head `c606b25` in run `46682511851`. The live L4 noisy-tenant trial passed in 12.613 seconds: one research inference returned HTTP 200, a competing request was rejected by tenant admission with HTTP 429, and customer-support returned HTTP 200 while research remained active. Independent verification found all Redis counters and gateway active gauges at zero with all 13 services healthy. One bounded logical fairness check is complete; physical isolation and sustained-load guarantees are not demonstrated. The L4 remains under its 19:40 UTC expiry and $40/30-hour cost boundary. Next gates are release review/approval and rollback, observability evidence, six other incident drills, GPU clean-room, evidence export, teardown, final cost, and learning deliverables.
+
+
 **Historical execution reconciliation (2026-12-01 07:27 UTC):** PRs #157–#160 are
 merged, all six required CI jobs passed, and the PR #159 GitHub clean-room cycle
 passed. The cancellation outcome was not yet recorded at that point; later PR #163
@@ -92,18 +95,8 @@ guest-timer reconciliation.
   All six Redis counters and both active-request gauges returned to zero. The
   separate tenant request-concurrency ledger remains unproven. See tickets #166/#167
   and the evidence manifest.
-- **Active work:** bounded noisy-tenant proof (PR #172 is ready for review and its
-  CI/clean-room cycle passed; AWS execution remains pending); subjective candidate
-  review;
-  independent approval and sequential release/rollback; remaining tenant,
-  observability, and incident gates; evidence export and scoped teardown. The
-  persistent goal remains active.
-- **Latest tenant validation (2026-12-01 14:26 UTC):** PR #170 separately proved the
-  request-admission concurrency gate on the live L4. Draft PR #172 adds the three
-  request cross-tenant service check; all six checks passed on head `72c4a08`, and
-  run `46666467346` is recorded as its local CPU clean-room cycle. The live test has
-  not run. Last verified AWS/runtime snapshot is 13:48 UTC; refresh before any SSM
-  action and honor the 19:40 expiry, $40 ceiling, and 30-hour planning limit.
+- **Active work:** publish the live noisy-tenant evidence in a focused PR; complete the subjective 7B review, independent release approval, and sequential rollback; finish observability and remaining incident gates; reproduce the GPU stack cleanly; export evidence and perform scoped teardown. The persistent goal remains active.
+- **Earlier tenant validation (2026-12-01 14:26 UTC; superseded):** PR #170 proved request-admission concurrency on the live L4; PR #172 then added the three-request cross-tenant check. Its later live result is recorded in the 16:09 UTC update above and in ticket #172.
 - **Latest host validation:** two Ansible runs completed with `ok=34 changed=0
   unreachable=0 failed=0 skipped=7`. This demonstrates convergence/idempotency on the
   configured host; it does not demonstrate that Ansible installed `python3.12-dev`
@@ -111,33 +104,15 @@ guest-timer reconciliation.
   A post-merge Triton vector-add check also passed against PyTorch on the L4. The
   sanitized result records a 0.066 ms median for 1,048,576 FP32 values, but this
   cache-sensitive small workload does not measure DRAM bandwidth or LLM performance.
-- **Cost/runtime:** tracked L4 use is about 14h20m and compute-only arithmetic is about
-  `$11.55` at `$0.8048/hour`; neither is settled project billing. The owner-approved
-  ceiling is `$40`; the 30-hour estimate is about `$37.09`, with `$2.91` modeled
-  headroom. The current Scheduler and guest expiry is 19:40 UTC after PR #161's
-  successful renewal; no further expiry extension has been made.
+- **Current cost/runtime (2026-12-01 16:09 UTC):** tracked L4 use is approximately 20.18 hours and compute-only arithmetic is approximately `$16.24` at `$0.8048/hour`; neither is settled billing. The $40 total ceiling and 30-hour plan remain binding. The dated 30-hour estimate is `$37.09`; the 40-hour estimate is `$49.45` and exceeds the cap. The enabled Scheduler expiry remains 19:40 UTC.
 - **Previously demonstrated:** Ubuntu/NVIDIA/CUDA setup, real CUDA and PyTorch
   computation, Docker GPU access, Ansible repeat, vLLM serving, authenticated
   multi-tenant inference, direct and gateway benchmarks, deterministic evaluation,
   Redis outage/alert/recovery, and selected streaming/timeout/metrics checks. See the
   evidence manifest and goal for exact scope and limitations.
-- **Remaining failure drills:** six tracked categories remain after the completed
-  container GPU visibility drill: candidate release rollback; noisy-tenant queue saturation;
-  gateway replica loss/recovery; host reboot; container-only GPU visibility failure;
-  bounded cache pressure; retry amplification. The original Phase 10 catalogue has
-  29 candidate scenarios, but that is not a mandate to execute every scenario when
-  unsafe, redundant, or outside the cost envelope.
-- **Other remaining work:** noisy-tenant proof and failure accounting; additional
-  dashboard/trace evidence; governed distinct-candidate rejection and rollback with independent
-  approval; representative incident evidence; a genuinely clean-room reproduction;
-  authorized teardown and independent absence checks; complete final reports, learning
-  guides, 100-question interview guide, and downloadable PDF/Word outputs.
-- **Next:** update the draft PR with its recorded clean-room cycle, wait for updated
-  CI and review, then mark ready and merge only after all gates pass. Refresh AWS,
-  host, token, expiry, and cost state before the noisy-tenant run. Complete human
-  review of the 7B v3 subjective result. Then, if accepted,
-  obtain the independent approval and run guarded sequential release/rollback.
-  Continue remaining tenant, observability, and incident gates and export evidence.
+- **Remaining failure drills:** six categories remain: invalid candidate startup/recovery, bounded GPU memory pressure, gateway replica loss/recovery, host reboot, bounded cache pressure, and retry amplification. The original Phase 10 catalogue has 29 possible scenarios, but this does not require running every scenario when unsafe, redundant, or outside the cost envelope.
+- **Other remaining work:** complete the noisy-tenant evidence PR; human review of the 7B subjective case; distinct-candidate/live-release-API rejection; independent release approval and rollback; dashboard/trace evidence and cost telemetry join; GPU clean-room reproduction; authorized teardown and independent absence checks; final reports, learning guides, 100-question interview guide, and downloadable PDF/Word outputs.
+- **Next:** publish and validate the noisy-tenant live-evidence package. Then complete human review of the 7B v3 subjective result; if it passes, obtain the required independent approval and demonstrate guarded sequential release and rollback. Continue observability and remaining incident drills, then perform the GPU clean-room run, evidence export, Terraform-only teardown, independent cleanup checks, and final cost reconciliation.
   Recheck identity, state, locks, expiry, and cost before each cloud mutation.
   Reconcile the two project-tag EC2 ARNs that the Tagging API returned but direct EC2
   queries did not; do not delete or claim absence based only on one API.
@@ -521,21 +496,13 @@ and rollback evidence exist and fit the budget.
 
 ### Package 9 — Controlled incident drills and recovery
 
-**Status:** a live L4 Redis outage, alert, and recovery are recorded in
-`incidents/INCIDENT-GPU-REDIS-001.md`. The local cancellation drill is not yet proof of
-live vLLM stream cancellation. The following GPU-backed drills remain planned:
-bounded live stream cancellation, request timeout and cancellation cleanup, invalid
-candidate startup and restore, controlled GPU memory pressure, Prometheus scrape loss
-and recovery, noisy-tenant/queue saturation, one gateway replica stop/recovery, EC2
-reboot/recovery, container-only GPU visibility failure, bounded model-cache storage
-pressure, and retry amplification. The last three are additions to the prior plan and
-have not been executed. None should be represented as complete until real failure and
-recovery evidence is captured at the level stated in the incident handbook.
+**Status:** live Redis alert/recovery, L4 cancellation and timeout checks, DCGM scrape alert/recovery, GPU container visibility, request admission, and the noisy-tenant serviceability drill have evidence. PR #172 completed a bounded three-request test on the L4 and verified that support inference completed while research remained active. Still planned: invalid candidate startup/recovery, controlled GPU memory pressure, one gateway replica stop/recovery, EC2 reboot/recovery, bounded model-cache storage pressure, and retry amplification. Each remaining drill requires a real, recoverable execution and independent evidence; do not describe a procedure as an executed incident.
 
 - [ ] Cover representative GPU/container/model/admission/monitoring failures without
   destructive host changes.
-- [ ] Exhaust one synthetic tenant's bounded quota/queue and verify another tenant
-  remains serviceable and Redis accounting settles.
+- [x] Exhaust one synthetic tenant's bounded quota/queue and verify another tenant
+  remains serviceable and Redis accounting settles; PR #172 live result and independent
+  zero-state verification are recorded in ticket #172 and the incident evidence report.
 - [ ] Stop one gateway container, verify the other still serves, then restore both;
   state clearly that both replicas share one host and this is not high availability.
 - [ ] Reboot the EC2 host through SSM and verify the GPU, application, and monitoring

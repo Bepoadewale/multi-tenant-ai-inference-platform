@@ -69,8 +69,7 @@ PR #172 initial head `72c4a089eb07b0fe6734dcdbb5503a341017ca30` passed all six r
 jobs in GitHub Actions run [46666467346](https://github.com/Bepoadewale/multi-tenant-ai-inference-platform/actions/runs/46666467346).
 The fresh Ubuntu 24.04 `local-e2e` job ran `make install`, `make bootstrap-local`,
 `make smoke`, `make demo-flagship`, `make verify`, and `make clean-local`; the
-project-scoped cleanup passed. This validates the local CPU package only. The AWS
-noisy-tenant run remains pending. The initial run is recorded in the governance
+project-scoped cleanup passed. This validates the local CPU package only. At that stage, the AWS noisy-tenant run remained pending; its live result is recorded below. The initial run is recorded in the governance
 validation ledger and evidence manifest. After that record was added, current head
 `8b5fe9bb2344ffb06cf6d5ba62493146bf98da7c` also passed all six checks, including a
 second clean-room cycle in
@@ -98,8 +97,7 @@ all six required jobs in run
 [46675904491](https://github.com/Bepoadewale/multi-tenant-ai-inference-platform/actions/runs/46675904491).
 The fresh-runner `local-e2e` job completed install, bootstrap, smoke, flagship,
 verification, and scoped cleanup. This does not exercise the helper against AWS or
-real GPU traffic. The review thread is resolved against the source change. The live
-noisy-tenant acceptance gate remains open.
+real GPU traffic. The review thread is resolved against the source change. At that stage, the live noisy-tenant gate remained open; the later L4 result below closes it.
 
 ## Review follow-up: initialize tenant gauge series at gateway startup
 
@@ -109,9 +107,21 @@ a strict missing-metric check would abort before the test. The gateway now initi
 active-request and queue-depth gauges to zero for each configured tenant during service
 startup. A focused test scrapes the registry and verifies every configured tenant has
 both zero-valued samples. The focused tenant suite passes 22 tests with Ruff/format
-checks clean. This gateway initialization change is local and needs current-head CI
-and review before the live test. No AWS operation occurred.
+checks clean. At that stage, the gateway initialization change awaited current-head CI and review; the later CI/review and live result are recorded below.
 
 ## Current-head CI result and review status (2026-12-01 15:40 UTC)
 
-The fix initializes active-request and queue-depth gauge samples for every configured tenant on each gateway at startup. A registry scrape test verifies the expected zero-valued samples. The focused tenant suite passes 22 tests, and Ruff/format checks pass. Exact PR head `74822f43d00791f234fb8d927d3eb59a986477fa` passed all six required GitHub Actions jobs in run [46680518866](https://github.com/Bepoadewale/multi-tenant-ai-inference-platform/actions/runs/46680518866), including the fresh-runner `local-e2e` clean-room job. The metric-initialization review finding is fixed in code and its inline thread is resolved; request fresh review on the current head. This is local/CI evidence only: the AWS noisy-tenant trial has not run, and no cloud operation was performed for this fix. Refresh live host, AWS identity, expiry, runtime, and cost before attempting it.
+The fix initializes active-request and queue-depth gauge samples for every configured tenant on each gateway at startup. A registry scrape test verifies the expected zero-valued samples. The focused tenant suite passes 22 tests, and Ruff/format checks pass. Exact PR head `74822f43d00791f234fb8d927d3eb59a986477fa` passed all six required GitHub Actions jobs in run [46680518866](https://github.com/Bepoadewale/multi-tenant-ai-inference-platform/actions/runs/46680518866), including the fresh-runner `local-e2e` clean-room job. The metric-initialization finding was fixed and resolved. Fresh Codex review found no major issues, the PR merged as `71964c4`, and the live result is recorded in the closeout below.
+
+
+## Live L4 result and closeout (2026-12-01)
+
+PR #172 passed all six checks on final head `c606b2585b66e248aaaa2964a5f6b933f5dfb9f5` in run [46682511851](https://github.com/Bepoadewale/multi-tenant-ai-inference-platform/actions/runs/46682511851), received a fresh Codex review with no major issues, and merged at 15:51:04 UTC as `71964c487c2089b7ce0d3622e8f8adf52d6b6016`.
+
+A guarded deployment updated the host from `3bad66f` to the merged source. The first deployment operation stopped before Compose changed any service because a remote Python source-pin update had a quoting error; the corrected deployment completed in 13 seconds. Before the test, all 13 Compose services were running, gateway 8081/8082 and vLLM health returned HTTP 200, the L4 was visible, the mode-0600 synthetic token file was valid, and Redis/gateway admission state was zero.
+
+The bounded SSM trial `5acf9e1b-2c18-48d8-818a-a104f3e9085d` ran from 16:04:41.959 to 16:04:53.959 UTC and returned `passed=true`. Research through gateway 8081 returned HTTP 200 with 655 total tokens. The competing research request through gateway 8082 returned HTTP 429 from `tenant_request_admission` with `tenant queue wait exceeded`. Customer-support through gateway 8082 returned HTTP 200 with 77 total tokens while both tenant gauges overlapped; support completed before research. The helper saved no prompt or completion content.
+
+Independent SSM operation `40e626b0-1966-48d1-bd93-31eaa1218f51` completed at 16:06:36 UTC. It found all 13 services healthy, source/pin at the merged commit, all 10 inspected Redis counters zero, and all four gateway active gauges zero. The machine-readable result is [`2026-12-01-noisy-tenant-live.json`](../gpu-lab/evidence/multi-tenancy/2026-12-01-noisy-tenant-live.json); the incident report is [`2026-12-01-noisy-tenant-fairness-drill.md`](../gpu-lab/evidence/incidents/2026-12-01-noisy-tenant-fairness-drill.md).
+
+This closes the bounded logical admission and cross-tenant serviceability acceptance criterion. It does not show physical GPU isolation, sustained-load fairness, high availability, or production reliability. At 16:09 UTC the L4 remained under the enabled 19:40 expiry. The $40 cap and 30-hour plan remain binding; Cost Explorer had no December project-tag row and settled billing was unavailable.

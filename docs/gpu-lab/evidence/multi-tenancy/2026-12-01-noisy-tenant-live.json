@@ -1,0 +1,134 @@
+{
+  "availability_zone": "us-east-1b",
+  "aws_region": "us-east-1",
+  "aws_snapshot": {
+    "availability_zone": "us-east-1b",
+    "billing_settled": false,
+    "december_cost_explorer_project_tag_row": "not returned; this is not proof of zero cost",
+    "expiry_schedule": "ENABLED at 2026-12-01T19:40:00Z",
+    "g_vt_quota_vcpus": 4,
+    "instance_type": "g6.xlarge",
+    "monthly_budget_guard": "passed",
+    "project_tagged_running_gpu_instances": 1,
+    "ssm": "Online"
+  },
+  "aws_snapshot_at_utc": "2026-12-01T16:09:00Z",
+  "captured_at_utc": "2026-12-01T16:04:53Z",
+  "ci_all_six_jobs_passed": true,
+  "ci_run": 46682511851,
+  "classification": "real AWS single-L4 execution; controlled lab drill, not a production incident",
+  "cost_runtime": {
+    "actual_settled_project_billing_available": false,
+    "approved_total_cap_usd": 40,
+    "compute_only_estimate_usd_approx": 16.24,
+    "conservative_30_hour_cost_estimate_usd": 37.09,
+    "forty_hour_estimate_usd": 49.45,
+    "planning_runtime_ceiling_hours": 30,
+    "rate_usd_per_hour": 0.8048,
+    "tracked_cumulative_runtime_approx_hours": 20.18
+  },
+  "deployment": {
+    "deployment_duration_seconds": 13,
+    "failed_attempt_operation_id": "bdce9896-714f-4c5b-ac03-b51f5819d9d6",
+    "failed_attempt_utc": "2026-12-01T16:00:24Z",
+    "failure": "Remote private source-pin updater had a Python quoting error after a fast-forward; it stopped before Compose changed services.",
+    "source_pin_matches_merged_commit": true,
+    "successful_at_utc": "2026-12-01T16:01:45Z",
+    "successful_operation_id": "d5ebb7de-fd70-4b2f-9b72-0d3d5b7a7eb7"
+  },
+  "driver": "580.196.11",
+  "gpu": "NVIDIA L4",
+  "independent_recovery_check": {
+    "completed_at_utc": "2026-12-01T16:06:36.392Z",
+    "compose_services_running": 13,
+    "gateway_8081_http": 200,
+    "gateway_8082_http": 200,
+    "gateway_active_gauge_count": 4,
+    "gateway_active_gauges_all_zero": true,
+    "gpu": "NVIDIA L4",
+    "gpu_driver": "580.196.11",
+    "operation_id": "40e626b0-1966-48d1-bd93-31eaa1218f51",
+    "passed": true,
+    "redis_counter_count": 10,
+    "redis_counters_all_zero": true,
+    "source_clean_and_pin_matches": true,
+    "started_at_utc": "2026-12-01T16:06:35.392Z",
+    "token_file_mode": "0600",
+    "vllm_http": 200
+  },
+  "instance_expiry_utc": "2026-12-01T19:40:00Z",
+  "instance_type": "g6.xlarge",
+  "limitations": [
+    "One bounded trial on a single shared EC2 host does not establish sustained-load capacity, physical GPU isolation, high availability, or production reliability.",
+    "The trial proves this configured research concurrency policy and one customer-support completion during the measured overlap; it is not a general fairness guarantee under arbitrary load.",
+    "AWS Cost Explorer did not return a December project-tag row, and billing has not settled."
+  ],
+  "phase": "6 multi-tenant gateway; phase 10 controlled drill",
+  "pr_merge_commit": "71964c487c2089b7ce0d3622e8f8adf52d6b6016",
+  "pr_merged_at_utc": "2026-12-01T15:51:04Z",
+  "pre_test_verification": {
+    "admission_state_clear": true,
+    "at_utc": "2026-12-01T16:03:57Z",
+    "compose_services_running": 13,
+    "gateway_8081_http": 200,
+    "gateway_8082_http": 200,
+    "operation_id": "987c150c-bc56-4a65-90aa-aa19d2a3e55e",
+    "research_and_customer_support_tokens_valid": true,
+    "token_file_mode": "0600",
+    "vllm_http": 200
+  },
+  "pull_request": 172,
+  "repository_commit": "71964c487c2089b7ce0d3622e8f8adf52d6b6016",
+  "terraform_mutation": false,
+  "trial": {
+    "completed_at_utc": "2026-12-01T16:04:53.959Z",
+    "cross_tenant_overlap_observed": true,
+    "duration_seconds": 12.613,
+    "gateway_active_gauges_after": {
+      "customer_support_8081": 0,
+      "customer_support_8082": 0,
+      "research_8081": 0,
+      "research_8082": 0
+    },
+    "operation_id": "5acf9e1b-2c18-48d8-818a-a104f3e9085d",
+    "passed": true,
+    "prompt_or_completion_saved": false,
+    "redis_counters_after": {
+      "customer_support_active_leases": 0,
+      "customer_support_gpu_allocated": 0,
+      "customer_support_queued": 0,
+      "customer_support_reservations": 0,
+      "gpu_capacity_queued": 0,
+      "gpu_pool_allocated": 0,
+      "research_active_leases": 0,
+      "research_gpu_allocated": 0,
+      "research_queued": 0,
+      "research_reservations": 0
+    },
+    "requests": [
+      {
+        "backend": "vllm-single-l4",
+        "gateway_port": 8081,
+        "http_status": 200,
+        "tenant": "research",
+        "total_tokens": 655
+      },
+      {
+        "gateway_port": 8082,
+        "http_status": 429,
+        "reason": "tenant queue wait exceeded",
+        "rejection_layer": "tenant_request_admission",
+        "tenant": "research"
+      },
+      {
+        "backend": "vllm-single-l4",
+        "completed_before_research_request": true,
+        "gateway_port": 8082,
+        "http_status": 200,
+        "tenant": "customer-support",
+        "total_tokens": 77
+      }
+    ],
+    "started_at_utc": "2026-12-01T16:04:41.959Z"
+  }
+}

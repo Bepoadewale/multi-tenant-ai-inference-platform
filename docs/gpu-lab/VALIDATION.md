@@ -1,3 +1,14 @@
+## 2026-12-01 — Live noisy-tenant and cross-tenant serviceability trial
+
+- **PR/source:** PR #172 merged as `71964c4`; all six required CI checks passed on current head in [run 46682511851](https://github.com/Bepoadewale/multi-tenant-ai-inference-platform/actions/runs/46682511851).
+- **Deployment:** guarded SSM deployment `d5ebb7de-fd70-4b2f-9b72-0d3d5b7a7eb7` advanced the clean host and private source pin to the merged commit. The first attempt stopped before Compose changed services due to a remote pin-update quoting error; the retry passed.
+- **Preflight:** one running `g6.xlarge` in `us-east-1b`, one L4, SSM Online, 19:40 UTC expiry, 13 services, healthy gateway and vLLM endpoints, valid mode-0600 synthetic tokens, and zero starting admission state.
+- **Live result:** SSM operation `5acf9e1b-2c18-48d8-818a-a104f3e9085d` passed in 12.613 seconds. Research through gateway 8081 returned HTTP 200 (655 total tokens); a second research request through gateway 8082 returned HTTP 429 from `tenant_request_admission` (`tenant queue wait exceeded`); customer-support through gateway 8082 returned HTTP 200 (77 tokens) while research remained active and completed before it. Prompt/completion content was not saved.
+- **Independent recovery:** SSM operation `40e626b0-1966-48d1-bd93-31eaa1218f51` verified all 13 services and three readiness endpoints remained healthy, all 10 Redis counters and all four active gauges were zero, the source pin matched the merged commit, and the L4 remained visible.
+- **Limits:** no Terraform change, instance replacement, expiry update, or new AWS resource. This one bounded logical-policy test does not prove physical isolation, sustained fairness, HA, production reliability, or settled cost.
+
+See ticket #172, the execution journal, and the incident/evidence report for the troubleshooting chronology.
+
 # GPU Lab Validation Record
 
 ## 2026-12-01 — Live tenant request-concurrency proof after PR #170

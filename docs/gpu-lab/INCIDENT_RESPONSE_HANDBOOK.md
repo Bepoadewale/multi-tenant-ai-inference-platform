@@ -2,9 +2,10 @@
 
 This handbook is an operator procedure for the isolated, single-L4 lab. It combines
 the failures already seen in local CI with diagnostic paths for future AWS and GPU
-incidents. The container GPU visibility control has been executed on the L4; the other
-driver, GPU, vLLM, and cloud scenarios remain procedures until their reports show an
-actual failure and verified recovery.
+incidents. The container GPU visibility and noisy-tenant serviceability controls have
+been executed on the L4 and have dedicated evidence reports. Other driver, model,
+capacity, and recovery scenarios remain procedures until their reports show an actual
+execution and verified recovery.
 
 ## Operating boundaries
 
@@ -275,7 +276,7 @@ the runbook's batch window and prepare recovery before each fault:
 | Model startup failure | Invalid candidate configuration in an isolated candidate file, with the champion recorded | Restore the last known-good configuration and verify readiness | Fake-based controller tests only |
 | GPU memory pressure | Increase one bounded request dimension only after measuring baseline headroom | Stop load, let sequences drain, verify service recovers | Not yet executed; require real L4 and budget window |
 | Prometheus scrape failure | Stop only the project exporter or use a local invalid target | Restore the target and confirm scrape resumes | Static config validation only |
-| Noisy tenant and bounded queue saturation | Start a bounded research request, observe it active, then check a second research rejection and customer-support inference while both tenant gauges overlap; do not run an open-ended load generator | Confirm the second research request is rejected by tenant admission, support returns HTTP 200 through vLLM while research remains active, and all shared Redis counters/leases settle | PR #172 temporal-overlap revision passed six CI jobs; no L4 result yet |
+| Noisy tenant and bounded queue saturation | Start a bounded research request, require a second research request to be rejected, and send customer-support inference while both tenant gauges overlap; do not use open-ended load | Confirm tenant admission rejected the competing request, support returned HTTP 200 through vLLM before research completed, and Redis/gateway counters settled to zero | Live PR #172 drill passed; see `evidence/incidents/2026-12-01-noisy-tenant-fairness-drill.md`. This proves one bounded logical-policy case only. |
 | One gateway replica stops | Stop only one named gateway container after both replicas pass readiness; keep the other replica and shared services running | The surviving gateway serves one synthetic request; restart the stopped replica and verify both replicas and shared counters recover | Added to plan; not yet executed on L4; same-host behavior is not high availability |
 | EC2 host reboot | Issue one planned reboot through SSM after preserving evidence and confirming the independent expiry safeguard | Wait for SSM recovery; verify the driver, Docker services, vLLM, both gateways, monitoring targets, and one short inference request | Added to plan; not yet executed on L4 |
 | GPU visible on host but absent in a container | First verify the L4 on the host; run one digest-pinned CUDA image without GPU device passthrough, then repeat with the documented `--gpus all` setting; do not alter host driver or Docker daemon configuration | Confirm the negative control cannot access the GPU, the corrected container sees the same L4 and completes a tiny CUDA check, and the application health check reports readiness only after GPU access works | Added to plan; not yet executed as a controlled failure/recovery drill |
@@ -322,4 +323,5 @@ Do not fabricate missing times or outputs; mark them unavailable and explain why
 - [Authenticated gateway benchmark](../../benchmarks/gpu_inference/README.md)
 - [Local Redis outage incident](incidents/INCIDENT-LOCAL-REDIS-001.md)
 - [L4 container GPU visibility drill](evidence/incidents/2026-12-01-container-gpu-visibility-drill.md)
+- [L4 noisy-tenant serviceability drill](evidence/incidents/2026-12-01-noisy-tenant-fairness-drill.md)
 - [Implementation status and evidence boundaries](IMPLEMENTATION_STATUS.md)
