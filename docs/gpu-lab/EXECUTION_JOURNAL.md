@@ -8187,3 +8187,41 @@ software or host configuration was changed.
   sequential release/rollback, and the remaining high-value tenant, observability,
   and incident gates within the confirmed spending/runtime boundary. Export evidence,
   then perform the authorized scoped teardown and independent absence verification.
+
+### 2026-12-01 09:30 UTC onward — Separate model release provenance from platform source
+
+- **Phase/PR:** Phase 9 release-control preparation, PR #165, branch
+  `codex/gpu-release-source-provenance`.
+- **Starting state:** after PR #163 was deployed, the host platform checkout and its
+  private `GPU_SOURCE_COMMIT` pin matched merged source `7a5a8ce`. A read-only check
+  found the active champion manifest retained evaluation source `c32b446`. The
+  release controller still mapped the manifest's source commit into `GPU_SOURCE_COMMIT`
+  during promotion and rollback. Restoring that older champion would therefore make
+  the host deployment preflight reject the otherwise current checkout.
+- **Release evidence investigation:** the historical Qwen 7B AWQ evaluation report
+  records one deterministic structured-JSON failure. Rebuilding a manifest locally
+  from that real report was rejected by the deterministic quality gate. A separate
+  authenticated attempt to submit the historical run to the current release API
+  returned HTTP 503; read-only MLflow lookup confirmed the old run is absent from the
+  current instance's store (`RESOURCE_DOES_NOT_EXIST`). No plan was created. This was
+  not a live API quality-gate rejection, and the old report cannot serve as a current
+  release record.
+- **Change under review:** PR #165 removes platform source from model environment
+  updates, validates that the candidate was evaluated against the guarded current
+  checkout before any deployment command, and tests preservation during promotion
+  and rollback. The runbook explains that model evaluation provenance remains in its
+  manifest while the host source pin tracks the platform checkout.
+- **Validation:** release controller, release API, and release-control suites passed
+  (32 tests) under the available Python 3.14 environment; Ruff passed for changed
+  Python files; Markdown link validation passed across 159 files; `git diff --check`
+  passed. Pytest reported a Starlette deprecation warning about the current `httpx`
+  test-client integration; no test failed. The clean worktree did not have the
+  repository's Python 3.12 environment, so tests ran with a temporary isolated
+  environment. No AWS resource, model, or host configuration changed for this fix.
+- **Cost/runtime:** no additional AWS operation was run. The L4 expiry remains
+  `2026-12-01 19:40 UTC`; the runtime extension request is being kept within the
+  existing cost ceiling pending clarification.
+- **Next:** open PR #165, address CI/review findings, and merge only when required
+  checks pass. Then regenerate candidate evaluation evidence in the current MLflow
+  store against the merged
+  platform source before creating or approving any release plan.

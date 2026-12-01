@@ -50,7 +50,6 @@ ENVIRONMENT_KEYS = {
     "GPU_MODEL_ID": "model_id",
     "GPU_MODEL_REVISION": "model_revision",
     "GPU_MODEL_ARTIFACT_SHA256": "model_artifact_sha256",
-    "GPU_SOURCE_COMMIT": "source_commit",
     "GPU_SERVED_MODEL_NAME": ("runtime_config", "served_model_name"),
     "VLLM_IMAGE": "vllm_image",
     "GPU_DTYPE": ("runtime_config", "dtype"),
@@ -206,7 +205,7 @@ def manifest_runtime_config(manifest: ReleaseManifest) -> dict[str, Any]:
 
 
 def update_environment(raw: str, manifest: ReleaseManifest) -> str:
-    """Update only model-serving keys; keep operator secrets and comments untouched."""
+    """Update model-serving keys; preserve platform provenance and operator data."""
     values = manifest_runtime_config(manifest)
     updates = {
         key: str(values[path] if isinstance(path, str) else values[path[0]][path[1]])
@@ -227,6 +226,18 @@ def update_environment(raw: str, manifest: ReleaseManifest) -> str:
         if key not in found:
             lines.append(f"{key}={value}\n")
     return "".join(lines)
+
+
+def platform_source_commit(raw: str) -> str:
+    """Read the host checkout pin without treating model provenance as host source."""
+    values = [
+        line.split("=", 1)[1].strip()
+        for line in raw.splitlines()
+        if line.startswith("GPU_SOURCE_COMMIT=")
+    ]
+    if len(values) != 1 or not re.fullmatch(r"[0-9a-fA-F]{40}", values[0]):
+        raise ControllerError("host GPU_SOURCE_COMMIT is missing, duplicated, or invalid")
+    return values[0].lower()
 
 
 def atomic_write_private(path: Path, content: bytes) -> None:
@@ -494,6 +505,13 @@ class HostController:
             active_record, active = self._read_state()
             if active.sha256 != champion.sha256:
                 raise ControllerError("approved plan champion differs from recorded active release")
+            current_source = platform_source_commit(
+                self.env_file.read_text(encoding="utf-8")
+            )
+            if candidate.source_commit.lower() != current_source:
+                raise ControllerError(
+                    "candidate source commit must match the guarded platform checkout"
+                )
             assert_not_stale(plan, current_champion=active, current_candidate=candidate)
             self._verify_live(active)
             if self._snapshot_digest(candidate) != candidate.model_artifact_sha256:
