@@ -1,10 +1,34 @@
 # Single-L4 GPU Lab Implementation Backlog
 
+**Current PR #172 result (2026-12-01 15:40 UTC):** head `74822f43d00791f234fb8d927d3eb59a986477fa` passed all six jobs in run `46680518866`, including clean-room. The gauge-startup review finding is fixed in source and tested (22 focused tests); the finding is fixed and the thread is resolved; obtain a fresh review. Noisy-tenant live validation remains unrun. Refresh AWS, host, expiry, runtime, and cost state before a bounded trial.
+
 This is the ordered work plan for the single-L4 goal. Package status is tracked in the
 current-state section below; older PR notes are retained as historical records. Every
 package uses a focused branch and pull request. Review and required CI checks must pass
 before merge; implementation pull requests must include the repository's clean-room
 evidence.
+
+**Current execution update (2026-12-01 15:31 UTC):** PR #170 is merged, and its real
+L4 cross-gateway request-concurrency test passed with one admitted research request,
+one tenant-ledger rejection, and independently verified zero cleanup counters. PR #172
+has passed CI and is ready for review, but automated review found that simultaneous
+client starts did not prove the customer-support response overlapped the active
+research request. The helper is being revised to observe research admission, require a
+second research rejection while it remains active, and sample both tenant gauges while
+support inference is in flight. A separate review correction also makes a missing
+active-request metric fail closed. The overlap revision now also requires the support
+response to complete before the long research request and observes both tenant gauges
+while support is in flight. Twenty-one focused tests pass locally; revision `0b6f05f`
+is pushed and all six CI jobs, including clean-room, passed in run `46675904491`. The
+P2 review thread is resolved. A second review found idle tenant gauge series missing
+on startup; the current local change seeds them to zero for every catalog tenant and
+adds a registry scrape test. Twenty-two focused tests pass, but this follow-up has not
+been pushed or CI-validated. The helper has not run on AWS. The L4 remains under its
+19:40 UTC expiry and the `$40` cap / 30-hour plan; verify current
+state and remaining cost before any next host operation. Remaining gates include
+noisy-tenant proof, release review/approval and rollback, observability/incident
+evidence, GPU clean-room, teardown, final cost reconciliation, and educational
+deliverables.
 
 **Historical readiness update (2026-11-30 18:23 UTC):** the latest PR #141 merged as
 `aecc98e`. A fresh GPU Terraform root is applied in `us-east-1c`; one `g6.xlarge` is
@@ -68,11 +92,18 @@ guest-timer reconciliation.
   All six Redis counters and both active-request gauges returned to zero. The
   separate tenant request-concurrency ledger remains unproven. See tickets #166/#167
   and the evidence manifest.
-- **Active work:** subjective candidate review; separate request-concurrency ledger
-  demonstration;
+- **Active work:** bounded noisy-tenant proof (PR #172 is ready for review and its
+  CI/clean-room cycle passed; AWS execution remains pending); subjective candidate
+  review;
   independent approval and sequential release/rollback; remaining tenant,
   observability, and incident gates; evidence export and scoped teardown. The
   persistent goal remains active.
+- **Latest tenant validation (2026-12-01 14:26 UTC):** PR #170 separately proved the
+  request-admission concurrency gate on the live L4. Draft PR #172 adds the three
+  request cross-tenant service check; all six checks passed on head `72c4a08`, and
+  run `46666467346` is recorded as its local CPU clean-room cycle. The live test has
+  not run. Last verified AWS/runtime snapshot is 13:48 UTC; refresh before any SSM
+  action and honor the 19:40 expiry, $40 ceiling, and 30-hour planning limit.
 - **Latest host validation:** two Ansible runs completed with `ok=34 changed=0
   unreachable=0 failed=0 skipped=7`. This demonstrates convergence/idempotency on the
   configured host; it does not demonstrate that Ansible installed `python3.12-dev`
@@ -90,19 +121,21 @@ guest-timer reconciliation.
   multi-tenant inference, direct and gateway benchmarks, deterministic evaluation,
   Redis outage/alert/recovery, and selected streaming/timeout/metrics checks. See the
   evidence manifest and goal for exact scope and limitations.
-- **Remaining failure drills:** seven tracked categories remain: candidate release
-  rollback; noisy-tenant queue saturation;
+- **Remaining failure drills:** six tracked categories remain after the completed
+  container GPU visibility drill: candidate release rollback; noisy-tenant queue saturation;
   gateway replica loss/recovery; host reboot; container-only GPU visibility failure;
   bounded cache pressure; retry amplification. The original Phase 10 catalogue has
   29 candidate scenarios, but that is not a mandate to execute every scenario when
   unsafe, redundant, or outside the cost envelope.
-- **Other remaining work:** separate cross-replica request-concurrency ledger proof
-  and failure accounting; additional
+- **Other remaining work:** noisy-tenant proof and failure accounting; additional
   dashboard/trace evidence; governed distinct-candidate rejection and rollback with independent
   approval; representative incident evidence; a genuinely clean-room reproduction;
   authorized teardown and independent absence checks; complete final reports, learning
   guides, 100-question interview guide, and downloadable PDF/Word outputs.
-- **Next:** complete human review of the 7B v3 subjective result. Then, if accepted,
+- **Next:** update the draft PR with its recorded clean-room cycle, wait for updated
+  CI and review, then mark ready and merge only after all gates pass. Refresh AWS,
+  host, token, expiry, and cost state before the noisy-tenant run. Complete human
+  review of the 7B v3 subjective result. Then, if accepted,
   obtain the independent approval and run guarded sequential release/rollback.
   Continue remaining tenant, observability, and incident gates and export evidence.
   Recheck identity, state, locks, expiry, and cost before each cloud mutation.

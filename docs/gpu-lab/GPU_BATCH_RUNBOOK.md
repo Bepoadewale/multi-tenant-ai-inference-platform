@@ -1,17 +1,19 @@
 # Single-L4 GPU Batch Runbook
 
-**Current owner update (2026-12-01 12:49 UTC):** PR #168 merged as `6f2965c` after
-all six checks passed and review found no major issues. The project L4 remains under
-its last verified expiry of `2026-12-01T19:40:00Z`; no extension was applied. The
-bounded container visibility drill passed on the real L4: no-device output exited 6,
-explicit access exposed one L4, the serving Compose stack remained healthy, and both
-temporary containers were removed. Cumulative tracked use is about 16h51m and
-compute-only arithmetic about `$13.56`; billing is not settled. The `$40` project cap
-and 30-hour / `$37.09` estimate remain binding; 40 hours is about `$49.45`. Still
-outstanding are request-concurrency and noisy-tenant gates, governed release and
-rollback, dashboard/trace and cost evidence, other incident drills, final clean-room
-reproduction, evidence export, teardown, and learning deliverables. The latest AWS
-inventory was read-only at 12:46 UTC; recheck it before any later host or cloud action.
+**Current owner update (2026-12-01 13:48 UTC):** PR #170 merged as `3bad66f` after
+all six checks passed. Its live L4 request-concurrency trial returned one successful
+vLLM request and one request-admission rejection across the two gateways; independent
+checks confirmed all active and queued state returned to zero. The project L4 remains
+under the last verified expiry of `2026-12-01T19:40:00Z`; no extension was applied.
+Tracked use is about 17h50m and compute-only arithmetic about `$14.36`; billing is not
+settled. The `$40` project cap and 30-hour / `$37.09` estimate remain binding; 40 hours
+is about `$49.45`. PR #172's bounded noisy-tenant check now requires customer-support
+and research active at the same time, not just eventual HTTP success. Its temporal-
+overlap revision passed all six CI jobs; no live test has run.
+Governed release and rollback, dashboard/trace and cost evidence,
+other incident drills, final clean-room reproduction, evidence export, teardown, and
+learning deliverables remain. Recheck AWS, host, expiry, and cost before later paid
+operations.
 
 **Historical owner update (2026-12-01 10:18 UTC):** PRs #161–#165 are merged. The
 expiry-only renewal and guest timer now agree on `2026-12-01T19:40:00Z`; no further
@@ -727,6 +729,18 @@ rejection and sequential known-good rollback. With one L4, do not claim concurre
 zero-downtime canary traffic. Perform incident drills only when their fault and
 recovery procedures are staged and reversible. Store each real incident's failure and
 recovery evidence separately.
+
+The bounded noisy-tenant check uses exactly three requests. It starts one 1,024-token
+research request through gateway 8081 and waits for its active gauge. While that
+request remains active, it checks that a second research request through gateway 8082
+is rejected by the tenant request-admission limit. It then sends one short
+customer-support request through gateway 8082 and samples both tenant gauges while
+the support request is in flight. A pass requires both gauges to overlap, real vLLM
+HTTP 200 for support before the first research response completes, the expected
+research HTTP 429, and zero admission state afterward. The helper has a three-minute
+host limit, per-request timeouts, a 45-second overlap bound, and explicit confirmation.
+If either gauge is absent, or support only succeeds after research ends, the result is
+incomplete. This tests logical scheduling on one shared L4, not physical isolation.
 
 ## Evidence export and teardown
 

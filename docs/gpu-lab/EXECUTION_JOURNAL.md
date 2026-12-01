@@ -1429,6 +1429,16 @@
 
 # GPU Lab Execution Journal
 
+## 2026-12-01 15:35–15:40 UTC — Validate gauge initialization on PR #172
+
+- **Phase / branch / PR:** Phase 6; `codex/noisy-tenant-saturation-drill`; PR #172, head `74822f43d00791f234fb8d927d3eb59a986477fa`.
+- **Starting state:** previous automated review found configured tenant metric series were absent on a gateway before its first request. The fix initialized active-request and queue-depth gauges for each catalog tenant at gateway startup and added a registry-scrape test. The L4 noisy-tenant trial had not run.
+- **Validation:** focused tenant tests passed (22); Ruff and format checks passed. GitHub Actions run [46680518866](https://github.com/Bepoadewale/multi-tenant-ai-inference-platform/actions/runs/46680518866) passed all six required jobs: Python, manifests, supply-chain, Ansible, GPU observability, and `local-e2e`. The fresh-runner `local-e2e` job passed `make verify` and the workflow's project-scoped clean-room sequence.
+- **Cloud/cost:** no AWS or host operation occurred. The latest merged-main preflight remains 13:48 UTC: expiry at 19:40 UTC, $40 ceiling, 30-hour cost plan. Those are stale for any action and must be refreshed first; no runtime or cost increment is claimed here.
+- **Review:** the P2 finding about idle-gateway metric series is fixed in source and its thread was resolved after current-head CI passed; a fresh review is still required. No live noisy-tenant result is claimed.
+- **Next:** request fresh review on this exact head, update PR details, then merge only after all review gates pass. Refresh AWS/SSM/host/token/Redis/expiry/runtime/cost and budget status before considering the three-request live trial.
+
+
 ## 2026-11-29 13:25 UTC — Merge preflight record and update deprecated action runtimes
 
 - **Phase:** Phase 2 static readiness and CI maintenance; no AWS writes.
@@ -8451,3 +8461,75 @@ software or host configuration was changed.
 - **Independent recovery verification:** operation `93794839-ecbb-48bf-960c-741233b6ae36` independently confirmed all 13 Compose services running, all three readiness endpoints HTTP 200, host source clean at `3bad66f`, one L4 visible, each research Redis counter at zero, both active gauges at zero, and the guest timer still at `19:40 UTC`. The sanitized evidence report is `docs/gpu-lab/evidence/multi-tenancy/2026-12-01-request-concurrency-cross-gateway.md`; the validation record, ticket, status table, and manifest were updated.
 - **Cloud/cost:** no Terraform apply/destroy, instance replacement, expiry change, or new AWS resource occurred. The host remains within the approved `$40` cap and 30-hour planning ceiling. At 13:48 UTC cumulative tracked L4 runtime was approximately 17h50m and compute-only arithmetic about `$14.36`; settled project billing remains unavailable. The estimate to 30 hours is about `$37.09`; these are estimates, not a billing stop.
 - **Remaining:** prove noisy-tenant overload and safe queue behavior; complete the release work that does not require owner review, while preserving the independent-approval rule; finish dashboard/trace and cost telemetry evidence, remaining recovery drills, GPU clean-room reproduction, evidence export, scoped Terraform teardown, independent resource absence and cost checks, and final learning/report/PDF/Word deliverables.
+
+### 2026-12-01 14:08 UTC onward — Prepare a bounded noisy-tenant service check
+
+- **Phase/branch/ticket:** Phase 6 and Phase 10 preparation, branch `codex/noisy-tenant-saturation-drill`, ticket #172. PR #171 merged as `f76addd`; this helper package is not yet a GitHub PR.
+- **Objective:** exactly two research-tenant requests and one customer-support request across the two gateways. Acceptance requires one research HTTP 200, a second research HTTP 429 specifically from request-admission concurrency/queue, customer-support HTTP 200 through vLLM, and clean tenant Redis counters and active gauges afterward.
+- **Implementation:** added `scripts/gpu_ec2_noisy_tenant.py`, targeted tests, host wrapper and Make target. The helper checks the L4, ready services, mode-0600 token file, and initially clean tenant state. It has bounded response sizes and timeouts, requires explicit `GPU_EC2_NOISY_TENANT_CONFIRM=run`, and never flushes Redis or records prompts/completions. This proves logical tenant admission only, not physical GPU isolation.
+- **Corrections:** fixed mapping between the signed `customer-support` tenant ID and the `customer_support` token-file key. One first fixture mislabeled that request; after correction, the five new tests passed. Ruff initially required formatting; `ruff format` corrected it.
+- **Validation:** 15 focused tests passed across the noisy-tenant and request-concurrency helpers; Ruff check/format, `bash -n`, Make dry-run, Markdown link validation (164 files before rebasing on the newly merged PR #171), and `git diff --check` passed. `make verify` passed Ruff and pytest (357 passed, 2 skipped; one upstream Starlette/httpx deprecation warning); its dependency audit did not run because the retained Python 3.14 `.venv` lacks `pip_audit`. System Python 3.12 also lacks pytest. Preserve the existing `.venv` and untracked `uv.lock`.
+- **Cloud/runtime:** no AWS operation, deployment, GPU request, expiry change, or Terraform mutation occurred for this package. Last verified 13:48 UTC runtime was about 17h50m and compute-only arithmetic about `$14.36`; settled billing is unavailable. The 19:40 UTC expiry, $40 cap, and 30-hour planning limit remain unchanged.
+- **Evidence status:** no live noisy-tenant run or result exists. The branch rebase on PR #171's merged main conflicted in the goal and journal; worktree copies were restored from main and then updated with this progress record. Resolve and continue the rebase before publishing.
+- **Next:** finish rebase; validate docs; open draft PR #172; pass final-head CI/review and its recorded project clean-room gate; then perform a fresh AWS/host/cost/expiry preflight and run the finite check only if still within authorized bounds. Record truthful live evidence and independent cleanup verification.
+
+### 2026-12-01 14:20–14:26 UTC — Open PR #172 and complete its initial clean-room CI
+
+- **Branch/PR/head:** `codex/noisy-tenant-saturation-drill`, draft PR #172, head `72c4a089eb07b0fe6734dcdbb5503a341017ca30`; merged base includes PR #171 (`f76addd`).
+- **Local checks:** 15 focused tests passed; Ruff check and format check passed; host action `bash -n` passed; `make gpu-docs-validate` validated 165 Markdown files; `git diff --check` passed. `make verify` passed Ruff and 357 tests (2 skipped) but could not run local dependency audit because the retained Python 3.14 `.venv` lacks `pip_audit`.
+- **CI/clean-room:** GitHub Actions run `46666467346` completed successfully with all six jobs: `python`, `local-e2e`, `gpu-observability`, `manifests`, `ansible`, and `supply-chain`. The fresh Ubuntu 24.04 local-e2e job ran `make install`, `make bootstrap-local`, `make smoke`, `make demo-flagship`, `make verify`, and `make clean-local`. Exact outcome is now recorded in `docs/governance/VALIDATION.md` and the evidence manifest. This is local CPU clean-room evidence only; it does not execute the helper on AWS or the L4.
+- **AWS/runtime:** no AWS action, deployment, test, GPU hours, or expiry change occurred. Last verified live snapshot is still 13:48 UTC: approximately 17h50m runtime, `$14.36` compute-only, and 19:40 UTC expiry. Settled billing is unavailable; the $40 cap and 30-hour planning limit remain.
+- **Next:** push this validation-ledger update; pass new-head CI and review; only then mark ready/merge. After merge, refresh AWS/host/token/cost/expiry and Redis state, deploy the exact merged source through the guarded path, run the finite test, and independently verify cleanup.
+
+### 2026-12-01 14:30–14:41 UTC — Revalidate recorded evidence and mark PR #172 ready
+
+- **Current PR/head:** PR #172 was changed from draft to ready for review on head `8b5fe9bb2344ffb06cf6d5ba62493146bf98da7c`. The first `gh pr ready` GraphQL request and a direct GraphQL retry returned GitHub internal errors; the GitHub connector's dedicated ready-for-review action succeeded. A REST read independently confirmed `draft=false`. The PR description now reflects the passing CI and remaining live-test limitations.
+- **CI:** current head run `46668274457` passed all six jobs, including a second fresh-runner `local-e2e` sequence (`make install`, `make bootstrap-local`, `make smoke`, `make demo-flagship`, `make verify`, `make clean-local`). Its exact result is recorded in the governance validation file and manifest. The earlier initial code head run `46666467346` also passed all six jobs and clean-room.
+- **Push workflow:** a separate push-event workflow run `46668259541` ended failed with no jobs and no downloadable log. The pull-request event workflow for the same head passed all six required jobs. This unexplained push-event outcome does not change the PR checks result; the PR workflow remains the validation source of record.
+- **Review:** no PR review submissions or review requests were present at 14:38 UTC. The PR is ready for review; no approval or merge is claimed.
+- **AWS/runtime:** no AWS action, GPU request, infrastructure mutation, or expiry change occurred. The last live preflight remains 13:48 UTC, so it must be refreshed before any host action. The 19:40 UTC expiry, $40 cap, and 30-hour planning ceiling remain unchanged.
+- **Next:** finish appending the current-head clean-room run to ticket, journal, status, and goal, validate and push this documentation correction, wait for current-head checks/review, merge when required gates pass, then conduct fresh live preflight and the bounded noisy-tenant test.
+
+### 2026-12-01 14:41 UTC — Record the current-head CI cycle and PR review state
+
+The validation-ledger update is being completed on PR #172 after run `46668274457`
+passed all six jobs, including local-e2e on the then-current docs head `8b5fe9b`. The
+same cycle is now indexed in the goal, ticket172, implementation status, governance
+validation, and evidence manifest. PR #172 is ready for review; there are no submitted
+reviews or review requests yet. A separate branch-push workflow run `46668259541`
+failed before creating any jobs and has no downloadable logs; the required PR workflow
+on the same commit passed. No AWS or L4 action was performed. Fresh AWS/host/token/
+expiry/cost reconciliation remains required before deployment or the finite live test.
+
+### 2026-12-01 14:50 UTC — Fail closed when a gateway activity metric is missing
+
+- **Finding:** source review found the noisy-tenant helper interpreted an absent `inference_gateway_active_requests` sample as zero. A missing metric could therefore be mistaken for cleared request state.
+- **Change:** `_active_count` now raises if the expected tenant series is absent. Added tests showing that absent metrics fail and a real reported zero is accepted.
+- **Validation:** 17 focused tenant helper tests pass; Ruff check/format and `git diff --check` pass. The previously published head `ddaacb6` has all six checks green in run `46670615752`, but that CI result predates this fix. New-head CI is required.
+- **Cloud:** no AWS request, deployment, GPU action, or expiry change occurred. The last live-state check is 13:48 UTC and must be refreshed before any live operation. The $40 cap, 30-hour limit, and 19:40 UTC expiry remain unchanged.
+- **Next:** record this review correction in the PR ticket and status, push the fail-closed fix, run all checks, then continue review/merge and perform a fresh live preflight before the bounded noisy-tenant check.
+
+### 2026-12-01 15:08 UTC — Implement the reviewed tenant-overlap acceptance condition
+
+- **Review finding:** Codex's PR #172 review said the barrier synchronized client starts but did not prove customer-support completed while research was still active. The earlier helper could return success after the noisy request had already finished; that evidence would not establish service during noisy load.
+- **Revision:** the current worktree starts one bounded 1,024-token research request through gateway 8081 and waits for its active gauge. It then sends the second research request through gateway 8082, requires request-admission rejection while the first is still active, and starts customer-support through gateway 8082. It samples both tenant gauges during support inference and requires the support response to complete before the research request ends. It also fails closed on missing gauges. The result reports only `other_tenant_overlap_observed`, sanitized statuses, token counts, and zero-state checks.
+- **Local validation:** 21 focused tests pass, including missing-gauge rejection, observed-zero recognition, overlap predicate, response-order condition, and request result classification. Ruff check/format and `git diff --check` pass.
+- **Remote state:** the pushed code head `47a0a69` passed all six checks, including clean-room, in `46672463185`, but it predates this temporal-overlap revision. No new CI result exists for the current working tree. PR #172 remains ready for review; no merge is claimed.
+- **Cloud:** no AWS or GPU operation occurred. The last verified host state remains 13:48 UTC; refresh AWS identity, running/stopped state, SSM, source/pin, expiry, token lifetime, Redis/gauges, and cost before any later live run. Do not alter the 19:40 expiry or exceed the $40/30-hour limits.
+- **Next:** update the runbook/ticket/backlog/goal with the exact temporal acceptance condition; validate docs and code; commit/push; pass current-head CI and resolve the review thread; then refresh preflight and run the bounded test only after merge.
+
+### 2026-12-01 15:10–15:17 UTC — Pass CI for the tenant-overlap correction
+
+- **Head/PR:** PR #172 head `0b6f05f529db0d928376b5345ca930d0c3bd904c`.
+- **CI:** run `46675904491` passed all six jobs, including fresh-runner `local-e2e`. It ran install, bootstrap, smoke, flagship, repository verification, and project-scoped cleanup. Exact evidence is recorded in `docs/governance/VALIDATION.md`, ticket #172, and the evidence manifest.
+- **Review:** the P2 finding about proving cross-tenant overlap is fixed by requiring both tenant gauges active while support inference is in flight and support completion before research completion. The review thread `PRRT_kwDOUhGZwc6-G1-r` was resolved. The latest local suite had 21 passing focused tests, and Ruff/format/docs checks passed.
+- **AWS:** no live run or infrastructure mutation occurred. Fresh AWS/host/expiry/token/cost reconciliation is still required before the L4 trial. Existing 19:40 UTC expiry and $40/30-hour boundaries are unchanged.
+- **Next:** finish recording this exact run in persistent status, ticket, and manifest; rerun docs validation; update PR text and resolve any additional findings; then merge under repository rules. Only after merge and fresh preflight run the bounded live overlap trial.
+
+### 2026-12-01 15:31 UTC — Seed zero-valued tenant metrics on gateway startup
+
+- **Review finding:** latest Codex review found that Prometheus tenant gauge series are created only on first traffic. A fresh gateway can therefore lack the idle `research` or `customer-support` sample, causing the helper's fail-closed preflight to stop before requests are issued.
+- **Change:** `GatewayService` now creates zero-valued active-request and queue-depth gauge samples for every catalog tenant at startup. Added a registry-scrape test covering each configured tenant. This keeps the helper fail-closed while making idle state observable without warm-up traffic.
+- **Validation:** focused suite passes 22 tests; Ruff check/format and diff checks pass. This current change is still local and needs fresh PR CI.
+- **Cloud:** no AWS action occurred. The 19:40 UTC expiry, $40 cap, and 30-hour planning limit remain unchanged; last host/AWS reconciliation is still 13:48 UTC.
+- **Next:** update ticket/status/journal, push the startup metrics fix, pass CI and review, resolve the new review thread, then refresh cloud state and continue the bounded live test only after merge.

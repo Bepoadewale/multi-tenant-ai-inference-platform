@@ -1,5 +1,13 @@
 # Validation
 
+## PR #172 gauge-initialization current-head clean-room cycle
+
+**Date:** 2026-12-01, 15:33–15:39 UTC
+**Commit:** `74822f43d00791f234fb8d927d3eb59a986477fa`
+**Evidence:** GitHub Actions run [46680518866](https://github.com/Bepoadewale/multi-tenant-ai-inference-platform/actions/runs/46680518866), successful.
+
+All six required CI jobs passed. On a fresh GitHub-hosted Ubuntu 24.04 runner, `local-e2e` passed the repository workflow's clean-room commands, including `make verify` and scoped cleanup. The Python job also passed; the focused tenant helper suite passed 22 tests with Ruff and format checks locally. This validates the gateway gauge initialization, test helper, and local CPU path. It does not exercise the noisy-tenant helper on AWS, the L4, or real vLLM traffic.
+
 ## PR #170 tenant-admission-order clean-room cycle
 
 **Date:** 2026-12-01, 13:20–13:26 UTC
@@ -1057,3 +1065,36 @@ link validation passed locally.
 This proves the existing local CPU platform's clean bootstrap, demos, validation, and
 scoped cleanup with the parser change present. It does not prove live GPU cancellation;
 that bounded host helper rerun and post-cancellation inference remain outstanding.
+
+## PR #172 noisy-tenant helper clean-room validation
+
+**Head:** `72c4a089eb07b0fe6734dcdbb5503a341017ca30`. **GitHub Actions run:**
+[46666467346](https://github.com/Bepoadewale/multi-tenant-ai-inference-platform/actions/runs/46666467346).
+
+All six required jobs passed on this head. The fresh Ubuntu 24.04 `local-e2e` job
+completed `make install`, `make bootstrap-local`, `make smoke`, `make demo-flagship`,
+`make verify`, and `make clean-local`; cleanup removed only the repository-scoped
+Compose resources, images, volumes, and generated artifacts. This is the required
+project-scoped CI clean-room cycle for the helper source. It validates the local CPU
+platform and does not execute the noisy-tenant helper against AWS, Redis on the L4,
+or GPU inference. The live noisy-tenant gate remains open.
+
+The documentation record was added in a follow-up commit. The resulting current PR
+head `8b5fe9bb2344ffb06cf6d5ba62493146bf98da7c` also passed all six checks, including
+a second fresh-runner `local-e2e` clean-room cycle, in run
+[46668274457](https://github.com/Bepoadewale/multi-tenant-ai-inference-platform/actions/runs/46668274457).
+That run executed the same six commands above and confirms the validation-ledger
+update itself did not invalidate the clean-room result. It still does not exercise
+AWS or the live noisy-tenant helper.
+
+## PR #172 temporal-overlap revision clean-room validation
+
+**Head:** `0b6f05f529db0d928376b5345ca930d0c3bd904c`. **GitHub Actions run:**
+[46675904491](https://github.com/Bepoadewale/multi-tenant-ai-inference-platform/actions/runs/46675904491).
+
+All six required jobs passed. The fresh Ubuntu 24.04 `local-e2e` job completed
+`make install`, `make bootstrap-local`, `make smoke`, `make demo-flagship`,
+`make verify`, and `make clean-local`, including project-scoped cleanup. This validates
+the temporal-overlap helper source and documentation in the local CPU environment.
+It does not execute the helper against AWS, the L4, or real model traffic; the live
+overlap test remains pending.

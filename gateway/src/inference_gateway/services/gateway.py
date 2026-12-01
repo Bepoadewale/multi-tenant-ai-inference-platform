@@ -58,6 +58,11 @@ OUTCOME_RECORD_TIMEOUT_SECONDS = 2.0
 class GatewayService:
     def __init__(self) -> None:
         self.catalog = Catalog()
+        # Export explicit zero-valued samples for configured tenants at startup so
+        # monitoring can distinguish idle from missing instrumentation.
+        for tenant in self.catalog.tenants.values():
+            ACTIVE.labels(tenant.id).set(0)
+            QUEUE.labels(tenant.id).set(0)
         redis_url = os.getenv("REDIS_URL")
         self.limiter = RedisTenantLimiter(redis_url) if redis_url else TenantLimiter()
         self.capacity = RedisCapacityService(redis_url) if redis_url else CapacityService()
@@ -115,8 +120,13 @@ class GatewayService:
             raise HTTPException(503, "vLLM backend unavailable")
         if request.max_tokens > tenant.quotas.max_output_tokens:
             raise HTTPException(413, "tenant output-token limit exceeded")
-        estimate = 0 if uses_vllm_tokenizer else (
-            sum(len(message.content.split()) for message in request.messages) + request.max_tokens
+        estimate = (
+            0
+            if uses_vllm_tokenizer
+            else (
+                sum(len(message.content.split()) for message in request.messages)
+                + request.max_tokens
+            )
         )
         try:
             reservation = await self._admit(tenant, estimate, request_id)
@@ -296,9 +306,7 @@ class GatewayService:
             recorded = False
             recording_task: asyncio.Task | None = None
             actual_tokens = None
-            lease_task = self._start_lease_watch(
-                tenant, reservation, asyncio.current_task()
-            )
+            lease_task = self._start_lease_watch(tenant, reservation, asyncio.current_task())
 
             def update_estimated_usage() -> None:
                 if not measured_usage:
@@ -324,7 +332,9 @@ class GatewayService:
                             True,
                             outcome,
                             release_context,
-                            usage_source=("backend_reported" if measured_usage else "gateway_estimate"),
+                            usage_source=(
+                                "backend_reported" if measured_usage else "gateway_estimate"
+                            ),
                         ),
                         name=f"inference-outcome-{request_id}",
                     )
@@ -395,15 +405,10 @@ class GatewayService:
                     payload = {
                         "id": f"chatcmpl-{request_id}",
                         "object": "chat.completion.chunk",
-                        "choices": [
-                            {"index": 0, "delta": {}, "finish_reason": "stop"}
-                        ],
+                        "choices": [{"index": 0, "delta": {}, "finish_reason": "stop"}],
                     }
                     yield f"data: {json.dumps(payload)}\n\n"
-                if (
-                    request.stream_options
-                    and request.stream_options.include_usage
-                ):
+                if request.stream_options and request.stream_options.include_usage:
                     payload = {
                         "id": f"chatcmpl-{request_id}",
                         "object": "chat.completion.chunk",
@@ -472,9 +477,7 @@ class GatewayService:
             CAPACITY_ALLOCATED.labels(allocation.pool).dec(allocation.slots)
             CAPACITY_TENANT_ALLOCATED.labels(tenant.id, allocation.pool).dec(allocation.slots)
 
-    async def _admit(
-        self, tenant: Tenant, estimate: int, request_id: str
-    ) -> AdmissionReservation:
+    async def _admit(self, tenant: Tenant, estimate: int, request_id: str) -> AdmissionReservation:
         started = perf_counter()
         reservation = self.limiter.admit(tenant, estimate, request_id)
         if inspect.isawaitable(reservation):
@@ -646,7 +649,10 @@ class GatewayService:
         targets = {target.name: target for target in model.targets}
         if set(weights) != set(targets) or sum(weights.values()) != 100:
             return None
-        if any(weight < 0 or (weight > 0 and not targets[name].healthy) for name, weight in weights.items()):
+        if any(
+            weight < 0 or (weight > 0 and not targets[name].healthy)
+            for name, weight in weights.items()
+        ):
             return None
         for name, weight in weights.items():
             targets[name].weight = weight

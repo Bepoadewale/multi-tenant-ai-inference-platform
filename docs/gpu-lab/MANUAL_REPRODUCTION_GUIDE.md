@@ -1023,6 +1023,32 @@ physical GPU isolation, high availability, sustained-load behavior, or safety fo
 arbitrary request sizes. If it fails, check the rejection category and all six Redis
 counters plus both gateway gauges; do not repeat until all are zero.
 
+The next bounded command checks whether a research request is limited while
+customer-support receives real service before that research request finishes. It
+starts one longer, bounded `research` request through gateway 8081 and waits until the
+gateway reports it active. While it remains active, it sends a second research request
+through gateway 8082 and requires HTTP 429 specifically from request admission. It
+then sends customer-support through gateway 8082 and samples both tenant gauges while
+that request is in flight. A pass requires one research HTTP 200, one research HTTP
+429, customer-support HTTP 200, and observed simultaneous active gauges for both
+tenants. If customer-support only succeeds after research ends, the check fails. The
+helper checks initial state, limits response sizes and timeouts, saves only statuses
+and token counts, then verifies tenant Redis leases/reservations, shared GPU
+allocations/queues, and both gateways' tenant active gauges return to zero. It does
+not flush Redis or run an open-ended load generator. Both tenants still share one L4;
+this does not prove hardware isolation or sustained-load capacity.
+
+After this helper is merged and the L4 has been freshly reconciled, run it once:
+
+```bash
+GPU_EC2_NOISY_TENANT_CONFIRM=run make gpu-ec2-noisy-tenant
+```
+
+The source change and CI clean-room check are complete; this command has not yet been
+run on the L4.
+If another tenant is rejected or any admission counter remains nonzero, keep the gate
+open and inspect the sanitized result before another trial.
+
 Collect a private host snapshot outside the checkout. The tool refuses to write
 under the public repository and creates a new mode-`0700` directory with a mode-`0600`
 JSON file. It records versions, one-line GPU status, service states, readiness codes,

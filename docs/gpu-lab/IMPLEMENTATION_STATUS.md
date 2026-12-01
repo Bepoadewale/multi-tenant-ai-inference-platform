@@ -1,5 +1,55 @@
 # GPU Lab Implementation Status
 
+**Current-head result (2026-12-01 15:40 UTC):** PR #172 head `74822f43d00791f234fb8d927d3eb59a986477fa` passed all six required CI jobs in run `46680518866`, including the fresh-runner local CPU clean-room job. The latest fix initializes all configured tenant active/queue gauge series at zero when each gateway starts; the focused tenant suite passes 22 tests and Ruff/format checks pass. Both P2 review findings are fixed and the threads are resolved; a fresh review on the current head is still needed. The AWS noisy-tenant test has not run. The last live AWS/host/cost snapshot in merged `main` is 13:48 UTC; refresh before any cloud operation. The L4 expiry remains 19:40 UTC, with the $40 cap and 30-hour cost plan binding.
+
+**Latest update (2026-12-01 14:41 UTC):** PR #172 is ready for review and adds a
+finite noisy-tenant and second-tenant service check. Initial head `72c4a08` passed all
+six required GitHub Actions jobs in run `46666467346`, including the fresh-runner
+local CPU clean-room sequence. After that record was added, current head `8b5fe9b`
+also passed all six jobs in run `46668274457`, including a second clean-room cycle;
+both are recorded in the governance validation ledger and evidence manifest.
+Fifteen focused tests, Ruff, shell syntax, 165-file Markdown link validation, and
+whitespace checks passed locally. The full local suite passed 357 tests with 2
+skips; local dependency audit could not run because the preserved Python 3.14 `.venv`
+lacks `pip_audit`, while the fresh-runner supply-chain job passed. The live AWS
+noisy-tenant test remains unrun. Last verified L4 snapshot remains 13:48 UTC; refresh
+AWS/host/token/expiry/cost state before any live action. The $40 cap, 30-hour planning
+limit, and 19:40 UTC expiry are unchanged.
+
+**Code-review correction (2026-12-01 14:50 UTC):** source review caught a missing
+gateway active-request metric being treated as zero. The helper now fails closed; two
+new tests cover missing metrics versus an observed zero, bringing the focused tenant
+suite to 17 passing tests. The fix was pushed as `47a0a69`; its six checks, including
+clean-room, passed in `46672463185`. A second automated review found the earlier
+simultaneous client start did not prove support was served while research remained
+active. The current local overlap revision waits for research activity, samples both
+tenant gauges while support inference is in flight, and requires support to finish
+before research. Twenty-one focused tests pass;
+this revision is not yet pushed or CI-validated. No live AWS test or infrastructure
+change occurred.
+
+**Review follow-up (2026-12-01 15:08 UTC):** Codex review found the prior simultaneous
+client start did not prove support inference completed while research remained active.
+The current local revision sequences those requests, observes both tenant gauges
+overlap during the support call, and requires the support response to complete first.
+The focused tenant suite passes 21 tests with Ruff/format clean. This revision has not
+been pushed or CI-validated; no live AWS test occurred.
+
+**PR #172 follow-up (2026-12-01 15:17 UTC):** the temporal-overlap change is pushed
+as `0b6f05f529db0d928376b5345ca930d0c3bd904c`; all six required jobs passed in run
+`46675904491`, including a fresh-runner local CPU clean-room cycle recorded in the
+governance validation file and evidence manifest. The P2 review thread is resolved.
+Twenty-one focused tests, Ruff, and documentation checks pass. No AWS noisy-tenant
+test has run. The last cloud preflight remains 13:48 UTC; refresh it before any host
+operation.
+
+**Second review correction (2026-12-01 15:31 UTC):** review found that known tenant
+gauge series are lazily created and may be missing on an idle gateway. The gateway now
+initializes active-request and queue-depth gauges to zero for each catalog tenant at
+startup, with a registry scrape test. The focused suite passes 22 tests; Ruff and
+format checks pass. This change is local and awaits push/current-head CI. No AWS test
+or infrastructure change occurred.
+
 **Owner update (2026-12-01 11:39 UTC):** PR #166 merged at 10:51 and PR #167 merged
 at 11:37 as `6bf6383`; all six required checks passed on #167. #167 demonstrated a
 real L4 inference through gateway 8082 and a shared Redis GPU-slot capacity rejection
