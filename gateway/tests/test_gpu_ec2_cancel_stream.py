@@ -24,6 +24,28 @@ def test_cancelled_request_counter_uses_cancelled_outcome():
     assert cancelled_requests(metrics) == 3
 
 
+def test_cancelled_request_counter_does_not_depend_on_label_order():
+    metrics = (
+        'inference_gateway_requests_total{outcome="cancelled",'
+        'tenant="customer-support",model="chat-default"} 4\n'
+        'inference_gateway_requests_total{outcome="success",'
+        'tenant="customer-support",model="chat-default"} 9\n'
+    )
+
+    assert cancelled_requests(metrics) == 4
+
+
+def test_cancelled_request_counter_ignores_other_series_and_parses_escaped_labels():
+    metrics = (
+        'inference_gateway_requests_total{tenant="customer-support",'
+        'model="chat-default\\\"canary",outcome="cancelled"} 99\n'
+        'inference_gateway_requests_total{tenant="customer-support",'
+        'model="chat-default",outcome="cancelled",region="us-east-1"} 5\n'
+    )
+
+    assert cancelled_requests(metrics) == 5
+
+
 def test_terminal_sse_event_is_not_counted_as_cancellable_content():
     terminal = b'data: {"choices":[{"delta":{},"finish_reason":"stop"}]}\n'
     done = b"data: [DONE]\n"

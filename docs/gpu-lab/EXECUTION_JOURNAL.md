@@ -7818,3 +7818,43 @@ software or host configuration was changed.
   rejection/approval/release/rollback; remaining tenant and incident drills; dashboard,
   trace, and cost reconciliation; clean-room run; scoped destroy and independent
   absence checks; final learning documents and exports.
+
+## 2026-12-01 05:23–05:25 UTC — Diagnose cancellation counter parser
+
+- **Starting state:** PR #158 (`a6bfe25`) contains documentation/status reconciliation
+  and was open with its single CI workflow queued. The authorized L4 remains under the
+  existing `12:50 UTC` expiry. No AWS write was made.
+- **Investigation:** inspected `scripts/gpu_ec2_cancel_stream.py`, its tests, and the
+  incident/status records. The helper compared the entire serialized Prometheus label
+  string in one fixed order (`tenant, model, outcome`), which caused a false zero when
+  the same labels appeared in another valid order.
+- **Change:** a focused branch based on PR #158 now reads label/value pairs, decodes
+  quoted values, and matches the required tenant, model, and outcome by name. Added
+  regression cases for reordered labels, extra labels, unrelated outcomes, and escaped
+  quotes. This code change has not yet been run against AWS.
+- **Validation:** `uvx --python 3.12 --with pytest pytest -q
+  gateway/tests/test_gpu_ec2_cancel_stream.py` passed 7 tests. Ruff passed on the
+  changed script and test file. `git diff --check` passed.
+- **Clean-room check:** `docker compose ps -a --format json` could not connect to the
+  workstation's Docker daemon, so the local clean-room sequence could not start. The
+  PR's GitHub Actions `local-e2e` workflow is the available clean-room validation path.
+  No cleanup command was run locally.
+- **Next:** merge PR #159 after review. Then, only within the already running fixed-
+  expiry window, run the corrected bounded helper and require the
+  cancellation counter to advance, gauges/Redis leases to return to zero, and a normal
+  post-cancellation inference to return HTTP 200. Keep the live result unknown until
+  all three checks pass; export sanitized evidence and perform scoped teardown before
+  expiry.
+
+
+## 2026-12-01 05:38 UTC — PR #159 clean-room CI passed
+
+- **GitHub:** PR #159 head `df14cf2` passed all six required jobs in run `46583524938`.
+  The fresh-runner `local-e2e` job completed install, bootstrap, smoke, flagship demo,
+  verification, and project-scoped cleanup. Seven focused parser tests, Ruff, and docs
+  validation passed locally.
+- **Workstation limitation:** the local Docker client could not reach the Docker daemon,
+  so no workstation clean-room run was attempted. No cleanup command ran locally.
+- **Current work:** PR #159 is ready for review. The live GPU helper retry and the exact
+  cancellation counter delta plus post-cancel inference remain outstanding. No AWS
+  resources or expiry controls changed.
