@@ -70,7 +70,6 @@ def _remove_drill_container(name: str) -> None:
         raise RuntimeError("could not verify temporary container state")
     subprocess.run(
         ["docker", "container", "rm", "--force", name],
-        check=True,
         capture_output=True,
         text=True,
         timeout=10,

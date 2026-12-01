@@ -3,11 +3,13 @@ from pathlib import Path
 
 import pytest
 
+import scripts.gpu_ec2_container_gpu_visibility as visibility
 from scripts.gpu_ec2_container_gpu_visibility import (
     _run_drill_container,
     gpu_output_is_one_l4,
     no_device_failure,
     pinned_image,
+    run,
 )
 
 
@@ -79,3 +81,40 @@ def test_timed_out_docker_client_still_removes_its_named_container(monkeypatch):
     assert calls[1] == ["docker", "container", "inspect", "mtai-test-container"]
     assert calls[2] == ["docker", "container", "rm", "--force", "mtai-test-container"]
     assert calls[3] == ["docker", "container", "inspect", "mtai-test-container"]
+
+
+def test_run_uses_no_gpu_then_explicit_l4_and_removes_both_containers(monkeypatch, tmp_path):
+    env_file = tmp_path / ".env"
+    env_file.write_text("VLLM_IMAGE=vllm/openai@sha256:" + "a" * 64)
+    monkeypatch.setattr(visibility.os, "geteuid", lambda: 0)
+    monkeypatch.setenv("GPU_EC2_GPU_VISIBILITY_CONFIRM", "run")
+    monkeypatch.setattr(
+        visibility,
+        "verify_host",
+        lambda **_: {"region": "us-east-1", "instance_type": "g6.xlarge", "gpu": "NVIDIA L4"},
+    )
+    calls = []
+
+    def fake_run(command, **kwargs):
+        calls.append(command)
+        if command[:3] == ["docker", "image", "inspect"]:
+            return subprocess.CompletedProcess(command, 0, "[]", "")
+        if command[:2] == ["docker", "run"] and "--gpus" not in command:
+            return subprocess.CompletedProcess(command, 1, "", "No devices were found")
+        if command[:2] == ["docker", "run"] and "--gpus" in command:
+            return subprocess.CompletedProcess(command, 0, "NVIDIA L4\n", "")
+        if command[:3] == ["docker", "container", "inspect"]:
+            return subprocess.CompletedProcess(command, 1, "", "Error: No such object")
+        raise AssertionError("unexpected Docker command")
+
+    monkeypatch.setattr(visibility.subprocess, "run", fake_run)
+    result = run(visibility.argparse.Namespace(env_file=env_file))
+
+    run_commands = [command for command in calls if command[:2] == ["docker", "run"]]
+    assert len(run_commands) == 2
+    assert "--runtime=runc" in run_commands[0]
+    assert "--gpus" not in run_commands[0]
+    assert "--gpus" in run_commands[1] and "all" in run_commands[1]
+    assert all("--network" in command and "none" in command for command in run_commands)
+    assert result["passed"] is True
+    assert result["temporary_containers_removed"] is True

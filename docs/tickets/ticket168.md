@@ -31,14 +31,16 @@ extend the expiry or alter infrastructure.
 ## Validation
 
 - `uv run --frozen pytest -q gateway/tests/test_gpu_ec2_container_gpu_visibility.py`:
-  8 passed after adding timeout cleanup coverage.
+  9 passed, including timeout cleanup and orchestration checks for the no-GPU then
+  explicit `--gpus all` paths.
 - Ruff, shell syntax, `git diff --check`, and `make gpu-docs-validate` passed.
 - Initial test collection exposed an import-path issue in the new helper. The import
   and host wrapper `PYTHONPATH` were corrected, then the focused suite passed.
 - Codex review found that a timed-out Docker client might leave its daemon-managed
   container running. Each run now has a unique project-scoped name and a `finally`
   cleanup that force-removes only that container and verifies its absence. A timeout
-  regression test covers this cleanup path. Fresh CI is required for the updated head.
+  regression test covers this cleanup path. A second test verifies the expected Docker
+  flags and order. Fresh CI is required for the updated head.
 
 ## Actual host preflight
 
