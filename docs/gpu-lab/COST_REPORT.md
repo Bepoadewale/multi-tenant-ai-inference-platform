@@ -462,3 +462,7 @@ raised the total cap to `$40`; this older apply snapshot records only historical
 ## 2026-12-01 21:59 UTC checkpoint
 
 Tracked runtime extrapolation is approximately 26.02 of the 30-hour ceiling, leaving about 3.98 hours if the instance remains continuously active. Compute-only arithmetic is about USD 20.94 at USD 0.8048/hour. These figures are estimates, not settled billing or complete project cost. The USD 40 spending cap, 30-hour ceiling, and existing expiry remain binding. Reconcile actual billing after teardown; do not extend the runtime based on this estimate.
+
+## Cost Explorer refresh — 2026-12-01 22:14 UTC
+
+A read-only daily `UnblendedCost` query filtered by `project=multi-tenant-ai-inference-platform` returned estimated December 1 service groups totaling **$4.9448898736**: EC2 compute `$4.8288`, EC2-Other `$0.1158186861`, S3 `$0.000254`, and DynamoDB `$0.0000171875`. The response marked the period estimated and did not include a grouped top-level total; the listed service amounts were summed. This is one tagged day, not cumulative project spend or a settled invoice. It does not reconcile the tracked 26.02-hour compute-only arithmetic of `$20.940896`; tag coverage and billing data can lag or omit resources. See [sanitized query evidence](evidence/cost/2026-12-01-cost-explorer-project-tag.json) and the [checkpoint and billing report](PROJECT_CHECKPOINT_AND_BILLING_REPORT.md).
