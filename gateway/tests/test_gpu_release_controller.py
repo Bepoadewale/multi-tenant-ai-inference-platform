@@ -18,6 +18,7 @@ from scripts.gpu_release_controller import (
     fetch_approved_plan,
     main,
     model_snapshot_digest,
+    platform_source_commit,
     update_environment,
     validate_serving_manifest,
     verify_container_config,
@@ -204,6 +205,7 @@ def test_update_environment_preserves_secrets_and_comments(tmp_path):
     original = (
         "# operator-only section\n"
         "GRAFANA_ADMIN_PASSWORD=keep-this-private\n"
+        f"GPU_SOURCE_COMMIT={'f' * 40}\n"
         "GPU_MODEL_ID=old/model\n"
         "GPU_MODEL_REVISION=" + "a" * 40 + "\n"
         "GPU_SERVED_MODEL_NAME=gpu-default\n"
@@ -221,6 +223,17 @@ def test_update_environment_preserves_secrets_and_comments(tmp_path):
     assert f"GPU_MODEL_REVISION={'e' * 40}\n" in updated
     assert "GPU_MAX_MODEL_LEN=8192\n" in updated
     assert "GPU_MEMORY_UTILIZATION=0.85\n" in updated
+    assert f"GPU_SOURCE_COMMIT={'f' * 40}\n" in updated
+
+
+def test_platform_source_commit_requires_one_valid_checkout_pin():
+    assert platform_source_commit(f"GPU_SOURCE_COMMIT={'a' * 40}\n") == "a" * 40
+    for invalid in (
+        "GPU_SOURCE_COMMIT=bad\n",
+        f"GPU_SOURCE_COMMIT={'a' * 40}\nGPU_SOURCE_COMMIT={'b' * 40}\n",
+    ):
+        with pytest.raises(ControllerError, match="missing, duplicated, or invalid"):
+            platform_source_commit(invalid)
 
 
 def test_atomic_write_is_private_without_changing_parent_permissions(tmp_path):
@@ -399,6 +412,7 @@ def test_deploy_commits_candidate_or_restores_champion(tmp_path, monkeypatch, ca
     env_file.parent.mkdir()
     env_file.write_text(
         "GRAFANA_ADMIN_PASSWORD=do-not-log\n"
+        f"GPU_SOURCE_COMMIT={SOURCE_COMMIT}\n"
         f"GPU_MODEL_ID={MODEL_ID}\nGPU_MODEL_REVISION={'a' * 40}\n",
         encoding="utf-8",
     )
@@ -448,6 +462,7 @@ def test_deploy_commits_candidate_or_restores_champion(tmp_path, monkeypatch, ca
     else:
         controller.deploy("12345678-1234-1234-1234-123456789012", "not-logged")
         assert "GPU_MODEL_REVISION=" + "e" * 40 in env_file.read_text()
+        assert f"GPU_SOURCE_COMMIT={SOURCE_COMMIT}\n" in env_file.read_text()
         transaction = next(state_file.parent.glob("transaction-*.json"))
         assert json.loads(transaction.read_text())["state"] == "DEPLOYED"
         active_record = json.loads(state_file.read_text())
@@ -457,6 +472,44 @@ def test_deploy_commits_candidate_or_restores_champion(tmp_path, monkeypatch, ca
     assert any(command[-1] == "vllm" for command in calls)
 
 
+def test_deploy_rejects_candidate_evaluated_from_another_platform_source(
+    tmp_path, monkeypatch
+):
+    champion, _, _, record = _release_pair(tmp_path)
+    env_file = tmp_path / "deployments" / ".env"
+    env_file.parent.mkdir()
+    env_file.write_text(
+        f"GPU_SOURCE_COMMIT={'f' * 40}\nGPU_MODEL_ID={MODEL_ID}\n",
+        encoding="utf-8",
+    )
+    state_file = tmp_path / ".local/gpu-release/active-release.json"
+    state_file.parent.mkdir(parents=True)
+    state_file.write_text(
+        json.dumps({"manifest": asdict(champion), "manifest_sha256": champion.sha256}),
+        encoding="utf-8",
+    )
+    calls = []
+
+    def runner(command, **kwargs):
+        calls.append(command)
+        return subprocess.CompletedProcess(command, 0, stdout="", stderr="")
+
+    controller = HostController(
+        repo=tmp_path,
+        env_file=env_file,
+        state_file=state_file,
+        command_runner=runner,
+        sleeper=lambda _: None,
+    )
+    monkeypatch.setattr(
+        "scripts.gpu_release_controller.fetch_approved_plan", lambda *args: record
+    )
+    with pytest.raises(ControllerError, match="must match the guarded platform checkout"):
+        controller.deploy("12345678-1234-1234-1234-123456789012", "not-logged")
+    assert calls == []
+    assert json.loads(state_file.read_text())["manifest_sha256"] == champion.sha256
+
+
 def test_restore_active_recovers_the_recorded_champion_after_candidate_evaluation(
     tmp_path, monkeypatch
 ):
@@ -464,6 +517,7 @@ def test_restore_active_recovers_the_recorded_champion_after_candidate_evaluatio
     env_file = tmp_path / "deployments" / ".env"
     env_file.parent.mkdir()
     env_file.write_text(
+        f"GPU_SOURCE_COMMIT={'f' * 40}\n"
         f"GPU_MODEL_ID={MODEL_ID}\nGPU_MODEL_REVISION={'e' * 40}\n",
         encoding="utf-8",
     )
@@ -497,6 +551,7 @@ def test_restore_active_recovers_the_recorded_champion_after_candidate_evaluatio
     controller.restore_active()
 
     assert "GPU_MODEL_REVISION=" + "a" * 40 in env_file.read_text()
+    assert f"GPU_SOURCE_COMMIT={'f' * 40}\n" in env_file.read_text()
     assert json.loads(state_file.read_text())["manifest_sha256"] == champion.sha256
     transaction = next(state_file.parent.glob("transaction-restore-*.json"))
     assert json.loads(transaction.read_text())["state"] == "RESTORED_TO_ACTIVE"

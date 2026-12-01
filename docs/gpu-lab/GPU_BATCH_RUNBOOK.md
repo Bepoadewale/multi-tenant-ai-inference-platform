@@ -550,6 +550,13 @@ request; perform the separate tenant smoke test after deployment.
 It does not create a traffic-weighted canary or promise zero downtime. These controls
 are locally fake-tested but have not run on EC2 or an L4.
 
+`GPU_SOURCE_COMMIT` identifies the checked-out platform source used to build and
+evaluate the release. The host controller requires a candidate evaluation's source
+commit to match this guarded checkout pin. Promoting or restoring a model changes
+model-serving values but preserves `GPU_SOURCE_COMMIT`; an older champion manifest
+may retain its original evaluation source without changing the current platform
+checkout or making the next guarded deployment fail provenance validation.
+
 For the initial model, after vLLM has loaded the pinned snapshot, calculate its digest
 as shown above and set `GPU_MODEL_ARTIFACT_SHA256` in `.env` before evaluation. Run the
 evaluator, then download the sanitized MLflow report to
