@@ -1,0 +1,40 @@
+{
+  "passed": true,
+  "region": "us-east-1",
+  "instance_type": "g6.xlarge",
+  "gpu": "NVIDIA L4",
+  "source_commit": "3088529acb6d05466bc4aec69157729f4ebf109c",
+  "ssm_command_id": "see EXECUTION_JOURNAL 2026-12-01 23:30 UTC",
+  "original_client_operations": 1,
+  "maximum_attempts_per_operation": 2,
+  "observed_attempts": 2,
+  "amplification_factor": 2,
+  "failed_attempt_statuses": [503, 503],
+  "failed_attempt_details": ["model tokenizer unavailable", "model tokenizer unavailable"],
+  "distinct_gateway_request_ids": 2,
+  "gateway_pre_dispatch_rejection_metric_delta": 2,
+  "gateway_backend_error_metric_delta": 0,
+  "gateway_retries_backend_calls_automatically": false,
+  "recovery_smoke_passed": true,
+  "vllm_recovery_seconds": 32.435,
+  "redis_state_after": {
+    "research_active_leases": 0,
+    "research_reservations": 0,
+    "research_queued": 0,
+    "research_gpu_allocated": 0,
+    "customer-support_active_leases": 0,
+    "customer-support_reservations": 0,
+    "customer-support_queued": 0,
+    "customer-support_gpu_allocated": 0,
+    "gpu_pool_allocated": 0,
+    "gpu_capacity_queued": 0
+  },
+  "gateway_active_requests_after": {
+    "research_8081": 0,
+    "research_8082": 0,
+    "customer-support_8081": 0,
+    "customer-support_8082": 0
+  },
+  "request_content_saved": false,
+  "last_stage": "independent-state-check"
+}
