@@ -39,13 +39,35 @@ def active_requests(metrics: str) -> float:
 
 
 def cancelled_requests(metrics: str) -> float:
-    pattern = re.compile(
-        rf'^inference_gateway_requests_total\{{tenant="{re.escape(TENANT_ID)}",'
-        r'model="chat-default",outcome="cancelled"\}\s+([0-9.eE+-]+)$',
+    sample = re.compile(
+        r'^inference_gateway_requests_total\{(?P<labels>[^}]*)\}\s+'
+        r'(?P<value>[0-9.eE+-]+)(?:\s+\d+)?$',
         re.MULTILINE,
     )
-    match = pattern.search(metrics)
-    return float(match.group(1)) if match else 0.0
+    label = re.compile(
+        r'\s*(?P<name>[a-zA-Z_][a-zA-Z0-9_]*)="'
+        r'(?P<value>(?:\\.|[^"\\])*)"\s*(?:,|$)'
+    )
+    expected = {
+        "tenant": TENANT_ID,
+        "model": "chat-default",
+        "outcome": "cancelled",
+    }
+    for match in sample.finditer(metrics):
+        labels_text = match.group("labels")
+        labels: dict[str, str] = {}
+        offset = 0
+        while offset < len(labels_text):
+            label_match = label.match(labels_text, offset)
+            if label_match is None:
+                break
+            labels[label_match.group("name")] = json.loads(
+                f'"{label_match.group("value")}"'
+            )
+            offset = label_match.end()
+        if offset == len(labels_text) and all(labels.get(k) == v for k, v in expected.items()):
+            return float(match.group("value"))
+    return 0.0
 
 
 def is_content_event(line: bytes) -> bool:

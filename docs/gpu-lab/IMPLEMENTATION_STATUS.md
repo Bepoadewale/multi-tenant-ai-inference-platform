@@ -19,9 +19,10 @@ and served a later request. Triton first failed because `python3.12-dev` was mis
 after a manual install, a real vector-add passed exact PyTorch comparison with ten
 synchronized CUDA-event samples. The initial champion passed live manifest/runtime/
 artifact checks and a signed follow-up inference returned HTTP 200. The stricter
-cancellation helper later failed because it parsed a different Prometheus label order
+cancellation helper failed because it parsed a different Prometheus label order
 than the real exposition; post-run gauges and Redis leases were zero, but no exact count
-is claimed. After #157 merged, two Ansible runs both reported `changed=0`, with no
+is claimed. A local parser correction now matches labels by name and its seven focused
+tests pass; the live helper rerun remains unverified. After #157 merged, two Ansible runs both reported `changed=0`, with no
 failures or unreachable hosts; the Python development headers were already present
 from the earlier manual repair, so the runs do not prove the absent-to-installed
 transition. The merged Triton wrapper then passed exact PyTorch comparison and recorded

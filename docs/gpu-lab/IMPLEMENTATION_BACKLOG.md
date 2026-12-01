@@ -41,15 +41,21 @@ behavior is proven by these checks.
 
 ## Current state
 
-**Latest execution reconciliation (2026-12-01 05:14 UTC):** PR #157 merged as
+**Latest execution reconciliation (2026-12-01 05:30 UTC):** PR #157 merged as
+`1929e93` and docs reconciliation PR #158 merged as `c44c93f`, each after all six
+checks passed. Parser-fix PR #159 is draft pending GitHub clean-room CI. The cancellation
+parser now matches labels by name and its seven focused tests and Ruff check pass.
+No workstation clean-room ran because Docker could not reach its daemon.
+
+Earlier PR #157 merged as
 `1929e93` after all six checks passed. The exact project L4 `g6.xlarge` is running in
 `us-east-1b`; SSM is online and its existing one-time termination schedule is enabled
 for 12:50 UTC. The remote GPU Terraform state contains 14 managed resources. No local
 Terraform mutation was active at the last check. Do not reuse an old saved plan or
 extend the scheduled expiry.
 
-- **Active work:** documentation reconciliation and remaining single-GPU acceptance
-  gates. The persistent goal remains active.
+- **Active work:** parser-fix review/live validation and the remaining single-GPU
+  acceptance gates. The persistent goal remains active.
 - **Latest host validation:** two Ansible runs completed with `ok=34 changed=0
   unreachable=0 failed=0 skipped=7`. This demonstrates convergence/idempotency on the
   configured host; it does not demonstrate that Ansible installed `python3.12-dev`
@@ -79,7 +85,8 @@ extend the scheduled expiry.
   approval; representative incident evidence; a genuinely clean-room reproduction;
   authorized teardown and independent absence checks; complete final reports, learning
   guides, 100-question interview guide, and downloadable PDF/Word outputs.
-- **Next:** complete non-billable status and code fixes, then perform a fresh identity,
+- **Next:** complete the GitHub clean-room/CI for PR #159, then consider one bounded
+  cancellation retry. Perform a fresh identity,
   expiry, state, exact-plan, and cost preflight before selecting any bounded paid work.
   Finish evidence export and scoped Terraform destruction before the fixed expiry.
   Reconcile the two project-tag EC2 ARNs that the Tagging API returned but direct EC2
