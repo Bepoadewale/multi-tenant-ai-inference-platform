@@ -1,3 +1,90 @@
+# 2026-12-01 00:44–01:01 UTC — Fix expiry renewal in capacity-retry review
+
+- **Phase / branch / PR:** Phase 2; `codex/gpu-capacity-retry`; PR #155, current
+  pushed head `29aa688`. The original PR revision had six passing required checks.
+- **Review finding:** the automated review found that, after the current expiry passes,
+  a capacity retry must renew it. Terraform includes `expires_at` in tags on retained
+  resources, so an exact safe retry plan may include tag-only updates. The original
+  `no-op` allowlist would incorrectly reject that valid plan and the old deadline could
+  expire before the retry.
+- **New evidence:** a read-only preflight passed and a new saved plan used a refreshed
+  future expiry. It contained five creates, eight updates, and two deletes. Machine
+  comparison of `before` and `after` confirmed the eight updates change only
+  `expires_at` in `tags` and `tags_all`; the two deletes remain the AZ-bound project
+  subnet and route association. The earlier plan with its still-future expiry had zero
+  tag updates. Neither plan was applied. The binary plans and raw JSON remain private.
+- **Changes in progress:** the validator now accepts either no expiry update or exact
+  expiry-tag-only changes on the eight retained tagged resources. It checks all other
+  fields and tag values stay fixed, while preserving the strict create/replace allowlist.
+  Added test cases for both deadlines and for unrelated property, owner-tag, and wrong
+  expiry changes. Updated the runbook, ticket, evidence, cost report, backlog, status,
+  and goal. These post-review changes still need formatting, focused tests, docs checks,
+  commit, push, and fresh PR CI/review.
+- **AWS:** read-only plan and preflight only. No AWS resource mutation or GPU runtime.
+  The 11-resource partial root remains; no instance exists. Account, region, quota,
+  Budget and offerings were rechecked by the preflight. `$25` cap and 20-hour target
+  remain unchanged.
+- **Next:** complete tests and formatting, push the review fix, watch current-head CI,
+  confirm review findings are resolved, then merge if all required gates pass. After
+  merge, regenerate the exact plan using a future expiry and a currently available AZ.
+
+# 2026-12-01 00:21–00:34 UTC — Failed initial G6 launch; prepare AZ recovery
+
+- **Phase / branch / PR:** Phase 2; `codex/gpu-capacity-retry`; PR #155 is open at
+  https://github.com/Bepoadewale/multi-tenant-ai-inference-platform/pull/155. Starting
+  `main` was `7d8c86d` (PR #154); implementation commit is `32b2416`.
+- **Objective:** complete the already authorized single-L4 apply under the `$25`
+  project ceiling, then verify the GPU and run the prepared workload.
+- **Apply evidence:** monitor `20261130T233040Z-gpu-apply-batch1` reached terminal
+  state `failed`, exit code 2, at 2026-12-01 00:21:04 UTC. `aws_instance.gpu` was
+  creating for 49m31s; AWS returned `InsufficientInstanceCapacity` after 25
+  `RunInstances` attempts in `us-east-1a`. AWS listed `us-east-1b`, `1c`, `1d`, and
+  `1f` as zones with current G6 capacity. No duplicate Terraform operation was started.
+- **State reconciliation:** after the apply became terminal, the same AWS profile
+  matched the expected account. Remote state has 11 managed resources (VPC, internet
+  gateway, subnet, route table and association, security group, SSM instance role,
+  expiry role, policy attachment, instance profile, and Scheduler group). Exact
+  project-tag EC2 inventory returned no active instance. The instance, EBS root volume,
+  instance-scoped expiry policy, and expiry schedule were not created. Successful GPU
+  runtime remains 6h 00m 38s; launch wait time is not counted as GPU instance-hours.
+- **Capacity check:** fresh read-only offering query returned `g6.xlarge` in
+  `1b`, `1c`, `1d`, and `1f`. As AWS explained, an offering is not a capacity
+  reservation. Reusing `1a` without a new signal would repeat a known failed attempt.
+- **Plan inspection:** after terminal reconciliation, a fresh read-only preflight passed
+  the expected account, AMI, quota, selected offering, instance-count guard, and live
+  Budget check. `make gpu-ec2-plan` in `1b` produced an exact saved plan. The initial
+  validator rejected the plan because it correctly expects 14 creates and cannot
+  accept partial state. Machine-readable plan inspection showed 5 creates, 0 updates,
+  and 2 deletes: create the instance and two expiry controls, replace only the old
+  project subnet and route association, and leave nine resources unchanged. This
+  unapplied saved plan remains private and will be regenerated after PR review.
+- **Changes:** added an explicit capacity-retry mode to the sanitized plan validator
+  and existing plan/apply wrappers. Added regression coverage for exact allowed actions,
+  unrelated-resource changes, and same-zone rejection. Updated the runbook, risk
+  register, status, backlog, goal, cost report, evidence manifest, and a sanitized
+  failure evidence record. Added ticket #155 and opened PR #155 at implementation
+  commit `32b2416`; documentation follow-up is `5643ad4`.
+- **Validation:** actual saved plan passed the new local summary: `5 create, 0 update,
+  2 delete`. Default mode still rejected it. The initial local pytest and Ruff attempts could not
+  run because this checkout's `.venv` has no pytest, pip, or Ruff. Isolated `uv`
+  tools then ran 34 focused tests, Ruff lint, and Ruff format successfully. The first
+  Terraform validation attempt had no AWS profile in its environment and failed before
+  any mutation; the corrected profile-backed validation passed fmt, validate, and all
+  12 mocked Terraform tests. Markdown links passed for 150 files and `git diff --check`
+  passed. Preserve both initial failures as troubleshooting history.
+- **AWS cost/runtime:** no GPU instance was created. The partial VPC/network/IAM
+  resources remain in the isolated Terraform state. No settled billing query was run
+  during reconciliation. The existing `$25` cap, 20-hour cumulative target, exact
+  expiry, and teardown requirement remain binding.
+- **Troubleshooting:** the initial plan wrapper's create-only validator rejected the
+  real partial-state recovery plan. That failure prevented applying an insufficiently
+  constrained plan. The new validator makes the permitted AZ-bound replacements
+  explicit while retaining exact plan and digest checks.
+- **Next:** run isolated Python tests and formatting; validate the real plan and docs;
+  resolve PR #155 CI and review, then merge when all required gates pass. After merge, recheck AWS state and capacity, refresh the
+  exact plan and cost estimate, apply only the approved saved plan, then immediately
+  proceed with the prepared GPU batch and scoped teardown.
+
 ## 2026-11-30 22:04–22:12 UTC — Reconcile live AWS state and cost visibility
 
 - **Phase / branch / PR:** Phases 2, 8, and 12 readiness; `codex/reconcile-live-cost-inventory`;
@@ -7087,3 +7174,98 @@ software or host configuration was changed.
   one email subscriber that matched the owner-provided address; the private address
   was not printed or saved. All three are in `ALARM` state. This verifies configuration,
   not a hard stop or delivery from this specific query. All calls were read-only.
+
+## 2026-12-01 01:06 UTC — Tighten refreshed-expiry capacity-retry validation
+
+- **Phase / PR:** Phase 2 non-billable recovery work for PR #155, branch
+  `codex/gpu-capacity-retry`; PR remains open at remote head `29aa688` while the local
+  review fix is validated.
+- **Review finding addressed:** the capacity-retry validator previously rejected
+  retained resources whose `expires_at` tags must be renewed after a delay. The retry
+  mode now permits a retained resource update only when its `tags` and `tags_all`
+  change from the old expiry to the exact reviewed expiry and every other resource
+  attribute and tag remains identical. Initial-plan mode stays create-only.
+- **Failed validation and fix:** the first expanded test run had 17 failures because
+  the test fixture shared mutable project tags across plan objects and did not model
+  the old and new `tags_all` values separately. After copying fixture tags and making
+  the prior expiry explicit, 37 tests passed and one CLI test still failed because its
+  environment deadline did not match the refreshed-expiry fixture. Correcting that
+  deadline produced 38 passing focused tests. No production cloud call was involved.
+- **Plan evidence:** both previously saved, unapplied plans passed the updated summary
+  validator. The renewed-expiry plan reports 5 creates, 8 tag-only updates, and 2
+  deletes; the same-expiry plan reports 5 creates, 0 updates, and 2 deletes. These
+  local saved plans are not apply-ready and must be regenerated after PR review and a
+  fresh preflight. No AWS mutation occurred.
+- **Validation:** focused test result: 38 passed. Ruff lint and format checks passed.
+  `make gpu-docs-validate` passed for 150 Markdown files, `bash -n` passed for both
+  plan/apply wrappers, and `git diff --check` passed.
+- **Cost/runtime and AWS:** no resource was created or changed in this session. The
+  failed launch remains reconciled as 11 tagged resources in partial Terraform state;
+  successful L4 runtime remains 6h 00m 38s. The `$25` ceiling and 20-hour cumulative
+  target remain in force.
+- **Next:** complete documentation and static validation, commit and push the review
+  fix, update PR #155, rerun CI and automated review, then refresh AWS state and
+  capacity before any separately guarded apply.
+
+## 2026-12-01 01:17–01:29 UTC — Clean-room attempt hit Docker storage I/O failure
+
+- **Phase / PR:** Phase 2 recovery, PR #155 at commit `e3a24d4`. Six current-head CI
+  jobs passed. Automated review accepted the expiry fix but raised a P1 requiring the
+  repository's clean-room command sequence before human review. PR #155 was changed to
+  draft as required.
+- **Isolation:** exported tracked files from `e3a24d4` with `git archive` to a fresh
+  temporary source tree so the existing checkout's ignored Terraform plans, logs, and
+  `.local` evidence would remain untouched. No project containers or labeled images
+  were present before the attempt.
+- **Commands:** `make install` passed. `make bootstrap-local` generated its local
+  fixtures, built the sandbox image, pulled Compose dependencies, and began building
+  the pinned service images. Concurrent image extraction failed with Docker Desktop
+  `input/output error` messages in `/var/lib/desktop-containerd/.../overlayfs`, while
+  unpacking Python/pandas files. `make smoke`, `make demo-flagship`, and `make verify`
+  did not run.
+- **Failure handling:** the shell's automatic `make clean-local` could not acquire the
+  project's lifecycle lock. A separately invoked, project-specific
+  `docker compose down --volumes --remove-orphans --rmi local` began removing only this
+  Compose project's images but did not return after more than six minutes. Docker
+  inventory calls also timed out, so post-failure absence is unverified. The local
+  host had 15 GiB free before execution, fell to 116 MiB, and later showed about 2.1
+  GiB free while Docker removal was still in progress. The Docker client was interrupted
+  after no response; no global cleanup or Docker daemon restart was attempted.
+- **Files and approval:** the isolated temporary tree may retain generated `.venv`,
+  `models/`, and `.local/`. Per the local-file deletion rule, wait for owner
+  authorization before removing these exact paths. The downloaded project images are
+  subject to the owner's earlier Docker cleanup authorization; the targeted Compose
+  teardown was attempted but terminal success is unknown.
+- **Cloud/cost/runtime:** no AWS calls or mutations; no new GPU runtime. The failed
+  capacity apply still leaves 11 tagged resources in partial remote state. The `$25`
+  ceiling and 20-hour cumulative target remain unchanged.
+- **Next:** recover Docker Desktop's storage, obtain authorization to remove the
+  temporary checkout's generated files, verify project-scoped Docker inventory, then
+  repeat one full clean-room sequence. Keep the PR draft until it passes and record the
+  successful teardown.
+
+## 2026-12-01 01:32–01:40 UTC — Clean-room CI cycle passes on current PR head
+
+- **Phase / PR:** PR #155 at commit `b0e1e2f`. GitHub Actions run `46554119993`
+  completed successfully; all six checks passed.
+- **Clean-room evidence:** the `local-e2e` job ran on a fresh Ubuntu 24.04 runner and
+  passed `make install`, `make bootstrap-local`, `make smoke`, `make demo-flagship`,
+  `make verify`, and `make clean-local` in sequence. The job completed in 6m 9s, and
+  the cleanup step passed. This meets the repository's one-clean-cycle PR review gate
+  for the CPU/local project path. It is not evidence of the macOS Docker host, GPU, or
+  AWS behavior.
+- **Review:** the earlier P1 clean-room finding is addressed by adding the failed local
+  attempt and successful current-head runner evidence to `docs/governance/VALIDATION.md`.
+  The expiry-renewal P2 remains addressed by commit `e3a24d4`. Request renewed review
+  on the current head before merge.
+- **Mac Docker issue:** the local host's failed image extraction remains separate and
+  unresolved. About 2.1 GiB free was observed during the scoped image teardown; the
+  temporary checkout's generated `.venv`, `models/`, and `.local/` await authorization
+  before removal. No claim is made that Docker Desktop or the leftover test files are
+  clean.
+- **Cloud/cost/runtime:** no AWS calls or mutations; no GPU runtime. Eleven tagged
+  resources remain in partial Terraform state. The `$25` cap and 20-hour cumulative
+  target remain unchanged.
+- **Next:** request renewed review; resolve any remaining findings, then merge only
+  after checks remain green and review is clear. Continue waiting for authorization to
+  delete only the specified temporary generated files.

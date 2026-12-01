@@ -30,5 +30,5 @@ terraform -chdir="$terraform_root" show -json "$plan_file" |
   GPU_EC2_UBUNTU_AMI_ID="$GPU_EC2_UBUNTU_AMI_ID" \
     GPU_EC2_AZ="$GPU_EC2_AZ" \
     GPU_EC2_EXPIRES_AT="$GPU_EC2_EXPIRES_AT" \
-    python3 "$root/scripts/gpu_ec2_plan_summary.py"
+    python3 "$root/scripts/gpu_ec2_plan_summary.py" --mode "${GPU_EC2_PLAN_MODE:-initial}"
 terraform -chdir="$terraform_root" apply -input=false "$plan_file"

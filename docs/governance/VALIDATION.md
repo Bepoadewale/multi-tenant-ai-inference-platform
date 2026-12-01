@@ -26,6 +26,64 @@ rejection cases. This is one local CPU clean-room cycle; it does not prove AWS
 provisioning, GPU, CUDA, vLLM, or live Budget behavior. The later CostFilters rejection
 received focused local regression tests; no second manual clean-room cycle was run.
 
+## PR #155 local clean-room attempt
+
+**Date:** 2026-12-01, 01:17–01:24 UTC
+
+**Commit:** `e3a24d468ab201d73a6c6137d44c33c5de36b4a3`
+
+**Result:** failed during `make bootstrap-local`; PR #155 remains draft.
+
+To avoid changing the checkout's private `.local` Terraform evidence, the current
+commit was exported into a new temporary source tree containing tracked files only.
+The following sequence began there:
+
+```bash
+git archive HEAD | tar -x -C "$CLEANROOM_ROOT"
+cd "$CLEANROOM_ROOT"
+make install
+make bootstrap-local
+make smoke
+make demo-flagship
+make verify
+make clean-local
+```
+
+`make install` passed, generated both small ONNX fixtures, and `make bootstrap-local`
+built the sandbox image and pulled the Compose dependencies. During concurrent Compose
+image exports, Docker Desktop returned `input/output error` while unpacking the shared
+Python image layer, including files under pandas. The host filesystem had 15 GiB free
+before the run, fell to 116 MiB free during the failed export, and recovered to about
+2.1 GiB after a project-specific `docker compose down --volumes --remove-orphans --rmi
+local` began removing the images created by this cycle. Docker CLI inventory calls then
+timed out, and the scoped teardown did not return after more than six minutes; it was
+interrupted. The local lifecycle lock has since disappeared. No AWS call or mutation
+occurred.
+
+The smoke, flagship demo, verification, and successful clean-local checks did **not**
+run. This is not clean-room evidence and does not satisfy the PR review gate. The
+temporary tree may still contain generated `.venv`, `models/`, and `.local/` data.
+Those exact generated paths are awaiting owner authorization for deletion under the
+local-file deletion rule. Do not retry Docker until its daemon and disk state are
+healthy. Before a retry, independently verify the exact project containers, images,
+and volumes; use only the repository-scoped cleanup path and repeat the complete
+sequence once. No unrelated Docker data may be removed.
+
+### Successful clean GitHub Actions runner cycle
+
+**Date:** 2026-12-01, 01:32–01:38 UTC
+**Commit:** `b0e1e2f9ad81a33731393c07776f61dd8f8c3647`
+**Evidence:** GitHub Actions run [46554119993](https://github.com/Bepoadewale/multi-tenant-ai-inference-platform/actions/runs/46554119993), `local-e2e` job, successful.
+
+After the failed macOS Docker attempt above, the PR's clean Ubuntu runner completed
+`make install`, `make bootstrap-local`, `make smoke`, `make demo-flagship`, `make verify`,
+and `make clean-local` in order. Every step passed, including scoped cleanup; the
+`local-e2e` job took 6m 9s. All six PR checks passed on this commit. This is a real
+clean-room execution of the repository's CPU/local success, failure, and security
+demos. It is not proof of local macOS Docker health, GPU behavior, AWS behavior, or
+GPU cost. The separate failed macOS attempt and its generated temporary files remain
+recorded above; the CI cycle does not clean those local files.
+
 ## Dependency-audit baseline repair
 
 **Date:** 2026-11-26
