@@ -32,6 +32,7 @@ from scripts.gpu_ec2_smoke import run_smoke  # noqa: E402
 GATEWAY = "http://127.0.0.1:8081/v1/chat/completions"
 MAX_ATTEMPTS = 2
 RECOVERY_TIMEOUT_SECONDS = 240
+CURRENT_STAGE = "startup"
 
 
 def _compose(*args: str, timeout: int = 30) -> subprocess.CompletedProcess[str]:
@@ -45,6 +46,31 @@ def _ready(url: str) -> bool:
             return response.status == 200
     except Exception:
         return False
+
+
+def _vllm_service_state() -> str:
+    result = _compose("ps", "--all", "--format", "json", "vllm")
+    raw = result.stdout.strip()
+    rows: list[dict[str, object]] = []
+    try:
+        parsed = json.loads(raw)
+    except json.JSONDecodeError:
+        parsed = None
+    if isinstance(parsed, dict):
+        rows.append(parsed)
+    elif isinstance(parsed, list):
+        rows.extend(row for row in parsed if isinstance(row, dict))
+    else:
+        for line in raw.splitlines():
+            try:
+                value = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+            if isinstance(value, dict):
+                rows.append(value)
+    if len(rows) != 1 or not isinstance(rows[0].get("State"), str):
+        raise RuntimeError("vLLM container state could not be verified")
+    return rows[0]["State"].lower()
 
 
 def _request(token: str) -> tuple[int, str | None]:
@@ -101,8 +127,12 @@ def _restore_vllm() -> None:
 
 
 def run(token_file: Path = TOKEN_FILE) -> dict[str, object]:
+    global CURRENT_STAGE
+    CURRENT_STAGE = "host-identity"
     identity = verify_host(require_l4=True)
+    CURRENT_STAGE = "tenant-token-check"
     tokens = _token_file(token_file)
+    CURRENT_STAGE = "service-preflight"
     if not _ready("http://127.0.0.1:8000/health"):
         raise RuntimeError("vLLM is not ready before the bounded retry drill")
     if not _ready("http://127.0.0.1:8081/healthz") or not _ready("http://127.0.0.1:8082/healthz"):
@@ -119,11 +149,19 @@ def run(token_file: Path = TOKEN_FILE) -> dict[str, object]:
         # Set the recovery guard before issuing the stop: a command can fail after
         # Docker has already changed the container state.
         stopped = True
+        CURRENT_STAGE = "stop-vllm"
         _compose("stop", "-t", "5", "vllm")
+        CURRENT_STAGE = "verify-vllm-stopped"
+        if _vllm_service_state() == "running":
+            raise RuntimeError("vLLM container still reports running after the scoped stop")
+        deadline = time.monotonic() + 10
+        while _ready("http://127.0.0.1:8000/health") and time.monotonic() < deadline:
+            time.sleep(0.2)
         if _ready("http://127.0.0.1:8000/health"):
             raise RuntimeError("vLLM remained ready after the scoped stop")
 
         # One logical client operation: its initial attempt and at most one retry.
+        CURRENT_STAGE = "bounded-gateway-attempts"
         for attempt in range(MAX_ATTEMPTS):
             observed.append(_request(tokens["research"]))
             if observed[-1][0] != 502:
@@ -132,17 +170,23 @@ def run(token_file: Path = TOKEN_FILE) -> dict[str, object]:
                 time.sleep(0.1)
     finally:
         if stopped:
+            CURRENT_STAGE = "restore-vllm"
             _restore_vllm()
 
+    CURRENT_STAGE = "request-id-check"
     if len(observed) != MAX_ATTEMPTS or len({item[1] for item in observed}) != MAX_ATTEMPTS:
         raise RuntimeError("the bounded client retry did not produce two distinct gateway requests")
+    CURRENT_STAGE = "backend-error-metric-check"
     backend_error_delta = _backend_error_count() - before_backend_errors
     if backend_error_delta != MAX_ATTEMPTS:
         raise RuntimeError(
             "gateway metrics did not record exactly the two bounded backend failures"
         )
+    CURRENT_STAGE = "admission-cleanup"
     _wait_clear()
+    CURRENT_STAGE = "recovery-smoke"
     smoke = run_smoke(token_file=token_file)
+    CURRENT_STAGE = "independent-state-check"
     after_redis = _redis_state(COMPOSE_FILE, ENV_FILE)
     after_active = _active_counts()
     if not _state_clear(after_redis, after_active):
@@ -164,6 +208,7 @@ def run(token_file: Path = TOKEN_FILE) -> dict[str, object]:
         "redis_state_after": after_redis,
         "gateway_active_requests_after": after_active,
         "request_content_saved": False,
+        "last_stage": CURRENT_STAGE,
     }
 
 
@@ -179,7 +224,7 @@ def main() -> int:
         print(json.dumps(run(args.token_file), indent=2))
     except Exception as error:
         print(
-            f"bounded retry drill failed ({type(error).__name__}); recovery was attempted",
+            f"bounded retry drill failed during {CURRENT_STAGE} ({type(error).__name__}); recovery was attempted",
             file=sys.stderr,
         )
         return 1
