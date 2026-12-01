@@ -1,5 +1,7 @@
 # GPU Lab Cost Report — Preliminary Estimate
 
+**Latest runtime update (2026-12-01 21:37 UTC):** extrapolating the 20:50 checkpoint (24.87 cumulative hours) gives approximately 25.65/30 GPU hours, with 4.35 hours remaining. Compute-only arithmetic at `$0.8048/hour` is about `$20.65`; this is an estimate, not settled billing. The first bounded retry attempt lasted about 39 seconds and its independent recovery check about one second; no instance, expiry, or Terraform changes occurred. The `$40` cap, 30-hour ceiling, and 2026-12-02 01:58 UTC expiry remain binding.
+
 **Latest runtime update (2026-12-01 20:50 UTC):** the 20:04 checkpoint of 24.10 GPU hours extrapolates to approximately 24.87 hours at 20:50, or 5.13 hours below the 30-hour ceiling. At $0.8048 per instance-hour, compute-only arithmetic is about $20.02; this is not settled billing. The 2026-12-02 01:58 UTC instance expiry, $40 spending cap, and 30-hour runtime ceiling remain binding. The bounded memory/cache drills did not change infrastructure or extend the instance lifetime.
 
 **Historical runtime update (2026-12-01 20:27 UTC):** the same single `g6.xlarge` is

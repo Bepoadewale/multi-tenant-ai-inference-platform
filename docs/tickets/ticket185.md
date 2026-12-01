@@ -6,7 +6,7 @@ Measure how a fixed client retry policy interacts with an unavailable L4 inferen
 
 ## Current state
 
-The guarded host helper and Make target are implemented. No AWS failure drill has run from this code yet. PR #184 merged as `acd10f24`; its bounded GPU-memory and cache-pressure incidents are now tracked. The instance and expiry must be independently reconciled immediately before any live run.
+The guarded helper and Make target are implemented and merged as PR #185 (`f40bbb9`). The first live run failed with a generic `RuntimeError`; the incident is not accepted as complete. PR #184 (`acd10f24`) records the bounded GPU-memory and cache-pressure incidents. The follow-up diagnostic work is ticket #186. The instance and expiry must be independently reconciled immediately before any live run.
 
 ## Design and safety boundary
 
@@ -24,15 +24,20 @@ The guarded host helper and Make target are implemented. No AWS failure drill ha
 - `make gpu-docs-validate` — validate repository Markdown links after recording results.
 - `git diff --check` — check patch whitespace.
 
+## First live attempt (2026-12-01)
+
+SSM `caac7f6e-3ca8-4c9b-bfa7-666c37f8f113` ran 21:32:33–21:33:12 UTC and exited with `RuntimeError`; the helper emitted no stage or assertion. The guarded cleanup path attempted to restore vLLM. Independent SSM `ac9db870-2c84-470c-9d38-5d3d799d0738` at 21:33:59–21:34:00 UTC verified the L4, 13 services, readiness HTTP 200, baseline GPU memory/utilization, and zero Redis/gateway admission state. A later read-only metrics check found the research `backend_error` series at zero and research `success` at 5. This does not identify which assertion failed. No second run occurred before diagnosis.
+
 ## Acceptance criteria
 
 - [x] A bounded helper limits one synthetic client operation to two attempts.
 - [x] Automatic vLLM gateway retries are absent in the adapter implementation.
+- [ ] Diagnose the failed first attempt without guessing; add safe stage reporting.
 - [ ] Live L4 test observes the planned failure responses and exact attempt count.
 - [ ] vLLM readiness and authenticated tenant inference recover afterward.
-- [ ] Redis reservations/leases/queues and gateway active/queue gauges are independently zero.
-- [ ] Sanitized evidence, actual recovery time, and limitations are recorded.
-- [ ] CI and PR review complete.
+- [x] The independent recovery check found Redis reservations/leases/queues and gateway active/queue gauges at zero.
+- [ ] Sanitized evidence, actual recovery duration, and limitations are recorded.
+- [x] PR #185 passed all six CI checks and merged.
 
 ## Limitations
 
