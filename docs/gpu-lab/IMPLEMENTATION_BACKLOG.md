@@ -41,12 +41,11 @@ behavior is proven by these checks.
 
 ## Current state
 
-**Latest execution reconciliation (2026-12-01 05:38 UTC):** PR #157 merged as
+**Latest execution reconciliation (2026-12-01 06:08 UTC):** PR #157 merged as
 `1929e93` and docs reconciliation PR #158 merged as `c44c93f`, each after all six
 checks passed. PR #159 head `df14cf2` passed all six checks, including a GitHub
 clean-room run; its seven focused parser tests and Ruff check pass. The workstation
-Docker daemon was unavailable, so clean-room evidence is from GitHub Actions. PR #159
-is ready for review; live GPU cancellation validation remains open.
+Docker daemon was unavailable, so clean-room evidence is from GitHub Actions. PR #159 is merged. Its live helper retry cleaned up gauges/leases but failed to increment either outcome counter; the post-cancellation inference did not run. PR #160 adds a fallback outcome record and regression test; focused tests pass locally, CI and live validation remain open.
 
 Earlier PR #157 merged as
 `1929e93` after all six checks passed. The exact project L4 `g6.xlarge` is running in
@@ -55,8 +54,8 @@ for 12:50 UTC. The remote GPU Terraform state contains 14 managed resources. No 
 Terraform mutation was active at the last check. Do not reuse an old saved plan or
 extend the scheduled expiry.
 
-- **Active work:** merge and live validation for the cancellation parser, plus the remaining single-GPU
-  acceptance gates. The persistent goal remains active.
+- **Active work:** PR #160 finalization fix and live validation, plus the remaining
+  single-GPU acceptance gates. The persistent goal remains active.
 - **Latest host validation:** two Ansible runs completed with `ok=34 changed=0
   unreachable=0 failed=0 skipped=7`. This demonstrates convergence/idempotency on the
   configured host; it does not demonstrate that Ansible installed `python3.12-dev`
@@ -64,8 +63,8 @@ extend the scheduled expiry.
   A post-merge Triton vector-add check also passed against PyTorch on the L4. The
   sanitized result records a 0.066 ms median for 1,048,576 FP32 values, but this
   cache-sensitive small workload does not measure DRAM bandwidth or LLM performance.
-- **Cost/runtime:** tracked L4 use is about 9h16m and compute-only arithmetic is about
-  `$7.46` at `$0.8048/hour`; neither is settled project billing. The `$25` ceiling
+- **Cost/runtime:** tracked L4 use is about 10h10m and compute-only arithmetic is about
+  `$8.18` at `$0.8048/hour`; neither is settled project billing. The `$25` ceiling
   remains. The 20-hour all-in model is `$26.82`, above the ceiling. The prior
   17h00m38s / `$23.7489` planning scenario had only `$1.2511` modeled headroom and
   assumed remaining-work duration; it does not authorize additional runtime. Keep the
@@ -86,7 +85,7 @@ extend the scheduled expiry.
   approval; representative incident evidence; a genuinely clean-room reproduction;
   authorized teardown and independent absence checks; complete final reports, learning
   guides, 100-question interview guide, and downloadable PDF/Word outputs.
-- **Next:** merge PR #159, then consider one bounded cancellation retry. Perform a fresh identity,
+- **Next:** publish and validate PR #160, then consider one bounded cancellation retry. Perform a fresh identity,
   expiry, state, exact-plan, and cost preflight before selecting any bounded paid work.
   Finish evidence export and scoped Terraform destruction before the fixed expiry.
   Reconcile the two project-tag EC2 ARNs that the Tagging API returned but direct EC2

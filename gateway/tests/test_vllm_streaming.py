@@ -264,6 +264,34 @@ def test_gateway_records_cancelled_stream_and_releases_local_slots():
     assert not service.limiter.active[tenant.id]
 
 
+def test_gateway_records_unclassified_stream_termination_as_cancelled():
+    service = GatewayService()
+
+    class StreamInterrupted(BaseException):
+        pass
+
+    class InterruptedBackend:
+        async def stream(self, _request):
+            yield BackendStreamChunk(content="partial")
+            raise StreamInterrupted
+
+    service.backend_for = lambda _model, _target: InterruptedBackend()
+    tenant = Catalog().tenant("team-search")
+
+    async def consume_until_interrupted():
+        response = await service.chat(tenant, chat_request())
+        stream = response.body_iterator
+        await stream.__anext__()
+        with pytest.raises(StreamInterrupted):
+            await stream.__anext__()
+        return service.meter.records[-1]
+
+    record = asyncio.run(consume_until_interrupted())
+    assert record.outcome == "cancelled"
+    assert record.usage.completion_tokens == 1
+    assert not service.limiter.active[tenant.id]
+
+
 def test_gateway_records_stream_failure_and_releases_local_slots():
     service = GatewayService()
 

@@ -382,13 +382,20 @@ class GatewayService:
                 await record("stream_error")
                 raise RuntimeError("inference stream failed") from error
             finally:
-                update_estimated_usage()
-                ACTIVE.labels(tenant.id).dec()
-                await self._stop_lease_watch(lease_task)
                 try:
-                    await self._release(tenant, reservation, actual_tokens)
+                    # A client disconnect can close the response iterator without
+                    # delivering CancelledError or GeneratorExit through this block.
+                    # Record any otherwise unclassified stream termination once.
+                    if not recorded:
+                        await record("cancelled")
                 finally:
-                    await self._release_capacity(tenant, allocation)
+                    update_estimated_usage()
+                    ACTIVE.labels(tenant.id).dec()
+                    await self._stop_lease_watch(lease_task)
+                    try:
+                        await self._release(tenant, reservation, actual_tokens)
+                    finally:
+                        await self._release_capacity(tenant, allocation)
 
         return StreamingResponse(
             events(),

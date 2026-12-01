@@ -1,0 +1,27 @@
+{
+  "capture_window_utc": "2026-12-01 05:57-06:08",
+  "phase": "Phases 6 and 10",
+  "implementation_sha": "11e2a40fe32b5714e6612c39de2b790b4104ffb8",
+  "source": "One-iteration bounded cancellation helper and read-only gateway/Redis checks on the authorized AWS L4 host",
+  "result": "failed_counter_assertion",
+  "helper": {
+    "iteration_limit": 1,
+    "error_type": "RuntimeError",
+    "safe_error_summary": "cancelled stream was not recorded and released; active gauge and shared Redis lease were zero; cancellation counter stayed at 3.0"
+  },
+  "gateway_8081_request_outcomes_before_after": {
+    "success": [2.0, 2.0],
+    "cancelled": [3.0, 3.0]
+  },
+  "post_check": {
+    "gateway_8081": {"http_metrics_status": 200, "active_requests": 0.0, "cancelled_counter": 3.0},
+    "gateway_8082": {"http_metrics_status": 200, "active_requests": 0.0, "cancelled_counter": 1.0},
+    "shared_customer_support_redis_leases": 0
+  },
+  "interpretation": "The parser read the reordered Prometheus labels and returned the live counter value. The request cleanup completed, but neither success nor cancelled outcome counters changed for the attempted stream. This indicates an unrecorded stream termination path; the exact ASGI termination path remains under investigation.",
+  "limitations": [
+    "No normal post-cancellation inference ran because the helper stopped at its counter assertion.",
+    "No prompt, completion, authorization token, AWS account ID, or instance ID is retained.",
+    "One controlled request on one host does not establish production behavior."
+  ]
+}

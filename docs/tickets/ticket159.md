@@ -81,5 +81,4 @@ bounded by the existing single-L4 expiry and the $25 project ceiling; do not ext
 ## Final acceptance status
 
 In progress. The parser fix, seven focused tests, lint, and all six required CI jobs
-(including clean-room) pass. The live cancellation retry and post-cancellation recovery
-verification remain outstanding.
+(including clean-room) pass. The live helper ran, but it failed because neither request outcome counter advanced. The active gauges and Redis lease returned to zero; post-cancellation inference did not run. PR #160 tracks the gateway finalization follow-up.
