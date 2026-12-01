@@ -79,11 +79,18 @@ guest-timer reconciliation.
   All six Redis counters and both active-request gauges returned to zero. The
   separate tenant request-concurrency ledger remains unproven. See tickets #166/#167
   and the evidence manifest.
-- **Active work:** subjective candidate review; separate request-concurrency ledger
-  demonstration;
+- **Active work:** bounded noisy-tenant proof (draft PR #172 is prepared and its
+  CI/clean-room cycle passed; AWS execution remains pending); subjective candidate
+  review;
   independent approval and sequential release/rollback; remaining tenant,
   observability, and incident gates; evidence export and scoped teardown. The
   persistent goal remains active.
+- **Latest tenant validation (2026-12-01 14:26 UTC):** PR #170 separately proved the
+  request-admission concurrency gate on the live L4. Draft PR #172 adds the three
+  request cross-tenant service check; all six checks passed on head `72c4a08`, and
+  run `46666467346` is recorded as its local CPU clean-room cycle. The live test has
+  not run. Last verified AWS/runtime snapshot is 13:48 UTC; refresh before any SSM
+  action and honor the 19:40 expiry, $40 ceiling, and 30-hour planning limit.
 - **Latest host validation:** two Ansible runs completed with `ok=34 changed=0
   unreachable=0 failed=0 skipped=7`. This demonstrates convergence/idempotency on the
   configured host; it does not demonstrate that Ansible installed `python3.12-dev`
@@ -101,8 +108,8 @@ guest-timer reconciliation.
   multi-tenant inference, direct and gateway benchmarks, deterministic evaluation,
   Redis outage/alert/recovery, and selected streaming/timeout/metrics checks. See the
   evidence manifest and goal for exact scope and limitations.
-- **Remaining failure drills:** seven tracked categories remain: candidate release
-  rollback; noisy-tenant queue saturation;
+- **Remaining failure drills:** six tracked categories remain after the completed
+  container GPU visibility drill: candidate release rollback; noisy-tenant queue saturation;
   gateway replica loss/recovery; host reboot; container-only GPU visibility failure;
   bounded cache pressure; retry amplification. The original Phase 10 catalogue has
   29 candidate scenarios, but that is not a mandate to execute every scenario when
@@ -112,7 +119,10 @@ guest-timer reconciliation.
   approval; representative incident evidence; a genuinely clean-room reproduction;
   authorized teardown and independent absence checks; complete final reports, learning
   guides, 100-question interview guide, and downloadable PDF/Word outputs.
-- **Next:** complete human review of the 7B v3 subjective result. Then, if accepted,
+- **Next:** update the draft PR with its recorded clean-room cycle, wait for updated
+  CI and review, then mark ready and merge only after all gates pass. Refresh AWS,
+  host, token, expiry, and cost state before the noisy-tenant run. Complete human
+  review of the 7B v3 subjective result. Then, if accepted,
   obtain the independent approval and run guarded sequential release/rollback.
   Continue remaining tenant, observability, and incident gates and export evidence.
   Recheck identity, state, locks, expiry, and cost before each cloud mutation.

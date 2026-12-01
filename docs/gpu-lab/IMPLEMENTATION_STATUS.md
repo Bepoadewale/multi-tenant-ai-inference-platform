@@ -1,5 +1,17 @@
 # GPU Lab Implementation Status
 
+**Latest update (2026-12-01 14:26 UTC):** draft PR #172 adds a finite noisy-tenant
+and second-tenant service check. Its head `72c4a08` passed all six required GitHub
+Actions jobs in run `46666467346`, including the fresh-runner local CPU clean-room
+sequence, now recorded in the governance validation ledger and evidence manifest.
+Fifteen focused tests, Ruff, shell syntax, 165-file Markdown link validation, and
+whitespace checks passed locally. The full local suite passed 357 tests with 2
+skips; local dependency audit could not run because the preserved Python 3.14 `.venv`
+lacks `pip_audit`, while the fresh-runner supply-chain job passed. The live AWS
+noisy-tenant test remains unrun. Last verified L4 snapshot remains 13:48 UTC; refresh
+AWS/host/token/expiry/cost state before any live action. The $40 cap, 30-hour planning
+limit, and 19:40 UTC expiry are unchanged.
+
 **Owner update (2026-12-01 11:39 UTC):** PR #166 merged at 10:51 and PR #167 merged
 at 11:37 as `6bf6383`; all six required checks passed on #167. #167 demonstrated a
 real L4 inference through gateway 8082 and a shared Redis GPU-slot capacity rejection

@@ -1057,3 +1057,16 @@ link validation passed locally.
 This proves the existing local CPU platform's clean bootstrap, demos, validation, and
 scoped cleanup with the parser change present. It does not prove live GPU cancellation;
 that bounded host helper rerun and post-cancellation inference remain outstanding.
+
+## PR #172 noisy-tenant helper clean-room validation
+
+**Head:** `72c4a089eb07b0fe6734dcdbb5503a341017ca30`. **GitHub Actions run:**
+[46666467346](https://github.com/Bepoadewale/multi-tenant-ai-inference-platform/actions/runs/46666467346).
+
+All six required jobs passed on this head. The fresh Ubuntu 24.04 `local-e2e` job
+completed `make install`, `make bootstrap-local`, `make smoke`, `make demo-flagship`,
+`make verify`, and `make clean-local`; cleanup removed only the repository-scoped
+Compose resources, images, volumes, and generated artifacts. This is the required
+project-scoped CI clean-room cycle for the helper source. It validates the local CPU
+platform and does not execute the noisy-tenant helper against AWS, Redis on the L4,
+or GPU inference. The live noisy-tenant gate remains open.
