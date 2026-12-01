@@ -116,14 +116,22 @@ def _backend_error_count() -> int:
     return 0
 
 
-def _restore_vllm() -> None:
+def _restore_vllm() -> float:
+    started = time.monotonic()
     _compose("up", "-d", "vllm", timeout=60)
-    deadline = time.monotonic() + RECOVERY_TIMEOUT_SECONDS
+    deadline = started + RECOVERY_TIMEOUT_SECONDS
     while time.monotonic() < deadline:
         if _ready("http://127.0.0.1:8000/health"):
-            return
+            return round(time.monotonic() - started, 3)
         time.sleep(2)
-    raise RuntimeError("vLLM did not recover within the four-minute safety bound")
+    try:
+        service_state = _vllm_service_state()
+    except Exception as error:
+        service_state = f"unknown ({type(error).__name__})"
+    elapsed = time.monotonic() - started
+    raise RuntimeError(
+        f"vLLM readiness timeout after {elapsed:.1f}s; last_container_state={service_state}"
+    )
 
 
 def run(token_file: Path = TOKEN_FILE) -> dict[str, object]:
@@ -145,6 +153,10 @@ def run(token_file: Path = TOKEN_FILE) -> dict[str, object]:
 
     stopped = False
     observed: list[tuple[int, str | None]] = []
+    primary_error: Exception | None = None
+    primary_error_stage: str | None = None
+    recovery_error: Exception | None = None
+    recovery_seconds: float | None = None
     try:
         # Set the recovery guard before issuing the stop: a command can fail after
         # Docker has already changed the container state.
@@ -168,10 +180,39 @@ def run(token_file: Path = TOKEN_FILE) -> dict[str, object]:
                 raise RuntimeError("unavailable backend did not produce the expected gateway 502")
             if attempt + 1 < MAX_ATTEMPTS:
                 time.sleep(0.1)
+    except Exception as error:
+        primary_error = error
+        primary_error_stage = CURRENT_STAGE
     finally:
         if stopped:
             CURRENT_STAGE = "restore-vllm"
-            _restore_vllm()
+            try:
+                recovery_seconds = _restore_vllm()
+            except Exception as error:
+                recovery_error = error
+
+    if recovery_error is not None:
+        detail = type(recovery_error).__name__
+        if isinstance(recovery_error, RuntimeError):
+            detail = str(recovery_error)
+        primary_detail = "none"
+        if primary_error is not None:
+            primary_detail = type(primary_error).__name__
+            if isinstance(primary_error, RuntimeError):
+                primary_detail = str(primary_error)
+        raise RuntimeError(
+            f"retry stage {primary_error_stage or 'no-injected-failure'} failed ({primary_detail}); "
+            f"vLLM recovery failed: {detail}"
+        ) from recovery_error
+    if primary_error is not None:
+        CURRENT_STAGE = primary_error_stage or "unknown"
+        detail = type(primary_error).__name__
+        if isinstance(primary_error, RuntimeError):
+            detail = str(primary_error)
+        elapsed = "unknown" if recovery_seconds is None else f"{recovery_seconds:.3f}s"
+        raise RuntimeError(
+            f"retry stage {CURRENT_STAGE} failed: {detail}; vLLM recovered in {elapsed}"
+        ) from primary_error
 
     CURRENT_STAGE = "request-id-check"
     if len(observed) != MAX_ATTEMPTS or len({item[1] for item in observed}) != MAX_ATTEMPTS:
@@ -205,6 +246,7 @@ def run(token_file: Path = TOKEN_FILE) -> dict[str, object]:
         "gateway_backend_error_metric_delta": backend_error_delta,
         "gateway_retries_backend_calls_automatically": False,
         "recovery_smoke_passed": bool(smoke["passed"]),
+        "vllm_recovery_seconds": recovery_seconds,
         "redis_state_after": after_redis,
         "gateway_active_requests_after": after_active,
         "request_content_saved": False,
@@ -223,8 +265,9 @@ def main() -> int:
     try:
         print(json.dumps(run(args.token_file), indent=2))
     except Exception as error:
+        detail = str(error) if isinstance(error, RuntimeError) else type(error).__name__
         print(
-            f"bounded retry drill failed during {CURRENT_STAGE} ({type(error).__name__}); recovery was attempted",
+            f"bounded retry drill failed during {CURRENT_STAGE} ({type(error).__name__}): {detail}",
             file=sys.stderr,
         )
         return 1
