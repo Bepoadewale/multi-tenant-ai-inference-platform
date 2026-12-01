@@ -1,0 +1,54 @@
+from pathlib import Path
+
+import pytest
+
+from scripts.gpu_ec2_container_gpu_visibility import (
+    gpu_output_is_one_l4,
+    no_device_failure,
+    pinned_image,
+)
+
+
+def test_reads_a_digest_pinned_vllm_image_without_exposing_other_env_values(tmp_path: Path):
+    env_file = tmp_path / ".env"
+    env_file.write_text(
+        "API_TOKEN=must-not-be-returned\n"
+        "VLLM_IMAGE=vllm/vllm-openai:v0.34.0@sha256:" + "a" * 64 + "\n"
+    )
+
+    assert pinned_image(env_file) == "vllm/vllm-openai:v0.34.0@sha256:" + "a" * 64
+
+
+def test_rejects_missing_or_ambiguous_unpinned_image(tmp_path: Path):
+    env_file = tmp_path / ".env"
+    env_file.write_text("VLLM_IMAGE=vllm/vllm-openai:latest\n")
+
+    with pytest.raises(ValueError, match="pinned by digest"):
+        pinned_image(env_file)
+
+    env_file.write_text("VLLM_IMAGE=a@sha256:" + "b" * 64 + "\nVLLM_IMAGE=c@sha256:" + "d" * 64)
+    with pytest.raises(ValueError, match="set once"):
+        pinned_image(env_file)
+
+
+@pytest.mark.parametrize(
+    "stderr",
+    [
+        "No devices were found",
+        "Failed to initialize NVML: Unknown Error",
+        "NVIDIA-SMI has failed because it couldn't communicate with the NVIDIA driver",
+    ],
+)
+def test_classifies_expected_container_without_gpu(stderr: str):
+    assert no_device_failure(stderr)
+
+
+def test_does_not_accept_unrelated_container_failure_as_no_gpu():
+    assert not no_device_failure("exec: nvidia-smi: not found")
+    assert not no_device_failure("permission denied")
+
+
+def test_requires_exactly_one_l4_when_gpu_access_is_granted():
+    assert gpu_output_is_one_l4("NVIDIA L4\n")
+    assert not gpu_output_is_one_l4("NVIDIA L4\nNVIDIA L4\n")
+    assert not gpu_output_is_one_l4("NVIDIA T4\n")

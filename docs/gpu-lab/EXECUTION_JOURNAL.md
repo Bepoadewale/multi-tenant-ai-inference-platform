@@ -8403,3 +8403,15 @@ software or host configuration was changed.
 - **Next:** update PR #167 with the passing evidence, run current-head CI and review,
   and merge only after they pass. Continue the separate request-concurrency test,
   noisy-tenant overload, dashboard/trace evidence, and other remaining gates.
+
+### 2026-12-01 11:39 UTC onward — Prepare a container-only GPU visibility drill
+
+- **Phase / branch / PR:** Phase 10; branch `codex/gpu-container-visibility-drill`; ticket #168. PR not yet opened.
+- **Starting state:** PR #167 was merged as `6bf6383`; GitHub showed no open PRs. Worktree was detached at merged main before branch creation. The user requested completion of the full GPU project.
+- **AWS reconciliation:** read-only AWS calls verified one project-tagged `g6.xlarge` running in `us-east-1b`, Systems Manager Online, one expiry schedule, and `expires_at=2026-12-01T19:40:00Z`. Instance identifiers and account ID were not printed. No Terraform operation was active or started.
+- **Runtime/cost:** 01:58:47 UTC launch plus approximately 6h00m38s from earlier L4 lifecycles yields approximately 15h41m43s cumulative at 11:39 UTC. At `$0.8048/hour`, compute-only arithmetic is approximately `$12.63`; billing is not settled. The $40 total ceiling and 30-hour `$37.09` planning estimate remain in force. No extension was made.
+- **Implementation:** added a guarded helper which verifies IMDSv2 identity and the L4, reads only the digest-pinned `VLLM_IMAGE`, refuses to pull, checks the cached image, runs an isolated no-network temporary container without GPU device requests, then one with `--gpus all`, and verifies exactly one L4. It captures raw command output and reports sanitized classifications. The host-action wrapper and Make target have a one-minute bound. No live result is claimed yet.
+- **Initial failure and fix:** the first focused pytest collection failed because a script-directory import did not resolve when imported as a package. The helper now imports through `scripts.gpu_ec2_host_guard`; the host-action target sets the repository root in `PYTHONPATH`. The focused suite then passed seven tests.
+- **Validation:** `uv run --frozen pytest -q gateway/tests/test_gpu_ec2_container_gpu_visibility.py` passed (7 tests); Ruff, shell syntax, `git diff --check`, and `make gpu-docs-validate` passed. The first test run's import failure is preserved here.
+- **Documentation:** added ticket #168, runbook instructions, README index, goal and status updates. The negative and positive Docker observations, an incident report, and evidence manifest entry are still pending.
+- **Next:** finish review of the patch, commit and push, wait for PR CI/review, merge after all required gates pass, then refresh AWS/host/image/expiry state and run the bounded live drill. Keep the category open if the cached image cannot produce both verified outcomes.

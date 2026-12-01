@@ -1044,7 +1044,17 @@ both gateways recover. It does not destroy volumes or other Docker resources:
 GPU_EC2_EVALUATE_CONFIRM=run make gpu-ec2-evaluate
 GPU_EC2_BENCHMARK_CONFIRM=run GPU_EC2_BENCHMARK_MAX_MINUTES=60 make gpu-ec2-benchmark
 GPU_EC2_INCIDENT_CONFIRM=redis-outage make gpu-ec2-incident-drills
+GPU_EC2_GPU_VISIBILITY_CONFIRM=run make gpu-ec2-gpu-visibility
 ```
+
+The container visibility drill uses only the already-cached, digest-pinned vLLM
+image. It first runs with Docker's `runc` runtime and no GPU device request, then with
+`--gpus all`. The first outcome must be a recognized NVIDIA no-device error; the
+second must show exactly one L4. It disables networking, never pulls an image, uses
+temporary `--rm` containers, and does not stop the serving stack. An image without
+`nvidia-smi`, a missing cache, or another startup error is inconclusive and must not
+be reported as the expected failure. The helper is `scripts/gpu_ec2_container_gpu_visibility.py`;
+ticket #168 tracks its real-host validation and incident report.
 
 The confirmation values prevent accidental invocation; they are not substitutes for
 the separate cost, quota, and exact-plan authorization gates. Run benchmarks and

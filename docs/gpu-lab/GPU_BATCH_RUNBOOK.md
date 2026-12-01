@@ -256,6 +256,15 @@ The exact Terraform plan and refreshed full-cost review must still fit under `$2
 | GPU/inference observability, dashboard/trace evidence, scrape interruption and recovery | 0.75 h | Live metrics and trace evidence where supported; one real bounded scrape failure and recovery |
 | CUDA profiling / Triton experiments and telemetry join attempt | 1.5 h | Short bounded profile and actual outputs where compatible; record unsupported counters or failures |
 | Remaining GPU incident drills, including startup failure/restore, bounded GPU memory pressure, host reboot, container GPU visibility, bounded cache pressure, and retry amplification | 2.25 h planning allowance; includes 1 extra hour for the three drills added by PR #150 | Sanitized incident reports with observed failure, fix, and verified recovery; allowance is unvalidated and does not guarantee all drills fit |
+
+The container visibility drill is prepared as `make gpu-ec2-gpu-visibility` (ticket
+#168). It runs only the cached, digest-pinned vLLM image with networking disabled:
+first without GPU access, then with `--gpus all`. The first run must report a
+recognized NVIDIA no-device failure; the second must report exactly one L4. It uses
+`--rm`, does not pull an image, and does not restart serving services. Run it only
+after refreshing the instance identity, L4, cached-image, and expiry checks. Until the
+actual sanitized result is added to the evidence manifest and incident report, this
+is an implemented helper, not completed failure evidence.
 | Evidence export, stop, destroy, and independent cleanup verification | 0.75 h | Sanitized evidence manifest, Terraform destroy record, scoped absence checks |
 | **Total remaining planning ceiling** | **11.0 h** | Stop at the reviewed runtime/cost ceiling or earlier; leave the GPU off between sessions. |
 
