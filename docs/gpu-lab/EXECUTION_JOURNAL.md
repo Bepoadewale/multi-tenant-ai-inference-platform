@@ -7206,3 +7206,40 @@ software or host configuration was changed.
 - **Next:** complete documentation and static validation, commit and push the review
   fix, update PR #155, rerun CI and automated review, then refresh AWS state and
   capacity before any separately guarded apply.
+
+## 2026-12-01 01:17–01:29 UTC — Clean-room attempt hit Docker storage I/O failure
+
+- **Phase / PR:** Phase 2 recovery, PR #155 at commit `e3a24d4`. Six current-head CI
+  jobs passed. Automated review accepted the expiry fix but raised a P1 requiring the
+  repository's clean-room command sequence before human review. PR #155 was changed to
+  draft as required.
+- **Isolation:** exported tracked files from `e3a24d4` with `git archive` to a fresh
+  temporary source tree so the existing checkout's ignored Terraform plans, logs, and
+  `.local` evidence would remain untouched. No project containers or labeled images
+  were present before the attempt.
+- **Commands:** `make install` passed. `make bootstrap-local` generated its local
+  fixtures, built the sandbox image, pulled Compose dependencies, and began building
+  the pinned service images. Concurrent image extraction failed with Docker Desktop
+  `input/output error` messages in `/var/lib/desktop-containerd/.../overlayfs`, while
+  unpacking Python/pandas files. `make smoke`, `make demo-flagship`, and `make verify`
+  did not run.
+- **Failure handling:** the shell's automatic `make clean-local` could not acquire the
+  project's lifecycle lock. A separately invoked, project-specific
+  `docker compose down --volumes --remove-orphans --rmi local` began removing only this
+  Compose project's images but did not return after more than six minutes. Docker
+  inventory calls also timed out, so post-failure absence is unverified. The local
+  host had 15 GiB free before execution, fell to 116 MiB, and later showed about 2.1
+  GiB free while Docker removal was still in progress. The Docker client was interrupted
+  after no response; no global cleanup or Docker daemon restart was attempted.
+- **Files and approval:** the isolated temporary tree may retain generated `.venv`,
+  `models/`, and `.local/`. Per the local-file deletion rule, wait for owner
+  authorization before removing these exact paths. The downloaded project images are
+  subject to the owner's earlier Docker cleanup authorization; the targeted Compose
+  teardown was attempted but terminal success is unknown.
+- **Cloud/cost/runtime:** no AWS calls or mutations; no new GPU runtime. The failed
+  capacity apply still leaves 11 tagged resources in partial remote state. The `$25`
+  ceiling and 20-hour cumulative target remain unchanged.
+- **Next:** recover Docker Desktop's storage, obtain authorization to remove the
+  temporary checkout's generated files, verify project-scoped Docker inventory, then
+  repeat one full clean-room sequence. Keep the PR draft until it passes and record the
+  successful teardown.

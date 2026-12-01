@@ -26,6 +26,49 @@ rejection cases. This is one local CPU clean-room cycle; it does not prove AWS
 provisioning, GPU, CUDA, vLLM, or live Budget behavior. The later CostFilters rejection
 received focused local regression tests; no second manual clean-room cycle was run.
 
+## PR #155 local clean-room attempt
+
+**Date:** 2026-12-01, 01:17–01:24 UTC
+
+**Commit:** `e3a24d468ab201d73a6c6137d44c33c5de36b4a3`
+
+**Result:** failed during `make bootstrap-local`; PR #155 remains draft.
+
+To avoid changing the checkout's private `.local` Terraform evidence, the current
+commit was exported into a new temporary source tree containing tracked files only.
+The following sequence began there:
+
+```bash
+git archive HEAD | tar -x -C "$CLEANROOM_ROOT"
+cd "$CLEANROOM_ROOT"
+make install
+make bootstrap-local
+make smoke
+make demo-flagship
+make verify
+make clean-local
+```
+
+`make install` passed, generated both small ONNX fixtures, and `make bootstrap-local`
+built the sandbox image and pulled the Compose dependencies. During concurrent Compose
+image exports, Docker Desktop returned `input/output error` while unpacking the shared
+Python image layer, including files under pandas. The host filesystem had 15 GiB free
+before the run, fell to 116 MiB free during the failed export, and recovered to about
+2.1 GiB after a project-specific `docker compose down --volumes --remove-orphans --rmi
+local` began removing the images created by this cycle. Docker CLI inventory calls then
+timed out, and the scoped teardown did not return after more than six minutes; it was
+interrupted. The local lifecycle lock has since disappeared. No AWS call or mutation
+occurred.
+
+The smoke, flagship demo, verification, and successful clean-local checks did **not**
+run. This is not clean-room evidence and does not satisfy the PR review gate. The
+temporary tree may still contain generated `.venv`, `models/`, and `.local/` data.
+Those exact generated paths are awaiting owner authorization for deletion under the
+local-file deletion rule. Do not retry Docker until its daemon and disk state are
+healthy. Before a retry, independently verify the exact project containers, images,
+and volumes; use only the repository-scoped cleanup path and repeat the complete
+sequence once. No unrelated Docker data may be removed.
+
 ## Dependency-audit baseline repair
 
 **Date:** 2026-11-26
