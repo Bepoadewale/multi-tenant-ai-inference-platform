@@ -22,9 +22,9 @@ extend the expiry or alter infrastructure.
   and isolated temporary Docker runs on a networkless container.
 - The negative run explicitly uses the NVIDIA runtime with
   `NVIDIA_VISIBLE_DEVICES=none` and the `utility` driver capability. This withholds
-  GPU devices while keeping `nvidia-smi` and NVML available; it must return a
-  recognized no-device error. Missing executables and unrelated startup errors do not
-  count as the expected result.
+  GPU devices while keeping `nvidia-smi` and NVML available; stdout or stderr must
+  contain a recognized no-device result and the command must exit nonzero. Missing
+  executables and unrelated startup errors do not count as the expected result.
 - The positive run must report exactly one L4.
 - Added `make gpu-ec2-gpu-visibility` and a host-action wrapper.
 - Added unit tests for pin validation, expected failure classification, and exact GPU
@@ -47,6 +47,9 @@ extend the expiry or alter infrastructure.
   no-device result inconclusive. The negative control now uses NVIDIA's runtime,
   `NVIDIA_VISIBLE_DEVICES=none`, and `NVIDIA_DRIVER_CAPABILITIES=utility`, as specified
   by NVIDIA's runtime documentation. The focused orchestration test asserts these flags.
+- A further review required the no-GPU command to fail as well as emit a recognized
+  diagnostic. The helper now requires a nonzero exit and scans both stdout and stderr;
+  the orchestration fixture exercises the stdout case with exit code 1.
 
 ## Actual host preflight
 

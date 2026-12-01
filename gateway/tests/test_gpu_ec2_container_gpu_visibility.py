@@ -7,8 +7,8 @@ import scripts.gpu_ec2_container_gpu_visibility as visibility
 from scripts.gpu_ec2_container_gpu_visibility import (
     _run_drill_container,
     gpu_output_is_one_l4,
-    no_device_failure,
     pinned_image,
+    reports_no_device,
     run,
 )
 
@@ -36,20 +36,23 @@ def test_rejects_missing_or_ambiguous_unpinned_image(tmp_path: Path):
 
 
 @pytest.mark.parametrize(
-    "stderr",
+    ("stdout", "stderr"),
     [
-        "No devices were found",
-        "Failed to initialize NVML: Unknown Error",
-        "NVIDIA-SMI has failed because it couldn't communicate with the NVIDIA driver",
+        ("No devices were found", ""),
+        ("", "Failed to initialize NVML: Unknown Error"),
+        (
+            "",
+            "NVIDIA-SMI has failed because it couldn't communicate with the NVIDIA driver",
+        ),
     ],
 )
-def test_classifies_expected_container_without_gpu(stderr: str):
-    assert no_device_failure(stderr)
+def test_classifies_expected_container_without_gpu(stdout: str, stderr: str):
+    assert reports_no_device(stdout, stderr)
 
 
 def test_does_not_accept_unrelated_container_failure_as_no_gpu():
-    assert not no_device_failure("exec: nvidia-smi: not found")
-    assert not no_device_failure("permission denied")
+    assert not reports_no_device("exec: nvidia-smi: not found", "")
+    assert not reports_no_device("", "permission denied")
 
 
 def test_requires_exactly_one_l4_when_gpu_access_is_granted():
@@ -100,7 +103,7 @@ def test_run_uses_no_gpu_then_explicit_l4_and_removes_both_containers(monkeypatc
         if command[:3] == ["docker", "image", "inspect"]:
             return subprocess.CompletedProcess(command, 0, "[]", "")
         if command[:2] == ["docker", "run"] and "--gpus" not in command:
-            return subprocess.CompletedProcess(command, 1, "", "No devices were found")
+            return subprocess.CompletedProcess(command, 1, "No devices were found", "")
         if command[:2] == ["docker", "run"] and "--gpus" in command:
             return subprocess.CompletedProcess(command, 0, "NVIDIA L4\n", "")
         if command[:3] == ["docker", "container", "inspect"]:
@@ -119,4 +122,5 @@ def test_run_uses_no_gpu_then_explicit_l4_and_removes_both_containers(monkeypatc
     assert "--gpus" in run_commands[1] and "all" in run_commands[1]
     assert all("--network" in command and "none" in command for command in run_commands)
     assert result["passed"] is True
+    assert result["without_gpu_exit_code"] == 1
     assert result["temporary_containers_removed"] is True

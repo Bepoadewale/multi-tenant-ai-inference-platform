@@ -1049,9 +1049,9 @@ GPU_EC2_GPU_VISIBILITY_CONFIRM=run make gpu-ec2-gpu-visibility
 
 The container visibility drill uses only the already-cached, digest-pinned vLLM
 image. It first uses the NVIDIA runtime with `NVIDIA_VISIBLE_DEVICES=none` and the
-`utility` driver capability, then with `--gpus all`. The first outcome must be a
-recognized NVIDIA no-device error; the
-second must show exactly one L4. It disables networking, never pulls an image, uses
+`utility` driver capability, then with `--gpus all`. The first command must exit
+nonzero and report no devices in stdout or stderr. The second must show exactly one
+L4. It disables networking, never pulls an image, uses
 temporary `--rm` containers, and does not stop the serving stack. An image without
 `nvidia-smi`, a missing cache, or another startup error is inconclusive and must not
 be reported as the expected failure. The helper is `scripts/gpu_ec2_container_gpu_visibility.py`;

@@ -35,8 +35,8 @@ def pinned_image(env_file: Path) -> str:
     return values[0]
 
 
-def no_device_failure(stderr: str) -> bool:
-    lowered = stderr.lower()
+def reports_no_device(stdout: str, stderr: str) -> bool:
+    lowered = f"{stdout}\n{stderr}".lower()
     return any(marker in lowered for marker in EXPECTED_NO_DEVICE)
 
 
@@ -116,8 +116,10 @@ def run(args: argparse.Namespace) -> dict[str, object]:
         ],
         names[0],
     )
-    if without_gpu.returncode == 0 or not no_device_failure(without_gpu.stderr):
-        raise ValueError("container without GPU access did not show the expected no-device failure")
+    if without_gpu.returncode == 0 or not reports_no_device(without_gpu.stdout, without_gpu.stderr):
+        raise ValueError(
+            "container without GPU access did not fail with a recognized no-device result"
+        )
 
     with_gpu = _run_drill_container([*base[:2], "--gpus", "all", *base[2:], *query], names[1])
     if with_gpu.returncode != 0 or not gpu_output_is_one_l4(with_gpu.stdout):
@@ -130,7 +132,8 @@ def run(args: argparse.Namespace) -> dict[str, object]:
         "gpu": identity["gpu"],
         "image_digest_pinned": True,
         "image_cached": True,
-        "without_gpu_access": "expected_no_device_failure",
+        "without_gpu_access": "no_devices_reported_with_nonzero_exit",
+        "without_gpu_exit_code": without_gpu.returncode,
         "with_gpu_access": "one_l4_visible",
         "container_network": "none",
         "temporary_containers_removed": True,
