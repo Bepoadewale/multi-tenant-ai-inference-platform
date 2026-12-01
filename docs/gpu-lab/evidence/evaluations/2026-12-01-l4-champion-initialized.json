@@ -1,0 +1,27 @@
+{
+  "recorded_at": "2026-12-01T04:03:24Z",
+  "phase": 9,
+  "source_commit": "c699042647957609cc2360bd895d321fcd79d383",
+  "model_id": "Qwen/Qwen2.5-1.5B-Instruct",
+  "model_revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+  "result": {
+    "initial_champion_initialized": true,
+    "runtime_manifest_match": true,
+    "model_artifact_check": true,
+    "vllm_health_status": 200,
+    "gateway_8081_health_status": 200,
+    "gateway_8082_health_status": 200,
+    "active_release_state_file_mode": "0600"
+  },
+  "post_check_inference": {
+    "gateway_port": 8082,
+    "http_status": 200,
+    "total_tokens": 35,
+    "choice_count": 1,
+    "content_saved": false
+  },
+  "limitations": [
+    "This records initialization of the current champion only; no candidate plan, independent approval, release, or rollback is demonstrated.",
+    "The private manifest and state file are not included; prompts, completions, credentials, account IDs, and instance IDs are excluded."
+  ]
+}

@@ -7537,6 +7537,144 @@ software or host configuration was changed.
   small PR for the missing Python development headers and Triton reproducibility;
   keep the expensive rerun inside the current bounded GPU batch.
 
+## 2026-12-01 03:28–03:37 UTC — Install Triton headers and measure one L4 kernel
+
+- **Phase / infrastructure:** Phase 4 on the existing `g6.xlarge` in `us-east-1b`.
+  Before the host change, the AWS key profile identity was compared with the expected
+  account without printing it, and an exact-name/type/state query confirmed one
+  running project `g6.xlarge` in `us-east-1`. No infrastructure resource was created.
+- **Manual fix:** in the existing SSM session, ran `sudo apt-get update` and
+  `sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y python3.12-dev`. APT
+  installed four packages (`python3.12-dev`, `libpython3.12-dev`, `libexpat1-dev`,
+  `zlib1g-dev`), upgraded `libexpat1`, and reported 32.5 MB additional disk use. No
+  reboot was required. This is a manual host change; add the package to Ansible and
+  rerun the playbook before claiming reproducibility. A later read-only
+  `dpkg-query -W` reported installed package version `3.12.3-1ubuntu0.17`.
+- **Triton run:** `GPU_EC2_TRITON_CONFIRM=run make gpu-ec2-triton` passed its AWS
+  metadata guard and identified one NVIDIA L4. The Python 3.12 header resolved the
+  earlier compiler failure. Triton 3.8.0 compiled and ran a vector addition over
+  1,048,576 FP32 elements with block size 256, three warm-ups, ten repeats, and a
+  60-second upper bound. The output exactly matched PyTorch. CUDA events were
+  synchronized for every sample. Median kernel time was `0.037376 ms`; the derived
+  effective rate was `313.5367 GiB/s`. This rate counts two reads and one write per
+  element and is not physical DRAM bandwidth; the 4 MiB input arrays may be served
+  partly from cache. It is a microbenchmark, not an LLM serving result. The short
+  kernel had no useful GPU-utilization sample. PyTorch still warned that NumPy is
+  absent from its separate virtual environment, but Triton execution succeeded.
+- **Evidence:** the owner-only raw report remains on the host at
+  `/var/tmp/gpu-lab/cuda-performance/triton-vector-add-20261201T033327.065554Z.json`.
+  A sanitized copy is committed under `docs/gpu-lab/evidence/benchmarks/`. The script
+  left instance type and source SHA unset; these fields were filled from a read-only
+  exact project EC2 query and `git rev-parse` in the host checkout (`c32b446`). Region
+  was confirmed by the host guard using IMDSv2. No account or instance identifier was
+  copied into public evidence. The first Triton attempt had failed at `Python.h`; an
+  earlier guarded attempt had stopped before GPU work because its interactive shell
+  lacked the expected identity variables.
+- **PR / CI:** documentation and sanitized evidence are local follow-up changes after
+  PR #156 commit `206e2eb` was pushed. Its new CI run `46569136992` had five jobs pass;
+  `local-e2e` was still pending at the last check. Do not merge until the same head's
+  check completes. The code head `252f776` passed all six jobs and its review thread
+  is resolved.
+- **Runtime and cost:** at 03:37:01 UTC, cumulative GPU runtime was approximately
+  7h38m52s (6h00m38s earlier use plus 1h38m14s since the current launch). Compute-only
+  arithmetic at `$0.8048/hour` is about `$6.16`; ancillary charges and settled billing
+  are unknown. The hard `$25` cap remains, and 20 cumulative hours is not allowed by
+  the current all-in estimate. The instance still has its original `12:50 UTC` expiry.
+- **Next:** finish and merge PR #156 after current CI passes. Create a separate
+  focused PR for the Ansible package, metadata fields, and truthful benchmark
+  limitations; rerun Ansible on this host twice and confirm the second run changes
+  nothing. Then repeat the stricter cancellation command and continue the release and
+  incident checks. Export evidence and destroy the GPU root before the scheduled
+  expiry; no extension is assumed.
+
+## 2026-12-01 03:42–03:49 UTC — Merge release fix and open Triton reproducibility PR
+
+- **PR #156:** run `46569136992` finished with all six required jobs passing. The
+  cancellation review thread was resolved after the code required a content-bearing
+  stream event, a real `outcome=cancelled` counter increment, zero active gauges, and
+  zero Redis leases. PR #156 merged at `03:42:01 UTC` as `c699042`. GitHub had already
+  removed the remote source branch; `git ls-remote` confirmed its absence and the
+  local `codex/gpu-batch-launch-recovery` branch was deleted after merge verification.
+- **Branch recovery:** after merge, the first new local branch was based on stale
+  `origin/main` because it had not yet been fetched; applying the saved Triton
+  follow-up conflicted with the old goal/status/journal versions. No edits were lost:
+  the tracked patch and stash were preserved, `origin/main` was fetched to `c699042`,
+  and the saved patch then applied cleanly on top of the merge commit. The untracked
+  Triton evidence file was preserved. The follow-up work is now on
+  `codex/gpu-triton-evidence-ansible`.
+- **PR #157:** added `python3.12-dev` to the Ansible GPU host role; exports the
+  verified instance type, region, and Git commit after the host guard passes; removes
+  the stale statement that no L4 result exists; retains the sanitized Triton JSON and
+  interpretation; and adds wrapper/result regression tests. Ticket #157 contains the
+  acceptance checklist, command history, security/cost limits, and outstanding live
+  verification.
+- **Local validation:** 14 focused Triton tests passed, Ruff passed, Markdown link
+  validation passed for 151 files, Bash syntax parsing passed, JSON evidence parsed,
+  and `git diff --check` passed. `make gpu-ansible-validate` could not run locally
+  because Ansible is absent from the Mac environment; the required GitHub Actions
+  Ansible job will validate the playbook. PR #157 was opened at `ad7d5ef`; its CI
+  watcher is active. No tests or checks have yet been claimed on any newer head.
+- **AWS state and cost:** read-only identity and instance reconciliation at
+  `03:49:54 UTC` matched the expected account and exactly one running project
+  `g6.xlarge` in `us-east-1`, launched at `01:58:47 UTC`. The existing expiry remains
+  `12:50 UTC`. Cumulative runtime is about 7h51m45s; compute-only arithmetic at
+  `$0.8048/hour` is about `$6.33`, excluding all ancillary charges. Settled project
+  billing is unavailable. The $25 ceiling remains binding, and the modeled 20-hour
+  plan exceeds it. No AWS resources were created or expiry extended.
+- **Next:** wait for PR #157 CI through its existing watcher, resolve review feedback,
+  and merge only when clear. Then update the host checkout to the merged commit, run
+  the playbook twice to prove package installation and idempotency, and rerun Triton
+  through the updated wrapper to verify the metadata fields. Continue the cancellation,
+  model-release, remaining incident, observability, clean-room, cost, and teardown work.
+
+## 2026-12-01 03:49–04:03 UTC — Initialize champion and find cancellation metric parser defect
+
+- **PR #157:** all six checks passed on its initial head `ad7d5ef` in run
+  `46571348101`; no review thread was present, and GitHub reported a clean merge state.
+  Subsequent goal/journal/package-version updates are local and will need a fresh CI
+  run before merge.
+- **Host checkout:** confirmed `/opt/multi-tenant-ai-inference-platform` was clean at
+  `c32b446`, then fast-forwarded it to merged main `c699042` so the new release
+  controller and cancellation helper could be exercised. This changed only the host
+  repository checkout, not AWS infrastructure or the running services.
+- **Cancellation helper attempt:** ran
+  `GPU_EC2_CANCEL_STREAM_CONFIRM=run make gpu-ec2-cancel-stream`. It exited nonzero
+  and printed only `GPU stream-cancellation drill failed: RuntimeError`; the helper
+  intentionally hid the safe message, so the exact failing iteration/assertion was
+  not captured. Post-run checks found customer-support active gauges at zero on both
+  gateways and Redis active-lease hash length zero. The cancelled counter series
+  existed, with values 3.0 on gateway 8081 and 1.0 on 8082, but no pre-run baseline was
+  saved; do not claim an exact counter delta or cancellation count from this attempt.
+  A short signed customer-support inference to gateway 8082 then returned HTTP 200,
+  with 35 total tokens and one choice; response text and token were not printed.
+- **Root-cause investigation:** live Prometheus exposition orders the counter labels as
+  `model`, `outcome`, `tenant`, while the helper parser expected `tenant`, `model`,
+  `outcome`. Its fixture used only the latter order. The parser therefore cannot
+  recognize the real counter exposition and may produce a false failure despite
+  correct cleanup. A local fix now parses labels independent of their order, adjusts
+  the fixture to match actual exposition, adds a permutation test, and reports the
+  sanitized exception text. That change is held for a separate PR; no corrected live
+  cancellation result is claimed yet.
+- **Champion initialization:** on merged source `c699042`, ran
+  `python3.12 scripts/gpu_release_controller.py initialize
+  .local/gpu-release/champion.json`. It reported that the initial champion passed
+  runtime, artifact, and gateway checks. The private `.local/gpu-release/active-release.json`
+  exists with mode `0600`; vLLM `/health` and gateway `/healthz` returned HTTP 200.
+  A sanitized evidence record was prepared. This initializes the current champion; it
+  does not demonstrate candidate rejection, independent approval, deployment, or
+  rollback.
+- **AWS/runtime/cost:** a read-only identity check at `04:03:24 UTC` confirmed one
+  running project `g6.xlarge` in `us-east-1`, launched at `01:58:47 UTC`. Cumulative
+  L4 time is about 8h05m15s, or `$6.51` compute-only at `$0.8048/hour`; ancillary
+  resources and settled billing are unavailable. The original expiry remains
+  `2026-12-01T12:50:00Z`; the hard `$25` project cap remains binding.
+- **Next:** commit the current #157 goal/journal/ticket/evidence updates, rerun CI, then
+  merge after checks and review. Run Ansible twice and Triton once through the merged
+  wrapper. Open a separate focused cancellation-metric PR with an incident report and
+  rerun the helper only after that fix is merged. Continue sequential release,
+  remaining incidents, telemetry, clean-room work, evidence export, and authorized
+  teardown within the cost and expiry boundary.
+
 ## 2026-12-01 03:15 UTC — Address PR #156 cancellation evidence review
 
 - **Review state:** the initial PR head `e6625be` passed all six checks in GitHub run
@@ -7557,3 +7695,82 @@ software or host configuration was changed.
 - **Remaining:** commit and push this correction plus the timeout/startup-memory
   evidence reports. Re-run all checks and respond to the review thread after the code
   is published. Do not merge until review is resolved and the new head's checks pass.
+
+## 2026-12-01 04:08–04:09 UTC — Reconcile live GPU state and runtime allowance
+
+- **Objective:** resume from the repository and AWS state after the owner set a 20-hour
+  cumulative runtime target. Preserve the separate `$25` total project spending cap.
+- **Repository/PR:** current branch is `codex/gpu-triton-evidence-ansible` at `ad7d5ef`.
+  PR #157 is open and clean; its six checks passed on that head, with no submitted
+  reviews. The current status, journal, and evidence changes are local and need a new
+  CI run. `git diff --check` passed before this journal entry; the documentation link
+  validator passed for 151 Markdown files. The first JSON command used `python`, which
+  is not installed under that name on this Mac; rerun with `python3`.
+- **AWS identity/inventory:** read-only `sts get-caller-identity` matched account
+  `654654474502` under `ai-platform-pilot-key`. EC2 shows one running `g6.xlarge` in
+  `us-east-1b`, launched at `01:58:47 UTC`; SSM reports Online. Remote Terraform state
+  lists 14 managed resources. The EC2 tag `expires_at` is `2026-12-01T12:50:00Z`.
+- **Expiry check:** an initial read used the wrong Scheduler group name and returned
+  `ResourceNotFoundException`; this was a read-only query error. Listing groups exposed
+  the project-specific group. Its one-time schedule is `ENABLED`, targets EC2
+  `TerminateInstances`, and its Terraform state records `at(2026-12-01T12:50:00)` UTC.
+  No expiry or infrastructure mutation occurred.
+- **Runtime/cost:** at `04:08:54 UTC`, cumulative L4 runtime was about 8h 10m 45s,
+  including the prior 6h 00m 38s, with `$6.59` compute-only arithmetic at
+  `$0.8048/hour`. The fixed expiry leaves about 8h 41m in this lifecycle, projecting
+  about 16h 51m 51s cumulative if it runs until then. The 20-hour request remains a
+  target only; the current conservative full-duration estimate is `$26.82`, exceeding
+  the unchanged `$25` ceiling. Settled project billing is unavailable.
+- **Changes:** updated the current goal, cost report, PR ticket, and runbook to distinguish
+  the owner's 20-hour target from the authorized cost/runtime window. Added the
+  champion initialization evidence row to the manifest. No cloud resources were
+  created, modified, or destroyed.
+- **Next:** verify the local changes, commit and push them to PR #157, run a single CI
+  watcher, and merge only after checks and applicable review requirements are clear.
+  Continue GPU-dependent work inside the fixed expiry and reviewed cost ceiling; do not
+  extend the schedule to reach 20 hours.
+
+## 2026-12-01 04:21–04:24 UTC — Profile a real L4 CUDA vector-add with Nsight Systems
+
+- **Objective:** collect one short, actual GPU timeline for the CUDA C++ performance lab
+  without installing more software or profiling an LLM workload.
+- **Host state:** reused the existing root SSM shell on the authorized `g6.xlarge` in
+  `us-east-1b`. `nsys --version` reported `2025.3.2.474-253236389321v0`. `ncu` was not
+  found in `PATH`; no Nsight Compute counters were requested.
+- **Failed command and diagnosis:** `make gpu-cuda-vector-add` first failed with
+  `nvcc: No such file or directory`. Read-only checks found the compiler at
+  `/usr/local/cuda/bin/nvcc`; it was installed, but not on this root SSM shell's `PATH`.
+  The corrected invocation was `PATH=/usr/local/cuda/bin:$PATH make
+  gpu-cuda-vector-add`. It compiled and ran the repo's single-L4-guarded C++ workload;
+  exact CPU/GPU comparison passed. The unprofiled result was 1,048,576 FP32 elements,
+  5 warm-ups, 20 repeats, 0.379148 ms CPU median, 0.008192 ms GPU-kernel median, and
+  1.482400/0.412896 ms host-to-device/device-to-host timing.
+- **Profile command:**
+  `nsys profile --trace=cuda,nvtx --sample=none --cpuctxsw=none --force-overwrite=true --stats=true --output=/var/tmp/gpu-lab/profiling/vector-add-20261201T042101Z /tmp/gpu-lab-vector-add 1048576 5 20`.
+  The command completed; CUDA correctness passed. It recorded 25 kernel launches, 5
+  warm-ups plus 20 measured runs. Nsight reported 170,815 ns total kernel time, 6,784 ns
+  median, 6,688–7,423 ns range. Three `cudaMalloc` API calls took 114,983,131 ns total;
+  three `cudaMemcpy` API calls took 1,103,485 ns. Copy-engine transfer was 8.389 MB
+  host-to-device and 4.194 MB device-to-host. The profiler's program output reported
+  0.010784 ms GPU median; do not compare that instrumented number directly with the
+  separate unprofiled run.
+- **Profiler follow-up failure:** a separate `nsys stats` command warned that the
+  autogenerated SQLite export was older than the `.nsys-rep` input and recommended
+  `--force-export=true`. The profile command's `--stats=true` had already emitted the
+  needed kernel and API summaries. No raw report was overwritten, and the warning is
+  recorded as a tooling issue rather than a CUDA failure. No NVTX data exists because
+  the test program has no NVTX annotations.
+- **Evidence:** raw `.nsys-rep` (150,246 bytes) and SQLite export (479,232 bytes) are
+  under `/var/tmp/gpu-lab/profiling/`, a mode-0700 directory, outside Git. The sanitized
+  aggregate is `docs/gpu-lab/evidence/benchmarks/2026-12-01-nsys-vector-add.json`; the
+  report, manifest, CUDA guide, implementation status, and runbook now describe the
+  measured result and its limitations. No prompt, completion, credentials, AWS account
+  ID, or instance ID was recorded.
+- **Runtime/cost:** at `04:24:38 UTC`, the launch-based cumulative estimate was about
+  8h26m29s and `$6.79` compute-only at `$0.8048/hour`. The one-time expiry remains
+  `12:50 UTC`; the `$25` ceiling and the separate 20-hour target remain in force. No AWS
+  resources were created or expiry controls changed.
+- **Next:** validate, commit, and push the Nsight evidence/docs with PR #157. After its
+  updated CI clears, merge and delete the source branch. Continue only the highest-value
+  prepared GPU tasks inside the fixed expiry/cost allowance, then export evidence and
+  perform the authorized, project-scoped teardown and independent cleanup verification.

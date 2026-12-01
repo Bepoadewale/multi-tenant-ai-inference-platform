@@ -32,6 +32,25 @@ def test_triton_vector_add_plan_is_bounded_and_has_no_gpu_side_effects():
     }
 
 
+def test_triton_wrapper_sets_verified_host_metadata_after_host_guard():
+    wrapper = Path("scripts/gpu-ec2-triton.sh").read_text()
+
+    guard = wrapper.index('gpu_ec2_host_guard.py" --require-l4')
+    instance_type = wrapper.index('export GPU_INSTANCE_TYPE="g6.xlarge"')
+    region = wrapper.index('export AWS_REGION="us-east-1"')
+    git_sha = wrapper.index('export GPU_LAB_GIT_SHA="$(git -C "$repo_root" rev-parse --verify HEAD)"')
+    benchmark = wrapper.index('triton_vector_add.py"')
+
+    assert guard < instance_type < region < git_sha < benchmark
+
+
+def test_triton_result_limitations_do_not_claim_no_gpu_run():
+    source = Path("benchmarks/cuda_performance/triton_vector_add.py").read_text()
+
+    assert "has not been executed until a genuine L4 run is recorded" not in source
+    assert "does not measure physical DRAM traffic or cache hits" in source
+
+
 def test_triton_vector_add_cli_dry_run_needs_no_cuda_libraries():
     script = Path("benchmarks/cuda_performance/triton_vector_add.py")
     completed = subprocess.run(

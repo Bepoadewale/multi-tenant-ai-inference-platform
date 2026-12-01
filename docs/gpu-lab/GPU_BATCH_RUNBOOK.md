@@ -32,15 +32,17 @@ contributed 6h00m38s; the current instance has added about 1h16m37s. The earlier
 apply did not launch an instance; its partial network/IAM resources were reconciled by
 the successful retry plan. Tracked compute-only arithmetic is now about `$5.87`; settled
 project billing is not available.
-**Update (2026-12-01 03:28 UTC):** PR #156 head `252f776` passes all six required
-checks; its cancellation review thread is resolved and merge state is clean. The
-stricter cancellation command still needs a real EC2 run. A Triton attempt reached the
-compiler but failed because the host lacks `/usr/include/python3.12/Python.h`; the
-Ansible package role currently installs the Python virtual-environment package but
-not the development headers. The first guarded attempt lacked expected identity
-variables in the SSM shell and performed no GPU work. Add the headers through Ansible
-before the next Triton run. Cumulative L4 runtime is about 7h30m43s at 03:28 UTC
-(about `$6.05` compute-only); these figures are estimates, not settled billing.
+**Update (2026-12-01 03:45 UTC):** PR #156 merged as `c699042` after all six required
+checks passed in run `46569136992`; its cancellation review thread is resolved and its
+source branches are deleted. The stricter cancellation command still needs a real EC2
+run. Triton first failed because `/usr/include/python3.12/Python.h` was missing. After
+manually installing `python3.12-dev`, one real L4 vector-add passed exact comparison
+with PyTorch; ten synchronized CUDA-event samples had a 0.037376 ms median. Its
+derived 313.5367 GiB/s rate is cache-sensitive and is not physical DRAM bandwidth.
+The follow-up source package adds the missing Ansible dependency and verifies result
+metadata; it is being prepared on `codex/gpu-triton-evidence-ansible`. Cumulative L4
+runtime is about 7h47m37s at 03:45 UTC (about `$6.27` compute-only); these figures are
+estimates, not settled billing.
 **Last source review:** the `g6.xlarge` AWS Price List rate refreshed 2026-12-01;
 quota, G6 zone offerings, other AWS prices, package indexes, vLLM image metadata, and
 Qwen revision last refreshed 2026-11-30.
@@ -95,9 +97,13 @@ All checks below must pass before the GPU root is applied.
 5. **Exact plan and expiry:** run the account/region/quota/AMI/availability preflight,
    save and review the exact remote-state plan, record its SHA-256, and independently
    count resources. The remaining-work table below is an unvalidated 11-hour planning
-   allowance. Current tracked use is 6h 00m 38s, so it would end at 17h 00m 38s, below
-   the revised 20-hour target. The modeled total is `$23.7489` with `$1.2511` headroom,
-   but this does not authorize apply; refresh and review exact cost before provisioning.
+   allowance. At the 2026-12-01 01:58 UTC launch, tracked use was 6h 00m 38s; the
+   approved 11-hour instance window therefore modeled 17h 00m 38s total, below the
+   revised 20-hour target. The modeled total was `$23.7489` with `$1.2511` headroom.
+   By the 04:08 UTC live-state check, about 8h 10m 45s had accrued and about 8h 41m
+   remained before the fixed 12:50 UTC expiry, projecting roughly 16h 51m 51s total if
+   the host runs until expiry. This is a runtime projection, not evidence of settled
+   cost; stop earlier if refreshed charges or the cost reserve require it.
    Set each instance's exact expiry to the authorized work session, subject to Terraform's per-plan 12-hour
    guard. Verify the guest shutdown timer and separate one-time AWS scheduled-
    termination path. Record the run-monitor ID, root, PID, and log path for Terraform
@@ -636,11 +642,12 @@ runtime/cost reserve becomes insufficient.
 
 Run the bounded CUDA C++ and PyTorch labs before LLM benchmarks. Check the Triton
 plan locally with `make gpu-triton-plan`; on the approved host, use the separately
-confirmed `make gpu-ec2-triton` wrapper. For one short Nsight Systems capture, use
-the prepared command in `benchmarks/cuda_performance/README.md`. It records the
-host/API/kernel timeline for the CUDA vector-add exercise, not a representative
-serving benchmark. Run Nsight Compute only if its CLI and hardware counters are
-available; its counter replay changes timings and may require administrator access.
+confirmed `make gpu-ec2-triton` wrapper. One short Nsight Systems capture of the CUDA
+C++ vector-add exercise is now recorded in the benchmark report and evidence manifest.
+It shows the host/API/kernel timeline, not representative serving performance. Repeat
+it only when a clean-room run requires fresh evidence. Run Nsight Compute only if its
+CLI and hardware counters are available; counter replay changes timings and may require
+administrator access.
 Record counter restrictions instead of changing driver policy. Do not collect Nsight
 and DCGM hardware counters concurrently, and keep both report files private outside
 Git. This adds a small bounded profiling exercise to the GPU batch, not a separate
