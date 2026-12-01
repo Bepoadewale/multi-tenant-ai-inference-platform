@@ -15,9 +15,11 @@ bandwidth.
 - This ticket is tracked by PR #157 at head `ad7d5ef`; its six required CI checks
   passed on that head, and no review has been submitted. A local status/evidence
   update requires a fresh check run before merge.
-- One approved `g6.xlarge` L4 is running in `us-east-1b` under the existing
-  `2026-12-01T12:50:00Z` expiry. Do not extend its expiry. The $25 AWS ceiling remains
-  binding beneath the 20-hour cumulative runtime target.
+- AWS was reconciled read-only at 04:08:54 UTC: one `g6.xlarge` L4 is running in
+  `us-east-1b`, SSM is Online, the remote GPU state lists 14 managed resources, and
+  the project Scheduler group has one enabled termination at `2026-12-01T12:50:00Z`.
+  Cumulative L4 use was about 8h10m45s, with about 8h41m left before that expiry if
+  needed. Do not extend it. The $25 ceiling remains binding beneath the 20-hour target.
 - Triton 3.8.0 initially failed to compile because
   `/usr/include/python3.12/Python.h` was missing. The host Ansible role installed
   `python3.12-venv` but not `python3.12-dev`.
@@ -34,9 +36,15 @@ bandwidth.
   sanitized evidence using a read-only exact-name AWS query and `git rev-parse` on the
   host. Region was confirmed by the host guard with IMDSv2. No account or instance ID
   was copied into public evidence.
-- At 03:45:46 UTC, tracked cumulative L4 time was about 7h47m37s and compute-only
-  arithmetic was about $6.27. This excludes support resources, network, storage, tax,
-  and other charges; settled project billing remains unavailable.
+- At 04:08:54 UTC, tracked cumulative L4 time was about 8h10m45s and compute-only
+  arithmetic was about $6.59. This excludes support resources, network, storage, tax,
+  and other charges; settled project billing remains unavailable. The current
+  conservative 20-hour total estimate is $26.82, above the $25 cap.
+- On merged source `c699042`, an initial champion passed runtime, model-artifact, and
+  gateway checks; a signed post-check inference returned HTTP 200. This does not prove
+  a candidate release or rollback. The stricter stream-cancellation helper failed
+  because its parser expected a different Prometheus label order than the live metric;
+  gauges and Redis leases returned to zero, but no exact cancellation delta is claimed.
 
 ## Research and design
 
