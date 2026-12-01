@@ -213,6 +213,8 @@ gpu-ec2-cancel-stream:
 	GPU_EC2_CANCEL_STREAM_CONFIRM="$${GPU_EC2_CANCEL_STREAM_CONFIRM:-}" $(PYTHON) scripts/gpu_ec2_cancel_stream.py
 gpu-ec2-tenant-concurrency:
 	./scripts/gpu-ec2-host-action.sh tenant-concurrency
+gpu-ec2-gpu-visibility:
+	./scripts/gpu-ec2-host-action.sh gpu-visibility
 gpu-ec2-incident-drills:
 	./scripts/gpu-ec2-redis-outage.sh
 gpu-ec2-evidence:
