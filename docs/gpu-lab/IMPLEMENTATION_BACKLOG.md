@@ -41,69 +41,50 @@ behavior is proven by these checks.
 
 ## Current state
 
-**Latest execution reconciliation (2026-12-01 00:21 UTC):** apply run
-`20261130T233040Z-gpu-apply-batch1` failed with `InsufficientInstanceCapacity` after
-25 attempts in `us-east-1a`. No instance or GPU runtime was created. Remote Terraform
-state contains 11 project resources from that apply; the old statement below that the
-GPU root is empty described the pre-apply state and is superseded. PR #155 adds a
-capacity-retry mode that strictly allows the GPU and expiry resources to be created,
-the project subnet plus route association to be replaced, and retained-resource tags
-to change only when updating the exact expiry. A first saved plan for `us-east-1b` had
-5 creates, 0 updates, and 2 deletes. After review found the original expiry could become
-stale, a second plan with a refreshed
-expiry had 5 creates, 8 expiry-tag-only updates, and 2 deletes. Both are private,
-unapplied plans; refresh after PR review and immediately before any apply. The four
-alternatives were listed as G6 offerings at the read-only check, but none is guaranteed
-to have live capacity.
+**Latest execution reconciliation (2026-12-01 05:14 UTC):** PR #157 merged as
+`1929e93` after all six checks passed. The exact project L4 `g6.xlarge` is running in
+`us-east-1b`; SSM is online and its existing one-time termination schedule is enabled
+for 12:50 UTC. The remote GPU Terraform state contains 14 managed resources. No local
+Terraform mutation was active at the last check. Do not reuse an old saved plan or
+extend the scheduled expiry.
 
-Use this block and the persistent goal for present status. Older PR-state notes below
-are historical snapshots. PR #146 merged as `dfa098c` after all six required CI jobs
-passed in run `46506884706`; PR #147 merged as `784f844`; PR #148 merged as `21ae1e0` after six required checks
-passed in run `46515311654`; PR #149 merged as `4b27fce` after all six required checks passed. Its source branch was deleted. PR #150 merged as `eade3a6` after all six checks passed in run `46519178357`; review found no issues and its source branch was deleted. PR #151 merged as `9b0c5d9`; PR #152 merged as `f55a4fd` after all six required checks passed in run `46527810380`. It records the read-only AWS cost and state checks, including an unresolved Tagging API / EC2 mismatch. PR #153 merged as `d362602` after all six required checks passed in run `46529632371`; its source branches were removed. PR #154 merged as `7d8c86d` after required checks passed. PR #155 is open to add a strict capacity-retry path after the latest G6 capacity failure; CI and review are pending.
+- **Active work:** documentation reconciliation and remaining single-GPU acceptance
+  gates. The persistent goal remains active.
+- **Latest host validation:** two Ansible runs completed with `ok=34 changed=0
+  unreachable=0 failed=0 skipped=7`. This demonstrates convergence/idempotency on the
+  configured host; it does not demonstrate that Ansible installed `python3.12-dev`
+  from an absent state because that package was installed manually beforehand.
+  A post-merge Triton vector-add check also passed against PyTorch on the L4. The
+  sanitized result records a 0.066 ms median for 1,048,576 FP32 values, but this
+  cache-sensitive small workload does not measure DRAM bandwidth or LLM performance.
+- **Cost/runtime:** tracked L4 use is about 9h16m and compute-only arithmetic is about
+  `$7.46` at `$0.8048/hour`; neither is settled project billing. The `$25` ceiling
+  remains. The 20-hour all-in model is `$26.82`, above the ceiling. The prior
+  17h00m38s / `$23.7489` planning scenario had only `$1.2511` modeled headroom and
+  assumed remaining-work duration; it does not authorize additional runtime. Keep the
+  current fixed expiry and reconcile costs before any future launch.
+- **Previously demonstrated:** Ubuntu/NVIDIA/CUDA setup, real CUDA and PyTorch
+  computation, Docker GPU access, Ansible repeat, vLLM serving, authenticated
+  multi-tenant inference, direct and gateway benchmarks, deterministic evaluation,
+  Redis outage/alert/recovery, and selected streaming/timeout/metrics checks. See the
+  evidence manifest and goal for exact scope and limitations.
+- **Remaining failure drills:** eight tracked categories remain: fix and repeat the
+  cancellation helper; candidate release rollback; noisy-tenant queue saturation;
+  gateway replica loss/recovery; host reboot; container-only GPU visibility failure;
+  bounded cache pressure; retry amplification. The original Phase 10 catalogue has
+  29 candidate scenarios, but that is not a mandate to execute every scenario when
+  unsafe, redundant, or outside the cost envelope.
+- **Other remaining work:** cross-replica quotas and failure accounting; additional
+  dashboard/trace evidence; governed candidate rejection and rollback with independent
+  approval; representative incident evidence; a genuinely clean-room reproduction;
+  authorized teardown and independent absence checks; complete final reports, learning
+  guides, 100-question interview guide, and downloadable PDF/Word outputs.
+- **Next:** complete non-billable status and code fixes, then perform a fresh identity,
+  expiry, state, exact-plan, and cost preflight before selecting any bounded paid work.
+  Finish evidence export and scoped Terraform destruction before the fixed expiry.
+  Reconcile the two project-tag EC2 ARNs that the Tagging API returned but direct EC2
+  queries did not; do not delete or claim absence based only on one API.
 
-- **Active work:** non-billable documentation reconciliation; the overall goal remains
-  active across the remaining Phase 4, 6–12 acceptance gates.
-- **Latest AWS state (2026-12-01 00:21 UTC):** the new Terraform apply failed before
-  EC2 created a GPU host; 11 supporting project resources now exist in the remote GPU
-  root. Exact EC2 inventory returned no active project instance. Do not describe the
-  current root as empty; rebuild the reviewed plan in an alternate offered AZ.
-- **Cost/runtime:** tracked L4 use is 6h 00m 38s across four L4 instance lifecycles. The compute-
-  only estimate is `$4.84` at `$0.8048/hour`. Settled project-attributed billing is not
-  available; the `$25` project ceiling and revised 20-hour cumulative runtime target
-  remain. The conservative 20-hour envelope currently estimates `$26.82`, so the full
-  target is not apply-ready under the existing ceiling. Cost Explorer is estimated and
-  does not reconcile: about `$25.02` account-wide, including unrelated usage, and
-  `$0.94` for the project tag. The latter is below compute-only arithmetic and is not a
-  complete project spend value.
-- **Completed GPU evidence:** Ubuntu/NVIDIA/CUDA setup, CUDA and PyTorch computation,
-  Ansible idempotency, vLLM serving, authenticated tenant inference, direct and gateway
-  benchmark runs, deterministic model evaluation, and one Redis outage/alert/recovery
-  are documented. See the goal and evidence manifest for boundaries.
-- **Remaining:** Nsight/Triton where feasible; cross-replica tenant quotas and failure
-  accounting; dashboard/trace evidence; governed release, rejection and rollback;
-  eleven GPU-backed incident drills; one full clean-room reproduction; final reports,
-  evidence review, and PDF/Word output.
-- **Owner direction:** complete the project with repository-managed Terraform,
-  Ansible, Session Manager, and Compose. Do not use DavDeploy.
-- **Next:** continue non-billable readiness. The conservative 20-hour cost model exceeds
-  `$25`; the 11-hour remaining-work scenario is `$23.7489` with `$1.2511` headroom, but
-  time coverage is unvalidated and exact preflight is still required. Recheck current
-  cost and project billing before any GPU apply. Investigate two stale
-  project EC2 ARNs returned by Resource Groups Tagging API but not by EC2 instance/tag
-  queries; do not treat the mismatch as a live host or as full inventory agreement.
-  Prepare all GPU
-  work before requesting another paid batch. Check AWS identity, exact Terraform state,
-  expiry, availability, and cost before any authorized launch; tear down immediately
-  after the bounded GPU batch and independently verify cleanup.
-
-The three new incident scenarios are procedures only, not executed evidence. They add
-container GPU visibility failure, size-limited model-cache storage pressure, and retry
-amplification to the existing eight planned GPU drills, making eleven still planned.
-The original 10-hour batch estimate did not include a validated allowance for these
-additions. The revised runbook adds one planning hour for the three drills and estimates
-11 more instance-hours, 17h 00m 38s cumulative, and `$23.7489` total at current cost
-inputs. The extra hour and full work duration remain unvalidated; refresh the exact
-runtime and full cost estimate before any GPU batch.
 
 **Historical note — PR #95's initial preflight state:** the Budget preflight is merged as `e66a6cf`. It rejects Budget filters,
 filter expressions/parameters, and custom billing views that could omit GPU charges;

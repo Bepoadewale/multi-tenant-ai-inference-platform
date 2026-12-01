@@ -2,6 +2,17 @@
 
 Initial risks from repository inspection and the project constraints. Update likelihood, impact, mitigation, owner, and evidence as research and implementation proceed.
 
+**Current reconciliation (2026-12-01 05:14 UTC):** one `g6.xlarge` L4 is running
+in `us-east-1b`, SSM is online, and the existing one-time termination schedule is
+enabled for 12:50 UTC. The remote GPU Terraform state has 14 managed resources; no
+local Terraform mutation is active. Tracked L4 runtime is about 9h16m and compute-only
+arithmetic is about `$7.46`, not settled billing. The 20-hour cost envelope is `$26.82`,
+above the `$25` ceiling. Do not extend expiry or use the old saved plan. Current eight
+remaining failure-drill categories and other acceptance gaps are listed in the
+[persistent goal](../goals/SINGLE_L4_GPU_INFRASTRUCTURE_GOAL.md). Older “no active
+instance” and “empty state” row text below is historical and superseded by this dated
+reconciliation.
+
 | Risk | Impact | Initial mitigation / gate | Status |
 | --- | --- | --- | --- |
 | G6 capacity or L4 quota unavailable | GPU work cannot start or pushes project elsewhere | The applied On-Demand G/VT quota is `4.0` vCPUs, enough for one `g6.xlarge`; recheck the exact AZ before every new launch. An initial `RunInstances` in `us-east-1a` failed after 25 retries with `InsufficientInstanceCapacity`; AWS suggested `1b`, `1c`, `1d`, or `1f`. A listed AZ offering does not reserve capacity. Use the new strict capacity-retry plan and avoid repeated retries in the failed zone. | Quota remains 4.0 vCPUs. There is no active GPU instance, but the failed apply left 11 project resources in Terraform state. PR #155 implements and tests the bounded AZ retry path; no retry has run. |
