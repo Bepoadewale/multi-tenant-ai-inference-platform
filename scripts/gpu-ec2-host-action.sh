@@ -112,6 +112,12 @@ case "${1:-}" in
     "${l4_guard[@]}"
     timeout 3m python3 "${repo_root}/scripts/gpu_ec2_gateway_failover.py"
     ;;
+  retry-amplification)
+    require_confirmation GPU_EC2_RETRY_AMPLIFICATION_CONFIRM run
+    [[ "${EUID}" -eq 0 ]] || { echo "run the bounded retry drill from a root shell" >&2; exit 1; }
+    "${l4_guard[@]}"
+    timeout 8m python3 "${repo_root}/scripts/gpu_ec2_retry_amplification.py"
+    ;;
   gpu-visibility)
     require_confirmation GPU_EC2_GPU_VISIBILITY_CONFIRM run
     [[ "${EUID}" -eq 0 ]] || { echo "run the container visibility drill from a root shell" >&2; exit 1; }
@@ -132,7 +138,7 @@ case "${1:-}" in
     make -C "$repo_root" gpu-gateway-benchmark
     ;;
   *)
-    echo "usage: $0 {configure|renew-expiry|deploy|evaluate|release-rejection|benchmark|tenant-concurrency|noisy-tenant|gateway-failover|gpu-visibility}" >&2
+    echo "usage: $0 {configure|renew-expiry|deploy|evaluate|release-rejection|benchmark|tenant-concurrency|noisy-tenant|gateway-failover|retry-amplification|gpu-visibility}" >&2
     exit 2
     ;;
 esac

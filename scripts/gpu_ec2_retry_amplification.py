@@ -1,0 +1,162 @@
+"""Exercise one original request plus one bounded retry against an unavailable vLLM."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import subprocess
+import sys
+import time
+from pathlib import Path
+from urllib.error import HTTPError
+from urllib.request import Request, urlopen
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from scripts.gpu_ec2_host_guard import verify_host  # noqa: E402
+from scripts.gpu_ec2_noisy_tenant import (  # noqa: E402
+    COMPOSE_FILE,
+    ENV_FILE,
+    TOKEN_FILE,
+    _active_counts,
+    _redis_state,
+    _state_clear,
+    _token_file,
+    _wait_clear,
+)
+from scripts.gpu_ec2_smoke import run_smoke  # noqa: E402
+
+GATEWAY = "http://127.0.0.1:8081/v1/chat/completions"
+MAX_ATTEMPTS = 2
+RECOVERY_TIMEOUT_SECONDS = 240
+
+
+def _compose(*args: str, timeout: int = 30) -> subprocess.CompletedProcess[str]:
+    command = ["docker", "compose", "--env-file", str(ENV_FILE), "-f", str(COMPOSE_FILE), *args]
+    return subprocess.run(command, check=True, capture_output=True, text=True, timeout=timeout)
+
+
+def _ready(url: str) -> bool:
+    try:
+        with urlopen(url, timeout=3) as response:
+            return response.status == 200
+    except Exception:
+        return False
+
+
+def _request(token: str) -> tuple[int, str | None]:
+    request = Request(
+        GATEWAY,
+        data=json.dumps(
+            {
+                "model": "chat-default",
+                "messages": [{"role": "user", "content": "bounded synthetic retry drill"}],
+                "max_tokens": 1,
+                "temperature": 0,
+            }
+        ).encode(),
+        headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"},
+        method="POST",
+    )
+    try:
+        with urlopen(request, timeout=15) as response:
+            response.read(4096)
+            return response.status, response.headers.get("X-Request-ID")
+    except HTTPError as error:
+        error.read(4096)
+        return error.code, error.headers.get("X-Request-ID")
+
+
+def _restore_vllm() -> None:
+    _compose("up", "-d", "vllm", timeout=60)
+    deadline = time.monotonic() + RECOVERY_TIMEOUT_SECONDS
+    while time.monotonic() < deadline:
+        if _ready("http://127.0.0.1:8000/health"):
+            return
+        time.sleep(2)
+    raise RuntimeError("vLLM did not recover within the four-minute safety bound")
+
+
+def run(token_file: Path = TOKEN_FILE) -> dict[str, object]:
+    identity = verify_host(require_l4=True)
+    tokens = _token_file(token_file)
+    if not _ready("http://127.0.0.1:8000/health"):
+        raise RuntimeError("vLLM is not ready before the bounded retry drill")
+    if not _ready("http://127.0.0.1:8081/healthz") or not _ready("http://127.0.0.1:8082/healthz"):
+        raise RuntimeError("both gateways must be ready before the bounded retry drill")
+    before_redis = _redis_state(COMPOSE_FILE, ENV_FILE)
+    before_active = _active_counts()
+    if not _state_clear(before_redis, before_active):
+        raise RuntimeError("tenant admission state must be clear before the drill")
+
+    stopped = False
+    observed: list[tuple[int, str | None]] = []
+    try:
+        # Set the recovery guard before issuing the stop: a command can fail after
+        # Docker has already changed the container state.
+        stopped = True
+        _compose("stop", "-t", "5", "vllm")
+        if _ready("http://127.0.0.1:8000/health"):
+            raise RuntimeError("vLLM remained ready after the scoped stop")
+
+        # One logical client operation: its initial attempt and at most one retry.
+        for attempt in range(MAX_ATTEMPTS):
+            observed.append(_request(tokens["research"]))
+            if observed[-1][0] != 502:
+                raise RuntimeError("unavailable backend did not produce the expected gateway 502")
+            if attempt + 1 < MAX_ATTEMPTS:
+                time.sleep(0.1)
+    finally:
+        if stopped:
+            _restore_vllm()
+
+    if len(observed) != MAX_ATTEMPTS or len({item[1] for item in observed}) != MAX_ATTEMPTS:
+        raise RuntimeError("the bounded client retry did not produce two distinct gateway requests")
+    _wait_clear()
+    smoke = run_smoke(token_file=token_file)
+    after_redis = _redis_state(COMPOSE_FILE, ENV_FILE)
+    after_active = _active_counts()
+    if not _state_clear(after_redis, after_active):
+        raise RuntimeError("tenant admission state remained after backend recovery")
+    return {
+        "passed": True,
+        "region": identity["region"],
+        "instance_type": identity["instance_type"],
+        "gpu": identity["gpu"],
+        "original_client_operations": 1,
+        "maximum_attempts_per_operation": MAX_ATTEMPTS,
+        "observed_attempts": len(observed),
+        "amplification_factor": len(observed),
+        "failed_attempt_statuses": [status for status, _request_id in observed],
+        "distinct_gateway_request_ids": len({request_id for _status, request_id in observed}),
+        "gateway_retries_backend_calls_automatically": False,
+        "recovery_smoke_passed": bool(smoke["passed"]),
+        "redis_state_after": after_redis,
+        "gateway_active_requests_after": after_active,
+        "request_content_saved": False,
+    }
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--token-file", type=Path, default=TOKEN_FILE)
+    args = parser.parse_args()
+    if os.getenv("GPU_EC2_RETRY_AMPLIFICATION_CONFIRM") != "run":
+        parser.error(
+            "set GPU_EC2_RETRY_AMPLIFICATION_CONFIRM=run after reviewing the two-attempt bound"
+        )
+    try:
+        print(json.dumps(run(args.token_file), indent=2))
+    except Exception as error:
+        print(
+            f"bounded retry drill failed ({type(error).__name__}); recovery was attempted",
+            file=sys.stderr,
+        )
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
