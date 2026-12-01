@@ -1,5 +1,7 @@
 # GPU Lab Implementation Status
 
+**Repository update (2026-12-01 16:27 UTC):** documentation PR #173 merged as `0fb30b2` after all six required CI jobs passed in run [46689968676](https://github.com/Bepoadewale/multi-tenant-ai-inference-platform/actions/runs/46689968676). It records the live noisy-tenant result and cost estimate. The repository has no open PRs. The project is still active and incomplete; see the phase table and next actions below.
+
 **Live noisy-tenant result (2026-12-01 16:09 UTC):** PR #172 merged as `71964c4` after all six checks passed in run [46682511851](https://github.com/Bepoadewale/multi-tenant-ai-inference-platform/actions/runs/46682511851). The real L4 trial returned one research HTTP 200 (655 tokens), one request-admission HTTP 429 (`tenant queue wait exceeded`), and a customer-support HTTP 200 (77 tokens) through the other gateway while research remained active. An independent SSM check confirmed all 10 Redis counters and four gateway active gauges at zero, all 13 Compose services healthy, and the merged source pin in place. At 16:09, one `g6.xlarge` remained running in `us-east-1b`, SSM was Online, and expiry remained 19:40 UTC. Tracked runtime is approximately 20.18h; compute-only arithmetic is about $16.24, not settled billing. Cost Explorer returned no December project-tag row; the $40 cap and 30-hour/$37.09 planning estimate remain binding.
 
 **Historical pre-live CI result (2026-12-01 15:40 UTC; superseded by the live result above):** PR #172 head `74822f43d00791f234fb8d927d3eb59a986477fa` passed all six required CI jobs in run `46680518866`, including the fresh-runner local CPU clean-room job. The latest fix initialized all configured tenant active/queue gauge series at zero when each gateway starts; the focused tenant suite passed 22 tests and Ruff/format checks passed. At that time the fresh review and AWS noisy-tenant test were still pending. Both were subsequently completed before PR #172 was merged. The L4 expiry remained 19:40 UTC, with the $40 cap and 30-hour cost plan binding.
@@ -297,7 +299,7 @@ availability or physical tenant isolation.
 ## Current Next Actions
 
 1. Complete human review, a current-store failing-candidate rejection, independent approval, sequential release, and verified rollback. The current 7B evaluation passed deterministic checks but retains one subjective review flag.
-2. Run remaining high-value tenant/noisy-neighbor, dashboard/trace, and incident recovery gates within the live expiry and current 30-hour/$40 planning allowance. The requested 40-hour runtime awaits a decision on the modeled $50 cap.
+2. Run remaining dashboard/trace and incident recovery gates within the live expiry and current 30-hour/$40 planning allowance. A 40-hour runtime estimate is $49.45 and exceeds the approved $40 project ceiling; do not extend runtime under the current authorization.
 3. Export sanitized evidence and actual benchmark/incident outputs. Reconcile current cost estimates without treating the Budget alert as a hard stop.
 4. After evidence is complete, use the exact scoped Terraform destroy workflow and independently verify project-resource absence. Then finish the handbook, reproduction guide, interview guide, final report, and downloadable documents; keep the goal active until all required criteria have evidence.
 
