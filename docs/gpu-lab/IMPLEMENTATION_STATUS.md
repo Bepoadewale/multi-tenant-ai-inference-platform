@@ -1,15 +1,18 @@
 # GPU Lab Implementation Status
 
-**Owner update (2026-12-01 09:12 UTC):** PR #163 merged as `7a5a8ce` after all six
-required CI jobs passed; the local end-to-end job passed on retry. The merged fix was
-deployed with the guarded host action. Four live client-cancelled streams across both
-gateways each recorded the cancelled outcome and cleared active gauges/Redis leases;
-post-cancellation inference returned HTTP 200. The same `g6.xlarge` is running in
-`us-east-1b`, SSM is Online, and both expiry controls remain at `19:40 UTC`. Tracked
-runtime is about 13h15m; compute-only arithmetic is about `$10.67`, not settled
-billing. The `$40` cap and 30-hour projection of `$37.0912` remain current. The user
-requested 40 runtime hours; that projects about `$49.45` all-in, so clarification on
-raising the spending cap to `$50` is pending. No new expiry was applied.
+**Owner update (2026-12-01 10:18 UTC):** PR #165 merged as `7162f42` after all six
+required CI jobs passed and automated review found no issues. It separates the host
+platform source pin from model promotion and rollback. The host now runs merged source
+`7162f42`; guarded deployment and a live champion restore preserved the source pin.
+The pinned Qwen 7B AWQ model loaded on the L4, and suite v3 passed six deterministic
+checks with zero failures. One subjective summary is still marked for human review;
+no release plan was created. The controller restored the active 1.5B champion, and the
+post-restore authenticated smoke passed across both gateways. The same `g6.xlarge`
+is running in `us-east-1b`, SSM is Online, and both expiry controls remain at
+`19:40 UTC`. Tracked runtime is about 14h20m; compute-only arithmetic is about
+`$11.55`, not settled billing. The `$40` cap and 30-hour projection of `$37.0912`
+remain current. The requested 40 runtime hours projects about `$49.45` all-in, so
+clarification on a `$50` spending cap is pending. No expiry extension was applied.
 
 **Renewal evidence:** plan SHA-256
 `441b5543e382bb0b1e29e1b216057e9dfb76e373663d0a61eabb4a0674b78112`; monitored
@@ -138,8 +141,8 @@ absent, so its full alert configuration is covered by mocked preflight tests onl
 | 6. Multi-tenant GPU gateway | Authenticated L4 inference, authorization, and cancellation outcome accounting passed; quota-stress gates remain | Three signed tenants completed real inference through both replicas; invalid identity 401, model denial 403, spoofing protection, and fail-closed Redis 503 passed. After PR #163 was merged and deployed, four client-cancelled streams across both gateways each incremented the cancelled outcome, cleared the active gauge and shared Redis lease, and a subsequent inference returned HTTP 200. Cross-replica quota exhaustion and noisy-tenant/overload remain. |
 | 7. GPU/AI observability | Live metrics, Redis alert, and DCGM scrape alert/recovery passed; dashboards/traces remain | Prometheus had six healthy targets and live DCGM, vLLM, and tenant-labeled gateway series. The Redis outage triggered `RedisTargetUnavailable`. Pausing DCGM Exporter for 75 seconds triggered `DCGMExporterUnavailable`; resuming restored its target to `up=1`. Dashboard screenshot/export, trace export/correlation, and external Alertmanager delivery remain. |
 | 8. Benchmarks and FinOps | Direct and gateway benchmarks executed; cost/telemetry analysis remains | The official vLLM runner completed 33 included runs (3,300 successful requests), replacing one terminal-affected run in isolation. The authenticated gateway comparison completed with 18 concurrent requests, 6 successful and 12 rejected by logical admission. Sanitized aggregates and chart are in `benchmark-results/`; benchmark-window cost per token is documented in PR #146; settled billing and a sanitized time-aligned GPU telemetry join remain unavailable. |
-| 9. Evaluation and releases | 1.5B v3 gate and initial champion registration passed; candidate/release/rollback remain | Six deterministic checks passed with zero failures; one subjective summary still needs owner review. On merged source `c699042`, the initial champion passed live runtime, artifact, and gateway checks; both gateways and vLLM were healthy, and signed post-check inference returned HTTP 200. Candidate rejection, independent approval, deployment, and verified rollback remain open. |
-| 10. Incidents and recovery | Redis, live stream cancellation, backend timeout, DCGM scrape alert/recovery, and startup memory pressure observed; governed rollback and remaining drills remain | Redis alert/recovery, four L4 stream cancellations with outcome and lease cleanup verified across both gateways, a 1.071-second backend timeout, and 75-second DCGM scrape pause/alert/recovery have evidence. A second vLLM startup failed at KV-cache allocation while the primary service stayed healthy; this did not test release-controller rollback. Remaining: candidate rollback; noisy-tenant queue saturation; gateway replica loss/recovery; host reboot; container-only GPU visibility failure; bounded cache pressure; and retry amplification. |
+| 9. Evaluation and releases | 1.5B champion verified; 7B AWQ v3 deterministic gate passed and champion restored; human review and release lifecycle remain | Current MLflow run `0fd7a88766d246f89b6afed6c3f15da6` on source `7162f42` passed six deterministic checks with zero failures. The short-summary case remains `human_review_required`; no release plan was created. A real champion restore preserved the platform source pin and a signed multi-tenant smoke passed afterward. Still required: human review, current-store failing-candidate rejection, independent approval, sequential promotion and verified rollback. See ticket #166 and its sanitized report. |
+| 10. Incidents and recovery | Redis, live stream cancellation, backend timeout, DCGM scrape alert/recovery, startup memory pressure, and champion restore observed; additional drills remain | Redis alert/recovery, four L4 stream cancellations with outcome and lease cleanup verified across both gateways, a 1.071-second backend timeout, 75-second DCGM scrape pause/alert/recovery, and a real sequential champion reload after candidate evaluation have evidence. A second vLLM startup failed at KV-cache allocation while the primary service stayed healthy; this did not test candidate rollback. Remaining: governed release rollback; noisy-tenant queue saturation; gateway replica loss/recovery; host reboot; container-only GPU visibility failure; bounded cache pressure; and retry amplification. |
 | 11. Automation and CI | Terraform, Ansible, and Compose host paths used successfully; clean-room proof pending | Terraform applied the reviewed migration; Ansible configured the host idempotently; guarded deployment started the full Compose stack. Static/CI and local validations continue; final repeatable automation and teardown evidence remain. Paid cloud steps are excluded from ordinary PR CI. |
 | 12. Clean-room and teardown | Not complete; current GPU root remains active under expiry | The present 14-resource GPU root is running for the consolidated lab batch. It must be destroyed after evidence export and before the authorized expiry; independent resource-absence verification and one complete clean-room reproduction are still required. Final cost reconciliation and PDF/Word reports also remain. |
 
@@ -193,8 +196,11 @@ benchmark/evaluation, evidence export, and teardown. On the previously terminate
 manual GPU setup, Ansible idempotency, Compose deployment, real tenant inference, and basic
 metrics have passed. The direct vLLM matrix and gateway comparison are complete.
 Initial 1.5B and 7B v1 evaluations and 1.5B v2 rejected candidates. The 1.5B v3
-deterministic gate passed, with one subjective response pending owner review and no
-release. Evaluation/release recovery,
+deterministic gate passed, and a current-source 7B AWQ v3 evaluation passed six
+deterministic checks with zero failures; its subjective summary still needs human
+review. The current 7B report is in MLflow and sanitized evidence is indexed. No plan
+has been created and the active 1.5B champion was restored and smoke-tested.
+Evaluation/release recovery,
 controlled incident drills, full dashboard/alert/trace checks, and evidence export remain.
 The Compose profile uses one vLLM service,
 two loopback-only gateways, and shared Redis; it is one host and does not provide high
@@ -202,7 +208,7 @@ availability or physical tenant isolation.
 
 ## Current Next Actions
 
-1. Complete the evaluated candidate rejection, independent approval, sequential release, and verified rollback; keep subjective evaluation separate for owner review.
+1. Complete human review, a current-store failing-candidate rejection, independent approval, sequential release, and verified rollback. The current 7B evaluation passed deterministic checks but retains one subjective review flag.
 2. Run remaining high-value tenant/noisy-neighbor, dashboard/trace, and incident recovery gates within the live expiry and current 30-hour/$40 planning allowance. The requested 40-hour runtime awaits a decision on the modeled $50 cap.
 3. Export sanitized evidence and actual benchmark/incident outputs. Reconcile current cost estimates without treating the Budget alert as a hard stop.
 4. After evidence is complete, use the exact scoped Terraform destroy workflow and independently verify project-resource absence. Then finish the handbook, reproduction guide, interview guide, final report, and downloadable documents; keep the goal active until all required criteria have evidence.

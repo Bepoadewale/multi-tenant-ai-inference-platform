@@ -1,15 +1,17 @@
 # Single-L4 GPU Batch Runbook
 
-**Current owner update (2026-12-01 07:27 UTC):** the owner raised the total AWS
-project ceiling to `$40` and asked that the instance remain available while GPU work is
-unfinished. PRs #157–#160 are merged. The cancellation outcome counter is still not
-recorded despite zero active gauges and leases. A Terraform renewal workflow is being
-under PR #161 to update only expiry tags and the one-time Scheduler deadline, without
-replacing the live instance; Ansible will update the guest shutdown timer. The current
-deadline remains `2026-12-01T12:50:00Z` until that workflow is reviewed and applied.
-The current 30-cumulative-hour cost projection is `$37.09` with `$2.91` modeled
-headroom; this is not a settled bill or hard stop. Renewals remain limited to 12 hours
-each and require fresh cost, identity, state, and lock checks.
+**Current owner update (2026-12-01 10:18 UTC):** PRs #161–#165 are merged. The
+expiry-only renewal and guest timer now agree on `2026-12-01T19:40:00Z`; no further
+extension has been applied. PR #163 fixed live stream cancellation accounting, and
+four cancelled streams were verified across both gateways. PR #165 separated the
+platform source pin from model-release provenance and its live champion restore
+preserved the new pin. The current-source Qwen 7B AWQ v3 evaluation passed six
+deterministic cases with zero failures, but its subjective summary still needs human
+review. The active 1.5B champion was restored and authenticated smoke passed. The
+30-cumulative-hour cost projection remains `$37.09` under the `$40` cap; 40 hours
+projects about `$49.45`, and a matching `$50` cap is pending clarification. These are
+estimates rather than settled billing or a hard stop. Renewals remain limited to 12
+hours each and require fresh cost, identity, state, and lock checks.
 
 **Historical status (2026-12-01 03:15 UTC):** PR #155 is merged as `c32b446`. The reviewed
 capacity-retry plan applied successfully in `us-east-1b`; the single `g6.xlarge` is
@@ -532,6 +534,13 @@ champion manifest below, then initialize active state. The first run must not ca
 `restore-active` because there is no recorded champion yet. Candidate evaluation
 causes service downtime. Evaluation is not deployment approval.
 
+Live evidence now covers a later Qwen 7B AWQ candidate run on merged source `7162f42`.
+The v3 deterministic suite passed six cases, but its subjective summary remains marked
+for human review. The release controller restored the recorded 1.5B champion and the
+authenticated tenant smoke passed afterward. See the sanitized
+[7B AWQ evaluation report](evidence/evaluations/2026-12-01-qwen-7b-awq-v3-evaluation.md)
+and its MLflow-backed JSON artifact. No release plan was created from this evaluation.
+
 The authenticated gateway exposes `POST /gpu-release/v1/plans` for an operator with
 the `platform.admin` role and `POST /gpu-release/v1/plans/{plan_id}/approve` for a
 different identity with the `release.approve` role. Send no bearer token to shell
@@ -547,8 +556,11 @@ inbound rules. The controller updates only model-serving values in `.env`, resta
 only the `vllm` Compose service, starts the gateway replicas, and restores the previous
 model if readiness fails. It checks service readiness, not an authenticated inference
 request; perform the separate tenant smoke test after deployment.
-It does not create a traffic-weighted canary or promise zero downtime. These controls
-are locally fake-tested but have not run on EC2 or an L4.
+It does not create a traffic-weighted canary or promise zero downtime. The live
+`restore-active` path has now run on EC2/L4 and passed artifact, container, and
+readiness checks. Plan creation, independent approval, candidate promotion, and
+automatic rollback on a failed deployment remain locally fake-tested; they have not
+yet run on EC2 or an L4.
 
 `GPU_SOURCE_COMMIT` identifies the checked-out platform source used to build and
 evaluate the release. The host controller requires a candidate evaluation's source

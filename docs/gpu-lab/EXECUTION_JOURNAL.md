@@ -8225,3 +8225,62 @@ software or host configuration was changed.
   checks pass. Then regenerate candidate evaluation evidence in the current MLflow
   store against the merged
   platform source before creating or approving any release plan.
+
+### 2026-12-01 09:30–10:18 UTC — Fix provenance, re-evaluate 7B candidate, and restore champion
+
+- **Phase/PR:** Phases 6, 9, and 10; PR #165 merged as `7162f42`; evidence follow-up
+  is in ticket #166.
+- **AWS starting state:** authenticated account matched the recorded project
+  account; exactly one tagged `g6.xlarge` was running in `us-east-1b`, SSM was Online,
+  and Scheduler/guest timer remained at `19:40 UTC`. No Terraform mutation occurred.
+- **Provenance fix:** the host checkout was clean at `7a5a8ce`. It fast-forwarded to
+  merged `7162f42`, the private mode-0600 `GPU_SOURCE_COMMIT` pin was advanced to the
+  same SHA, and the guarded full Compose deployment passed. Gateway ports 8081 and
+  8082 and vLLM readiness all returned HTTP 200. The 1.5B model remained active.
+- **Live source-pin recovery check:** the actual release controller restored the
+  recorded champion. It verified the model artifact and runtime and preserved the
+  `7162f42` host pin. The first follow-on smoke omitted account/instance variables
+  from the smoke process and stopped with a guarded `ValueError`; rerunning the
+  smoke with those variables passed tenant inference, spoofed-header protection,
+  invalid-identity rejection, model denial, and streaming across both gateways.
+- **Model research and capacity:** the official [Qwen model card](https://huggingface.co/Qwen/Qwen2.5-7B-Instruct-AWQ)
+  reports Apache 2.0 and 4-bit AWQ; it lists 7.61 billion parameters. The pinned
+  [vLLM 0.34 AWQ documentation](https://docs.vllm.ai/en/v0.34.0/features/quantization/auto_awq/)
+  documents AutoAWQ support. Before download, the exact snapshot was absent from the
+  model cache and the root filesystem had 31 GiB free. No other model was kept on the
+  GPU while this candidate loaded.
+- **Candidate evaluation:** stopped both tenant gateway containers, loaded
+  `Qwen/Qwen2.5-7B-Instruct-AWQ` at revision
+  `b25037543e9394b818fdfca67ab2a00ecc7dd641`, and calculated its full snapshot digest
+  as `cda2c325d8901c67da8c1f477f7382f3d369b93c1ea57212f5cfe2ca88959bee`. vLLM
+  reached healthy state on the single L4. Suite `single-l4-qwen-smoke-v3`
+  (`225aa989955b8a5d39490aae39f57f82f3998c1aba72bb61ed7aded8813c79dc`) was
+  recorded in current MLflow run `0fd7a88766d246f89b6afed6c3f15da6`. Six
+  deterministic checks passed, zero failed, and the automatic gate passed. The
+  subjective summary is explicitly marked for human review. Evaluator exit code 2
+  means that review is still required; it does not indicate a deterministic failure.
+- **Artifact export:** MLflow `http://localhost:5000` rejected a client running
+  inside the MLflow container because that host was not allow-listed. The configured
+  Compose host `http://mlflow:5000` worked. The sanitized report was exported to
+  `docs/gpu-lab/evidence/evaluations/2026-12-01-qwen-7b-awq-v3-evaluation.json`; it
+  contains case IDs, metrics, pass flags, and completion hashes, not prompt or
+  generated text.
+- **Recovery:** the release controller restored the recorded 1.5B champion after
+  the candidate evaluation. The source pin remained `7162f42`. The post-restore
+  authenticated smoke passed, including four tenant inference/stream requests. No
+  release plan or approval was created.
+- **Failed attempts retained:** an initial read-only SSM probe had a nested-shell
+  quoting error after confirming the host was clean. A candidate-preparation script
+  had a Python escaped-newline syntax error before changing model settings; its
+  recovery path restored the champion. The AWS CLI default waiter exhausted its
+  short retry window while SSM remained `InProgress`; one 60-second monitor watched
+  that same command through completion, without a duplicate operation.
+- **Cost/runtime:** tracked cumulative L4 runtime was about 14h20m by 10:18 UTC;
+  compute-only arithmetic was about `$11.55` at `$0.8048/hour`. The expiry remains
+  `19:40 UTC`; no extension was applied. The `$40` cap and 30-hour planning boundary
+  remain binding while clarification of a `$50` cap for 40 hours is pending. These
+  are estimates, not settled billing or a hard AWS spend control.
+- **Next:** complete human review of the subjective 7B case, demonstrate candidate
+  rejection from a current MLflow run, obtain independent release approval, and
+  execute a governed promotion/rollback before moving to remaining incident drills,
+  evidence export, and teardown.

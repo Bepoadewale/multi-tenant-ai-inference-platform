@@ -41,14 +41,10 @@ behavior is proven by these checks.
 
 ## Current state
 
-**Latest execution reconciliation (2026-12-01 07:27 UTC):** PRs #157–#160 are
+**Historical execution reconciliation (2026-12-01 07:27 UTC):** PRs #157–#160 are
 merged, all six required CI jobs passed, and the PR #159 GitHub clean-room cycle
-passed. The live helper still does not increment either outcome counter after PR #160;
-active gauges and the shared Redis lease do return to zero. The owner raised the total
-AWS ceiling to `$40` and directed an expiry extension. A safe Terraform renewal path
-and Ansible guest-timer update are under PR #161 (`f0f202e`) before the current
-12:50 UTC deadline. Its CI run `46601835251` is queued. No AWS expiry change
-has been applied.
+passed. The cancellation outcome was not yet recorded at that point; later PR #163
+fixed it and four live cancellations passed. PR #161 subsequently renewed the expiry.
 
 Earlier PR #157 merged as
 `1929e93` after all six checks passed. The exact project L4 `g6.xlarge` is running in
@@ -58,8 +54,16 @@ Terraform mutation was active at the last check. Do not reuse an old saved plan.
 extension must fit the new cap and use a no-replacement Terraform plan plus Ansible
 guest-timer reconciliation.
 
-- **Active work:** live cancellation outcome accounting, expiry renewal, and the remaining
-  single-GPU acceptance gates. The persistent goal remains active.
+- **Latest execution reconciliation (2026-12-01 10:18 UTC):** PR #165 merged as
+  `7162f42` after all six checks passed. The host checkout/source pin match the merge.
+  The 7B AWQ v3 evaluation passed six deterministic cases, zero failed, and is stored
+  in current MLflow run `0fd7a88766d246f89b6afed6c3f15da6`; its subjective summary
+  still requires human review. The recorded 1.5B champion was restored and the
+  authenticated tenant smoke passed. See ticket #166 and the evidence manifest.
+- **Active work:** subjective candidate review; current-store candidate rejection;
+  independent approval and sequential release/rollback; remaining tenant,
+  observability, and incident gates; evidence export and scoped teardown. The
+  persistent goal remains active.
 - **Latest host validation:** two Ansible runs completed with `ok=34 changed=0
   unreachable=0 failed=0 skipped=7`. This demonstrates convergence/idempotency on the
   configured host; it does not demonstrate that Ansible installed `python3.12-dev`
@@ -67,17 +71,18 @@ guest-timer reconciliation.
   A post-merge Triton vector-add check also passed against PyTorch on the L4. The
   sanitized result records a 0.066 ms median for 1,048,576 FP32 values, but this
   cache-sensitive small workload does not measure DRAM bandwidth or LLM performance.
-- **Cost/runtime:** tracked L4 use is about 11h13m and compute-only arithmetic is about
-  `$9.04` at `$0.8048/hour`; neither is settled project billing. The owner-approved
+- **Cost/runtime:** tracked L4 use is about 14h20m and compute-only arithmetic is about
+  `$11.55` at `$0.8048/hour`; neither is settled project billing. The owner-approved
   ceiling is `$40`; the 30-hour estimate is about `$37.09`, with `$2.91` modeled
-  headroom. The current expiry remains 12:50 UTC until the renewal plan is applied.
+  headroom. The current Scheduler and guest expiry is 19:40 UTC after PR #161's
+  successful renewal; no further expiry extension has been made.
 - **Previously demonstrated:** Ubuntu/NVIDIA/CUDA setup, real CUDA and PyTorch
   computation, Docker GPU access, Ansible repeat, vLLM serving, authenticated
   multi-tenant inference, direct and gateway benchmarks, deterministic evaluation,
   Redis outage/alert/recovery, and selected streaming/timeout/metrics checks. See the
   evidence manifest and goal for exact scope and limitations.
-- **Remaining failure drills:** eight tracked categories remain: fix and repeat the
-  cancellation helper; candidate release rollback; noisy-tenant queue saturation;
+- **Remaining failure drills:** seven tracked categories remain: candidate release
+  rollback; noisy-tenant queue saturation;
   gateway replica loss/recovery; host reboot; container-only GPU visibility failure;
   bounded cache pressure; retry amplification. The original Phase 10 catalogue has
   29 candidate scenarios, but that is not a mandate to execute every scenario when
