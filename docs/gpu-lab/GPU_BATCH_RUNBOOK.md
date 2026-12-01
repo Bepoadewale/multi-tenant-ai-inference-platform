@@ -597,7 +597,7 @@ then run the archived suite. It stores only the sanitized report; do not enable
 ```bash
 install -d -o 65532 -g 65532 -m 0700 /var/tmp/gpu-lab/evaluation
 docker compose --env-file deployments/single-gpu/.env \
-  -f deployments/single-gpu/compose.yaml --profile gpu-evaluation run --rm --no-deps \
+  -f deployments/single-gpu/compose.yaml --profile gpu-evaluation run --rm \
   --volume /var/tmp/gpu-lab/evaluation:/results:rw \
   --entrypoint python evaluator \
   /app/evaluations/gpu_llm/run_evaluation.py \
@@ -632,6 +632,23 @@ for human review. The release controller restored the recorded 1.5B champion and
 authenticated tenant smoke passed afterward. See the sanitized
 [7B AWQ evaluation report](evidence/evaluations/2026-12-01-qwen-7b-awq-v3-evaluation.md)
 and its MLflow-backed JSON artifact. No release plan was created from this evaluation.
+
+The archived v1 rejection gate was later completed on merged PR #180 source `34aff70`.
+The pinned Qwen 7B AWQ candidate passed five deterministic cases and failed one;
+MLflow run `b51819ee46d24fc1b72160341bac0799` records the failed gate. After the
+controller restored the 1.5B champion, `make gpu-ec2-release-rejection` returned HTTP
+422 with `candidate did not pass deterministic evaluation` and
+`rejected_before_plan_creation`. An independent SQLite read found zero release plans.
+The final host check confirmed the active champion matches private configuration, all
+13 services run, and both gateways and vLLM are healthy. Public evidence is indexed in
+[the rejection evidence note](evidence/evaluations/2026-12-01-qwen-7b-awq-v1-live-rejection.md).
+
+During this run, the first attempt used the all-service readiness smoke while both
+gateways were intentionally stopped. That helper correctly timed out waiting for those
+gateways; the recovery trap restored the champion and its authenticated smoke passed.
+For candidate evaluation, keep tenant gateways stopped and rely on Compose's health
+checks for the evaluator's actual dependencies, vLLM and MLflow. Do not use the
+gateway-aware smoke until after the champion is restored.
 
 The authenticated gateway exposes `POST /gpu-release/v1/plans` for an operator with
 the `platform.admin` role and `POST /gpu-release/v1/plans/{plan_id}/approve` for a
