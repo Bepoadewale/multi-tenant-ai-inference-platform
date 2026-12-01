@@ -1,5 +1,7 @@
 # Single-L4 GPU Lab Implementation Backlog
 
+**Current repository snapshot (2026-12-01 16:40 UTC):** PRs #173 and #174 are merged and the GitHub repository has no open PRs. The noisy-tenant serviceability test is complete. Read-only AWS inventory at 16:39 found one running L4 with an existing 19:40 UTC expiry. Continue with owner review and the remaining release, observability, incident, GPU clean-room, teardown, cost, and learning gates; the current-state summary below lists them.
+
 **Historical PR #172 review snapshot (2026-12-01 15:40 UTC; superseded by the live result below):** head `74822f43d00791f234fb8d927d3eb59a986477fa` passed all six jobs in run `46680518866`, including clean-room. The gauge-startup review finding is fixed in source and tested (22 focused tests); the finding is fixed and the thread is resolved; obtain a fresh review. Noisy-tenant live validation remains unrun. Refresh AWS, host, expiry, runtime, and cost state before a bounded trial.
 
 This is the ordered work plan for the single-L4 goal. Package status is tracked in the
@@ -95,7 +97,7 @@ guest-timer reconciliation.
   All six Redis counters and both active-request gauges returned to zero. The
   separate tenant request-concurrency ledger remains unproven. See tickets #166/#167
   and the evidence manifest.
-- **Active work:** publish the live noisy-tenant evidence in a focused PR; complete the subjective 7B review, independent release approval, and sequential rollback; finish observability and remaining incident gates; reproduce the GPU stack cleanly; export evidence and perform scoped teardown. The persistent goal remains active.
+- **Active work:** PR #173 recorded the live noisy-tenant evidence and merged; PR #174 reconciled the goal and implementation status and merged. Complete the subjective 7B review, independent release approval, and sequential rollback; finish observability and remaining incident gates; reproduce the GPU stack cleanly; export evidence and perform scoped teardown. The persistent goal remains active.
 - **Earlier tenant validation (2026-12-01 14:26 UTC; superseded):** PR #170 proved request-admission concurrency on the live L4; PR #172 then added the three-request cross-tenant check. Its later live result is recorded in the 16:09 UTC update above and in ticket #172.
 - **Latest host validation:** two Ansible runs completed with `ok=34 changed=0
   unreachable=0 failed=0 skipped=7`. This demonstrates convergence/idempotency on the
@@ -104,15 +106,15 @@ guest-timer reconciliation.
   A post-merge Triton vector-add check also passed against PyTorch on the L4. The
   sanitized result records a 0.066 ms median for 1,048,576 FP32 values, but this
   cache-sensitive small workload does not measure DRAM bandwidth or LLM performance.
-- **Current cost/runtime (2026-12-01 16:09 UTC):** tracked L4 use is approximately 20.18 hours and compute-only arithmetic is approximately `$16.24` at `$0.8048/hour`; neither is settled billing. The $40 total ceiling and 30-hour plan remain binding. The dated 30-hour estimate is `$37.09`; the 40-hour estimate is `$49.45` and exceeds the cap. The enabled Scheduler expiry remains 19:40 UTC.
+- **Latest AWS state (2026-12-01 16:39 UTC):** read-only exact-tag inventory found one running `g6.xlarge` in `us-east-1b`, with the existing `19:40 UTC` expiry and 4.0-vCPU quota. No mutation occurred. **Latest cost/runtime calculation (16:09 UTC):** tracked use was approximately 20.18 hours and compute-only arithmetic approximately `$16.24`; neither is settled billing. The `$40` ceiling and 30-hour plan remain binding. The dated 30-hour estimate is `$37.09`; 40 hours estimates `$49.45` and exceeds the cap.
 - **Previously demonstrated:** Ubuntu/NVIDIA/CUDA setup, real CUDA and PyTorch
   computation, Docker GPU access, Ansible repeat, vLLM serving, authenticated
   multi-tenant inference, direct and gateway benchmarks, deterministic evaluation,
   Redis outage/alert/recovery, and selected streaming/timeout/metrics checks. See the
   evidence manifest and goal for exact scope and limitations.
 - **Remaining failure drills:** six categories remain: invalid candidate startup/recovery, bounded GPU memory pressure, gateway replica loss/recovery, host reboot, bounded cache pressure, and retry amplification. The original Phase 10 catalogue has 29 possible scenarios, but this does not require running every scenario when unsafe, redundant, or outside the cost envelope.
-- **Other remaining work:** complete the noisy-tenant evidence PR; human review of the 7B subjective case; distinct-candidate/live-release-API rejection; independent release approval and rollback; dashboard/trace evidence and cost telemetry join; GPU clean-room reproduction; authorized teardown and independent absence checks; final reports, learning guides, 100-question interview guide, and downloadable PDF/Word outputs.
-- **Next:** publish and validate the noisy-tenant live-evidence package. Then complete human review of the 7B v3 subjective result; if it passes, obtain the required independent approval and demonstrate guarded sequential release and rollback. Continue observability and remaining incident drills, then perform the GPU clean-room run, evidence export, Terraform-only teardown, independent cleanup checks, and final cost reconciliation.
+- **Other remaining work:** human review of the 7B subjective case; distinct-candidate/live-release-API rejection; independent release approval and rollback; dashboard/trace evidence and cost telemetry join; GPU clean-room reproduction; authorized teardown and independent absence checks; final reports, learning guides, 100-question interview guide, and downloadable PDF/Word outputs.
+- **Next:** obtain human review of the 7B v3 subjective result; if it passes, obtain the required independent approval and demonstrate guarded sequential release and rollback. Continue observability and remaining incident drills, then perform the GPU clean-room run, evidence export, Terraform-only teardown, independent cleanup checks, and final cost reconciliation.
   Recheck identity, state, locks, expiry, and cost before each cloud mutation.
   Reconcile the two project-tag EC2 ARNs that the Tagging API returned but direct EC2
   queries did not; do not delete or claim absence based only on one API.

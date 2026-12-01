@@ -1,16 +1,16 @@
 # Single-L4 AI Inference Infrastructure Project Report
 
-> **Status: IN-PROGRESS PROJECT REPORT — NOT THE FINAL REPORT (updated 2026-12-01).**
-> The project currently has one real AWS L4 host under an automatic 19:40 UTC expiry.
-> Real L4 inference, tenant-gateway requests, live metrics, benchmarks, model
-> evaluation, Redis/DCGM recovery, and the PR #168 container GPU visibility drill have
-> been demonstrated. A 1.5B champion was restored after 7B AWQ evaluation; its
-> subjective case still needs human review. Governed promotion and rollback, tenant
-> concurrency and noisy-tenant proof, other incident and observability evidence, a
-> complete GPU clean-room run, final teardown/cost reconciliation, and final report
-> files remain open. Earlier teardown was followed by an authorized new GPU lab
-> lifecycle; do not treat those historical absence checks as current. Do not remove
-> this banner before full review.
+> **Status: IN-PROGRESS PROJECT REPORT — NOT THE FINAL REPORT (updated 2026-12-01 16:40 UTC).**
+> The latest read-only AWS inventory found one project-tagged `g6.xlarge` in
+> `us-east-1b`, with the existing 19:40 UTC expiry; do not treat earlier teardown
+> evidence as current. Real L4 inference, tenant-gateway requests, live metrics,
+> benchmarks, model evaluation, Redis/DCGM recovery, container GPU visibility, and a
+> bounded noisy-tenant serviceability test have been demonstrated. The noisy-tenant
+> test passed with independent zero-counter verification and is documented in merged
+> PR #173. The 7B AWQ v3 subjective case still needs human review. Governed promotion
+> and rollback, remaining observability and incident evidence, a complete GPU
+> clean-room run, final teardown/cost reconciliation, and final report exports remain
+> open. Do not remove this banner before full review.
 
 ## Report status and evidence labels
 
@@ -39,25 +39,34 @@ bounded benchmark/evaluation tools, governed sequential release controls, operat
 runbooks, and learning documents. The existing CPU ONNX service remains available and
 its validation evidence is preserved alongside the new GPU-backed inference path.
 
-**Observed result so far:** the approved single-GPU profile provisioned four bounded
-L4 instance lifecycles; all are now destroyed, and the scoped cleanup verifier passed. On
-Ubuntu 24.04, manual driver/CUDA setup, Docker GPU access, synchronized
+**Observed result so far:** earlier GPU batches were torn down and independently
+checked, then a separate approved batch provisioned the current single-L4 host. The
+latest read-only inventory at 16:39 UTC found that host running in `us-east-1b` with
+the existing 19:40 UTC expiry. On Ubuntu 24.04, manual driver/CUDA setup, Docker GPU access, synchronized
 PyTorch computation, and a second idempotent Ansible run passed. Pinned Qwen 1.5B ran
 through vLLM, both authenticated gateway replicas, and streaming. Prometheus scraped
 live GPU and application metrics. The direct vLLM matrix recorded 33 included
 aggregates and 3,300 successful requests; the separate gateway comparison sent 18
 concurrent tenant requests, with 6 accepted and 12 rejected by logical admission.
-The 1.5B evaluation passed six deterministic checks; its subjective summary awaits
-owner review. A live Redis outage returned HTTP 503 from both gateways and recovered.
+The 1.5B evaluation passed six deterministic checks; the 7B AWQ v3 evaluation passed
+six deterministic checks and its subjective summary awaits owner review. A live Redis
+outage returned HTTP 503 from both gateways and recovered. On Dec 1, a bounded live
+noisy-tenant trial admitted one research request, rejected a competing research request
+at tenant admission, and completed customer-support inference before the first request
+finished. Independent verification found all 10 inspected Redis counters and four
+gateway gauges at zero, with 13 Compose services healthy.
 Initial failures, including the CUDA threshold and stopped gateway containers, remain
 documented rather than hidden. The optional 7B redeployment was blocked before Compose
 by a host source-commit mismatch.
 
-**Final outcome:** pending. Terraform reported 14 resources destroyed, and the independent
-scoped verifier plus empty Terraform state check passed. Human review, governed
-release/rollback, additional tenant and incident coverage, trace/dashboard evidence,
-cost/telemetry analysis, clean-room reproduction, final learning materials, and
-downloadable reports remain incomplete. Settled project-level AWS billing is unavailable.
+**Final outcome:** pending. Terraform and independent checks verified destruction of
+an earlier GPU lifecycle, but a later authorized batch has a live host and a non-empty
+project Terraform root. At 16:39 UTC the scoped EC2 inventory found one running L4;
+the last host-side independent health and counter check was at 16:06 UTC. Human review,
+governed release/rollback, additional incident coverage, dashboard/trace evidence,
+cost/telemetry analysis, clean-room reproduction, final learning materials, authorized
+teardown, and independent final absence checks remain incomplete. Settled project-level
+AWS billing is unavailable.
 
 This remains an in-progress report because owner review, release/rollback, remaining
 incident and observability evidence, clean-room reproduction, final cost attribution,
@@ -379,28 +388,31 @@ not pure gateway overhead or a production capacity limit.
 
 ## Chapter 14 — FinOps and costs
 
-The current cost model is an estimate, with an initial project ceiling of USD $25.
+The current cost model is an estimate, with an owner-approved total project ceiling of
+USD $40 and a 30-hour planning ceiling. The original USD $25 limit is historical.
 It includes more than GPU time: public IPv4, encrypted disk, state/lock storage,
 scheduled expiry, transfer, tax assumptions, and contingency. See [cost report](COST_REPORT.md).
 
-The four L4 instance lifecycles ran a combined 6h 00m 38s (about 6.0106 instance-hours). At the
-recorded `$0.8048/hour`, their compute-only estimate is about `$4.84`, before public IPv4, storage,
+Before the current batch, four L4 instance lifecycles ran a combined 6h 00m 38s
+(about 6.0106 instance-hours). At the recorded `$0.8048/hour`, their compute-only
+estimate is about `$4.84`, before public IPv4, storage,
 shared bootstrap resources, tax, billing adjustments, and rounding. The measured
 benchmark-window compute allocation is `$2.043` per million generated tokens and
 `$0.000214` per successful request; the [benchmark report](BENCHMARK_REPORT.md)
 explains its workload counts and exclusions. These are estimates, not settled or
 project-attributed billing.
 
-The owner later extended the cumulative runtime target to 20 hours without changing
-the `$25` spending ceiling. Under the current conservative assumptions, a 20-hour
-all-in plan estimates to `$26.82` and is not safe to apply. A 16h 00m 38s planning case
-estimates to `$22.72`, but exact prices, account billing, and resource duration must be
-checked before another launch. The runtime target does not override the cost limit.
+The owner later raised the total project ceiling to `$40`; the current 30-hour plan
+estimates to `$37.09`. At the 16:09 UTC runtime snapshot, tracked cumulative L4 use was
+about 20.18 hours and compute-only arithmetic about `$16.24`. A 40-hour projection is
+about `$49.45`, which exceeds the current ceiling and is not authorized. These are
+planning estimates; the latest settled project billing is unavailable. The runtime
+limit does not override the cost ceiling.
 
-The latest read-only Cost Explorer refresh (2026-11-30) is still estimated, not a
-settled invoice. It shows about `$25.02` account-wide, including unrelated usage, and
-`$0.94` under the project tag; the tag-filtered data appears only on Nov 30 and does
-not reconcile with the `$4.84` tracked compute-only estimate. The `$10` account Budget
+The latest project-tag Cost Explorer query on Dec 1 returned no row; an earlier
+November result showed `$0.94` estimated under the project tag, and the account-wide
+estimate of `$25.02` includes unrelated usage. Neither establishes current project
+charges or reconciles with tracked compute. The `$10` account Budget
 is a notification, not a project spending cap or stop control. Resource Groups
 Tagging API also returns two EC2 instance references that EC2 `DescribeInstances` and
 `DescribeTags` do not return; full cleanup inventory reconciliation remains open.
@@ -455,16 +467,27 @@ availability.
 
 ## Chapter 17 — Incident history
 
-The local CI Redis incident and the real L4 Redis outage/recovery are both recorded.
-The L4 drill demonstrated fail-closed HTTP 503 behavior from both gateways, a firing
+The local CI Redis incident and real L4 Redis outage/recovery are recorded. The L4
+drill demonstrated fail-closed HTTP 503 behavior from both gateways, a firing
 Prometheus alert, and successful Redis recovery; a stopped-gateway precondition and an
 SSM shell error are also preserved in the report. See [local incident 001](incidents/INCIDENT-LOCAL-REDIS-001.md)
 and [live GPU incident 001](incidents/INCIDENT-GPU-REDIS-001.md). Neither is a
-production incident. Other host, model, alert, and recovery drills remain.
+production incident.
 
-This is a local CPU-stack incident, not an AWS, GPU, or production incident. Add each
-future L4 failure and recovery from observed logs and telemetry, with timestamps,
-root cause, failed approaches, fix, and measured recovery time.
+The bounded noisy-tenant drill on Dec 1 admitted research inference, rejected a second
+research request at the tenant request-admission layer, and completed customer-support
+inference through the other gateway while research remained active. Independent
+verification found all 10 inspected Redis counters and four gateway gauges at zero,
+with all 13 services healthy. See the [incident report](evidence/incidents/2026-12-01-noisy-tenant-fairness-drill.md)
+and [sanitized result](evidence/multi-tenancy/2026-12-01-noisy-tenant-live.json).
+This is a bounded logical fairness check, not physical GPU isolation or a production
+incident. Six planned drills remain: invalid candidate startup/recovery, controlled GPU
+memory pressure, gateway replica recovery, EC2 reboot recovery, bounded model-cache
+pressure, and retry amplification.
+
+Earlier local CPU-stack incidents are not AWS, GPU, or production incidents. Add each
+future failure and recovery from observed logs and telemetry, with timestamps, root
+cause, failed approaches, fix, and measured recovery time.
 
 ## Chapter 18 — Infrastructure automation
 
@@ -594,8 +617,9 @@ The [evidence manifest](EVIDENCE_MANIFEST.md) classifies artifacts and their lim
 Current evidence includes benchmark results, three 1.5B evaluation records, 7B
 evaluation and probe reports, the sanitized live-host snapshot, local and live Redis
 incident reports, destroy-plan digest `476bf8d9…`, independent AWS absence checks, and
-the estimated-versus-settled cost distinction. Add the current PR follow-up CI result
-and final report files after publication. Include each artifact near the claim it supports.
+the estimated-versus-settled cost distinction. PR #173 records the noisy-tenant live
+result; PRs #173 and #174 passed all six required checks and are merged. Add final
+report files after publication. Include each artifact near the claim it supports.
 
 ## Final completion checklist
 
@@ -608,7 +632,8 @@ and final report files after publication. Include each artifact near the claim i
 - [ ] Authorized resources are destroyed and independently checked absent.
 - [ ] Final estimated and settled AWS costs are distinguished.
 - [ ] Required PRs, CI, documentation, references, and PDF/Word exports are reviewed.
-- [ ] The $25 cap and all remaining limitations are explicitly accounted for.
+- [ ] The current $40 cap, 30-hour planning ceiling, unsettled billing, and remaining
+  limitations are explicitly accounted for.
 
 Until these checks pass, this file remains a draft rather than the final project
 report.
