@@ -7498,6 +7498,45 @@ software or host configuration was changed.
   actual release/rejection/rollback. Continue remaining tenant and fault drills within
   the approved cost and runtime boundary, then export evidence and tear down.
 
+## 2026-12-01 03:15–03:28 UTC — PR #156 review, Triton compiler failure, and CI completion
+
+- **Phase / branch / PR:** Phases 4, 6, 9, and 10; branch
+  `codex/gpu-batch-launch-recovery`; PR #156 head `252f776`.
+- **PR validation:** the existing CI watcher completed run `46567982553` with all six
+  required jobs passing, including the 4m58s local end-to-end job. The cancellation
+  review thread was answered with the code and test details and marked resolved.
+  GitHub reports the PR merge state as clean. The prior review referred to an older
+  head; the new head requires content-bearing SSE, an incremented cancelled counter,
+  zero active gauges, and zero Redis leases. The focused tests on this head passed 22
+  cases before CI.
+- **Triton experiment:** the first call to `GPU_EC2_TRITON_CONFIRM=run make
+  gpu-ec2-triton` was rejected by the expected host guard because SSM shell `2455` did
+  not have the expected AWS account and instance environment. It compiled no kernel
+  and made no GPU call. A read-only AWS identity and project-instance check matched
+  the expected account and exactly one running `g6.xlarge`; those expected values were
+  exported into the existing SSM shell without printing identifiers. The command was
+  then run once in that shell. Triton failed while compiling its CUDA driver helper:
+  `fatal error: Python.h: No such file or directory`, with the compiler searching
+  `/usr/include/python3.12`. PyTorch also warned that NumPy is absent from the lab
+  virtual environment. No kernel result or Triton benchmark was produced. The host
+  already has `build-essential`; the Ansible package set includes `python3.12-venv`
+  but not `python3.12-dev`. Add and validate the development-header package in a
+  focused follow-up PR before retrying. Consider pinning NumPy only if an executed
+  benchmark needs it; the current failure itself is specifically missing headers.
+  `ncu` is unavailable; do not claim Nsight Compute evidence.
+- **GPU and cost state:** at 03:28:52 UTC the instance was still running, launched at
+  `01:58:47 UTC`, with the existing `12:50 UTC` expiry. The last confirmed cumulative
+  runtime was 6h00m38s. Adding the current lifecycle gives approximately 7h30m43s.
+  Compute-only arithmetic at `$0.8048/hour` is about `$6.05`; it excludes ancillary
+  charges and is not a settled bill. The `$25` hard ceiling and 20-hour target remain
+  in force, and 20 hours is still above the current all-in estimate. No expiry was
+  extended and no new AWS resources were created in this checkpoint.
+- **Next:** merge PR #156 now that its checks and review are clear, delete its source
+  branch after verifying the merge, update the running host checkout, then run the
+  stricter cancellation helper and continue the release and incident work. Prepare a
+  small PR for the missing Python development headers and Triton reproducibility;
+  keep the expensive rerun inside the current bounded GPU batch.
+
 ## 2026-12-01 03:15 UTC — Address PR #156 cancellation evidence review
 
 - **Review state:** the initial PR head `e6625be` passed all six checks in GitHub run
