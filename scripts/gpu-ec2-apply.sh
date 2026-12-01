@@ -71,7 +71,6 @@ echo "Terraform root: $terraform_root"
 echo "Terraform PID: $terraform_pid"
 echo "Terraform log: $log_file"
 echo "Terraform run record: $run_dir/run.json"
-while kill -0 "$terraform_pid" 2>/dev/null; do sleep 300; done
 if wait "$terraform_pid"; then
   python3 - "$run_dir/run.json" <<'PY'
 import json, sys

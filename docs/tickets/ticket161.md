@@ -55,6 +55,11 @@ is no more than 12 hours.
   GPU Terraform root passed formatting/validation and all 12 Terraform tests; both
   Ansible playbooks passed syntax checks. No AWS plan or mutation has been performed by
   this package yet.
+- The first post-PR focused script run exposed a PID polling loop that continued after
+  the fake Terraform child exited. It was interrupted before completion; replacing the
+  loop with blocking `wait` fixed the behavior, and the focused 73-test suite passed
+  again. This was test-harness behavior only; no Terraform process or AWS resource was
+  involved.
 
 ## Financial and security limits
 

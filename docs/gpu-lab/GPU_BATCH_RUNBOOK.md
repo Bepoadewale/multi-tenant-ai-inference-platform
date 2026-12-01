@@ -4,7 +4,7 @@
 project ceiling to `$40` and asked that the instance remain available while GPU work is
 unfinished. PRs #157–#160 are merged. The cancellation outcome counter is still not
 recorded despite zero active gauges and leases. A Terraform renewal workflow is being
-prepared in PR #161 to update only expiry tags and the one-time Scheduler deadline, without
+under draft PR #161 to update only expiry tags and the one-time Scheduler deadline, without
 replacing the live instance; Ansible will update the guest shutdown timer. The current
 deadline remains `2026-12-01T12:50:00Z` until that workflow is reviewed and applied.
 The current 30-cumulative-hour cost projection is `$37.09` with `$2.91` modeled

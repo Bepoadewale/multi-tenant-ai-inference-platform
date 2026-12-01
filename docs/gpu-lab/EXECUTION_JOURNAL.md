@@ -7958,3 +7958,34 @@ software or host configuration was changed.
   branch is `codex/gpu-expiry-renewal`; publish it as PR #161 only after final review.
 - **Next:** commit and publish only tracked renewal/documentation files, leave the
   unrelated untracked `uv.lock` untouched, and run the required PR checks.
+
+## 2026-12-01 07:36 UTC — Publish bounded expiry renewal PR
+
+- **GitHub:** committed `bac8cc8` on `codex/gpu-expiry-renewal`, pushed the branch,
+  and opened draft PR #161 against `main`. CI run `46599758078` is queued/running.
+  No previous open PR existed when checked.
+- **Fresh AWS read-only check:** the authenticated profile matched the account suffix
+  of the existing project state bucket. Exactly one project instance was returned; it
+  remains a running `g6.xlarge` in `us-east-1b`, SSM Online, IMDSv2 required, with the
+  enabled UTC Scheduler expression at `2026-12-01T12:50:00Z`. No AWS state changed.
+- **No cloud mutation:** no Terraform plan/apply or Ansible operation has run from this
+  branch. The $40 cap and 30-hour/$37.09 dated estimate remain the current planning
+  boundary, subject to refreshed billing uncertainty.
+- **Next:** allow the one CI watcher to complete; resolve any findings, require all
+  checks and clean-room evidence, then review an exact no-replacement Terraform plan
+  before extending either expiry control.
+
+## 2026-12-01 07:40 UTC — Correct apply monitor wait behavior
+
+- **Failure:** the first post-PR focused test run started the fake Terraform process,
+  then the wrapper's `kill -0` loop continued sleeping after the fake child had exited.
+  The test was interrupted at 57 seconds; 43 tests had completed. This was a local
+  test-harness failure, not a Terraform or AWS operation.
+- **Fix:** replaced the PID polling loop with Bash's blocking `wait` on the exact child
+  PID. The wrapper still records PID, root, digest, log, and terminal status, without
+  polling or launching a second Terraform process.
+- **Validation:** the focused saved-plan and script suites passed again: 73 passed in
+  13.52 seconds; `bash -n` and `git diff --check` passed.
+- **Cloud state:** no Terraform plan/apply, host action, or AWS mutation was run. The
+  expiry is still `2026-12-01T12:50:00Z`.
+- **Next:** publish this monitor correction on PR #161 and follow the new head's CI.
