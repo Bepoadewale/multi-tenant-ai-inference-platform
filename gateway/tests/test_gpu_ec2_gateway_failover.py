@@ -60,3 +60,12 @@ def test_inference_rejects_non_l4_or_missing_usage(payload):
 
     with pytest.raises(RuntimeError, match="valid L4-backed result"):
         failover._inference(8081, "synthetic-token", opener=lambda *_a, **_k: response)
+
+
+def test_inference_reports_status_without_exposing_error_body():
+    response = _Response(b'{"detail":"synthetic private detail"}')
+    response.status = 401
+
+    with pytest.raises(RuntimeError, match="inference returned HTTP 401") as caught:
+        failover._inference(8081, "synthetic-token", opener=lambda *_a, **_k: response)
+    assert "synthetic private detail" not in str(caught.value)

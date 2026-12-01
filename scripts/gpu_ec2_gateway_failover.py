@@ -111,14 +111,11 @@ def _inference(port: int, token: str, *, opener: Callable = urlopen) -> dict[str
         raise RuntimeError("inference response was not valid JSON") from None
     if not isinstance(result, dict):
         raise RuntimeError("inference did not return a valid L4-backed result")
+    if status != 200:
+        raise RuntimeError(f"inference returned HTTP {status}")
     usage = result.get("usage", {})
     tokens = usage.get("total_tokens") if isinstance(usage, dict) else None
-    if (
-        status != 200
-        or result.get("x_backend") != "vllm-single-l4"
-        or not isinstance(tokens, int)
-        or tokens < 1
-    ):
+    if result.get("x_backend") != "vllm-single-l4" or not isinstance(tokens, int) or tokens < 1:
         raise RuntimeError("inference did not return a valid L4-backed result")
     return {"status": status, "tokens": tokens}
 
