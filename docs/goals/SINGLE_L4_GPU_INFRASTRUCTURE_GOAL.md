@@ -531,3 +531,5 @@ clean-room run. The PR remains open and unmerged for owner review.
 ## Current session handoff — 2026-12-01
 
 The current phase-by-phase completion state and next work are recorded in [`docs/gpu-lab/SESSION_HANDOFF_2026-12-01.md`](../gpu-lab/SESSION_HANDOFF_2026-12-01.md). Phases 1 and most implementation gates in 3–8 have strong executed evidence; Phases 2, 9–12 retain significant final acceptance gates. Phase 10 retry amplification is not complete: two live attempts failed/inconclusively, the service was independently recovered, and no third attempt was made. A local diagnostic fix has seven focused tests passing and awaits a focused PR. The goal remains active and incomplete.
+
+The 2026-12-01 session's phase-by-phase checkpoint and estimated billing snapshot are in [`docs/gpu-lab/PROJECT_CHECKPOINT_AND_BILLING_REPORT.md`](../gpu-lab/PROJECT_CHECKPOINT_AND_BILLING_REPORT.md). This is session closeout documentation; it does not satisfy the still-open final completion criteria.

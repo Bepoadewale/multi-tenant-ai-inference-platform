@@ -1,0 +1,27 @@
+{
+  "captured_at_utc": "2026-12-01T22:14:00Z",
+  "source": "AWS Cost Explorer GetCostAndUsage",
+  "region": "us-east-1",
+  "period_start_inclusive": "2026-12-01",
+  "period_end_exclusive": "2026-12-02",
+  "granularity": "DAILY",
+  "metric": "UnblendedCost",
+  "filter": {
+    "tag_key": "project",
+    "tag_value": "multi-tenant-ai-inference-platform"
+  },
+  "estimated": true,
+  "service_groups_usd": {
+    "Amazon DynamoDB": "0.0000171875",
+    "EC2 - Other": "0.1158186861",
+    "Amazon Elastic Compute Cloud - Compute": "4.8288",
+    "Amazon Simple Storage Service": "0.000254"
+  },
+  "sum_of_returned_service_groups_usd": "4.9448898736",
+  "limitations": [
+    "Cost Explorer marked the day as estimated; this is not settled billing.",
+    "The result is limited to resources attributed by the project tag and may omit untagged or delayed costs.",
+    "This one-day result is not the cumulative project total.",
+    "No account identifier, credentials, or unrelated account-wide totals are included."
+  ]
+}

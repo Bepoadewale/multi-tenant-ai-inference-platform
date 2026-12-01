@@ -102,3 +102,5 @@ real L4 work completed so far, and which project gates remain.
 The local Docker and CPU ONNX demonstration is executed evidence. Cloud/GPU documents
 describe either a read-only plan review or future work unless they explicitly say an
 AWS runtime action was executed.
+
+| final 2026-12-01 GPU project checkpoint and billing snapshot | [checkpoint and billing report](gpu-lab/PROJECT_CHECKPOINT_AND_BILLING_REPORT.md) · [Cost Explorer evidence](gpu-lab/evidence/cost/2026-12-01-cost-explorer-project-tag.json) · [phase handoff](gpu-lab/SESSION_HANDOFF_2026-12-01.md) |
