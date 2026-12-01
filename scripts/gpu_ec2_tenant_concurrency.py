@@ -59,12 +59,18 @@ def _http(port: int, path: str, *, token: str | None = None, body: dict | None =
     )
     try:
         with urlopen(request, timeout=35) as response:
-            payload = response.read(16 * 1024 + 1)
-            if len(payload) > 16 * 1024:
-                raise RuntimeError("bounded concurrency response exceeded 16 KiB")
+            maximum_bytes = 2 * 1024 * 1024 if path == "/metrics" else 16 * 1024
+            payload = _read_bounded(response, maximum_bytes)
             return response.status, payload
     except HTTPError as error:
         return error.code, error.read(4096)
+
+
+def _read_bounded(response, maximum_bytes: int) -> bytes:
+    payload = response.read(maximum_bytes + 1)
+    if len(payload) > maximum_bytes:
+        raise RuntimeError(f"bounded response exceeded {maximum_bytes} bytes")
+    return payload
 
 
 def _redis_counts(compose_file: Path, env_file: Path) -> dict[str, int]:
@@ -166,7 +172,9 @@ def _result_summary(result: tuple[int, bytes]) -> dict[str, object]:
             if reason in known_reasons[2:5]
             else "tenant_request_admission"
         )
-        if reason not in known_reasons[:5]:
+        if reason in known_reasons[3:5]:
+            raise RuntimeError("shared GPU pool was congested; this is not tenant-quota evidence")
+        if reason not in known_reasons[:3]:
             raise RuntimeError(f"request was rejected for unexpected quota category: {reason}")
     return summary
 

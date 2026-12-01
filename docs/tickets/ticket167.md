@@ -34,8 +34,9 @@ shared by both gateway replicas through Redis, then verify request state is rele
 
 ## Acceptance criteria
 
-- [x] Eight local tests validate success/rejection shape, both admission layers,
-      zero-state checks, known quota categories, and omission of unknown response text.
+- [x] Ten local tests validate success/rejection shape, both admission layers,
+      zero-state checks, known quota categories, omission of unknown response text,
+      and separate bounded inference/metrics response sizes.
 - [x] Static shell, lint, and documentation checks pass.
 - [x] Live L4 run admits exactly one request and rejects the other at the shared
       tenant GPU-slot capacity layer across gateway replicas.
@@ -48,8 +49,8 @@ shared by both gateway replicas through Redis, then verify request state is rele
 ## Commands and validation
 
 - `bash -n scripts/gpu-ec2-host-action.sh` — passed.
-- `./.venv/bin/pytest -q gateway/tests/test_gpu_ec2_tenant_concurrency.py` — eight
-  tests passed after safe reporting for both Redis admission layers was added.
+- `./.venv/bin/pytest -q gateway/tests/test_gpu_ec2_tenant_concurrency.py` — ten
+  tests passed after addressing automated review findings.
 - `./.venv/bin/ruff check scripts/gpu_ec2_tenant_concurrency.py gateway/tests/test_gpu_ec2_tenant_concurrency.py` — passed.
 - `make gpu-docs-validate` and `git diff --check` — to be rerun after evidence is
   added.
@@ -125,3 +126,13 @@ before retrying.
   This proves one bounded shared GPU-slot quota case. The GPU-slot capacity service
   runs first, so the separate request-concurrency ledger still has not been
   independently shown to reject a live request.
+
+## Automated review findings and fixes
+
+- The reviewer noted that Prometheus metrics can exceed the helper's 16 KiB inference
+  response bound. The code now applies a separate 2 MiB bound to `/metrics` while
+  preserving the 16 KiB inference bound.
+- The reviewer noted that pool-wide queue exhaustion is not proof of a tenant limit.
+  Pool queue-full and pool queue-wait responses are now rejected as inconclusive; only
+  a tenant GPU-slot quota or tenant request-concurrency reason can satisfy the test.
+- Ten focused tests pass, including regression coverage for both findings.
