@@ -530,6 +530,10 @@ clean-room run. The PR remains open and unmerged for owner review.
 
 ## Current session handoff — 2026-12-01
 
-The current phase-by-phase completion state and next work are recorded in [`docs/gpu-lab/SESSION_HANDOFF_2026-12-01.md`](../gpu-lab/SESSION_HANDOFF_2026-12-01.md). Phases 1 and most implementation gates in 3–8 have strong executed evidence; Phases 2, 9–12 retain significant final acceptance gates. Phase 10 retry amplification is not complete: two live attempts failed/inconclusively, the service was independently recovered, and no third attempt was made. A local diagnostic fix has seven focused tests passing and awaits a focused PR. The goal remains active and incomplete.
+The 22:00 UTC handoff recorded two failed/inconclusive retry attempts and the diagnostic PR in progress. As of the 22:37 UTC owner-directed stop below, a third attempt has also failed at the expected-502 assertion and recovered vLLM. The full phase map and correct current state are in [`docs/gpu-lab/SESSION_HANDOFF_2026-12-01.md`](../gpu-lab/SESSION_HANDOFF_2026-12-01.md); the goal remains incomplete and paused.
 
 The 2026-12-01 session's phase-by-phase checkpoint and estimated billing snapshot are in [`docs/gpu-lab/PROJECT_CHECKPOINT_AND_BILLING_REPORT.md`](../gpu-lab/PROJECT_CHECKPOINT_AND_BILLING_REPORT.md). This is session closeout documentation; it does not satisfy the still-open final completion criteria.
+
+### Owner-directed stop — 2026-12-01 22:37 UTC
+
+The user requested stopping at the current checkpoint. The latest third retry attempt is recorded in [`docs/gpu-lab/incidents/INCIDENT-GPU-RETRY-DRILL-ATTEMPT-001.md`](../gpu-lab/incidents/INCIDENT-GPU-RETRY-DRILL-ATTEMPT-001.md). The retry drill remains incomplete; the source-level gateway 503 path appears to differ from the helper's 502 assumption, and its exact live response was not retained. The full goal remains incomplete and paused, not done. See [`docs/gpu-lab/SESSION_HANDOFF_2026-12-01.md`](../gpu-lab/SESSION_HANDOFF_2026-12-01.md).

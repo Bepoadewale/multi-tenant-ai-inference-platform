@@ -10,7 +10,7 @@ This repository now contains a real single-NVIDIA-L4 inference lab with executed
 
 The required end-to-end project lifecycle is still missing important acceptance evidence. In particular, the final model release lifecycle, the retry-amplification drill, some observability exports, a final clean-room GPU reproduction, final resource teardown and independent cleanup verification, settled billing, and the full educational deliverables remain incomplete. This checkpoint must not be represented as completion of the original goal.
 
-PR #187 merged as `1bb8273` after all six required GitHub checks passed. It preserves retry failure context and adds the current session handoff and incident record. No third retry fault was injected.
+PR #187 merged as `1bb8273` after all six required GitHub checks passed. It preserves retry failure context and adds the session handoff and incident record. A third bounded retry attempt was later run after host source refresh; it failed at the expected-502 assertion and recovered vLLM in 32.469 seconds. The actual HTTP status was not retained; see the incident follow-up.
 
 ## Phase status
 
@@ -66,7 +66,7 @@ Final billing requires a post-teardown Cost Explorer/available invoice review af
 
 ## Safe closeout status
 
-- Retry-amplification: **not passed**. Two attempts failed/inconclusively. The second reported a vLLM recovery readiness timeout; independent checks shortly after the recorded end found all 13 services ready, clean admission state, and later authenticated smoke passed. The original attempt-stage error was initially masked; PR #187 fixes diagnostic reporting. See [incident record](incidents/INCIDENT-GPU-RETRY-DRILL-ATTEMPT-001.md).
+- Retry-amplification: **not passed**. Three attempts failed/inconclusively. The second reported a vLLM recovery readiness timeout. The third reported a response other than expected HTTP 502 and recovered in 32.469 seconds; independent checks after it found all 13 services ready, clean admission state, and backend-error metric count zero. The actual third response status was not retained. Source inspection shows the router can return HTTP 503 before backend dispatch when no target is healthy; this is a likely mismatch. PR #187 fixes failure-stage preservation, but route-rejection telemetry and drill semantics remain to be corrected. See [incident record](incidents/INCIDENT-GPU-RETRY-DRILL-ATTEMPT-001.md).
 - Infrastructure: the project GPU environment was still described as active under its expiry in the latest verified state. This checkpoint does not claim destruction or resource absence.
 - Evidence: public evidence is sanitized; private raw logs and state were not copied into the repository.
 - Historical untracked `uv.lock`: not staged, modified, or deleted by PR #187.
@@ -74,4 +74,4 @@ Final billing requires a post-teardown Cost Explorer/available invoice review af
 
 ## Final completion decision
 
-The project can be called **checkpointed and ready to resume**. It cannot truthfully be marked **fully done** under the original definition of done until the missing gates above are executed and independently evidenced. This report is a final package for this session, not a substitute for the requested full final project report, manual reproduction guide, handbook, benchmark/incident/interview deliverables, and downloadable PDF/Word outputs.
+At the owner's 2026-12-01 stop request, the project is **checkpointed and paused, ready to resume**. It cannot truthfully be marked **fully done** under the original definition of done until the missing gates above are executed and independently evidenced. This report is a final package for this session, not a substitute for the requested full final project report, manual reproduction guide, handbook, benchmark/incident/interview deliverables, and downloadable PDF/Word outputs.

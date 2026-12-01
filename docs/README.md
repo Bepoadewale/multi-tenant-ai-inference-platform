@@ -12,6 +12,7 @@ real L4 work completed so far, and which project gates remain.
 | exactly what was tested and what remains only planned | [Governance](governance/) |
 | how to discuss the project in an interview | [Portfolio](portfolio/) |
 | how to prepare for AI infrastructure interviews using this project | [GPU lab interview preparation](gpu-lab/INTERVIEW_PREPARATION.md) · [ticket 61](tickets/ticket61.md) |
+| resume the paused 2026-12-01 single-L4 goal from its exact stop state | [phase handoff](gpu-lab/SESSION_HANDOFF_2026-12-01.md) · [retry incident](gpu-lab/incidents/INCIDENT-GPU-RETRY-DRILL-ATTEMPT-001.md) · [ticket 189](tickets/ticket189.md) · [checkpoint and billing](gpu-lab/PROJECT_CHECKPOINT_AND_BILLING_REPORT.md) |
 | how to diagnose GPU-lab failures and report benchmark results | [incident response handbook](gpu-lab/INCIDENT_RESPONSE_HANDBOOK.md), including container GPU visibility, bounded cache pressure, and retry amplification drills · [benchmark report framework](gpu-lab/BENCHMARK_REPORT.md) · [ticket 62](tickets/ticket62.md) |
 | track the CUDA matmul correctness failure and scale-aware numerical gate | [draft PR #138](https://github.com/Bepoadewale/multi-tenant-ai-inference-platform/pull/138) · [ticket 138](tickets/ticket138.md) · [CUDA performance lab](../benchmarks/cuda_performance/README.md) · [benchmark report](gpu-lab/BENCHMARK_REPORT.md) |
 | how the complete project report is structured and what evidence remains | [draft final project report](gpu-lab/FINAL_PROJECT_REPORT.md) · [ticket 63](tickets/ticket63.md) |
