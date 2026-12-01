@@ -1098,3 +1098,21 @@ All six required jobs passed. The fresh Ubuntu 24.04 `local-e2e` job completed
 the temporal-overlap helper source and documentation in the local CPU environment.
 It does not execute the helper against AWS, the L4, or real model traffic; the live
 overlap test remains pending.
+
+## PR #190 route-rejection and drill alignment validation
+
+**Head:** `1e24320973555286c763e4b8aa323ecffb112390` (code change; the ledger entry follows in a documentation-only commit).
+
+- Local CPU clean-room on the developer machine, run from a clean state: `make clean-local`,
+  `make install`, `make bootstrap-local`, `make smoke`, `make demo-failure`, `make verify`,
+  `make clean-local`. All passed. `demo-failure` reported an explicit 502 for an unavailable
+  candidate backend with no retry loop. The first `make bootstrap-local` attempt failed only
+  because `clean-local` had removed the generated `.venv`; `make install` restored it.
+- Full `pytest` run: 392 passed, 2 skipped. `ruff check` passed. Gateway tests cover the
+  three pre-dispatch rejection paths and the drill's expected-status, metric-delta and
+  request-ID checks.
+- CI on the PR head: all six required jobs passed, including a fresh Ubuntu `local-e2e`
+  clean-room cycle.
+- Scope limit: this validates the local CPU platform and the drill's unit-level logic. It does
+  not execute the live GPU drill. The live drill needs a separately approved GPU run after this
+  code is deployed to the host.
