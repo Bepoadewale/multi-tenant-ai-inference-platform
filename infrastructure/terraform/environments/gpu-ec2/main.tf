@@ -30,7 +30,8 @@ locals {
   resource_tags = merge(local.required_tags, { Name = local.name })
 
   # HH is a 12-hour clock in Terraform's formatdate syntax; use hh for 24-hour UTC.
-  expiry_systemd = formatdate("YYYY-MM-DD hh:mm:ss 'UTC'", var.expires_at)
+  guest_expiry_at = var.guest_expiry_at == null ? var.expires_at : var.guest_expiry_at
+  expiry_systemd  = formatdate("YYYY-MM-DD hh:mm:ss 'UTC'", local.guest_expiry_at)
 }
 
 resource "aws_vpc" "gpu" {

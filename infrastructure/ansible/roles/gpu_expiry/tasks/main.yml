@@ -1,0 +1,50 @@
+---
+- name: Require an exact future UTC expiry
+  ansible.builtin.assert:
+    that:
+      - gpu_lab_expires_at is match('^20[0-9]{2}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$')
+    fail_msg: Set GPU_EC2_EXPIRES_AT to the reviewed exact UTC deadline.
+
+- name: Install the bounded instance shutdown service
+  ansible.builtin.copy:
+    dest: /etc/systemd/system/gpu-lab-expiry.service
+    owner: root
+    group: root
+    mode: "0644"
+    content: |
+      [Unit]
+      Description=Terminate the bounded single-L4 laboratory instance
+
+      [Service]
+      Type=oneshot
+      ExecStart=/usr/sbin/shutdown --poweroff now
+
+- name: Install the exact UTC shutdown timer
+  ansible.builtin.template:
+    src: gpu-lab-expiry.timer.j2
+    dest: /etc/systemd/system/gpu-lab-expiry.timer
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Reload systemd and restart GPU expiry timer
+
+- name: Enable and start the guest expiry timer
+  ansible.builtin.systemd:
+    name: gpu-lab-expiry.timer
+    enabled: true
+    state: started
+    daemon_reload: true
+
+- name: Verify the scheduled guest expiry
+  ansible.builtin.command:
+    argv:
+      - systemctl
+      - show
+      - gpu-lab-expiry.timer
+      - --property=NextElapseUSecRealtime
+  register: gpu_lab_timer_next
+  changed_when: false
+  failed_when: >-
+    gpu_lab_timer_next.rc != 0 or
+    (gpu_lab_expires_at | regex_replace('T', ' ') | regex_replace('Z', ' UTC'))
+    not in gpu_lab_timer_next.stdout

@@ -3,8 +3,7 @@
 This guide is the operator's walk-through for rebuilding the lab. It is written so
 you can understand each stage and check its result. Commands in this guide have not
 all been run on AWS. A command is marked **future GPU execution** when it must wait
-for applied quota, a reviewed cost estimate, the exact Terraform plan, and explicit
-approval.
+for applied quota, a reviewed cost estimate, and the exact Terraform plan.
 
 The project uses one `g6.xlarge` with one NVIDIA L4, standard Ubuntu 24.04 amd64,
 Systems Manager Session Manager, Docker Compose, and a pinned vLLM image. The existing
@@ -105,9 +104,9 @@ Do not display the full output in public evidence; redact the account identifier
 **Where:** local workstation, repository root.
 
 This section describes controls for the existing project and for reproducing it in
-another account. The owner has authorized the current project's AWS work within the
-USD $25 ceiling; that authorization does not cover a different account or a changed
-resource/cost boundary. The project spending ceiling is USD $25 total. It includes the
+another account. The owner has authorized current-project AWS work within the USD $40
+total ceiling; that authorization does not cover a different account or a changed
+resource/cost boundary. The project spending ceiling is USD $40 total. It includes the
 GPU instance, public IPv4 address if assigned, 100-GiB
 encrypted gp3 disk, state/lock usage, scheduled termination, storage and network use,
 tax uncertainty, and a contingency. A budget alert is not a hard cap.
@@ -216,8 +215,10 @@ Canonical Ubuntu AMI. Set their exact wrapper inputs and one expiry no more than
 12 hours away for that single instance. The previous batch proposal budgeted up to ten
 additional cumulative GPU hours, but three more incident drills and a Cost Explorer
 reconciliation gap have been identified since that estimate. It is no longer a
-validated time or cost plan. The project runtime target is 20 cumulative hours, while
-the Terraform expiry guard remains a per-plan/per-instance maximum.
+validated time or cost plan. On 2026-12-01 the owner raised the total AWS cap to `$40`
+and set a 30-hour cumulative L4 planning ceiling. The current 30-hour model is about
+`$37.09` including the documented reserve; it is an estimate, not settled billing. The
+Terraform expiry guard remains a per-renewal/per-instance maximum of 12 hours.
 The expiry is a stop deadline, not a calendar appointment: choose it when the exact plan is ready to
 review, and do not leave the instance running after the planned work finishes.
 
@@ -259,21 +260,20 @@ Before proceeding, inspect the exact saved plan and record:
   separate scheduled termination, and guest timer.
 - The project-only Terraform destroy plan and independent absence verifier.
 
-**GPU apply template — blocked by the current cost evidence; use only after a fresh reviewed plan fits the cap:**
+**GPU apply template — use only after fresh identity, cost, expiry, and exact-plan checks:**
 
 ```bash
 export GPU_EC2_PLAN_SHA256='<reviewed saved-plan SHA-256>'
 GPU_EC2_CONFIRM=apply make gpu-ec2-apply
 ```
 
-The recorded plan expired at `2026-11-30T17:30:00Z` and must never be reused. The GPU
-root was destroyed and remote state currently has zero managed resources. Before a
-future launch, refresh identity, quota, AZ capacity, prices, complete project spend,
-expiry, and cleanup checks, then generate and review a new exact saved plan. The
-conservative 20-hour estimate is `$26.82`, above the `$25` project cap. Cost Explorer's
-current project-tag result is only `$0.94` estimated and does not reconcile with
-`$4.84` tracked compute-only arithmetic. Do not apply until the full bounded batch
-estimate is current and fits under `$25`.
+Never reuse any recorded plan after its state or expiry changes. At the latest
+reconciliation, the GPU root has 14 managed resources and one running L4 instance; the
+state bucket and lock table are shared project resources. To extend that live instance,
+use the strict `expiry-renewal` plan mode in the Terraform environment guide. It must
+show zero creates and deletes, and the guest timer must be updated through Ansible.
+Cost Explorer remains estimated and does not reconcile with tracked compute arithmetic;
+refresh the full project estimate before applying any plan under the `$40` cap.
 
 The apply wrapper must verify the saved plan digest and AWS account, then repeat the
 structural plan check using the same exported AMI, AZ, and expiry values before

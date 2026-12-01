@@ -34,6 +34,12 @@ the workstation running Ansible.
   installation, and checks that require those packages. Ansible cannot accurately
   simulate that dependent install chain as a dry run. Review the pinned role defaults
   and use the normal guarded run to apply and verify those components.
+- The `gpu_expiry` role installs and verifies the instance's local `systemd` shutdown
+  timer. For an active-host renewal, Terraform updates the AWS Scheduler deadline and
+  resource expiry tags without changing cloud-init or replacing the instance; then
+  `make gpu-ec2-renew-expiry` runs the pinned Ansible play to move the guest timer to
+  the same reviewed deadline. The Scheduler remains an independent safeguard if the
+  Ansible step fails.
 
 Package and repository key values are dated candidates, not a promise that those
 versions will still be available. Before any paid batch, refresh the package index,

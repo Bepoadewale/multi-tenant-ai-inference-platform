@@ -69,10 +69,43 @@ The pinned AWS provider does not expose tags on an individual Scheduler schedule
 the schedule itself is not tagged. Its schedule group is project-tagged, and the
 schedule uses the exact project name and remains managed through this dedicated root.
 
-The expiry timestamp is part of cloud-init user data. Changing it after deployment
-forces a replacement so the guest timer and cloud schedule cannot silently drift.
-The default replacement order terminates the existing instance before creating the
-next one; inspect this ordering in any later plan.
+For an initial apply or deliberate instance replacement, the expiry timestamp is
+part of cloud-init user data and sets the guest `systemd` timer. An active-host renewal
+uses `GPU_EC2_PLAN_MODE=expiry-renewal`: keep
+`GPU_EC2_GUEST_EXPIRY_AT` at the original cloud-init value on every renewal. On the
+first renewal it matches the current AWS expiry; on later renewals it remains the
+initial value while the current AWS expiry advances. The saved-plan validator confirms
+Terraform does not change the instance's user data. Let Terraform update only project
+expiry tags and the Scheduler deadline, then run the pinned Ansible
+`gpu_expiry` role with the new deadline to update the live guest timer. The strict
+renewal validator rejects instance replacement, user-data changes, unrelated tag
+changes, disabled schedules, and all other resource mutations. Review the full saved
+plan and digest before apply. Each Terraform expiry update remains bounded to 12 hours.
+
+To renew, first reconcile the current project instance ID, AZ, AMI, tag expiry, remote
+state, and Scheduler deadline. Choose a new exact deadline within 12 hours; never use
+the account ID or instance ID from an old plan without rechecking them. From the
+repository root on the operator workstation, set the values from that live inventory
+and the private deployment record, then run:
+
+```bash
+export GPU_EC2_PLAN_MODE=expiry-renewal
+export GPU_EC2_CURRENT_EXPIRY_AT='<current expiry from Terraform and AWS>'
+export GPU_EC2_GUEST_EXPIRY_AT='<original cloud-init expiry from the first instance creation; keep this unchanged for every renewal>'
+export GPU_EC2_RENEWAL_INSTANCE_ID='<current project instance ID>'
+export GPU_EC2_EXPIRES_AT='<new exact UTC expiry, no more than 12 hours away>'
+make gpu-ec2-plan
+```
+
+Review the complete saved plan. The validator must report zero creates and deletes,
+expiry-only tag updates, one enabled Scheduler deadline update, and no instance
+replacement. Then pass the exact printed digest as `GPU_EC2_PLAN_SHA256` to
+`GPU_EC2_CONFIRM=apply make gpu-ec2-apply`. The wrapper records its PID, plan digest,
+root, and private log in `.local/terraform-runs/`. After apply succeeds, use SSM on the
+same instance to run `GPU_EC2_RENEW_EXPIRY_CONFIRM=renew make gpu-ec2-renew-expiry`
+with the same `GPU_EC2_EXPIRES_AT`; confirm Ansible's verified next timer time and
+independently re-read the AWS Scheduler expression and instance tags. If Terraform
+fails, the old Scheduler deadline remains the fallback; inspect state before retrying.
 
 After an expiry has passed, the destroy-plan helper supplies a temporary future
 timestamp to satisfy the root's input validation. It always calls `terraform plan
@@ -81,8 +114,10 @@ The temporary timestamp is not used to extend a running host.
 
 The bootstrap root owns the repository budget alert. An alert is only a notification;
 it does not stop spending. Its recipient must be verified in AWS before treating the
-alert as active. The $25 project ceiling remains enforced by the approved resource
-scope, runtime, expiry, and teardown process, not by a budget alert.
+alert as active. The owner raised the total project AWS cap from `$25` to `$40` on
+2026-12-01. The 30-hour runtime projection is about `$37.09`; it remains an estimate,
+not a budget enforcement mechanism. The approved scope, reviewed plans, limited expiry
+windows, cost reconciliation, and teardown are the controls used to stay under the cap.
 
 ## Static validation
 

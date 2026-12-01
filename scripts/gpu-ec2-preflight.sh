@@ -90,6 +90,23 @@ if [[ -n "${GPU_EC2_MIGRATION_INSTANCE_ID:-}" ]]; then
     echo "refusing: the reviewed project instance must be stopped, single-L4, and in the recorded source AZ" >&2
     exit 1
   }
+elif [[ -n "${GPU_EC2_RENEWAL_INSTANCE_ID:-}" ]]; then
+  : "${GPU_EC2_CURRENT_EXPIRY_AT:?set the exact expiry currently on the instance}"
+  [[ "$GPU_EC2_RENEWAL_INSTANCE_ID" =~ ^i-[0-9a-f]{8,17}$ ]] || {
+    echo "refusing: renewal instance ID is invalid" >&2
+    exit 1
+  }
+  [[ "$existing" == "$GPU_EC2_RENEWAL_INSTANCE_ID" ]] || {
+    echo "refusing: expiry renewal requires exactly the one reviewed project GPU instance" >&2
+    exit 1
+  }
+  live_instance="$(aws ec2 describe-instances --instance-ids "$GPU_EC2_RENEWAL_INSTANCE_ID" \
+    --query 'Reservations[].Instances[].[State.Name,InstanceType,Placement.AvailabilityZone,Tags[?Key==`project`].Value|[0],Tags[?Key==`environment`].Value|[0],Tags[?Key==`expires_at`].Value|[0]]' \
+    --output text)"
+  [[ "$live_instance" == $'running\tg6.xlarge\t'"$GPU_EC2_AZ"$'\t'"$project"$'\tgpu-ec2\t'"$GPU_EC2_CURRENT_EXPIRY_AT" ]] || {
+    echo "refusing: expiry renewal requires the reviewed running single-L4 instance in the planned zone" >&2
+    exit 1
+  }
 else
   [[ -z "$existing" || "$existing" == "None" ]] || {
     echo "refusing: a non-terminated project GPU instance already exists; inspect it before any operation" >&2

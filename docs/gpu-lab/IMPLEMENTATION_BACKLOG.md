@@ -41,20 +41,24 @@ behavior is proven by these checks.
 
 ## Current state
 
-**Latest execution reconciliation (2026-12-01 06:08 UTC):** PR #157 merged as
-`1929e93` and docs reconciliation PR #158 merged as `c44c93f`, each after all six
-checks passed. PR #159 head `df14cf2` passed all six checks, including a GitHub
-clean-room run; its seven focused parser tests and Ruff check pass. The workstation
-Docker daemon was unavailable, so clean-room evidence is from GitHub Actions. PR #159 is merged. Its live helper retry cleaned up gauges/leases but failed to increment either outcome counter; the post-cancellation inference did not run. PR #160 adds a fallback outcome record and regression test; focused tests pass locally, CI and live validation remain open.
+**Latest execution reconciliation (2026-12-01 07:27 UTC):** PRs #157–#160 are
+merged, all six required CI jobs passed, and the PR #159 GitHub clean-room cycle
+passed. The live helper still does not increment either outcome counter after PR #160;
+active gauges and the shared Redis lease do return to zero. The owner raised the total
+AWS ceiling to `$40` and directed an expiry extension. A safe Terraform renewal path
+and Ansible guest-timer update are under PR #161 (`f0f202e`) before the current
+12:50 UTC deadline. Its CI run `46601835251` is queued. No AWS expiry change
+has been applied.
 
 Earlier PR #157 merged as
 `1929e93` after all six checks passed. The exact project L4 `g6.xlarge` is running in
 `us-east-1b`; SSM is online and its existing one-time termination schedule is enabled
 for 12:50 UTC. The remote GPU Terraform state contains 14 managed resources. No local
-Terraform mutation was active at the last check. Do not reuse an old saved plan or
-extend the scheduled expiry.
+Terraform mutation was active at the last check. Do not reuse an old saved plan. Any
+extension must fit the new cap and use a no-replacement Terraform plan plus Ansible
+guest-timer reconciliation.
 
-- **Active work:** PR #160 finalization fix and live validation, plus the remaining
+- **Active work:** live cancellation outcome accounting, expiry renewal, and the remaining
   single-GPU acceptance gates. The persistent goal remains active.
 - **Latest host validation:** two Ansible runs completed with `ok=34 changed=0
   unreachable=0 failed=0 skipped=7`. This demonstrates convergence/idempotency on the
@@ -63,12 +67,10 @@ extend the scheduled expiry.
   A post-merge Triton vector-add check also passed against PyTorch on the L4. The
   sanitized result records a 0.066 ms median for 1,048,576 FP32 values, but this
   cache-sensitive small workload does not measure DRAM bandwidth or LLM performance.
-- **Cost/runtime:** tracked L4 use is about 10h10m and compute-only arithmetic is about
-  `$8.18` at `$0.8048/hour`; neither is settled project billing. The `$25` ceiling
-  remains. The 20-hour all-in model is `$26.82`, above the ceiling. The prior
-  17h00m38s / `$23.7489` planning scenario had only `$1.2511` modeled headroom and
-  assumed remaining-work duration; it does not authorize additional runtime. Keep the
-  current fixed expiry and reconcile costs before any future launch.
+- **Cost/runtime:** tracked L4 use is about 11h13m and compute-only arithmetic is about
+  `$9.04` at `$0.8048/hour`; neither is settled project billing. The owner-approved
+  ceiling is `$40`; the 30-hour estimate is about `$37.09`, with `$2.91` modeled
+  headroom. The current expiry remains 12:50 UTC until the renewal plan is applied.
 - **Previously demonstrated:** Ubuntu/NVIDIA/CUDA setup, real CUDA and PyTorch
   computation, Docker GPU access, Ansible repeat, vLLM serving, authenticated
   multi-tenant inference, direct and gateway benchmarks, deterministic evaluation,
@@ -85,9 +87,10 @@ extend the scheduled expiry.
   approval; representative incident evidence; a genuinely clean-room reproduction;
   authorized teardown and independent absence checks; complete final reports, learning
   guides, 100-question interview guide, and downloadable PDF/Word outputs.
-- **Next:** publish and validate PR #160, then consider one bounded cancellation retry. Perform a fresh identity,
-  expiry, state, exact-plan, and cost preflight before selecting any bounded paid work.
-  Finish evidence export and scoped Terraform destruction before the fixed expiry.
+- **Next:** finish and merge the expiry renewal workflow; apply its exact
+  no-replacement plan and verify both guest timer and Scheduler deadline. Diagnose the
+  live cancellation accounting path before retrying. Recheck identity, state, locks,
+  expiry, and cost before each cloud mutation.
   Reconcile the two project-tag EC2 ARNs that the Tagging API returned but direct EC2
   queries did not; do not delete or claim absence based only on one API.
 
@@ -528,17 +531,17 @@ cost status, educational artifacts, and goal closure are complete.
 
 ## Spending and authorization gates
 
-- The hard initial budget is $25 total; the total run plan must remain below it with a
-  margin. Instance-only cost is not the project estimate.
+- The owner raised the total project AWS ceiling to $40 on 2026-12-01. The current
+  30-hour planning estimate is about $37.09 including reserve; instance-only cost is
+  not the project estimate, and the $40 ceiling is not an AWS hard stop.
 - No GPU runs while writing, reviewing, researching, waiting for CI, or generating
   reports. Bundle all GPU-required experiments into short authorized batches.
-- Keep cumulative instance runtime within the revised 20-hour target where feasible;
+- Keep cumulative instance runtime within the revised 30-hour planning ceiling where feasible;
   record start/stop times and estimates per batch.
 - Terminate the instance and remove unnecessary supporting resources after every
   batch. Never rely on AWS Budget alerts as an enforcement mechanism.
-- If the complete mandatory work cannot be done under $25, stop paid work, document
-  remaining requirements, finish non-billable work, and ask before increasing the
-  ceiling or changing the design.
+- If refreshed project attribution or costs make the $40 ceiling uncertain, stop paid
+  work, document the remaining requirements, and finish non-billable work.
 - Historical snapshot: the applied quota was zero in the checked regions before the
   appeal was resolved. The current `us-east-1` result is 4.0 applied vCPUs and
   `CASE_CLOSED`; no duplicate request is needed. The quota does not bypass the

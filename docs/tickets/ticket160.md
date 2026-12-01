@@ -20,9 +20,13 @@ the existing bounded cancellation helper after the code passes CI.
 - No normal post-cancellation inference ran because the helper stopped at the outcome
   assertion. The exact path that ends the ASGI iterator without recording an outcome is
   still a hypothesis, not a proven root cause.
-- The current PR adds a fallback outcome record in the stream `finally` block when no
-  outcome has been recorded, with a regression test for an otherwise unclassified
-  iterator interruption. Focused tests pass locally; the change has not run on AWS.
+- PR #160 merged as `73f172b` after all six required CI checks passed, including the
+  fresh-runner local clean-room cycle. Its `finally` fallback and regression test did
+  not resolve the live counter symptom.
+- A post-merge bounded helper returned a generic `RuntimeError`; a read-only follow-up
+  still showed gateway-1 success/cancelled at `2.0/3.0`, gateway-2 at `1.0/1.0`, both
+  active gauges at zero, and the shared lease at zero. The helper hides the assertion
+  text, so the exact terminal stage of this repeat remains unverified.
 
 ## Research and design
 
@@ -42,8 +46,9 @@ a `recorded` flag before awaiting storage, preventing duplicate records.
 - Add a regression test for an unclassified stream interruption and verify normal
   cancellation and success tests remain unchanged.
 - Pass focused tests, lint, full required CI, and the fresh-runner clean-room job.
-- After merge, recheck AWS identity, exact instance, Terraform state/lock, and fixed
-  expiry; run a bounded one-iteration then full cancellation helper if the first passes.
+- The bounded post-merge live repeat failed again without an outcome-counter delta.
+  Recheck AWS identity, exact instance, Terraform state/lock, and expiry before any
+  further inference attempt.
 - Require the cancellation counter to advance, active gauge and Redis lease to return to
   zero, and post-cancellation inference to return HTTP 200 before closing the incident.
 
@@ -80,9 +85,10 @@ a `recorded` flag before awaiting storage, preventing duplicate records.
 
 No prompt, completion, bearer token, account ID, instance ID, or raw host log is included
 in public evidence. The captured sanitized aggregate contains only outcome values and
-cleanup signals. No Terraform state, infrastructure, or expiry setting changed. The
-host remains governed by its fixed `2026-12-01T12:50:00Z` termination schedule and the
-project's $25 ceiling.
+cleanup signals. No Terraform state, infrastructure, or expiry setting changed during
+the cancellation repeat. The owner raised the total AWS cap from `$25` to `$40` on
+2026-12-01; the current expiry remains `2026-12-01T12:50:00Z` until the separately
+tracked renewal workflow is reviewed and applied.
 
 ## Evidence
 
@@ -99,10 +105,12 @@ project's $25 ceiling.
 ## Outstanding work
 
 - Run docs-link validation and review the complete diff.
-- Publish the focused PR and wait for all required checks, including local-e2e.
-- Re-run the corrected helper on the exact host; verify the counter delta and post-cancel
-  inference. If the counter remains unchanged, inspect the serving stack's disconnect
-  lifecycle instead of repeating the same drill.
+- Investigate cancellation while the gateway awaits the usage-meter write; this is a
+  source-based hypothesis, not a proven root cause.
+- Add diagnostics for the helper failure stage without exposing prompts or credentials,
+  then fix and test the server-side cancellation path.
+- Re-run the bounded helper only after the code passes CI; require an outcome delta,
+  zero cleanup state, and normal post-cancellation inference.
 - Update the incident status and goal from actual observed results.
 
 ## Final acceptance status

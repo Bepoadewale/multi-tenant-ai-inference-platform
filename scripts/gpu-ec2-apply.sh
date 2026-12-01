@@ -30,5 +30,72 @@ terraform -chdir="$terraform_root" show -json "$plan_file" |
   GPU_EC2_UBUNTU_AMI_ID="$GPU_EC2_UBUNTU_AMI_ID" \
     GPU_EC2_AZ="$GPU_EC2_AZ" \
     GPU_EC2_EXPIRES_AT="$GPU_EC2_EXPIRES_AT" \
+    GPU_EC2_CURRENT_EXPIRY_AT="${GPU_EC2_CURRENT_EXPIRY_AT:-}" \
     python3 "$root/scripts/gpu_ec2_plan_summary.py" --mode "${GPU_EC2_PLAN_MODE:-initial}"
-terraform -chdir="$terraform_root" apply -input=false "$plan_file"
+
+umask 077
+run_id="${GPU_TERRAFORM_RUN_ID:-$(date -u +%Y%m%dT%H%M%SZ)-gpu-${GPU_EC2_PLAN_MODE:-initial}-apply}"
+[[ "$run_id" =~ ^[0-9]{8}T[0-9]{6}Z-gpu-[a-z-]+-apply$ ]] || {
+  echo "refusing apply: GPU_TERRAFORM_RUN_ID must use YYYYMMDDTHHMMSSZ-gpu-<mode>-apply" >&2
+  exit 1
+}
+run_dir="$root/.local/terraform-runs/$run_id"
+mkdir -p "$root/.local/terraform-runs"
+mkdir -m 700 "$run_dir" || {
+  echo "refusing apply: Terraform run ID already exists; inspect it before retrying" >&2
+  exit 1
+}
+log_file="$run_dir/apply.log"
+python3 - "$run_dir/run.json" "$run_id" "$terraform_root" "$plan_file" "$actual" "$log_file" <<'PY'
+import json, sys
+path, run_id, root, plan, digest, log = sys.argv[1:]
+with open(path, "w", encoding="utf-8") as output:
+    json.dump({"run_id": run_id, "root": root, "pid": None, "plan": plan,
+               "plan_sha256": digest, "log": log, "status": "starting"}, output)
+    output.write("\n")
+PY
+terraform -chdir="$terraform_root" apply -input=false "$plan_file" >"$log_file" 2>&1 &
+terraform_pid=$!
+python3 - "$run_dir/run.json" "$terraform_pid" <<'PY'
+import json, sys
+path, pid = sys.argv[1:]
+with open(path, encoding="utf-8") as source:
+    record = json.load(source)
+record.update(pid=int(pid), status="running")
+with open(path, "w", encoding="utf-8") as output:
+    json.dump(record, output)
+    output.write("\n")
+PY
+echo "Terraform run ID: $run_id"
+echo "Terraform root: $terraform_root"
+echo "Terraform PID: $terraform_pid"
+echo "Terraform log: $log_file"
+echo "Terraform run record: $run_dir/run.json"
+if wait "$terraform_pid"; then
+  python3 - "$run_dir/run.json" <<'PY'
+import json, sys
+path = sys.argv[1]
+with open(path, encoding="utf-8") as source:
+    record = json.load(source)
+record.update(status="succeeded")
+with open(path, "w", encoding="utf-8") as output:
+    json.dump(record, output)
+    output.write("\n")
+PY
+  cat "$log_file"
+else
+  result=$?
+  python3 - "$run_dir/run.json" <<'PY'
+import json, sys
+path = sys.argv[1]
+with open(path, encoding="utf-8") as source:
+    record = json.load(source)
+record.update(status="failed_or_uncertain")
+with open(path, "w", encoding="utf-8") as output:
+    json.dump(record, output)
+    output.write("\n")
+PY
+  cat "$log_file" >&2
+  echo "Terraform apply failed or has an uncertain outcome; reconcile remote state and AWS before retrying." >&2
+  exit "$result"
+fi

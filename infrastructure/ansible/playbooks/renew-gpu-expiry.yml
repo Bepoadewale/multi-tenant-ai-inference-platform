@@ -1,0 +1,7 @@
+---
+- name: Renew the bounded single-L4 guest shutdown timer
+  hosts: gpu_host
+  become: true
+  gather_facts: false
+  roles:
+    - role: gpu_expiry
