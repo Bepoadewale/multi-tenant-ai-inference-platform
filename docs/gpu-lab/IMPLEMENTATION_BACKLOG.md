@@ -41,17 +41,30 @@ behavior is proven by these checks.
 
 ## Current state
 
+**Latest execution reconciliation (2026-12-01 00:21 UTC):** apply run
+`20261130T233040Z-gpu-apply-batch1` failed with `InsufficientInstanceCapacity` after
+25 attempts in `us-east-1a`. No instance or GPU runtime was created. Remote Terraform
+state contains 11 project resources from that apply; the old statement below that the
+GPU root is empty described the pre-apply state and is superseded. PR #155 adds a
+capacity-retry mode that strictly allows only the GPU and expiry resources to be
+created and the project subnet plus route association to be replaced in a different
+offered zone. A real saved plan for `us-east-1b` was inspected and contains exactly
+5 creates, 0 updates, and 2 deletes in those two network resources. It is a local,
+unapplied plan; refresh it after PR review and immediately before any apply. The four
+alternatives were listed as G6 offerings at the read-only check, but none is guaranteed
+to have live capacity.
+
 Use this block and the persistent goal for present status. Older PR-state notes below
 are historical snapshots. PR #146 merged as `dfa098c` after all six required CI jobs
 passed in run `46506884706`; PR #147 merged as `784f844`; PR #148 merged as `21ae1e0` after six required checks
-passed in run `46515311654`; PR #149 merged as `4b27fce` after all six required checks passed. Its source branch was deleted. PR #150 merged as `eade3a6` after all six checks passed in run `46519178357`; review found no issues and its source branch was deleted. PR #151 merged as `9b0c5d9`; PR #152 merged as `f55a4fd` after all six required checks passed in run `46527810380`. It records the read-only AWS cost and state checks, including an unresolved Tagging API / EC2 mismatch. PR #153 merged as `d362602` after all six required checks passed in run `46529632371`; its source branches were removed. PR #154 is open to replace the invalidated 10-hour work table with an 11-hour cost scenario that includes an unvalidated one-hour allowance for three added drills. Local documentation validation passed; required PR checks and review are pending.
+passed in run `46515311654`; PR #149 merged as `4b27fce` after all six required checks passed. Its source branch was deleted. PR #150 merged as `eade3a6` after all six checks passed in run `46519178357`; review found no issues and its source branch was deleted. PR #151 merged as `9b0c5d9`; PR #152 merged as `f55a4fd` after all six required checks passed in run `46527810380`. It records the read-only AWS cost and state checks, including an unresolved Tagging API / EC2 mismatch. PR #153 merged as `d362602` after all six required checks passed in run `46529632371`; its source branches were removed. PR #154 merged as `7d8c86d` after required checks passed. PR #155 is being prepared to add a strict capacity-retry path after the latest G6 capacity failure.
 
 - **Active work:** non-billable documentation reconciliation; the overall goal remains
   active across the remaining Phase 4, 6–12 acceptance gates.
-- **Latest AWS state (2026-11-30):** the 14-resource GPU root was destroyed and
-  independently verified empty after Terraform run
-  `20261130T192711Z-gpu-destroy-phase3`; remote GPU-root state is empty. No GPU instance
-  should be running during documentation or CI.
+- **Latest AWS state (2026-12-01 00:21 UTC):** the new Terraform apply failed before
+  EC2 created a GPU host; 11 supporting project resources now exist in the remote GPU
+  root. Exact EC2 inventory returned no active project instance. Do not describe the
+  current root as empty; rebuild the reviewed plan in an alternate offered AZ.
 - **Cost/runtime:** tracked L4 use is 6h 00m 38s across four L4 instance lifecycles. The compute-
   only estimate is `$4.84` at `$0.8048/hour`. Settled project-attributed billing is not
   available; the `$25` project ceiling and revised 20-hour cumulative runtime target

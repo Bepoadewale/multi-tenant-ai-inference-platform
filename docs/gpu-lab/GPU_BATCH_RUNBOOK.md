@@ -1,14 +1,25 @@
 # Single-L4 GPU Batch Runbook
 
-**Status:** the bounded L4 work is complete and its GPU Terraform root has been
-destroyed and independently checked. This is the reproduction procedure for a future
-authorized run. On the L4, manual NVIDIA/CUDA setup, container GPU access, PyTorch
+**Status:** prior L4 work is complete, but the current GPU apply failed before an
+instance launched. It left 11 tagged, project-scoped Terraform resources in the remote
+GPU state. There is no active project GPU instance. AWS reported insufficient
+`g6.xlarge` capacity in `us-east-1a` after 25 launch attempts and listed
+`us-east-1b`, `1c`, `1d`, and `1f` as alternatives. The current recovery PR adds a
+strict saved-plan path that allows only the subnet and route-association replacement
+needed to retry in another zone. Do not retry in `1a`; do not apply until that PR is
+merged, the fresh plan is reviewed, and the existing `$25`/20-hour limits still pass.
+On the earlier L4 runs, manual NVIDIA/CUDA setup, container GPU access, PyTorch
 computation, Ansible idempotency, Qwen/vLLM streaming, the Compose platform, signed
 tenant inference, live metrics, benchmarks, deterministic evaluation, and a Redis
 alert/recovery drill were demonstrated. The first Compose deployment and initial CUDA
 timing gate failed; both issues were corrected and retested. Governed release/rollback,
 several tenant and incident checks, full trace/dashboard correlation, and one clean-room
-reproduction remain incomplete. Tracked L4 runtime across four L4 instances is 6h 00m 38s;
+reproduction remain incomplete. Tracked successful L4 instance runtime across four
+instances is 6h 00m 38s; the failed launch did not create an instance and adds no GPU
+instance-hours. The failed apply did create 11 project resources: VPC, subnet, internet
+gateway, route table and association, security group, two IAM roles, the role attachment,
+instance profile, and Scheduler group. The instance, attached volume, termination policy,
+and expiry schedule were not created.
 the known compute-only estimate is `$4.84`, but settled project billing is not available.
 **Last source review:** AWS prices, quota, G6 zone offerings,
 package indexes, vLLM image metadata, and Qwen revision refreshed 2026-11-30.
@@ -78,6 +89,52 @@ All checks below must pass before the GPU root is applied.
    do not apply.
 
 ## Recover from an Availability Zone capacity failure
+
+### Initial instance creation failed before EC2 created an instance
+
+AWS availability-zone listings say whether an instance type is offered in a zone. They
+do not reserve a physical host or prove that capacity is available at launch time.
+`InsufficientInstanceCapacity` is a temporary capacity failure for that instance type
+and zone; it is not evidence that the account quota is exhausted or that the entire
+zone is permanently full. In this run, EC2 retried `g6.xlarge` in `us-east-1a` 25 times
+and reported that capacity could currently be obtained in `us-east-1b`, `1c`, `1d`, or
+`1f`. Repeating the same launch in `1a` is not the recovery path.
+
+The failed initial apply left a partial remote state: 11 of the 14 planned resources
+exist, but the EC2 instance, volume, and expiry action do not. First confirm the apply
+monitor is terminal, then check the Terraform state, tagged instance inventory, exact
+account identity, quota, selected-zone offering, expiry, and Budget. The preflight in
+`gpu-ec2-plan` repeats the account, quota, offering, instance, and Budget guards.
+
+For a capacity retry, `GPU_EC2_PLAN_MODE=capacity-retry` selects a separate strict
+validator path. It accepts only five creates (the instance, its scoped expiry policy,
+the termination schedule, and a replacement subnet plus route association), zero
+updates, and two deletes (only the old project subnet and its association). All other
+GPU-root resources must be unchanged. The target remains one encrypted, IMDSv2
+`g6.xlarge`, with no inbound rules and the same approved expiry. The validator refuses
+any extra create, update, or delete. Inspect the full plan locally and confirm the
+sanitized summary and digest before applying:
+
+```bash
+export GPU_EC2_AZ='us-east-1b' # Choose a currently offered alternative after fresh checks.
+export GPU_EC2_PLAN_MODE='capacity-retry'
+export GPU_EC2_PLAN_FILE="$PWD/.local/gpu-ec2-capacity-retry.tfplan"
+make gpu-ec2-plan
+
+# Reuse the same AZ, mode, expiry, and saved plan for the exact-plan check.
+export GPU_EC2_PLAN_SHA256='<digest printed by the reviewed plan>'
+export GPU_EC2_CONFIRM='apply'
+make gpu-ec2-apply
+```
+
+The shell values above are examples, not a standing authorization to use that zone or
+deadline. Use the owner-approved runtime and expiry that are still in the future. If
+launch fails again, do not retry that zone repeatedly: wait for a capacity change or
+choose another zone that the fresh AWS error and offering check support. Reconcile the
+remote state and instance inventory before creating a new plan. Keep failed logs and
+evidence private until sanitized; never commit the binary plan or raw Terraform state.
+
+### Moving an existing stopped instance
 
 An EC2 type offering means AWS supports that type in a zone; it does not promise that
 AWS has a free host at this moment. If `start-instances` returns

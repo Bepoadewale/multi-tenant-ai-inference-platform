@@ -1,3 +1,58 @@
+# 2026-12-01 00:21–00:34 UTC — Failed initial G6 launch; prepare AZ recovery
+
+- **Phase / branch / PR:** Phase 2; `codex/gpu-capacity-retry`; PR #155 is being
+  prepared. Starting `main` was `7d8c86d` (PR #154).
+- **Objective:** complete the already authorized single-L4 apply under the `$25`
+  project ceiling, then verify the GPU and run the prepared workload.
+- **Apply evidence:** monitor `20261130T233040Z-gpu-apply-batch1` reached terminal
+  state `failed`, exit code 2, at 2026-12-01 00:21:04 UTC. `aws_instance.gpu` was
+  creating for 49m31s; AWS returned `InsufficientInstanceCapacity` after 25
+  `RunInstances` attempts in `us-east-1a`. AWS listed `us-east-1b`, `1c`, `1d`, and
+  `1f` as zones with current G6 capacity. No duplicate Terraform operation was started.
+- **State reconciliation:** after the apply became terminal, the same AWS profile
+  matched the expected account. Remote state has 11 managed resources (VPC, internet
+  gateway, subnet, route table and association, security group, SSM instance role,
+  expiry role, policy attachment, instance profile, and Scheduler group). Exact
+  project-tag EC2 inventory returned no active instance. The instance, EBS root volume,
+  instance-scoped expiry policy, and expiry schedule were not created. Successful GPU
+  runtime remains 6h 00m 38s; launch wait time is not counted as GPU instance-hours.
+- **Capacity check:** fresh read-only offering query returned `g6.xlarge` in
+  `1b`, `1c`, `1d`, and `1f`. As AWS explained, an offering is not a capacity
+  reservation. Reusing `1a` without a new signal would repeat a known failed attempt.
+- **Plan inspection:** after terminal reconciliation, a fresh read-only preflight passed
+  the expected account, AMI, quota, selected offering, instance-count guard, and live
+  Budget check. `make gpu-ec2-plan` in `1b` produced an exact saved plan. The initial
+  validator rejected the plan because it correctly expects 14 creates and cannot
+  accept partial state. Machine-readable plan inspection showed 5 creates, 0 updates,
+  and 2 deletes: create the instance and two expiry controls, replace only the old
+  project subnet and route association, and leave nine resources unchanged. This
+  unapplied saved plan remains private and will be regenerated after PR review.
+- **Changes:** added an explicit capacity-retry mode to the sanitized plan validator
+  and existing plan/apply wrappers. Added regression coverage for exact allowed actions,
+  unrelated-resource changes, and same-zone rejection. Updated the runbook, risk
+  register, status, backlog, goal, evidence manifest, and a sanitized failure evidence
+  record. Added ticket #155.
+- **Validation:** actual saved plan passed the new local summary: `5 create, 0 update,
+  2 delete`. Default mode still rejected it. The initial local pytest and Ruff attempts could not
+  run because this checkout's `.venv` has no pytest, pip, or Ruff. Isolated `uv`
+  tools then ran 34 focused tests, Ruff lint, and Ruff format successfully. The first
+  Terraform validation attempt had no AWS profile in its environment and failed before
+  any mutation; the corrected profile-backed validation passed fmt, validate, and all
+  12 mocked Terraform tests. Markdown links passed for 150 files and `git diff --check`
+  passed. Preserve both initial failures as troubleshooting history.
+- **AWS cost/runtime:** no GPU instance was created. The partial VPC/network/IAM
+  resources remain in the isolated Terraform state. No settled billing query was run
+  during reconciliation. The existing `$25` cap, 20-hour cumulative target, exact
+  expiry, and teardown requirement remain binding.
+- **Troubleshooting:** the initial plan wrapper's create-only validator rejected the
+  real partial-state recovery plan. That failure prevented applying an insufficiently
+  constrained plan. The new validator makes the permitted AZ-bound replacements
+  explicit while retaining exact plan and digest checks.
+- **Next:** run isolated Python tests and formatting; validate the real plan and docs;
+  open and resolve PR #155. After merge, recheck AWS state and capacity, refresh the
+  exact plan and cost estimate, apply only the approved saved plan, then immediately
+  proceed with the prepared GPU batch and scoped teardown.
+
 ## 2026-11-30 22:04–22:12 UTC — Reconcile live AWS state and cost visibility
 
 - **Phase / branch / PR:** Phases 2, 8, and 12 readiness; `codex/reconcile-live-cost-inventory`;

@@ -95,9 +95,7 @@ def _plan() -> dict:
             "schedule_expression_timezone": "UTC",
             "state": "ENABLED",
             "flexible_time_window": [{"mode": "OFF"}],
-            "target": [
-                {"arn": "arn:aws:scheduler:::aws-sdk:ec2:terminateInstances"}
-            ],
+            "target": [{"arn": "arn:aws:scheduler:::aws-sdk:ec2:terminateInstances"}],
         },
         "aws_iam_role_policy_attachment.ssm_core": {
             "policy_arn": "arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore"
@@ -151,9 +149,7 @@ def _plan() -> dict:
                         "address": "aws_route_table_association.gpu",
                         "mode": "managed",
                         "expressions": {
-                            "subnet_id": {
-                                "references": ["aws_subnet.gpu.id", "aws_subnet.gpu"]
-                            },
+                            "subnet_id": {"references": ["aws_subnet.gpu.id", "aws_subnet.gpu"]},
                             "route_table_id": {
                                 "references": [
                                     "aws_route_table.gpu.id",
@@ -173,9 +169,7 @@ def _plan() -> dict:
                         "address": "aws_instance.gpu",
                         "mode": "managed",
                         "expressions": {
-                            "subnet_id": {
-                                "references": ["aws_subnet.gpu.id", "aws_subnet.gpu"]
-                            },
+                            "subnet_id": {"references": ["aws_subnet.gpu.id", "aws_subnet.gpu"]},
                             "vpc_security_group_ids": {
                                 "references": [
                                     "aws_security_group.gpu.id",
@@ -242,8 +236,39 @@ def _validate(plan: dict) -> list[dict]:
     )
 
 
+def _capacity_retry_plan() -> dict:
+    plan = _plan()
+    target_az = "us-east-1b"
+    for item in plan["resource_changes"]:
+        address = item["address"]
+        change = item["change"]
+        if address in {
+            "aws_instance.gpu",
+            "aws_iam_role_policy.expiry",
+            "aws_scheduler_schedule.expiry",
+        }:
+            change["actions"] = ["create"]
+        elif address in {"aws_subnet.gpu", "aws_route_table_association.gpu"}:
+            change["actions"] = ["delete", "create"]
+        else:
+            change["actions"] = ["no-op"]
+        if address == "aws_subnet.gpu":
+            change["before"] = {
+                "id": "subnet-old",
+                "availability_zone": AZ,
+            }
+            change["after"]["availability_zone"] = target_az
+        elif address == "aws_route_table_association.gpu":
+            change["before"] = {"subnet_id": "subnet-old"}
+        elif address == "aws_instance.gpu":
+            change["after"]["availability_zone"] = target_az
+    return plan
+
+
 def _change(plan: dict, address: str) -> dict:
-    return next(item["change"]["after"] for item in plan["resource_changes"] if item["address"] == address)
+    return next(
+        item["change"]["after"] for item in plan["resource_changes"] if item["address"] == address
+    )
 
 
 def _expressions(plan: dict, address: str) -> dict:
@@ -258,6 +283,75 @@ def test_accepts_exact_safe_single_l4_plan() -> None:
     changes = _validate(_plan())
     assert len(changes) == 14
     assert {item["address"] for item in changes} == EXPECTED_ADDRESSES
+
+
+def test_accepts_capacity_retry_with_only_project_network_replacements() -> None:
+    changes = validate(
+        _capacity_retry_plan(),
+        expected_ami=AMI,
+        expected_az="us-east-1b",
+        expected_expiry=EXPIRY,
+        mode="capacity-retry",
+    )
+    assert len(changes) == 14
+
+
+def test_capacity_retry_cli_reports_only_the_scoped_replacements() -> None:
+    environment = os.environ.copy()
+    environment.update(
+        {
+            "GPU_EC2_UBUNTU_AMI_ID": AMI,
+            "GPU_EC2_AZ": "us-east-1b",
+            "GPU_EC2_EXPIRES_AT": EXPIRY,
+        }
+    )
+    result = subprocess.run(
+        [
+            sys.executable,
+            str(REPO_ROOT / "scripts/gpu_ec2_plan_summary.py"),
+            "--mode",
+            "capacity-retry",
+        ],
+        input=json.dumps(_capacity_retry_plan()),
+        text=True,
+        capture_output=True,
+        env=environment,
+        check=False,
+    )
+    assert result.returncode == 0, result.stderr
+    assert "5 create, 0 update, 2 delete" in result.stdout
+    assert "only the existing project subnet and route association are replaced" in result.stdout
+    assert "SENTINEL_PRIVATE_USER_DATA" not in result.stdout + result.stderr
+
+
+def test_rejects_capacity_retry_that_changes_an_unrelated_resource() -> None:
+    plan = _capacity_retry_plan()
+    next(item for item in plan["resource_changes"] if item["address"] == "aws_vpc.gpu")["change"][
+        "actions"
+    ] = ["delete", "create"]
+    with pytest.raises(ValueError, match="capacity-retry plan may only"):
+        validate(
+            plan,
+            expected_ami=AMI,
+            expected_az="us-east-1b",
+            expected_expiry=EXPIRY,
+            mode="capacity-retry",
+        )
+
+
+def test_rejects_capacity_retry_without_changing_zones() -> None:
+    plan = _capacity_retry_plan()
+    next(item for item in plan["resource_changes"] if item["address"] == "aws_subnet.gpu")[
+        "change"
+    ]["before"]["availability_zone"] = "us-east-1b"
+    with pytest.raises(ValueError, match="different us-east-1 zone"):
+        validate(
+            plan,
+            expected_ami=AMI,
+            expected_az="us-east-1b",
+            expected_expiry=EXPIRY,
+            mode="capacity-retry",
+        )
 
 
 @pytest.mark.parametrize(
@@ -306,7 +400,9 @@ def test_accepts_exact_safe_single_l4_plan() -> None:
         ),
         (
             lambda plan: _change(plan, "aws_security_group.gpu").update(
-                ingress=[{"protocol": "-1", "from_port": 0, "to_port": 0, "cidr_blocks": ["0.0.0.0/0"]}]
+                ingress=[
+                    {"protocol": "-1", "from_port": 0, "to_port": 0, "cidr_blocks": ["0.0.0.0/0"]}
+                ]
             ),
             "inbound",
         ),
