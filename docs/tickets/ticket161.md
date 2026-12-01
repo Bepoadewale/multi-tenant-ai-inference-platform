@@ -9,7 +9,8 @@ Terraform, then update the Ubuntu guest timer through Ansible.
 
 ## Current state
 
-- PRs #157–#160 are merged. PR #160's CI passed, but the live cancellation helper still
+- PRs #157–#161 are merged. PR #161 merged as `d81fb8b` after all six required checks
+  passed; the live cancellation helper still
   leaves success/cancelled counters unchanged while active gauges and Redis leases
   return to zero.
 - At 07:11 UTC, one `g6.xlarge` was running in `us-east-1b`, SSM Online, with 14
@@ -18,7 +19,8 @@ Terraform, then update the Ubuntu guest timer through Ansible.
 - The owner raised the total project AWS cap to `$40` and directed a runtime extension.
   The dated 30-hour estimate is `$37.0912`, including the tax and general reserves,
   and is not settled billing. Settled project billing remains unavailable.
-- No cloud expiry mutation has been applied in this package yet.
+- The reviewed expiry renewal succeeded. Scheduler and guest timer now agree on
+  `2026-12-01T19:40:00Z`.
 
 ## Design
 
@@ -88,6 +90,9 @@ estimated until AWS billing settles.
 ## Outstanding
 
 - CI, review, merge, exact saved-plan review, apply, Ansible execution, and independent
-  post-apply verification.
-- Refresh the persistent goal, cost report, backlog, status, journal, and evidence
-  manifest with the real plan/apply outcome.
+  post-apply verification are complete. Plan SHA-256 is
+  `441b5543e382bb0b1e29e1b216057e9dfb76e373663d0a61eabb4a0674b78112`; monitored
+  apply run is `20261201T081228Z-gpu-expiry-renewal-apply`.
+- Status, cost, journal, and evidence records are updated. Future renewals still need
+  a fresh read-only inventory, cost check, and exact plan review; each window remains
+  limited to 12 hours.

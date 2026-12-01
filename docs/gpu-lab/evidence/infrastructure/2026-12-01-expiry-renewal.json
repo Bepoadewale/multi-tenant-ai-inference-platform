@@ -1,0 +1,63 @@
+{
+  "captured_at_utc": "2026-12-01T08:15:21Z",
+  "phase": 2,
+  "pr": 161,
+  "source_commit": "d81fb8bf7f321403b0a8770fdb0f0289a9f57c2a",
+  "classification": "real AWS execution; sanitized evidence",
+  "previous_expiry_utc": "2026-12-01T12:50:00Z",
+  "new_expiry_utc": "2026-12-01T19:40:00Z",
+  "aws_scope": {
+    "region": "us-east-1",
+    "instance_type": "g6.xlarge",
+    "availability_zone": "us-east-1b",
+    "state_after_apply": "running",
+    "ssm_after_apply": "Online",
+    "imds_v2_required": true,
+    "instance_replaced": false
+  },
+  "terraform": {
+    "mode": "expiry-renewal",
+    "managed_state_entries": 14,
+    "data_source_state_entries": 2,
+    "plan_sha256": "441b5543e382bb0b1e29e1b216057e9dfb76e373663d0a61eabb4a0674b78112",
+    "planned_actions": {
+      "create": 0,
+      "update_in_place": 11,
+      "delete": 0
+    },
+    "permitted_changes": "project expiry tags and the exact enabled Scheduler deadline only",
+    "apply_run_id": "20261201T081228Z-gpu-expiry-renewal-apply",
+    "apply_result": "0 added, 11 changed, 0 destroyed",
+    "scheduler_state": "ENABLED",
+    "scheduler_expression": "at(2026-12-01T19:40:00)"
+  },
+  "guest_timer": {
+    "method": "AWS Systems Manager Run Command on the verified instance",
+    "ansible_result": {
+      "ok": 6,
+      "changed": 2,
+      "unreachable": 0,
+      "failed": 0
+    },
+    "state": "active and enabled",
+    "next_elapse_utc": "2026-12-01T19:40:00Z"
+  },
+  "cost_context": {
+    "owner_cap_usd": 40,
+    "planning_runtime_ceiling_hours": 30,
+    "projected_cost_at_30_hours_usd": 37.0912,
+    "modeled_headroom_usd": 2.9088,
+    "settled_billing_available": false,
+    "cost_estimate_note": "Estimate only; AWS Budget alerts do not stop spending."
+  },
+  "troubleshooting": [
+    "A preflight script initially counted all 16 Terraform state entries and expected 14; inspection confirmed 14 managed resources plus two data sources, consistent with the earlier journal. The renewal validator checks managed plan addresses.",
+    "The first EC2 inventory query used incorrect tag-key capitalization and returned no records. The query was corrected to the actual lowercase project and environment tags and found one running instance.",
+    "A local Make invocation of the host-only Ansible renewal stopped at the IMDS identity guard with no route to instance metadata; it made no host change. The checkout was then fast-forwarded to the merged commit and the guarded command ran through SSM on the host, where it verified the L4 and succeeded."
+  ],
+  "limitations": [
+    "This proves expiry renewal only, not settled billing, high availability, or final infrastructure cleanup.",
+    "Terraform emitted a warning that the repository's DynamoDB state-lock argument is deprecated by the installed Terraform version; the reviewed run still acquired and released its lock successfully."
+  ],
+  "secret_handling": "No AWS account ID, instance ID, address, credential, prompt, raw state, saved plan, or raw log is included."
+}

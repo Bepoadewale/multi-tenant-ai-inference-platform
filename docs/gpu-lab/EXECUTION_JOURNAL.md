@@ -8009,3 +8009,61 @@ software or host configuration was changed.
 - **GitHub:** pushed `f0f202e` to PR #161, updated the first-boot expiry instructions,
   and resolved the automated review thread after the fix was present on the new head.
   CI run `46601835251` is queued; no merge or AWS mutation has occurred.
+
+## 2026-12-01 08:03–08:15 UTC — Renew active L4 expiry under the $40 cap
+
+- **Branch / PR:** `codex/gpu-expiry-live-evidence`, based on merged PR #161 at
+  `d81fb8b`. The primary checkout remains stale and dirty and was not touched. The
+  unrelated untracked `uv.lock` in this worktree was preserved.
+- **Starting AWS state:** the one project `g6.xlarge` was running in `us-east-1b`,
+  IMDSv2 was required, SSM was Online, and both instance expiry tag and enabled
+  Scheduler deadline were `12:50 UTC`. The state has 14 managed resources plus two
+  data-source entries. The S3 native lock and exact DynamoDB lock were absent; no live
+  Terraform process was found. The repository Budget guard verified the `$40` monthly
+  Budget and three actual-cost email alerts; alert addresses were not displayed.
+- **Reconciliation mistakes:** an inline state check first counted both data sources
+  as managed and stopped at 16 versus 14; address inspection resolved the mismatch
+  without changing source or AWS. An initial EC2 query used title-case tag keys and
+  returned no resources; correcting the query to the actual lowercase keys found the
+  expected single instance. A local Python attempt to query AWS lacked `boto3` and made
+  no request. These are recorded as tooling issues, not cloud failures.
+- **Plan:** ran the merged `expiry-renewal` workflow for a new exact deadline of
+  `2026-12-01T19:40:00Z`, retaining the original cloud-init deadline of
+  `12:50:00Z`. The exact saved-plan digest was
+  `441b5543e382bb0b1e29e1b216057e9dfb76e373663d0a61eabb4a0674b78112`. The strict
+  summary reported 0 creates, 11 in-place updates limited to expiry tags and the
+  Scheduler expression, and 0 deletes. No instance replacement or user-data change
+  was planned.
+- **Apply:** exact digest-bound apply run
+  `20261201T081228Z-gpu-expiry-renewal-apply` completed with 0 added, 11 changed, and
+  0 destroyed. Terraform emitted a warning that the DynamoDB table backend parameter
+  is deprecated; it acquired and released the expected state lock, and the apply
+  succeeded. No instance replacement occurred.
+- **Guest timer attempt and recovery:** invoking the host-only Make target from the
+  Mac failed closed at its IMDS guard (`No route to host`) before any host change. A
+  read-only SSM check showed the host checkout was clean at `73f172b`; it was
+  fast-forwarded to merged `d81fb8b`. The guarded Ansible timer renewal was then run
+  through SSM with the expected account and instance values supplied privately. Host
+  identity and one NVIDIA L4 were verified. Ansible finished `ok=6 changed=2
+  unreachable=0 failed=0`; the timer is active and enabled with next expiry at
+  `19:40 UTC`.
+- **Independent post-check:** EC2 still reports the same running `g6.xlarge` in
+  `us-east-1b`, SSM Online, the enabled Scheduler at `19:40 UTC`, and the guest timer
+  next elapse at `19:40 UTC`. The state locks were absent after apply. A final Budget
+  guard query was started but its local command wrapper yielded before its completion
+  status was captured; the successful pre-plan and pre-apply checks remain the Budget
+  evidence for this renewal.
+- **Cost/runtime:** at about `08:15 UTC`, tracked L4 use was approximately 12h17m
+  across lifecycles; compute-only arithmetic was approximately `$9.89` at
+  `$0.8048/hour`. The 30-hour all-in model remains `$37.0912` under the `$40` cap,
+  with `$2.9088` modeled headroom. At uninterrupted use until `19:40 UTC`, cumulative
+  GPU time would be about 23h42m. These are projections, not settled billing or a hard
+  spend stop.
+- **Evidence:** sanitized plan/apply/SSM summary is
+  `docs/gpu-lab/evidence/infrastructure/2026-12-01-expiry-renewal.json`. The binary
+  plan, Terraform state, cloud identifiers, and raw logs remain private under
+  `.local/` or AWS. No public screenshot was fabricated.
+- **Next:** repeat the cancellation outcome helper and prove a normal request after
+  cancellation; complete governed candidate rejection/approval/release/rollback;
+  capture remaining platform evidence; then destroy only the GPU Terraform root after
+  evidence export and independently verify cleanup.
