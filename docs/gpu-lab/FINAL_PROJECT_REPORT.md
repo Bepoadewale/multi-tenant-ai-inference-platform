@@ -1,13 +1,16 @@
 # Single-L4 AI Inference Infrastructure Project Report
 
-> **Status: IN-PROGRESS PROJECT REPORT — NOT THE FINAL REPORT.** Real AWS L4 inference,
-> tenant-gateway requests, live metrics, a benchmark matrix, model evaluation, and a
-> Redis outage/alert/recovery drill have run. The bounded GPU environment was destroyed
-> and its scoped resource checks passed. A 1.5B model passed six deterministic evaluation checks, with one subjective
-> case pending owner review. The optional 7B redeployment was refused by a provenance
-> guard. Model release/rollback, remaining incidents and observability evidence,
-> final cost reconciliation, clean-room reproduction, and final report files
-> remain open. Do not remove this banner before full review.
+> **Status: IN-PROGRESS PROJECT REPORT — NOT THE FINAL REPORT (updated 2026-12-01).**
+> The project currently has one real AWS L4 host under an automatic 19:40 UTC expiry.
+> Real L4 inference, tenant-gateway requests, live metrics, benchmarks, model
+> evaluation, Redis/DCGM recovery, and the PR #168 container GPU visibility drill have
+> been demonstrated. A 1.5B champion was restored after 7B AWQ evaluation; its
+> subjective case still needs human review. Governed promotion and rollback, tenant
+> concurrency and noisy-tenant proof, other incident and observability evidence, a
+> complete GPU clean-room run, final teardown/cost reconciliation, and final report
+> files remain open. Earlier teardown was followed by an authorized new GPU lab
+> lifecycle; do not treat those historical absence checks as current. Do not remove
+> this banner before full review.
 
 ## Report status and evidence labels
 

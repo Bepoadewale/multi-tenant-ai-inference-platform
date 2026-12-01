@@ -1051,11 +1051,15 @@ The container visibility drill uses only the already-cached, digest-pinned vLLM
 image. It first uses the NVIDIA runtime with `NVIDIA_VISIBLE_DEVICES=none` and the
 `utility` driver capability, then with `--gpus all`. The first command must exit
 nonzero and report no devices in stdout or stderr. The second must show exactly one
-L4. It disables networking, never pulls an image, uses
-temporary `--rm` containers, and does not stop the serving stack. An image without
+L4. On 2026-12-01, the actual EC2 run produced exit 6 for the no-device branch and
+exactly one NVIDIA L4 for the explicit-access branch; both named containers were
+removed and the serving stack stayed healthy. See the
+[sanitized live report](evidence/incidents/2026-12-01-container-gpu-visibility-drill.md).
+It disables networking, never pulls an image, uses temporary `--rm` containers, and
+does not stop the serving stack. An image without
 `nvidia-smi`, a missing cache, or another startup error is inconclusive and must not
 be reported as the expected failure. The helper is `scripts/gpu_ec2_container_gpu_visibility.py`;
-ticket #168 tracks its real-host validation and incident report.
+ticket #168 and the linked incident report record the real-host result.
 
 The confirmation values prevent accidental invocation; they are not substitutes for
 the separate cost, quota, and exact-plan authorization gates. Run benchmarks and

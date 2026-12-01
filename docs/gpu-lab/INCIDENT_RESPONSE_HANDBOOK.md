@@ -2,8 +2,9 @@
 
 This handbook is an operator procedure for the isolated, single-L4 lab. It combines
 the failures already seen in local CI with diagnostic paths for future AWS and GPU
-incidents. The driver, GPU, vLLM, and cloud scenarios below are prepared procedures;
-they have not been injected on an L4. Do not report them as completed drills.
+incidents. The container GPU visibility control has been executed on the L4; the other
+driver, GPU, vLLM, and cloud scenarios remain procedures until their reports show an
+actual failure and verified recovery.
 
 ## Operating boundaries
 
@@ -12,7 +13,7 @@ they have not been injected on an L4. Do not report them as completed drills.
   quota is `4.0` vCPUs and request history is `CASE_CLOSED`; recheck quota and live
   capacity before any plan or apply. Do not treat the quota value as permission to
   launch.
-- The project spending ceiling is USD $25. An alert is not a hard cap. Follow the
+- The project spending ceiling is USD $40. An alert is not a hard cap. Follow the
   approved per-run maximum and exact stop deadline in the [GPU batch runbook](GPU_BATCH_RUNBOOK.md).
   The deadline bounds resource lifetime; it is not a meeting or fixed calendar slot.
 - Use only the project Terraform root, exact reviewed plan, project tags, and
@@ -320,4 +321,5 @@ Do not fabricate missing times or outputs; mark them unavailable and explain why
 - [GPU observability preparation](../../deployments/single-gpu/compose.yaml)
 - [Authenticated gateway benchmark](../../benchmarks/gpu_inference/README.md)
 - [Local Redis outage incident](incidents/INCIDENT-LOCAL-REDIS-001.md)
+- [L4 container GPU visibility drill](evidence/incidents/2026-12-01-container-gpu-visibility-drill.md)
 - [Implementation status and evidence boundaries](IMPLEMENTATION_STATUS.md)

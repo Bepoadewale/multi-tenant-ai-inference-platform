@@ -1,6 +1,19 @@
 # Single-L4 GPU Batch Runbook
 
-**Current owner update (2026-12-01 10:18 UTC):** PRs #161–#165 are merged. The
+**Current owner update (2026-12-01 12:49 UTC):** PR #168 merged as `6f2965c` after
+all six checks passed and review found no major issues. The project L4 remains under
+its last verified expiry of `2026-12-01T19:40:00Z`; no extension was applied. The
+bounded container visibility drill passed on the real L4: no-device output exited 6,
+explicit access exposed one L4, the serving Compose stack remained healthy, and both
+temporary containers were removed. Cumulative tracked use is about 16h51m and
+compute-only arithmetic about `$13.56`; billing is not settled. The `$40` project cap
+and 30-hour / `$37.09` estimate remain binding; 40 hours is about `$49.45`. Still
+outstanding are request-concurrency and noisy-tenant gates, governed release and
+rollback, dashboard/trace and cost evidence, other incident drills, final clean-room
+reproduction, evidence export, teardown, and learning deliverables. The latest AWS
+inventory was read-only at 12:46 UTC; recheck it before any later host or cloud action.
+
+**Historical owner update (2026-12-01 10:18 UTC):** PRs #161–#165 are merged. The
 expiry-only renewal and guest timer now agree on `2026-12-01T19:40:00Z`; no further
 extension has been applied. PR #163 fixed live stream cancellation accounting, and
 four cancelled streams were verified across both gateways. PR #165 separated the
@@ -210,9 +223,11 @@ expiry-related updates, and confirm the replacement remains one encrypted, IMDSv
 `g6.xlarge` with no new ingress. A zone listing still cannot reserve capacity.
 
 Apply only that same artifact after the saved-plan actions, digest, and cost remain
-within the existing $25 total project ceiling and 20-hour cumulative runtime target.
-The current 20-hour cost estimate exceeds the ceiling, so the cost gate must be
-resolved before apply:
+within the active project limits. This old migration example was written under the
+previous `$25` / 20-hour plan; the current project authorization is `$40` with a
+30-hour planning ceiling and a dated `$37.09` total estimate. Re-read the goal and
+refresh the exact cost and resource plan before any future migration. Those current
+limits do not authorize a new migration automatically:
 
 ```bash
 export GPU_EC2_MIGRATION_CONFIRM=migrate
@@ -255,18 +270,19 @@ The exact Terraform plan and refreshed full-cost review must still fit under `$2
 | Model evaluation and sequential release/reject/rollback | 1.5 h | Candidate gate result and independently verified rollback; stop if provenance or quality gate fails |
 | GPU/inference observability, dashboard/trace evidence, scrape interruption and recovery | 0.75 h | Live metrics and trace evidence where supported; one real bounded scrape failure and recovery |
 | CUDA profiling / Triton experiments and telemetry join attempt | 1.5 h | Short bounded profile and actual outputs where compatible; record unsupported counters or failures |
-| Remaining GPU incident drills, including startup failure/restore, bounded GPU memory pressure, host reboot, container GPU visibility, bounded cache pressure, and retry amplification | 2.25 h planning allowance; includes 1 extra hour for the three drills added by PR #150 | Sanitized incident reports with observed failure, fix, and verified recovery; allowance is unvalidated and does not guarantee all drills fit |
+| Remaining GPU incident drills, including startup failure/restore, bounded GPU memory pressure, host reboot, bounded cache pressure, and retry amplification | 2.25 h planning allowance; includes 1 extra hour for the three drills added by PR #150 | Sanitized incident reports with observed failure, fix, and verified recovery; allowance is unvalidated and does not guarantee all drills fit |
 
-The container visibility drill is prepared as `make gpu-ec2-gpu-visibility` (ticket
-#168). It runs only the cached, digest-pinned vLLM image with networking disabled:
+The container visibility drill in ticket #168 is complete; see its
+[live incident report](evidence/incidents/2026-12-01-container-gpu-visibility-drill.md).
+For reproduction, `make gpu-ec2-gpu-visibility` uses only the cached, digest-pinned
+vLLM image with networking disabled:
 first with the NVIDIA runtime and `NVIDIA_VISIBLE_DEVICES=none` plus the `utility`
 driver capability, then with `--gpus all`. The first command must exit nonzero and
 report no devices in stdout or stderr. The second must
-report exactly one L4. It uses `--rm`, does
-not pull an image, and does not restart serving services. Run it only
+report exactly one L4. It uses `--rm`, does not pull an image, and does not restart serving services. Run it only
 after refreshing the instance identity, L4, cached-image, and expiry checks. Until the
-actual sanitized result is added to the evidence manifest and incident report, this
-is an implemented helper, not completed failure evidence.
+result is reproduced on another clean deployment, treat the recorded observation as
+laboratory evidence for this host and image revision.
 | Evidence export, stop, destroy, and independent cleanup verification | 0.75 h | Sanitized evidence manifest, Terraform destroy record, scoped absence checks |
 | **Total remaining planning ceiling** | **11.0 h** | Stop at the reviewed runtime/cost ceiling or earlier; leave the GPU off between sessions. |
 
