@@ -1,0 +1,54 @@
+{
+  "captured_at_utc": "2026-12-01T18:33:25Z",
+  "environment": {
+    "aws_region": "us-east-1",
+    "instance_type": "g6.xlarge",
+    "gpu": "NVIDIA L4",
+    "source_checkout": "71964c4"
+  },
+  "evaluation": {
+    "suite_id": "single-l4-qwen-smoke-v3",
+    "model_id": "Qwen/Qwen2.5-7B-Instruct-AWQ",
+    "model_revision": "b25037543e9394b818fdfca67ab2a00ecc7dd641",
+    "model_artifact_sha256": "cda2c325d8901c67da8c1f477f7382f3d369b93c1ea57212f5cfe2ca88959bee",
+    "mlflow_run_id": "4cb70e7caf4b4648b4a3657d805c552a",
+    "automatic_gate": "pass",
+    "case_count": 7,
+    "passed_count": 6,
+    "failed_count": 0,
+    "human_review_required": true,
+    "evaluator_exit_code": 2
+  },
+  "human_review": {
+    "case_id": "short-summary",
+    "status": "pending",
+    "completion_text_retained": false,
+    "prompt_or_completion_in_evidence": false
+  },
+  "recovery": {
+    "method": "release controller restore-active",
+    "authenticated_smoke_passed": true,
+    "readiness": {
+      "gateway_8081": 200,
+      "gateway_8082": 200,
+      "vllm": 200
+    },
+    "identity_and_policy_checks": {
+      "tenant_header_spoof_check": 200,
+      "invalid_identity_rejection": 401,
+      "unauthorized_model_rejection": 403
+    },
+    "tenant_inferences": 3,
+    "streaming_inference": true,
+    "independent_post_check_ssm_command": "fb6e9020-c9cc-4f4e-a4bd-8819b7bb08b5",
+    "independent_post_check_passed": true,
+    "restored_model_id": "Qwen/Qwen2.5-1.5B-Instruct",
+    "restored_model_revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306"
+  },
+  "limitations": [
+    "The subjective answer still requires human assessment.",
+    "No release plan or model promotion was performed.",
+    "This single-GPU sequential evaluation caused temporary inference downtime.",
+    "This smoke suite does not establish general model quality or production readiness."
+  ]
+}

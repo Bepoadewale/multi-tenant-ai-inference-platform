@@ -26,3 +26,28 @@
 | Invalid JSON request | Pass; HTTP 400 | Not applicable | Not applicable | 2.66 ms |
 
 These seven checks form a small evaluation suite. They are not a general model-quality, safety, throughput, or production-readiness measurement.
+
+## Interactive human-review replay
+
+At approximately 18:33 UTC on 2026-12-01, the pinned 7B AWQ artifact was loaded
+sequentially on the same single L4 to present the `short-summary` answer for the
+required human quality review. The model snapshot digest matched the recorded value
+`cda2c325d8901c67da8c1f477f7382f3d369b93c1ea57212f5cfe2ca88959bee`. The v3 suite
+again passed all six deterministic checks, failed none, and returned exit code 2
+because human review remained outstanding. MLflow recorded replay run
+`4cb70e7caf4b4648b4a3657d805c552a`.
+
+The short answer was shown directly for interactive review. It was not copied into
+the repository, evaluation report, or sanitized evidence. The human assessment is
+pending; no release plan was created. The recorded 1.5B champion was restored with
+`restore-active`. The authenticated post-restore smoke passed gateway readiness,
+vLLM readiness, tenant-header spoofing protection, invalid identity rejection,
+unauthorized-model rejection, three tenant inferences across both gateways, and a
+streaming inference. A separate read-only SSM check confirmed the active and
+configured model IDs/revisions both match the 1.5B champion, both gateways and vLLM
+are healthy, and the L4 remains visible. See the sanitized replay record
+[`2026-12-01-qwen-7b-awq-v3-human-review-replay.json`](2026-12-01-qwen-7b-awq-v3-human-review-replay.json).
+
+The replay adds evidence that the evaluation and recovery procedure can be repeated;
+it does not replace the owner's subjective quality judgment or authorize model
+promotion.
