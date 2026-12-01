@@ -7858,3 +7858,48 @@ software or host configuration was changed.
 - **Current work:** PR #159 is ready for review. The live GPU helper retry and the exact
   cancellation counter delta plus post-cancel inference remain outstanding. No AWS
   resources or expiry controls changed.
+
+## 2026-12-01 05:38–06:08 UTC — Merge parser fix and investigate live outcome recording
+
+- **GitHub:** PR #159 merged to `main` as `11e2a40` after all six required jobs passed,
+  including the fresh-runner local clean-room workflow. Its label-order-independent
+  parser is now on the host's source revision.
+- **Fresh cloud preflight:** designated AWS identity matched the remote state bucket
+  suffix; exactly one `g6.xlarge` in `us-east-1b` was running; SSM was Online; the
+  instance's `expires_at` and enabled Scheduler target both matched
+  `2026-12-01T12:50:00Z`; S3 `.tflock` and the exact DynamoDB state lock were absent.
+  The lock table had two checksum entries. No Terraform process or mutation was active.
+- **First SSM attempt:** the source checkout advanced to `11e2a40`, but the helper's
+  host guard rejected the call because `EXPECTED_AWS_ACCOUNT_ID` and
+  `GPU_EC2_INSTANCE_ID` were not in this isolated Run Command environment. It stopped
+  before inference. The retry supplied the identity values after the external exact
+  instance and account checks.
+- **Live helper failure:** with the host guard passing, the one-iteration helper reached
+  stream cancellation but failed its counter assertion: active gauge `0`, Redis leases
+  `0`, cancellation counter `3.0`. The parser correctly read the reordered labels.
+  A before/after gateway-1 outcome check showed `success` stayed `2.0` and `cancelled`
+  stayed `3.0`; neither outcome changed for the attempted stream. The helper therefore
+  stopped before its normal post-cancellation inference check.
+- **Read-only follow-up:** gateway-1 and gateway-2 `/metrics` both returned 200; both
+  active gauges were `0`, cancellation counters were `3.0` and `1.0`, and the shared
+  Redis active-lease hash was empty. No prompt, response, token, account ID, or instance
+  ID is in the sanitized evidence file
+  `docs/gpu-lab/evidence/incidents/2026-12-01-cancel-counter-failure.json`.
+- **Failed tooling attempts:** a local nested Python f-string failed before making an
+  AWS request while preparing a range query; its corrected read-only query returned only
+  an initial sample. A remote diagnostic snippet had malformed quoting and stopped
+  before inference. These failures are recorded in ticket #160. A final shell-based
+  before/after command succeeded and confirmed no counter delta.
+- **Code change:** added an outcome fallback in the gateway stream's `finally` path when
+  no terminal result was recorded; added a unit test for an otherwise unclassified
+  iterator interruption. The focused test commands first failed in isolated environments
+  because `httpx` and then the generated ONNX fixture were missing. Creating the ignored
+  local ONNX fixture and using the project dependency environment made the focused suites
+  pass: 32 tests; Ruff passed. This code has not run in CI or on AWS yet.
+- **Cost/runtime:** at 06:08 UTC, tracked L4 runtime was about 10h10m and compute-only
+  arithmetic about `$8.18`. The fixed expiry remains 12:50 UTC; settled project billing
+  is still unavailable. No AWS resource, schedule, or Terraform state changed.
+- **Next:** finish and publish the focused outcome-recording PR; require all checks,
+  including local-e2e; merge only after they pass. Then recheck exact host/expiry and run
+  the bounded helper. Require a counter increment, zero cleanup gauges/leases, and HTTP
+  200 post-cancellation inference; otherwise keep investigating and preserve the failure.

@@ -1,6 +1,6 @@
 # GPU Lab Implementation Status
 
-**Current GPU batch (2026-12-01 05:14 UTC):** PR #157 merged as `1929e93`, and all six
+**Current GPU batch (2026-12-01 06:08 UTC):** PR #157 merged as `1929e93`, and all six
 merge-commit CI checks passed. AWS read-only checks confirm one running
 `g6.xlarge`, SSM Online, 14 resources in remote GPU state, and an enabled project
 Scheduler termination at `2026-12-01T12:50:00Z`. IMDSv2 is required, the encrypted
@@ -18,17 +18,13 @@ startup failed to allocate KV-cache blocks while the original service stayed hea
 and served a later request. Triton first failed because `python3.12-dev` was missing;
 after a manual install, a real vector-add passed exact PyTorch comparison with ten
 synchronized CUDA-event samples. The initial champion passed live manifest/runtime/
-artifact checks and a signed follow-up inference returned HTTP 200. The stricter
-cancellation helper failed because it parsed a different Prometheus label order
-than the real exposition; post-run gauges and Redis leases were zero, but no exact count
-is claimed. A local parser correction now matches labels by name; seven focused tests and PR #159
-CI (including clean-room) pass. The live helper rerun remains unverified. After #157 merged, two Ansible runs both reported `changed=0`, with no
+artifact checks and a signed follow-up inference returned HTTP 200. The first strict helper run failed on Prometheus label ordering; PR #159 fixed that parser and passed seven focused tests plus all six CI jobs including clean-room. The next live one-iteration helper parsed the live counter but failed because neither success nor cancelled outcome changed (`2.0` and `3.0` before and after on gateway-1). Both gateway active gauges and the shared Redis lease were zero, but the helper stopped before post-cancellation inference. PR #160 adds an unmerged finalization fallback and regression test; focused suites pass 32 tests locally, with CI and live validation pending. After #157 merged, two Ansible runs both reported `changed=0`, with no
 failures or unreachable hosts; the Python development headers were already present
 from the earlier manual repair, so the runs do not prove the absent-to-installed
 transition. The merged Triton wrapper then passed exact PyTorch comparison and recorded
 verified host and source metadata; its 0.066 ms median and cache-sensitive
 177.5568 GiB/s effective rate are a separate small sample, not a performance trend.
-Cumulative L4 use is about 9h16m. The $25 cap remains binding under the 20-hour target;
+Cumulative L4 use is about 10h10m; compute-only arithmetic is about `$8.18`, not settled project billing. The $25 cap remains binding under the 20-hour target;
 the conservative 20-hour estimate is $26.82 and settled billing is unavailable.
 
 The first Ansible check-mode attempt failed when it tried to install a CUDA keyring

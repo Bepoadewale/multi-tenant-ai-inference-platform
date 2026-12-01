@@ -2,12 +2,12 @@
 
 Initial risks from repository inspection and the project constraints. Update likelihood, impact, mitigation, owner, and evidence as research and implementation proceed.
 
-**Current reconciliation (2026-12-01 05:14 UTC):** one `g6.xlarge` L4 is running
+**Current reconciliation (2026-12-01 06:08 UTC):** one `g6.xlarge` L4 is running
 in `us-east-1b`, SSM is online, and the existing one-time termination schedule is
 enabled for 12:50 UTC. The remote GPU Terraform state has 14 managed resources; no
-local Terraform mutation is active. Tracked L4 runtime is about 9h16m and compute-only
-arithmetic is about `$7.46`, not settled billing. The 20-hour cost envelope is `$26.82`,
-above the `$25` ceiling. Do not extend expiry or use the old saved plan. Current eight
+local Terraform mutation is active. Tracked L4 runtime is about 10h10m and compute-only
+arithmetic is about `$8.18`, not settled billing. The 20-hour cost envelope is `$26.82`,
+above the `$25` ceiling. Do not extend expiry or use the old saved plan. The live cancellation helper now parses the labels but did not observe an outcome counter increment; active gauges and Redis leases returned to zero. PR #160 adds a fallback terminal record, pending CI/live verification. Eight
 remaining failure-drill categories and other acceptance gaps are listed in the
 [persistent goal](../goals/SINGLE_L4_GPU_INFRASTRUCTURE_GOAL.md). Older “no active
 instance” and “empty state” row text below is historical and superseded by this dated

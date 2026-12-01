@@ -7,7 +7,7 @@
 **Phase:** 6, multi-tenant gateway; 10, incident response
 
 **Environment:** one AWS `g6.xlarge` with one NVIDIA L4, two gateways, Redis, and vLLM
-**Status:** passed as a controlled laboratory drill; reproducible repository helper is being added for a second run.
+**Status:** initial four-stream cleanup check passed; the repository helper repeat exposed an unrecorded termination path and remains incomplete.
 
 ## Purpose and expected behavior
 
@@ -27,9 +27,11 @@ of `inference:{customer-support}:active-leases` returned zero after each close. 
 request began with HTTP 200. A prompt and response body were never printed or stored.
 
 The controlled interruption completed within the drill's four-second cleanup check
-for all four attempts. A separate normal post-cancellation inference is specified by
-the new `make gpu-ec2-cancel-stream` helper; it must pass on the repeat run before this
-scenario is fully reproducible from the repository.
+for all four attempts. A later one-iteration repository-helper attempt returned HTTP
+200 and cleanup signals returned to zero, but the `cancelled` counter did not advance.
+The helper stopped before its follow-up inference check. The sanitized before/after
+outcome counts are in
+[`2026-12-01-cancel-counter-failure.json`](../evidence/incidents/2026-12-01-cancel-counter-failure.json).
 
 ## Detection, investigation, and root cause
 
@@ -39,18 +41,21 @@ the stream is closed. There was no unexpected service failure and no Prometheus 
 was expected. This drill intentionally injects a client disconnect, rather than an
 unplanned production incident.
 
-The implementation closes the upstream streaming client when the downstream response
-is cancelled and releases the admission reservation in the gateway's cleanup path.
-The observed zero gauge and zero Redis leases show that this behavior worked for the
-four tested requests on this host. We did not collect per-request server logs or a
-recovery-time distribution.
+The gateway cleanup path releases the active gauge and Redis reservation. The helper
+repeat showed both signals reach zero, but neither the success nor cancellation request
+counter changed for the attempted stream. The current code records cancellation only
+in selected exception branches; the evidence suggests another iterator-termination
+path can reach `finally` without recording an outcome. PR #160 adds a guarded `finally`
+fallback and a regression test. This is a root-cause hypothesis until the corrected
+helper is run live. Per-request server logs and a recovery-time distribution were not
+collected.
 
 ## Recovery and verification
 
-No service restart was needed. After each disconnect, both admission signals returned
-to zero. The complete repository helper will also send one short authenticated
-request after the cancellations and require HTTP 200, providing a readiness check
-that subsequent work can proceed.
+No service restart was needed. The repeat attempt's active gauge and shared lease both
+returned to zero. Its request counter did not change, and the helper did not reach the
+post-cancellation inference check. The PR #160 fix must pass the bounded repeat before
+this incident drill can be marked complete.
 
 ## Limitations and production implications
 
@@ -67,9 +72,11 @@ that subsequent work can proceed.
 
 ## Evidence
 
-The actual output recorded four HTTP 200 streams, each with a first data event, and
-zero active requests and Redis leases after close. See the evaluation and telemetry
-snapshot in [`2026-12-01-l4-qwen-evaluation-observability.json`](../evidence/evaluations/2026-12-01-l4-qwen-evaluation-observability.json)
+The initial actual output recorded four HTTP 200 streams, each with a first data event,
+and zero active requests and Redis leases after close. The later helper failure and
+post-check are retained separately; they show zero cleanup gauges/leases but no outcome
+counter delta. See the evaluation and telemetry snapshot in
+[`2026-12-01-l4-qwen-evaluation-observability.json`](../evidence/evaluations/2026-12-01-l4-qwen-evaluation-observability.json)
 for the same live stack's model provenance and Prometheus point-in-time metrics.
 The exact cancellation output and any repeat-run result are recorded in the execution
 journal and evidence manifest.
