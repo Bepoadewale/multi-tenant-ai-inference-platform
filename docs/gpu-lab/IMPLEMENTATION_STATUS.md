@@ -13,13 +13,19 @@ No expiry extension was applied. Ticket #168 adds a bounded container-only GPU
 visibility helper and nine focused passing tests; its PR and live host run are still
 pending, so no failure or recovery result is claimed.
 
-**Repository update (2026-12-01 12:34 UTC):** PR #168 head `1557816` passed all six
-GitHub checks, including the fresh local CPU clean-room cycle recorded in
-`docs/governance/VALIDATION.md`. Nine focused helper tests, Ruff, formatting, and
-documentation-link validation passed; the latest review found no major issues. The PR
-remains draft while the clean-room record is committed and pushed and the final PR gate
-is completed. No GPU visibility failure or recovery is claimed; the live L4 helper run
-is still outstanding. The AWS instance/expiry state was not rechecked after 11:39 UTC.
+**Latest update (2026-12-01 12:49 UTC):** PR #168 merged as `6f2965c` after all six
+checks passed on final head `e5a6d44`; its clean-room run and exact commands are
+recorded in `docs/governance/VALIDATION.md`. A real L4 container visibility drill
+passed: the isolated no-GPU control exited 6 with a recognized no-device diagnostic;
+`--gpus all` exposed exactly one L4. Both temporary containers were removed, serving
+Compose state was unchanged, and the host source was restored to `7162f42`. An
+independent SSM post-check found all 13 containers still running with gateway, vLLM,
+Redis, and MLflow health checks passing. See the incident report and evidence
+manifest. Read-only AWS reconciliation at 12:46 found the single L4 running, SSM
+Online, and the matching expiry at 19:40 UTC. Tracked cumulative runtime at 12:49 is
+about 16h51m; compute-only arithmetic is about `$13.56`, not settled billing. The
+`$40` cap and 30-hour estimate of `$37.09` remain binding. The 40-hour estimate remains
+about `$49.45`; no extension or infrastructure mutation occurred.
 
 **Renewal evidence:** plan SHA-256
 `441b5543e382bb0b1e29e1b216057e9dfb76e373663d0a61eabb4a0674b78112`; monitored
@@ -149,7 +155,7 @@ absent, so its full alert configuration is covered by mocked preflight tests onl
 | 7. GPU/AI observability | Live metrics, Redis alert, and DCGM scrape alert/recovery passed; dashboards/traces remain | Prometheus had six healthy targets and live DCGM, vLLM, and tenant-labeled gateway series. The Redis outage triggered `RedisTargetUnavailable`. Pausing DCGM Exporter for 75 seconds triggered `DCGMExporterUnavailable`; resuming restored its target to `up=1`. Dashboard screenshot/export, trace export/correlation, and external Alertmanager delivery remain. |
 | 8. Benchmarks and FinOps | Direct and gateway benchmarks executed; cost/telemetry analysis remains | The official vLLM runner completed 33 included runs (3,300 successful requests), replacing one terminal-affected run in isolation. The authenticated gateway comparison completed with 18 concurrent requests, 6 successful and 12 rejected by logical admission. Sanitized aggregates and chart are in `benchmark-results/`; benchmark-window cost per token is documented in PR #146; settled billing and a sanitized time-aligned GPU telemetry join remain unavailable. |
 | 9. Evaluation and releases | 1.5B champion verified; 7B AWQ v3 deterministic gate passed and champion restored; human review and release lifecycle remain | Current MLflow run `0fd7a88766d246f89b6afed6c3f15da6` on source `7162f42` passed six deterministic checks with zero failures. The short-summary case remains `human_review_required`; no release plan was created. A real champion restore preserved the platform source pin and a signed multi-tenant smoke passed afterward. Still required: human review, current-store failing-candidate rejection, independent approval, sequential promotion and verified rollback. See ticket #166 and its sanitized report. |
-| 10. Incidents and recovery | Redis, live stream cancellation, backend timeout, DCGM scrape alert/recovery, startup memory pressure, and champion restore observed; additional drills remain | Redis alert/recovery, four L4 stream cancellations with outcome and lease cleanup verified across both gateways, a 1.071-second backend timeout, 75-second DCGM scrape pause/alert/recovery, and a real sequential champion reload after candidate evaluation have evidence. A second vLLM startup failed at KV-cache allocation while the primary service stayed healthy; this did not test candidate rollback. Remaining: governed release rollback; noisy-tenant queue saturation; gateway replica loss/recovery; host reboot; container-only GPU visibility (helper prepared in ticket #168, live run pending); bounded cache pressure; and retry amplification. |
+| 10. Incidents and recovery | Redis, live stream cancellation, backend timeout, DCGM scrape alert/recovery, startup memory pressure, champion restore, and container GPU visibility observed; additional drills remain | Redis alert/recovery, four L4 stream cancellations with outcome and lease cleanup verified across both gateways, a 1.071-second backend timeout, 75-second DCGM scrape pause/alert/recovery, a real sequential champion reload after candidate evaluation, and the #168 no-GPU/explicit-L4 container control have evidence. A second vLLM startup failed at KV-cache allocation while the primary service stayed healthy; this did not test candidate rollback. Remaining: governed release rollback; noisy-tenant queue saturation; gateway replica loss/recovery; host reboot; bounded cache pressure; and retry amplification. |
 | 11. Automation and CI | Terraform, Ansible, and Compose host paths used successfully; clean-room proof pending | Terraform applied the reviewed migration; Ansible configured the host idempotently; guarded deployment started the full Compose stack. Static/CI and local validations continue; final repeatable automation and teardown evidence remain. Paid cloud steps are excluded from ordinary PR CI. |
 | 12. Clean-room and teardown | Not complete; current GPU root remains active under expiry | The present 14-resource GPU root is running for the consolidated lab batch. It must be destroyed after evidence export and before the authorized expiry; independent resource-absence verification and one complete clean-room reproduction are still required. Final cost reconciliation and PDF/Word reports also remain. |
 
