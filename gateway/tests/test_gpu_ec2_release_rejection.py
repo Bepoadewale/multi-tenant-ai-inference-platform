@@ -142,9 +142,12 @@ def test_mlflow_metrics_must_record_failure_before_api_request():
 
 
 def test_rejection_response_requires_exact_quality_gate_status():
-    assert expected_quality_rejection(
-        422, b'{"detail":"candidate did not pass deterministic evaluation"}'
-    ) == "candidate did not pass deterministic evaluation"
+    assert (
+        expected_quality_rejection(
+            422, b'{"detail":"candidate did not pass deterministic evaluation"}'
+        )
+        == "candidate did not pass deterministic evaluation"
+    )
 
     with pytest.raises(ValueError, match="unexpected response"):
         expected_quality_rejection(200, b'{"plan":{"status":"PENDING_APPROVAL"}}')
