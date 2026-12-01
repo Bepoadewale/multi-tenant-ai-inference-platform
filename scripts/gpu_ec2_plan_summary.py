@@ -75,7 +75,9 @@ def _references(expression: Any) -> set[str]:
     return set(references)
 
 
-def _only_expiry_tag_change(change: dict[str, Any], expected_expiry: str) -> bool:
+def _only_expiry_tag_change(
+    change: dict[str, Any], expected_expiry: str, current_expiry: str | None = None
+) -> bool:
     before = change.get("before")
     after = change.get("after")
     if not isinstance(before, dict) or not isinstance(after, dict):
@@ -84,24 +86,48 @@ def _only_expiry_tag_change(change: dict[str, Any], expected_expiry: str) -> boo
     before_copy = deepcopy(before)
     after_copy = deepcopy(after)
     changed = False
-    for field in ("tags", "tags_all"):
+    for field in ("tags", "tags_all", "volume_tags"):
         old_tags = before_copy.get(field)
         new_tags = after_copy.get(field)
+        if old_tags is None and new_tags is None:
+            continue
         if not isinstance(old_tags, dict) or not isinstance(new_tags, dict):
             return False
         old_expiry = old_tags.pop("expires_at", None)
         new_expiry = new_tags.pop("expires_at", None)
-        if old_expiry in (None, expected_expiry) or new_expiry != expected_expiry:
+        if (
+            old_expiry in (None, expected_expiry)
+            or (current_expiry is not None and old_expiry != current_expiry)
+            or new_expiry != expected_expiry
+        ):
             return False
         if old_tags != new_tags:
             return False
         changed = True
 
-    before_copy.pop("tags", None)
-    before_copy.pop("tags_all", None)
-    after_copy.pop("tags", None)
-    after_copy.pop("tags_all", None)
+    for field in ("tags", "tags_all", "volume_tags"):
+        before_copy.pop(field, None)
+        after_copy.pop(field, None)
     return changed and before_copy == after_copy
+
+
+def _only_schedule_expiry_change(
+    change: dict[str, Any], expected_expiry: str, current_expiry: str
+) -> bool:
+    before = change.get("before")
+    after = change.get("after")
+    if not isinstance(before, dict) or not isinstance(after, dict):
+        return False
+    before_copy = deepcopy(before)
+    after_copy = deepcopy(after)
+    old_expiry = before_copy.pop("schedule_expression", None)
+    new_expiry = after_copy.pop("schedule_expression", None)
+    return (
+        isinstance(old_expiry, str)
+        and old_expiry == f"at({current_expiry[:19]})"
+        and new_expiry == f"at({expected_expiry[:19]})"
+        and before_copy == after_copy
+    )
 
 
 def validate(
@@ -110,6 +136,7 @@ def validate(
     expected_ami: str,
     expected_az: str,
     expected_expiry: str,
+    current_expiry: str | None = None,
     mode: str = "initial",
 ) -> list[dict[str, Any]]:
     if not isinstance(plan, dict):
@@ -139,8 +166,19 @@ def validate(
                 "aws_route_table_association.gpu": [["delete", "create"]],
             }
         )
+    elif mode == "expiry-renewal":
+        if (
+            not isinstance(current_expiry, str)
+            or not re.fullmatch(r"20[0-9]{2}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z", current_expiry)
+            or expected_expiry <= current_expiry
+        ):
+            raise ValueError("expiry-renewal requires a later exact deadline than the current expiry")
+        allowed_actions = {address: [["no-op"]] for address in EXPECTED_ADDRESSES}
+        for address in TAGGED_ADDRESSES:
+            allowed_actions[address] = [["no-op"], ["update"]]
+        allowed_actions["aws_scheduler_schedule.expiry"] = [["no-op"], ["update"]]
     else:
-        raise ValueError("plan mode must be initial or capacity-retry")
+        raise ValueError("plan mode must be initial, capacity-retry, or expiry-renewal")
 
     if any(
         not isinstance(item.get("change"), dict)
@@ -149,6 +187,10 @@ def validate(
     ):
         if mode == "initial":
             raise ValueError("initial GPU plan must contain creates only")
+        if mode == "expiry-renewal":
+            raise ValueError(
+                "expiry-renewal may only update project expiry tags and the exact termination time"
+            )
         raise ValueError(
             "capacity-retry plan may only create the GPU instance and expiry controls, "
             "update retained-resource expiry tags, replace the project subnet and route "
@@ -163,6 +205,39 @@ def validate(
                     raise ValueError(
                         f"capacity-retry may update only the reviewed expiry tags on {address}"
                     )
+
+    if mode == "expiry-renewal":
+        for item in changes:
+            address = item["address"]
+            before = item["change"].get("before")
+            if address in TAGGED_ADDRESSES:
+                if not isinstance(before, dict):
+                    raise ValueError(f"expiry-renewal is missing the current values for {address}")
+                for field in ("tags", "tags_all", "volume_tags"):
+                    tags = before.get(field)
+                    if tags is not None and (
+                        not isinstance(tags, dict)
+                        or tags.get("expires_at") != current_expiry
+                    ):
+                        raise ValueError(f"expiry-renewal found a stale or inconsistent current expiry on {address}")
+            if address == "aws_scheduler_schedule.expiry":
+                if not isinstance(before, dict) or before.get("schedule_expression") != f"at({current_expiry[:19]})":
+                    raise ValueError("expiry-renewal current Scheduler deadline does not match the reviewed expiry")
+            if item["change"]["actions"] != ["update"]:
+                continue
+            change = item["change"]
+            if address == "aws_scheduler_schedule.expiry":
+                if not _only_schedule_expiry_change(change, expected_expiry, current_expiry):
+                    raise ValueError(
+                        "expiry-renewal may change only the reviewed Scheduler deadline"
+                    )
+            elif address in TAGGED_ADDRESSES:
+                if not _only_expiry_tag_change(change, expected_expiry, current_expiry):
+                    raise ValueError(
+                        f"expiry-renewal may update only expiry tags on {address}"
+                    )
+            else:
+                raise ValueError(f"expiry-renewal cannot update {address}")
 
     after = {}
     for item in changes:
@@ -393,19 +468,21 @@ def main() -> int:
         parser = argparse.ArgumentParser(description=__doc__)
         parser.add_argument(
             "--mode",
-            choices=("initial", "capacity-retry"),
+            choices=("initial", "capacity-retry", "expiry-renewal"),
             default=os.environ.get("GPU_EC2_PLAN_MODE", "initial"),
         )
         args = parser.parse_args()
         expected_ami = os.environ["GPU_EC2_UBUNTU_AMI_ID"]
         expected_az = os.environ["GPU_EC2_AZ"]
         expected_expiry = os.environ["GPU_EC2_EXPIRES_AT"]
+        current_expiry = os.environ.get("GPU_EC2_CURRENT_EXPIRY_AT")
         plan = json.load(sys.stdin)
         changes = validate(
             plan,
             expected_ami=expected_ami,
             expected_az=expected_az,
             expected_expiry=expected_expiry,
+            current_expiry=current_expiry,
             mode=args.mode,
         )
     except (
@@ -432,6 +509,10 @@ def main() -> int:
         print(
             "Recovery: only expiry tags on retained resources change; the project subnet "
             "and route association are replaced"
+        )
+    if args.mode == "expiry-renewal":
+        print(
+            "Renewal: only project expiry tags and the exact enabled Scheduler termination time may change; no instance replacement"
         )
     print(f"Instance: one g6.xlarge in {expected_az}; Ubuntu AMI matches reviewed input")
     print("Root disk: encrypted gp3, 100-120 GiB, deleted with the instance")

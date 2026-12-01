@@ -20,7 +20,9 @@ percentage. The live guard now accepts that omitted response field only with the
 threshold set and still rejects an explicit `ABSOLUTE_VALUE`. This is a narrow
 compatibility accommodation, not a spending cap: the Budget remains an alert, and the
 project's $25 cap is enforced by the exact plan, resource bounds, expiry and teardown.
-The first preflight failed closed before a GPU plan or mutation. A first diagnostic
+The first preflight failed closed before a GPU plan or mutation. On 2026-12-01 the
+owner raised the total project cap from `$25` to `$40`; the 30-hour model now estimates
+`$37.09`, while billing attribution remains uncertain. A first diagnostic
 call used a guessed Budget name and returned `NotFoundException`; querying the
 repository's exact name corrected the read-only check. No AWS resource was changed.
 

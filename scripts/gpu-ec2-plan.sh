@@ -5,6 +5,14 @@ set -euo pipefail
 : "${GPU_EC2_AZ:?set GPU_EC2_AZ to an offered us-east-1 zone}"
 : "${GPU_EC2_UBUNTU_AMI_ID:?set the reviewed Canonical Ubuntu AMI ID}"
 : "${GPU_EC2_EXPIRES_AT:?set the exact approved UTC expiry, no more than 12 hours away}"
+if [[ "${GPU_EC2_PLAN_MODE:-initial}" == "expiry-renewal" ]]; then
+  : "${GPU_EC2_CURRENT_EXPIRY_AT:?set the exact existing UTC expiry}"
+  : "${GPU_EC2_RENEWAL_INSTANCE_ID:?set the exact running project GPU instance ID}"
+  [[ "${GPU_EC2_GUEST_EXPIRY_AT:-}" == "$GPU_EC2_CURRENT_EXPIRY_AT" ]] || {
+    echo "refusing expiry renewal: guest cloud-init expiry must remain at the current value" >&2
+    exit 1
+  }
+fi
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 export AWS_PROFILE="${AWS_PROFILE:-ai-platform-pilot-key}"
@@ -34,12 +42,14 @@ terraform -chdir="$terraform_root" plan -input=false \
   -var="instance_type=g6.xlarge" \
   -var="ubuntu_ami_id=${GPU_EC2_UBUNTU_AMI_ID}" \
   -var="expires_at=${GPU_EC2_EXPIRES_AT}" \
+  -var="guest_expiry_at=${GPU_EC2_GUEST_EXPIRY_AT:-$GPU_EC2_EXPIRES_AT}" \
   -out="$plan_file"
 
 terraform -chdir="$terraform_root" show -json "$plan_file" |
   GPU_EC2_UBUNTU_AMI_ID="$GPU_EC2_UBUNTU_AMI_ID" \
     GPU_EC2_AZ="$GPU_EC2_AZ" \
     GPU_EC2_EXPIRES_AT="$GPU_EC2_EXPIRES_AT" \
+  GPU_EC2_CURRENT_EXPIRY_AT="${GPU_EC2_CURRENT_EXPIRY_AT:-}" \
     python3 "$root/scripts/gpu_ec2_plan_summary.py" --mode "${GPU_EC2_PLAN_MODE:-initial}"
 
 python3 -c 'import hashlib,pathlib,sys; print(hashlib.sha256(pathlib.Path(sys.argv[1]).read_bytes()).hexdigest())' "$plan_file"

@@ -19,6 +19,7 @@ AMI = "ami-0123456789abcdef0"
 AZ = "us-east-1a"
 EXPIRY = "2026-11-28T18:00:00Z"
 RETRY_EXPIRY = "2026-11-28T19:00:00Z"
+RENEWED_EXPIRY = "2026-11-28T20:00:00Z"
 TAGS = {
     "Name": "multi-tenant-ai-inference-platform-gpu-ec2",
     "project": "multi-tenant-ai-inference-platform",
@@ -286,6 +287,32 @@ def _capacity_retry_plan(expiry: str = RETRY_EXPIRY) -> dict:
     return plan
 
 
+def _expiry_renewal_plan() -> dict:
+    plan = _plan()
+    for item in plan["resource_changes"]:
+        address = item["address"]
+        change = item["change"]
+        after = change["after"]
+        before = deepcopy(after)
+        actions = ["no-op"]
+        if address in TAGGED_ADDRESSES:
+            for field in ("tags", "tags_all"):
+                before[field] = {**TAGS, "expires_at": EXPIRY}
+                after[field] = {**TAGS, "expires_at": RENEWED_EXPIRY}
+            if address == "aws_instance.gpu":
+                before["volume_tags"] = {**TAGS, "expires_at": EXPIRY}
+                after["volume_tags"] = {**TAGS, "expires_at": RENEWED_EXPIRY}
+            actions = ["update"]
+        if address == "aws_scheduler_schedule.expiry":
+            before["schedule_expression"] = f"at({EXPIRY[:19]})"
+            after["schedule_expression"] = f"at({RENEWED_EXPIRY[:19]})"
+            actions = ["update"]
+        change["actions"] = actions
+        change["before"] = before
+        change["after"] = after
+    return plan
+
+
 def _change(plan: dict, address: str) -> dict:
     return next(
         item["change"]["after"] for item in plan["resource_changes"] if item["address"] == address
@@ -326,6 +353,55 @@ def test_accepts_capacity_retry_without_changing_the_existing_expiry() -> None:
         mode="capacity-retry",
     )
     assert len(changes) == 14
+
+
+def test_accepts_expiry_renewal_without_replacing_or_reconfiguring_the_instance() -> None:
+    plan = _expiry_renewal_plan()
+    changes = validate(
+        plan,
+        expected_ami=AMI,
+        expected_az=AZ,
+        expected_expiry=RENEWED_EXPIRY,
+        current_expiry=EXPIRY,
+        mode="expiry-renewal",
+    )
+    assert len(changes) == 14
+    instance = next(item for item in changes if item["address"] == "aws_instance.gpu")
+    assert instance["change"]["actions"] == ["update"]
+    assert instance["change"]["before"]["user_data"] == instance["change"]["after"]["user_data"]
+
+
+@pytest.mark.parametrize(
+    "mutation",
+    [
+        lambda plan: next(
+            item for item in plan["resource_changes"] if item["address"] == "aws_instance.gpu"
+        )["change"].update(actions=["delete", "create"]),
+        lambda plan: next(
+            item for item in plan["resource_changes"] if item["address"] == "aws_instance.gpu"
+        )["change"]["after"].update(user_data="changed user data"),
+        lambda plan: next(
+            item for item in plan["resource_changes"] if item["address"] == "aws_security_group.gpu"
+        )["change"]["after"]["tags"].update(owner="other"),
+        lambda plan: next(
+            item
+            for item in plan["resource_changes"]
+            if item["address"] == "aws_scheduler_schedule.expiry"
+        )["change"]["after"].update(state="DISABLED"),
+    ],
+)
+def test_rejects_unsafe_expiry_renewal_changes(mutation) -> None:
+    plan = _expiry_renewal_plan()
+    mutation(plan)
+    with pytest.raises(ValueError, match="expiry-renewal"):
+        validate(
+            plan,
+            expected_ami=AMI,
+            expected_az=AZ,
+            expected_expiry=RENEWED_EXPIRY,
+            current_expiry=EXPIRY,
+            mode="expiry-renewal",
+        )
 
 
 def test_capacity_retry_cli_reports_only_the_scoped_replacements() -> None:

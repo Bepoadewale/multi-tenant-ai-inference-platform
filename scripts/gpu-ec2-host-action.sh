@@ -14,6 +14,23 @@ require_confirmation() {
   }
 }
 
+verify_expiry() {
+  local expiry="${GPU_EC2_EXPIRES_AT:-}"
+  [[ "$expiry" =~ ^20[0-9]{2}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$ ]] || {
+    echo "refusing host operation: GPU_EC2_EXPIRES_AT must be exact UTC RFC3339 ending in Z" >&2
+    exit 1
+  }
+  python3 - "$expiry" <<'PY'
+from datetime import datetime, timezone
+import sys
+
+expiry = datetime.fromisoformat(sys.argv[1].replace("Z", "+00:00"))
+remaining = (expiry - datetime.now(timezone.utc)).total_seconds()
+if not 0 < remaining <= 12 * 60 * 60:
+    raise SystemExit("refusing: guest expiry must be in the future and within 12 hours")
+PY
+}
+
 compose() {
   docker compose --env-file "${profile}/.env" -f "${profile}/compose.yaml" "$@"
 }
@@ -21,12 +38,27 @@ compose() {
 case "${1:-}" in
   configure)
     require_confirmation GPU_EC2_CONFIGURE_CONFIRM apply
+    : "${GPU_EC2_EXPIRES_AT:?set the reviewed exact UTC expiry}"
+    verify_expiry
     "${identity_guard[@]}"
     ansible_dir="${repo_root}/infrastructure/ansible"
     ansible="${ansible_dir}/.venv/bin/ansible-playbook"
     [[ -x "$ansible" ]] || { echo "missing pinned Ansible environment; follow infrastructure/ansible/README.md" >&2; exit 1; }
     cd "$ansible_dir"
-    timeout 90m env ANSIBLE_CONFIG=ansible.cfg "$ansible" playbooks/configure-gpu-host.yml
+    timeout 90m env ANSIBLE_CONFIG=ansible.cfg "$ansible" playbooks/configure-gpu-host.yml \
+      --extra-vars "gpu_lab_expires_at=${GPU_EC2_EXPIRES_AT}"
+    ;;
+  renew-expiry)
+    require_confirmation GPU_EC2_RENEW_EXPIRY_CONFIRM renew
+    : "${GPU_EC2_EXPIRES_AT:?set the reviewed exact UTC expiry}"
+    verify_expiry
+    "${l4_guard[@]}"
+    ansible_dir="${repo_root}/infrastructure/ansible"
+    ansible="${ansible_dir}/.venv/bin/ansible-playbook"
+    [[ -x "$ansible" ]] || { echo "missing pinned Ansible environment; follow infrastructure/ansible/README.md" >&2; exit 1; }
+    cd "$ansible_dir"
+    timeout 5m env ANSIBLE_CONFIG=ansible.cfg "$ansible" playbooks/renew-gpu-expiry.yml \
+      --extra-vars "gpu_lab_expires_at=${GPU_EC2_EXPIRES_AT}"
     ;;
   deploy)
     require_confirmation GPU_EC2_DEPLOY_CONFIRM deploy
@@ -67,7 +99,7 @@ case "${1:-}" in
     make -C "$repo_root" gpu-gateway-benchmark
     ;;
   *)
-    echo "usage: $0 {configure|deploy|evaluate|benchmark}" >&2
+    echo "usage: $0 {configure|renew-expiry|deploy|evaluate|benchmark}" >&2
     exit 2
     ;;
 esac

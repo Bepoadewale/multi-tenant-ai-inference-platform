@@ -7,7 +7,7 @@
 **Phase:** 6, multi-tenant gateway; 10, incident response
 
 **Environment:** one AWS `g6.xlarge` with one NVIDIA L4, two gateways, Redis, and vLLM
-**Status:** initial four-stream cleanup check passed; the repository helper repeat exposed an unrecorded termination path and remains incomplete.
+**Status:** initial four-stream cleanup check passed; the repository helper still fails to record an outcome after the PR #160 fix. The incident remains incomplete.
 
 ## Purpose and expected behavior
 
@@ -41,21 +41,23 @@ the stream is closed. There was no unexpected service failure and no Prometheus 
 was expected. This drill intentionally injects a client disconnect, rather than an
 unplanned production incident.
 
-The gateway cleanup path releases the active gauge and Redis reservation. The helper
-repeat showed both signals reach zero, but neither the success nor cancellation request
-counter changed for the attempted stream. The current code records cancellation only
-in selected exception branches; the evidence suggests another iterator-termination
-path can reach `finally` without recording an outcome. PR #160 adds a guarded `finally`
-fallback and a regression test. This is a root-cause hypothesis until the corrected
-helper is run live. Per-request server logs and a recovery-time distribution were not
-collected.
+The gateway cleanup path releases the active gauge and Redis reservation. A second
+helper run against merged PR #160 still returned a generic `RuntimeError`; a follow-up
+metrics snapshot again showed both gauges and the shared lease at zero, but no change
+to either gateway's success or cancellation counters. The `finally` fallback did not
+resolve the live symptom. One source-level hypothesis is cancellation during the
+awaited usage-meter write: `_record` awaits the meter before incrementing Prometheus
+counters. This has not been proven. The helper prints only the error type, so the second
+run does not independently identify whether it failed at the counter assertion or
+later. Per-request server logs and a recovery-time distribution were not collected.
 
 ## Recovery and verification
 
-No service restart was needed. The repeat attempt's active gauge and shared lease both
-returned to zero. Its request counter did not change, and the helper did not reach the
-post-cancellation inference check. The PR #160 fix must pass the bounded repeat before
-this incident drill can be marked complete.
+No service restart was needed. Both helper attempts left the active gauge and shared
+lease at zero, but the outcome counters did not change. The first attempt stopped before
+the post-cancellation inference; the generic error from the PR #160 repeat does not
+prove whether that later check ran. The incident cannot close until the counter delta,
+cleanup state, and a normal post-cancellation inference are all verified.
 
 ## Limitations and production implications
 

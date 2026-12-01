@@ -1,0 +1,7 @@
+---
+- name: Reload systemd and restart GPU expiry timer
+  ansible.builtin.systemd:
+    name: gpu-lab-expiry.timer
+    daemon_reload: true
+    enabled: true
+    state: restarted

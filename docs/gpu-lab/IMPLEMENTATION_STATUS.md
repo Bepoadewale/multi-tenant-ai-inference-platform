@@ -1,6 +1,23 @@
 # GPU Lab Implementation Status
 
-**Current GPU batch (2026-12-01 06:08 UTC):** PR #157 merged as `1929e93`, and all six
+**Owner update (2026-12-01 07:27 UTC):** PRs #157–#160 are merged after all six
+required checks passed. The live cancellation helper still fails to increment an
+outcome counter after PR #160, although active gauges and shared Redis leases return
+to zero. The user raised the total AWS ceiling to `$40` and directed an expiry
+extension. A Terraform renewal mode plus an Ansible guest-timer update is being
+prepared; no expiry change has been applied yet. Tracked L4 use was about 11h13m, with
+the active instance scheduled to terminate at 12:50 UTC. The 30-hour planning
+projection is about `$37.09` under the `$40` cap, but remains an estimate.
+
+**Renewal implementation:** PR #161 is being prepared on
+`codex/gpu-expiry-renewal`. It separates the guest shutdown time from Terraform
+resource user data, validates a no-replacement expiry-only saved plan against the
+current instance and Scheduler, and adds a PID/log run record for applies plus an
+Ansible guest timer update. The focused renewal changes pass local validation; GitHub
+CI and merge are still pending. AWS expiry remains unchanged until those checks pass
+and a fresh live plan is independently reviewed.
+
+**Historical GPU batch (2026-12-01 06:08 UTC):** PR #157 merged as `1929e93`, and all six
 merge-commit CI checks passed. AWS read-only checks confirm one running
 `g6.xlarge`, SSM Online, 14 resources in remote GPU state, and an enabled project
 Scheduler termination at `2026-12-01T12:50:00Z`. IMDSv2 is required, the encrypted
@@ -18,13 +35,13 @@ startup failed to allocate KV-cache blocks while the original service stayed hea
 and served a later request. Triton first failed because `python3.12-dev` was missing;
 after a manual install, a real vector-add passed exact PyTorch comparison with ten
 synchronized CUDA-event samples. The initial champion passed live manifest/runtime/
-artifact checks and a signed follow-up inference returned HTTP 200. The first strict helper run failed on Prometheus label ordering; PR #159 fixed that parser and passed seven focused tests plus all six CI jobs including clean-room. The next live one-iteration helper parsed the live counter but failed because neither success nor cancelled outcome changed (`2.0` and `3.0` before and after on gateway-1). Both gateway active gauges and the shared Redis lease were zero, but the helper stopped before post-cancellation inference. PR #160 adds an unmerged finalization fallback and regression test; focused suites pass 32 tests locally, with CI and live validation pending. After #157 merged, two Ansible runs both reported `changed=0`, with no
+artifact checks and a signed follow-up inference returned HTTP 200. The first strict helper run failed on Prometheus label ordering; PR #159 fixed that parser and passed seven focused tests plus all six CI jobs including clean-room. A later live helper run failed because neither success nor cancelled outcome changed (`2.0` and `3.0` before and after on gateway-1). After PR #160 merged, the live helper was repeated but again returned a generic runtime error; the available post-check showed no counter delta. Both gateway active gauges and the shared Redis lease were zero, but a successful post-cancellation inference was not established. A focused cancellation accounting fix and another live run remain open. After #157 merged, two Ansible runs both reported `changed=0`, with no
 failures or unreachable hosts; the Python development headers were already present
 from the earlier manual repair, so the runs do not prove the absent-to-installed
 transition. The merged Triton wrapper then passed exact PyTorch comparison and recorded
 verified host and source metadata; its 0.066 ms median and cache-sensitive
 177.5568 GiB/s effective rate are a separate small sample, not a performance trend.
-Cumulative L4 use is about 10h10m; compute-only arithmetic is about `$8.18`, not settled project billing. The $25 cap remains binding under the 20-hour target;
+Cumulative L4 use is about 10h10m; compute-only arithmetic is about `$8.18`, not settled project billing. At that historical snapshot the $25 cap remained binding under the 20-hour target;
 the conservative 20-hour estimate is $26.82 and settled billing is unavailable.
 
 The first Ansible check-mode attempt failed when it tried to install a CUDA keyring

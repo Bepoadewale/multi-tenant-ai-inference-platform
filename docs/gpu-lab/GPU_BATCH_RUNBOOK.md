@@ -1,6 +1,17 @@
 # Single-L4 GPU Batch Runbook
 
-**Status (2026-12-01 03:15 UTC):** PR #155 is merged as `c32b446`. The reviewed
+**Current owner update (2026-12-01 07:27 UTC):** the owner raised the total AWS
+project ceiling to `$40` and asked that the instance remain available while GPU work is
+unfinished. PRs #157–#160 are merged. The cancellation outcome counter is still not
+recorded despite zero active gauges and leases. A Terraform renewal workflow is being
+prepared in PR #161 to update only expiry tags and the one-time Scheduler deadline, without
+replacing the live instance; Ansible will update the guest shutdown timer. The current
+deadline remains `2026-12-01T12:50:00Z` until that workflow is reviewed and applied.
+The current 30-cumulative-hour cost projection is `$37.09` with `$2.91` modeled
+headroom; this is not a settled bill or hard stop. Renewals remain limited to 12 hours
+each and require fresh cost, identity, state, and lock checks.
+
+**Historical status (2026-12-01 03:15 UTC):** PR #155 is merged as `c32b446`. The reviewed
 capacity-retry plan applied successfully in `us-east-1b`; the single `g6.xlarge` is
 running under SSM with IMDSv2, encrypted 100-GiB gp3, no inbound rules, and a Scheduler
 expiry at `2026-12-01T12:50:00Z`. The fresh Ubuntu 24.04 host passed pinned Ansible
@@ -53,8 +64,8 @@ L4 compatibility. Recheck prices, quota, package indexes, signatures, image dige
 and model revision immediately before any paid session.
 
 This runbook turns the prepared repository into one short, evidence-rich GPU work
-window. The quota is now approved and the owner has already authorized project AWS
-resource creation, including GPU work, within the $25 ceiling and these safeguards. It
+window. The quota is approved and the owner has authorized project AWS resource
+creation, including GPU work, within the updated $40 ceiling and these safeguards. It
 groups paid work so the instance is not left running while code, documents, CI, or
 reviews are handled. The authorization does not permit scope or cost overrun.
 
@@ -84,12 +95,11 @@ All checks below must pass before the GPU root is applied.
    also matched the existing cost report; AWS's EventBridge pricing page still lists
    14 million scheduled calls free and `$1` per million beyond that. Recheck these
    before the exact plan, plus account-level tax and transfer use. The user's runtime
-   target is now 20 cumulative hours, but the current conservative 20-hour estimate is
-   `$26.82`, which is `$1.82` above the hard **USD $25** project ceiling. No apply is
-   allowed unless a refreshed estimate fits under `$25` or the owner changes that
-   spending ceiling. An 11-hour additional-work planning case estimates 17h 00m 38s
-   cumulative and `$23.7489`, leaving `$1.2511`; this allowance is unvalidated and
-   needs exact preflight.
+   Owner direction on 2026-12-01 raised the total cap to `$40`. The dated 20-hour
+   estimate is `$26.82`; extending the same model to 30 cumulative L4 hours is about
+   `$37.09`, leaving `$2.91` modeled headroom. This is not a settled invoice; stop
+   earlier if updated attribution or prices make the cap uncertain. The `$10` AWS
+   Budget is account-wide and alert-only, not a project hard limit.
    The `$10` AWS Budget is account-wide and alert-only, and its notices have fired; it
    is not a project-level hard limit or a stop mechanism. Cost Explorer is estimated;
    its latest November project-tag query returned `$0.9426`, which does not reconcile
@@ -108,10 +118,9 @@ All checks below must pass before the GPU root is applied.
    guard. Verify the guest shutdown timer and separate one-time AWS scheduled-
    termination path. Record the run-monitor ID, root, PID, and log path for Terraform
    mutation. Do not run concurrent Terraform operations against this state.
-6. **Authorization:** the owner has already authorized AWS resource creation, including
-   the GPU work, within the $25 ceiling and stated safeguards. Do not ask for repeated
-   approval if the exact plan stays inside that scope. If the plan changes the approved
-   instance count/type, region, resource boundary, runtime ceiling, cleanup behavior, or
+6. **Authorization:** the owner has authorized GPU runtime under the revised `$40`
+   total cap and existing single-L4 safeguards. If the plan changes instance count/type,
+   region, resource boundary, 12-hour-per-renewal limit, cleanup behavior, or
    total project estimate, stop and obtain new authorization. If any prerequisite fails,
    do not apply.
 
@@ -221,7 +230,7 @@ Terraform's `formatdate` pattern `HH` is a padded 12-hour clock; `hh` is a padde
 `HH` template changed 17:30 UTC into 05:30 while labeling it UTC; a Terraform test now
 checks the rendered 24-hour value.
 
-## Remaining GPU batch design
+## Historical remaining GPU batch design
 
 The owner extended the cumulative runtime target from 12 to **20 hours**. Four L4
 instance lifecycles have used 6h 00m 38s; the remaining time to 20 hours is 13h 59m

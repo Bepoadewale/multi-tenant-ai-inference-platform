@@ -1,0 +1,10 @@
+[Unit]
+Description=Enforce the approved single-L4 laboratory expiry
+
+[Timer]
+OnCalendar={{ gpu_lab_expires_at | regex_replace('T', ' ') | regex_replace('Z', ' UTC') }}
+Persistent=true
+Unit=gpu-lab-expiry.service
+
+[Install]
+WantedBy=timers.target

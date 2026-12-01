@@ -7903,3 +7903,58 @@ software or host configuration was changed.
   including local-e2e; merge only after they pass. Then recheck exact host/expiry and run
   the bounded helper. Require a counter increment, zero cleanup gauges/leases, and HTTP
   200 post-cancellation inference; otherwise keep investigating and preserve the failure.
+
+## 2026-12-01 06:59–07:22 UTC — Recheck cancellation and prepare authorized expiry renewal
+
+- **Repository:** resumed in the isolated checkout at merged `73f172b`. The primary
+  checkout remains stale/dirty and was not touched. PR #160 is merged, despite stale
+  goal/status paragraphs that still said it was pending.
+- **Owner direction:** the user explicitly raised the total AWS project cap from `$25`
+  to `$40` and requested a longer runtime. The 30-hour cost extrapolation from the
+  existing full-cost model is `$37.0912`, including the same tax and general reserve;
+  this is not settled billing and leaves only `$2.9088` modeled headroom. A 30-hour
+  planning ceiling and maximum 12-hour renewal windows were recorded.
+- **AWS read-only reconciliation:** the designated profile authenticated successfully;
+  exactly one `g6.xlarge` was running in `us-east-1b`, SSM was Online, and the current
+  Scheduler deadline remained `2026-12-01T12:50:00Z`. The remote state still has 14
+  resources. No Terraform mutation was active. No AWS resource or expiry control
+  changed in this interval.
+- **Cancellation follow-up:** post-PR #160 metrics still show gateway-1 outcomes
+  `success=2.0`, `cancelled=3.0`; gateway-2 `success=1.0`, `cancelled=1.0`; both active
+  gauges are zero and the shared Redis lease count is zero. The helper itself returned
+  only `RuntimeError`, so no successful post-cancel request is proven. Two read-only
+  SSM diagnostics failed before reading metrics (one had literal escaped newlines in a
+  Python one-liner; one had shell parsing of parentheses); the third shell-only query
+  succeeded and the failures are retained here.
+- **Expiry renewal design:** Terraform changes to `user_data` replace the EC2 instance
+  under the existing `user_data_replace_on_change=true` setting. Added an explicit
+  guest-expiry input that stays at the existing boot value during renewal, a strict
+  `expiry-renewal` validator that permits only expiry tag/deadline changes, a live
+  existing-instance preflight, and a PID/log/run-record monitor around apply. Added a
+  pinned Ansible role and guarded play to update the guest timer after the Terraform
+  Scheduler update. This avoids replacing the active L4 while retaining both expiry
+  safeguards.
+- **Validation:** the initial focused test run found the monitor's parent directory was
+  missing; its creation is now part of the wrapper. The repeated plan/script tests passed
+  73 tests. Terraform format/validation passed and all 12 GPU-root tests passed. Both
+  Ansible playbooks passed syntax checking using the hash-locked environment; Ruff and
+  shell syntax checks passed. A docs ticket was added as `ticket161.md`. No remote
+  Terraform plan or apply has yet been run from this branch.
+- **Next:** complete full local validation and docs, publish a focused draft PR, require
+  all CI including the clean-room job, merge after review, then run a fresh exact-state,
+  cost, and lock preflight before planning the bounded expiry renewal.
+
+## 2026-12-01 07:27 UTC — Finalize renewal package validation
+
+- **Local validation:** `make test` passed (326 passed, 2 skipped); `make lint` passed;
+  `make gpu-ec2-validate` passed formatting, validation, and all 12 Terraform tests;
+  `make gpu-ansible-validate` passed both playbook syntax checks; `make gpu-docs-validate`
+  checked 155 Markdown files. Shell syntax, evidence JSON parsing, and `git diff --check`
+  passed.
+- **Renewal package:** strict saved-plan mode, no-replacement preflight, PID-bound apply
+  record, and Ansible guest timer are ready for PR review. No AWS plan or mutation has
+  run from this branch; the existing deadline remains `2026-12-01T12:50:00Z`.
+- **GitHub:** no open PR existed during the latest repository search. The prepared
+  branch is `codex/gpu-expiry-renewal`; publish it as PR #161 only after final review.
+- **Next:** commit and publish only tracked renewal/documentation files, leave the
+  unrelated untracked `uv.lock` untouched, and run the required PR checks.

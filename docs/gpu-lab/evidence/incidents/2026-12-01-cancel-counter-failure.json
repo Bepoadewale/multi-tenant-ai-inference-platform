@@ -18,9 +18,21 @@
     "gateway_8082": {"http_metrics_status": 200, "active_requests": 0.0, "cancelled_counter": 1.0},
     "shared_customer_support_redis_leases": 0
   },
+  "post_pr160_repeat": {
+    "capture_window_utc": "2026-12-01 06:59-07:11",
+    "implementation_sha": "73f172b748a1fabeed18312eade4b519105b6c69",
+    "helper_default_iterations": 4,
+    "result": "failed_counter_assertion",
+    "error_type": "RuntimeError",
+    "gateway_8081_request_outcomes": {"success": 2.0, "cancelled": 3.0},
+    "gateway_8082_request_outcomes": {"success": 1.0, "cancelled": 1.0},
+    "active_requests": {"gateway_8081": 0.0, "gateway_8082": 0.0},
+    "shared_customer_support_redis_leases": 0,
+    "diagnostic_limit": "The helper prints only the exception type; it does not expose the assertion text or prove the post-cancellation request stage."
+  },
   "interpretation": "The parser read the reordered Prometheus labels and returned the live counter value. The request cleanup completed, but neither success nor cancelled outcome counters changed for the attempted stream. This indicates an unrecorded stream termination path; the exact ASGI termination path remains under investigation.",
   "limitations": [
-    "No normal post-cancellation inference ran because the helper stopped at its counter assertion.",
+    "The original one-iteration helper stopped at its counter assertion before post-cancellation inference. The PR #160 repeat returned RuntimeError and the following metrics snapshot showed no counter delta; the helper's generic error does not independently identify its final stage.",
     "No prompt, completion, authorization token, AWS account ID, or instance ID is retained.",
     "One controlled request on one host does not establish production behavior."
   ]

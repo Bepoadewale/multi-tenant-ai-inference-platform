@@ -1,0 +1,81 @@
+# Ticket 161 — Safely renew the active L4 expiry
+
+## Objective
+
+Extend the active single-L4 work window under the owner's updated `$40` total AWS
+ceiling without replacing the instance or removing its independent shutdown safeguards.
+The renewal must change only project expiry tags and the exact Scheduler deadline in
+Terraform, then update the Ubuntu guest timer through Ansible.
+
+## Current state
+
+- PRs #157–#160 are merged. PR #160's CI passed, but the live cancellation helper still
+  leaves success/cancelled counters unchanged while active gauges and Redis leases
+  return to zero.
+- At 07:11 UTC, one `g6.xlarge` was running in `us-east-1b`, SSM Online, with 14
+  managed resources in the remote GPU Terraform state. The exact Scheduler expiry was
+  `2026-12-01T12:50:00Z`; no Terraform lock or active Terraform mutation existed.
+- The owner raised the total project AWS cap to `$40` and directed a runtime extension.
+  The dated 30-hour estimate is `$37.0912`, including the tax and general reserves,
+  and is not settled billing. Settled project billing remains unavailable.
+- No cloud expiry mutation has been applied in this package yet.
+
+## Design
+
+Terraform's current cloud-init expiry is replacement-triggering. The new
+`expiry-renewal` plan mode therefore holds the original cloud-init deadline constant,
+validates every current expiry tag and Scheduler expression, and permits only their
+replacement values. It rejects instance replacement, user-data changes, unrelated
+tag changes, schedule disabling, creates, and deletes. A preflight binds the exact
+running L4 instance and its current expiry. After Terraform updates the schedule, a
+pinned Ansible play updates the live systemd timer to the same deadline. Each renewal
+is no more than 12 hours.
+
+## Implementation tasks
+
+- Add strict Terraform plan validation for `expiry-renewal`.
+- Keep current guest cloud-init input stable while updating expiry metadata.
+- Add existing-instance renewal preflight and a PID/log/run-record monitor for apply.
+- Add an Ansible expiry role, renewal playbook, and guarded host command.
+- Document the `$40` cap, the 30-hour cost projection, and exact renewal sequence.
+- After merge and current-state preflight, review and apply one exact expiry plan.
+- Verify Terraform state, tags, enabled Scheduler target and deadline, SSM, and the
+  guest timer's next fire time independently.
+
+## Validation performed so far
+
+- Focused Python plan/script tests initially found a missing parent directory in the
+  new Terraform run monitor; the wrapper now creates the private registry directory
+  before recording a run.
+- Terraform format and root validation passed; all 12 GPU-root Terraform tests passed.
+- Both Ansible playbooks passed syntax checks after installing the hash-locked local
+  Ansible environment.
+- Ruff and shell syntax checks passed.
+- Focused plan/script tests passed: 73 tests. Ruff and shell syntax checks passed. The
+  GPU Terraform root passed formatting/validation and all 12 Terraform tests; both
+  Ansible playbooks passed syntax checks. No AWS plan or mutation has been performed by
+  this package yet.
+
+## Financial and security limits
+
+- Total project AWS usage must remain at or below `$40`; the 30-hour projection is an
+  estimate with about `$2.91` modeled headroom, not a hard AWS stop.
+- Do not exceed one `g6.xlarge` L4, `us-east-1`, the existing project Terraform root,
+  or 12 hours per expiry renewal.
+- Never print credentials, bearer tokens, model prompts, account IDs, or raw state.
+- Do not rely on the account Budget notification as a spending limit.
+
+## Evidence and acceptance
+
+The renewal package is accepted only after a merged PR and an exact saved Terraform
+plan showing expiry-only changes with zero creates or deletes, a monitored apply with
+verified terminal state, a successful Ansible timer update, and independent AWS/host
+checks proving both expiry safeguards share the new deadline. The actual cost remains
+estimated until AWS billing settles.
+
+## Outstanding
+
+- CI, review, merge, exact saved-plan review, apply, Ansible execution, and independent
+  post-apply verification.
+- Refresh the persistent goal, cost report, backlog, status, journal, and evidence
+  manifest with the real plan/apply outcome.

@@ -1,9 +1,10 @@
 # GPU Lab Cost Report — Preliminary Estimate
 
-**Latest status (2026-12-01 06:08 UTC):** PR #157 merged as `1929e93`, docs PR #158 as `c44c93f`, and parser PR #159 as `11e2a40`; all six required checks passed for each. The live cancellation helper then left active gauges and Redis leases at zero but did not change request outcome counters, so that incident remains incomplete and PR #160 adds a local finalization fallback. The live `us-east-1b` L4 host is still running under its existing one-time termination schedule at 12:50 UTC. Two Ansible plays completed with `ok=34 changed=0 unreachable=0 failed=0 skipped=7`; this proves idempotency on the configured host, but not an absent-to-installed transition for `python3.12-dev`, which had been installed manually before these plays. The post-merge Triton vector-add experiment passed against PyTorch on the L4 (1,048,576 FP32 elements, block size 256, three warm-ups, ten synchronized CUDA-event samples, 60-second limit): median 0.066 ms and cache-sensitive effective bandwidth 177.5568 GiB/s. This tiny vector-add case is not a DRAM-bandwidth or LLM performance measurement, and it does not establish a performance trend. Cumulative tracked L4 runtime was about 10h10m; compute-only arithmetic was about `$8.18` at `$0.8048/hour`. These numbers are not settled project charges. The previous 11-hour remaining-work scenario modeled `$23.7489` total and `$1.2511` headroom, but the full 20-hour model is `$26.82`, above the hard `$25` ceiling. Neither estimate authorizes more runtime; the host's fixed expiry is unchanged. Cost Explorer has not provided reconcilable settled project billing.
+**Latest owner direction (2026-12-01 07:35 UTC):** the total AWS project ceiling increased from `$25` to `$40`, and runtime should be extended for remaining GPU work. At 07:11 UTC the active `g6.xlarge` had run about 5h12m in this lifecycle; tracked project runtime was approximately 11h13m and compute-only arithmetic about `$9.04`. PRs #157–#160 are merged. The cancellation counter still did not advance after PR #160; both active gauges and shared Redis leases are zero. The existing Scheduler deadline remains 12:50 UTC pending a reviewed renewal. A 30-cumulative-hour projection using the existing dated model is about `$37.09`, including tax and the general reserve; this is an estimate with `$2.91` modeled headroom, not settled billing or a hard cloud limit. The renewal plan must remain within the owner-approved `$40` cap, 30-hour planning ceiling, one-L4 scope, and 12-hour maximum per expiry update. Cost Explorer has not provided reconciled project billing.
 **Pricing research date:** EC2 on-demand rate rechecked 2026-12-01; public IPv4, gp3, S3, DynamoDB, internet egress, and Scheduler assumptions were last checked 2026-11-30. Refresh all other inputs before later paid batches.
-**Hard initial ceiling:** USD $25 for this project's AWS usage.  
-**Current project-attributed spend:** unavailable from settled billing data. The tracked GPU compute-only estimate is about `$8.18`; it is only one part of project charges and is not a settled invoice. The latest available project-tag Cost Explorer result (`$0.942552`, estimated) predates this additional GPU runtime and remains inconsistent with compute arithmetic; it cannot establish total project spend. Do not treat it as zero or complete attribution. Account-wide estimated service details remain private and include unrelated resources.
+**Current owner-approved total cap:** USD $40 (raised from $25 on 2026-12-01).
+**Original ceiling:** USD $25; retained below as historical planning evidence.
+**Current project-attributed spend:** unavailable from settled billing data. The last tracked GPU compute-only estimate was about `$9.04` at 07:11 UTC; it is only one part of project charges and is not a settled invoice. The latest available project-tag Cost Explorer result (`$0.942552`, estimated) predates this additional GPU runtime and remains inconsistent with compute arithmetic; it cannot establish total project spend. Do not treat it as zero or complete attribution. Account-wide estimated service details remain private and include unrelated resources.
 
 ## Measured benchmark compute allocation
 
@@ -63,14 +64,15 @@ estimated, and only appears on November 30 in the November 26–30 daily query. 
 service groups are EC2 compute (`$0.9137`), EC2-Other (`$0.0284`), DynamoDB (less than
 `$0.0001`), and S3 (less than `$0.001`). This is inconsistent with the tracked `$4.84`
 compute-only estimate, so the project-tag amount cannot establish cumulative project
-spend or compliance with the `$25` ceiling. Do not present account-wide spend as project
+spend or compliance with the then-current `$25` ceiling. Do not present account-wide spend as project
 spend, and do not treat Cost Explorer's estimated values as a settled bill.
 
 The `$10` account-wide notification Budget currently reports actual estimated spend of
 about `$25.03` and a forecast near `$23.74`; its threshold alerts do not stop resources.
 These account-level numbers include unrelated services and do not change the project's
-separate `$25` ceiling. Keep GPU infrastructure off until resource attribution and a
-fresh exact batch estimate are reviewed.
+separate ceiling. This November snapshot predates the owner's 2026-12-01 increase to
+`$40` and the active GPU session; use the dated owner update at the top of this report
+for current limits and status.
 
 On 2026-11-30, AWS Cost Explorer returned a non-zero November month-to-date total for
 the whole account and marked the period `Estimated=true`. Its service grouping includes
@@ -110,14 +112,14 @@ runtime-based estimate is roughly `$1.03`, before shared bootstrap usage, tax, b
 adjustments, and rounding. This is an estimate, not a Cost Explorer project line item
 or a settled invoice. The approved 10-hour plan envelope at that time was about `$16.55`; the older
 12-hour estimate of `$18.60` is retained only in dated historical records. The current
-20-hour estimate is shown below and is not actual spend. Do not claim cumulative project spend is below `$25` until billing
+20-hour estimate is shown below and is not actual spend. Do not claim cumulative project spend is below the current `$40` ceiling until billing
 attribution or a defensible private reconciliation of project resources is available.
 
 The configured `$10/month` Budget is an **account-wide notification**, not a project
 cost filter or hard stop. AWS delivered notifications for its 50%, 80%, and 100% actual
 cost thresholds because account month-to-date costs had already crossed them. This
 confirms delivery to the configured email subscriber; it does not cap charges or tell
-us the GPU project's actual spend. Keep project spend within the `$25` ceiling using
+us the GPU project's actual spend. Keep project spend within the current `$40` ceiling using
 the live instance type, runtime, storage, network, and service usage checks below.
 
 A 23:02 UTC read-only Budget query confirmed no cost filters or billing view, three
@@ -189,13 +191,14 @@ no inbound service rules. One public IPv4 address is billed while allocated.
 | **Planning envelope** | Full-precision subtotal + tax + general reserve | **$26.8196** |
 | **Headroom under $25** | $25 − envelope | **−$1.8196 (over ceiling)** |
 
-The owner extended the cumulative GPU runtime target to 20 hours, but the estimate
-above does not fit the unchanged `$25` project ceiling. The target is not spending
-authorization. Do not apply a 20-hour plan with these inputs. Under the same cost
-assumptions, the superseded 16h 00m 38s case (current tracked runtime plus a ten-hour
-remaining batch) estimated `$22.72`, with `$2.28` headroom. The current eleven-hour
-scenario is documented below. Refresh the exact plan and actual account billing
-visibility before any apply; if it exceeds `$25`, do not launch.
+The table above remains the historical 20-hour model. On 2026-12-01 the owner raised
+the cap to `$40` and directed longer runtime. Extending the same model linearly to 30
+cumulative L4 hours gives an estimated `$37.0912` total and `$2.9088` remaining
+headroom. The estimate assumes the same rate, 1 GiB transfer allowance, 25% tax
+reserve, and `$5` general reserve; it is not an AWS quote or settled charge. The
+30-hour ceiling is a planning maximum, not a reason to consume the full amount. Stop
+earlier if cost attribution becomes uncertain, and refresh the plan and prices before
+every Terraform expiry renewal.
 
 The exact storage and transfer quantities used before rounding are 107.3741824 decimal
 GB for 100 GiB and 1.073741824 decimal GB for 1 GiB. The transfer reserve applies
@@ -323,7 +326,7 @@ all prices and review usage against the exact plan before a billable apply.
 AWS pricing pages generally exclude taxes and duties. The 25% line is a planning
 allowance only. The account billing profile and applicable tax must be reviewed before
 the exact run is accepted. If tax or account-level data transfer makes the full plan
-reach $25, the plan is not eligible to run.
+reach the current $40 cap, the plan is not eligible to run.
 
 The existing repository's budget pattern requires a notification recipient. AWS
 requires a new direct email recipient to be verified before it receives alerts; do
@@ -379,12 +382,13 @@ not run the lab.
 - Bootstrap state is migrated and verified in the encrypted/versioned S3 bucket with
   S3-native and DynamoDB locking. Reverify the remote backend before initializing the
   GPU root. Keep raw state and saved plans outside Git.
-- Verify the two independent expiry controls and a total project estimate below `$25`
+- Verify the two independent expiry controls and a total project estimate below the
+  current `$40` ceiling
   before the GPU apply. If the exact plan exceeds the remaining project allowance or a
   cleanup guard is unavailable, do not create the GPU host.
 
 The user authorized project AWS resource creation, including GPU work, within the
-existing `$25` ceiling and the stated safety conditions. The owner does not need to
+updated `$40` ceiling and the stated safety conditions. The owner does not need to
 repeat that approval for every guarded step. The applied quota still does not reserve
 instance capacity.
 
@@ -426,4 +430,5 @@ The deadline is `2026-12-01T12:50:00Z`. The 11-hour additional-work estimate is 
 maximum planning allowance for this batch; actual instance time and cost must be
 tracked from confirmed launch and termination timestamps. If the estimated project
 total approaches `$25` or becomes uncertain, stop GPU work and reconcile before
-continuing. AWS Budget alerts do not stop an instance.
+continuing. AWS Budget alerts do not stop an instance. The 2026-12-01 owner update
+raised the total cap to `$40`; this older apply snapshot records only historical state.

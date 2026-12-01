@@ -73,6 +73,21 @@ variable "expires_at" {
   }
 }
 
+variable "guest_expiry_at" {
+  type        = string
+  default     = null
+  nullable    = true
+  description = "Initial cloud-init guest timer deadline. Keep the existing value during a renewal; Ansible updates the live systemd timer before Terraform updates the AWS expiry controls."
+
+  validation {
+    condition = var.guest_expiry_at == null || can(regex(
+      "^20[0-9]{2}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$",
+      var.guest_expiry_at
+    ))
+    error_message = "guest_expiry_at must be null or an exact UTC RFC3339 timestamp ending in Z."
+  }
+}
+
 variable "project" {
   type        = string
   default     = "multi-tenant-ai-inference-platform"

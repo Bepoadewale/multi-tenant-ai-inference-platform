@@ -9,6 +9,7 @@ terraform -chdir="$GPU_TERRAFORM_ROOT" plan -input=false \
   -var="instance_type=g6.xlarge" \
   -var="ubuntu_ami_id=$GPU_EC2_UBUNTU_AMI_ID" \
   -var="expires_at=$GPU_EC2_EXPIRES_AT" \
+  -var="guest_expiry_at=$GPU_EC2_EXPIRES_AT" \
   -out="$GPU_MIGRATION_PLAN" >"$GPU_MIGRATION_RUN_DIR/plan.log" 2>&1 || {
     echo "refusing: Terraform plan failed; inspect the private run log before any retry" >&2
     exit 1
