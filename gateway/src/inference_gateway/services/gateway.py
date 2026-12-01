@@ -127,13 +127,16 @@ class GatewayService:
         # capacity. A request rejected by the shared tenant ledger must not consume a
         # GPU slot, and the concurrency control must be observable independently of
         # the GPU-slot quota.
+        capacity_lease_task = self._start_lease_watch(tenant, reservation)
         try:
             allocation = await self._admit_capacity(tenant, model)
         except BaseException as error:
+            await self._stop_lease_watch(capacity_lease_task)
             await asyncio.shield(self._release(tenant, reservation, 0))
             if isinstance(error, HTTPException) and error.status_code == 429:
                 THROTTLES.labels(tenant.id, error.detail).inc()
             raise
+        await self._stop_lease_watch(capacity_lease_task)
         ACTIVE.labels(tenant.id).inc()
         preflight_lease_task = (
             self._start_lease_watch(tenant, reservation) if uses_vllm_tokenizer else None

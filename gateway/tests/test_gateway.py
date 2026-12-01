@@ -112,11 +112,27 @@ def test_gpu_capacity_rejection_releases_tenant_request_reservation(monkeypatch)
         assert actual_tokens == 0
         calls.append("release_request")
 
+    def start_lease(*_args):
+        calls.append("start_capacity_lease")
+        return reservation
+
+    async def stop_lease(actual_task):
+        assert actual_task is reservation
+        calls.append("stop_capacity_lease")
+
     monkeypatch.setattr(service, "_admit", admit_request)
     monkeypatch.setattr(service, "_admit_capacity", reject_gpu_capacity)
     monkeypatch.setattr(service, "_release", release_request)
+    monkeypatch.setattr(service, "_start_lease_watch", start_lease)
+    monkeypatch.setattr(service, "_stop_lease_watch", stop_lease)
 
     with pytest.raises(HTTPException, match="simulated GPU tenant capacity"):
         asyncio.run(service.chat(tenant, request()))
 
-    assert calls == ["request_admission", "gpu_capacity", "release_request"]
+    assert calls == [
+        "request_admission",
+        "start_capacity_lease",
+        "gpu_capacity",
+        "stop_capacity_lease",
+        "release_request",
+    ]

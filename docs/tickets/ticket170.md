@@ -21,6 +21,8 @@ first. The helper had not yet run live, so no false live result was recorded.
 - Move shared tenant request/token admission before scarce GPU capacity admission.
 - If capacity admission then fails or is cancelled, release the request reservation
   before returning the original failure.
+- Keep the tenant reservation lease renewed while the request waits for GPU capacity;
+  stop the temporary lease watcher after capacity admission or during failure cleanup.
 - Count 429 results from either admission stage in the throttle metric.
 - Tighten the live helper to accept only a request-admission concurrency or queue-wait
   rejection; a GPU-slot rejection now fails the trial.
@@ -40,7 +42,11 @@ already failed a tenant concurrency limit from temporarily consuming a GPU slot.
   virtual environment lacks `pip_audit`; the repository lock/extras require Python
   3.12. Do not remove or recreate the existing `.venv` to repair this local condition.
 - Ruff check passed on all changed Python files.
-- CI and automated review are pending publication.
+- A review found that a slow capacity queue could outlast the request lease. The
+  temporary lease watcher now starts immediately after tenant admission and stops on
+  either the capacity result or cleanup. The focused 17-test suite and Ruff pass after
+  this fix.
+- Current-head CI and automated review are pending.
 - No AWS or GPU operation has been run for this change.
 
 ## Security, reliability, and cost
