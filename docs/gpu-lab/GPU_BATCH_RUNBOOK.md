@@ -642,11 +642,12 @@ runtime/cost reserve becomes insufficient.
 
 Run the bounded CUDA C++ and PyTorch labs before LLM benchmarks. Check the Triton
 plan locally with `make gpu-triton-plan`; on the approved host, use the separately
-confirmed `make gpu-ec2-triton` wrapper. For one short Nsight Systems capture, use
-the prepared command in `benchmarks/cuda_performance/README.md`. It records the
-host/API/kernel timeline for the CUDA vector-add exercise, not a representative
-serving benchmark. Run Nsight Compute only if its CLI and hardware counters are
-available; its counter replay changes timings and may require administrator access.
+confirmed `make gpu-ec2-triton` wrapper. One short Nsight Systems capture of the CUDA
+C++ vector-add exercise is now recorded in the benchmark report and evidence manifest.
+It shows the host/API/kernel timeline, not representative serving performance. Repeat
+it only when a clean-room run requires fresh evidence. Run Nsight Compute only if its
+CLI and hardware counters are available; counter replay changes timings and may require
+administrator access.
 Record counter restrictions instead of changing driver policy. Do not collect Nsight
 and DCGM hardware counters concurrently, and keep both report files private outside
 Git. This adds a small bounded profiling exercise to the GPU batch, not a separate

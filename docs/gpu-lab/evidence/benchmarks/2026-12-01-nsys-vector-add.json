@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "captured_at_utc": "2026-12-01T04:21:01Z",
+  "phase": 4,
+  "source_commit": "c699042647957609cc2360bd895d321fcd79d383",
+  "environment": {
+    "aws_region": "us-east-1",
+    "instance_type": "g6.xlarge",
+    "gpu": "NVIDIA L4",
+    "nsight_systems_version": "2025.3.2.474-253236389321v0",
+    "raw_report_path": "/var/tmp/gpu-lab/profiling/vector-add-20261201T042101Z.nsys-rep",
+    "raw_report_bytes": 150246,
+    "raw_report_directory_mode": "0700",
+    "raw_reports_retained_outside_repository": true
+  },
+  "workload": {
+    "program": "benchmarks/cuda_performance/vector_add.cu",
+    "elements": 1048576,
+    "warmups": 5,
+    "measured_repeats": 20,
+    "threads_per_block": 256,
+    "correctness": "passed",
+    "non_profiled_program_result": {
+      "cpu_median_ms": 0.379148,
+      "gpu_kernel_median_ms": 0.008192,
+      "effective_memory_gb_s": 1536.000004,
+      "host_to_device_ms": 1.4824,
+      "device_to_host_ms": 0.412896
+    },
+    "profiled_program_result": {
+      "cpu_median_ms": 0.396509,
+      "gpu_kernel_median_ms": 0.010784,
+      "effective_memory_gb_s": 1166.813039,
+      "host_to_device_ms": 0.787264,
+      "device_to_host_ms": 0.41648
+    }
+  },
+  "nsight_summary": {
+    "kernel_name": "vector_add(const float *, const float *, float *, unsigned long)",
+    "kernel_instances": 25,
+    "kernel_total_ns": 170815,
+    "kernel_average_ns": 6832.6,
+    "kernel_median_ns": 6784,
+    "kernel_min_ns": 6688,
+    "kernel_max_ns": 7423,
+    "cuda_malloc_calls": 3,
+    "cuda_malloc_total_ns": 114983131,
+    "cuda_memcpy_calls": 3,
+    "cuda_memcpy_api_total_ns": 1103485,
+    "gpu_copy_engine_total_ns": 958557,
+    "host_to_device_bytes": 8388608,
+    "device_to_host_bytes": 4194304,
+    "nvtx_summary": "not available; workload has no NVTX annotations"
+  },
+  "commands": [
+    "PATH=/usr/local/cuda/bin:$PATH make gpu-cuda-vector-add",
+    "nsys profile --trace=cuda,nvtx --sample=none --cpuctxsw=none --force-overwrite=true --stats=true --output=/var/tmp/gpu-lab/profiling/vector-add-20261201T042101Z /tmp/gpu-lab-vector-add 1048576 5 20"
+  ],
+  "limitations": [
+    "The profiled and non-profiled timings are separate runs and must not be interpreted as a controlled speed comparison; instrumentation and allocation/context warm-up affect timings.",
+    "The effective byte-rate calculation is not physical DRAM bandwidth because cache traffic is not measured.",
+    "This small CUDA microbenchmark does not represent language-model serving behavior.",
+    "The profile is one workload run on one virtualized EC2 L4; it does not establish production performance or GPU isolation.",
+    "Nsight Compute was not available in the host PATH and no hardware-counter profile was collected.",
+    "A separate nsys stats invocation warned that its generated SQLite export was older than the report. The profile's --stats=true output already included the kernel and CUDA API summaries; no raw report was overwritten."
+  ]
+}

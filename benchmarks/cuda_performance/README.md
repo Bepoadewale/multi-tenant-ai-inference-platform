@@ -77,7 +77,7 @@ The command stores a private aggregate JSON file under
 mode and refuses to fall back to CPU. A real L4 run on 2026-12-01 passed exact
 correctness against PyTorch and measured a 0.037376 ms median for 1,048,576 elements
 after three warm-ups and ten CUDA-event samples. Its effective byte rate is not physical
-DRAM bandwidth. The evidence is in the [benchmark report](../../docs/gpu-lab/BENCHMARK_REPORT.md#triton-vector-add-experiment--2026-12-01). The first run failed before measurement because `python3.12-dev` was absent; it was installed manually. Add that package to Ansible before claiming automated reproduction.
+DRAM bandwidth. The evidence is in the [benchmark report](../../docs/gpu-lab/BENCHMARK_REPORT.md#triton-vector-add-experiment--2026-12-01). The first run failed before measurement because `python3.12-dev` was absent; it was installed manually. PR #157 adds that package to Ansible; run the merged playbook and repeat Triton before claiming automated reproduction.
 
 ## Nsight profiling
 
@@ -112,9 +112,13 @@ sudo ncu --set basic --launch-count 1 --force-overwrite \
 
 Inspect the short report and record unavailable metrics. Do not profile DCGM hardware
 counters at the same time; counter clients can conflict. Keep raw profiler files
-outside Git, private, and short-lived. If `nsys` or `ncu` is absent from the reviewed
-toolkit package set, record it as unavailable and confirm any extra package's version,
-cost impact, and disk usage before installing it.
+outside Git, private, and short-lived. Nsight Systems 2025.3.2.474 successfully
+captured the L4 vector-add kernel on 2026-12-01; the sanitized result is in the
+[benchmark report](../../docs/gpu-lab/BENCHMARK_REPORT.md#nsight-systems-vector-add-experiment--2026-12-01).
+Nsight Compute (`ncu`) was not found in the host `PATH`, so no hardware-counter
+capture was made. If either tool is absent from the reviewed toolkit package set,
+record it as unavailable and confirm any extra package's version, cost impact, and
+disk usage before installing it.
 
 The planned Nsight commands are based on NVIDIA's [Nsight Systems CLI guide](https://docs.nvidia.com/nsight-systems/UserGuide/), [Nsight Systems installation requirements](https://docs.nvidia.com/nsight-systems/InstallationGuide/), and [Nsight Compute profiling guide](https://docs.nvidia.com/nsight-compute/ProfilingGuide/). NVIDIA documents that Nsight Compute may require elevated permission for performance counters. CUDA Toolkit and its profiler contents still need to be confirmed on the selected Ubuntu host.
 
@@ -207,12 +211,13 @@ warmups, and repetitions.
 - Export evidence, stop the instance promptly, and do not put raw output or compiled
   binaries in public Git.
 
-## Limitations before runtime validation
+## Runtime validation status
 
 The local workstation has no NVIDIA driver or `nvcc`. The `.cu` source therefore has
-not been compiled or run. The first L4 matrix run used the pinned PyTorch build but
+not been compiled or run locally. The first L4 matrix run used the pinned PyTorch build but
 stopped at the old correctness assertion, so it produced no timing numbers. The
 corrected tolerance gate was later rerun on the L4: FP16 and BF16 checks passed for
 matrix sizes 256, 512, and 1024, and synchronized CPU, GPU, and transfer timings were
 retained. The original failed check remains documented and is not included as a
-successful performance result. Triton and Nsight have not been validated on the L4.
+successful performance result. The Triton vector-add and Nsight Systems L4 profile
+are now recorded above; they are distinct experiments from the matrix benchmark.
