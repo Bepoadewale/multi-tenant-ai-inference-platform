@@ -9,6 +9,7 @@ import re
 import subprocess
 import sys
 from pathlib import Path
+from uuid import uuid4
 
 from scripts.gpu_ec2_host_guard import verify_host
 
@@ -44,6 +45,46 @@ def gpu_output_is_one_l4(stdout: str) -> bool:
     return len(devices) == 1 and "l4" in devices[0].lower()
 
 
+def _run_drill_container(command: list[str], name: str) -> subprocess.CompletedProcess[str]:
+    try:
+        return subprocess.run(
+            [*command[:2], "--name", name, *command[2:]],
+            capture_output=True,
+            text=True,
+            timeout=20,
+        )
+    finally:
+        _remove_drill_container(name)
+
+
+def _remove_drill_container(name: str) -> None:
+    inspected = subprocess.run(
+        ["docker", "container", "inspect", name],
+        capture_output=True,
+        text=True,
+        timeout=10,
+    )
+    if inspected.returncode != 0:
+        if "no such object" in inspected.stderr.lower():
+            return
+        raise RuntimeError("could not verify temporary container state")
+    subprocess.run(
+        ["docker", "container", "rm", "--force", name],
+        check=True,
+        capture_output=True,
+        text=True,
+        timeout=10,
+    )
+    verified = subprocess.run(
+        ["docker", "container", "inspect", name],
+        capture_output=True,
+        text=True,
+        timeout=10,
+    )
+    if verified.returncode == 0 or "no such object" not in verified.stderr.lower():
+        raise RuntimeError("temporary container removal could not be verified")
+
+
 def run(args: argparse.Namespace) -> dict[str, object]:
     if os.geteuid() != 0:
         raise ValueError("run this bounded container drill as root on the GPU host")
@@ -62,21 +103,12 @@ def run(args: argparse.Namespace) -> dict[str, object]:
 
     base = ["docker", "run", "--rm", "--pull=never", "--network", "none"]
     query = ["--entrypoint", "nvidia-smi", image, *NVIDIA_SMI]
-    without_gpu = subprocess.run(
-        [*base[:2], "--runtime=runc", *base[2:], *query],
-        capture_output=True,
-        text=True,
-        timeout=20,
-    )
+    names = [f"mtai-gpu-visibility-{label}-{uuid4().hex}" for label in ("no-gpu", "with-gpu")]
+    without_gpu = _run_drill_container([*base[:2], "--runtime=runc", *base[2:], *query], names[0])
     if without_gpu.returncode == 0 or not no_device_failure(without_gpu.stderr):
         raise ValueError("container without GPU access did not show the expected no-device failure")
 
-    with_gpu = subprocess.run(
-        [*base[:2], "--gpus", "all", *base[2:], *query],
-        capture_output=True,
-        text=True,
-        timeout=20,
-    )
+    with_gpu = _run_drill_container([*base[:2], "--gpus", "all", *base[2:], *query], names[1])
     if with_gpu.returncode != 0 or not gpu_output_is_one_l4(with_gpu.stdout):
         raise ValueError("container with explicit GPU access did not report exactly one L4")
 
@@ -101,7 +133,7 @@ def main() -> int:
     args = parser.parse_args()
     try:
         print(json.dumps(run(args), sort_keys=True))
-    except (OSError, ValueError, subprocess.SubprocessError) as error:
+    except (OSError, RuntimeError, ValueError, subprocess.SubprocessError) as error:
         print(f"GPU visibility drill failed: {type(error).__name__}: {error}", file=sys.stderr)
         return 1
     return 0

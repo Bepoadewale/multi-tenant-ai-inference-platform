@@ -95,7 +95,7 @@ case "${1:-}" in
     require_confirmation GPU_EC2_GPU_VISIBILITY_CONFIRM run
     [[ "${EUID}" -eq 0 ]] || { echo "run the container visibility drill from a root shell" >&2; exit 1; }
     "${l4_guard[@]}"
-    PYTHONPATH="${repo_root}" timeout 1m python3 "${repo_root}/scripts/gpu_ec2_container_gpu_visibility.py"
+    PYTHONPATH="${repo_root}" timeout 3m python3 "${repo_root}/scripts/gpu_ec2_container_gpu_visibility.py"
     ;;
   benchmark)
     require_confirmation GPU_EC2_BENCHMARK_CONFIRM run

@@ -31,25 +31,65 @@ extend the expiry or alter infrastructure.
 ## Validation
 
 - `uv run --frozen pytest -q gateway/tests/test_gpu_ec2_container_gpu_visibility.py`:
-  7 passed.
+  8 passed after adding timeout cleanup coverage.
 - Ruff, shell syntax, `git diff --check`, and `make gpu-docs-validate` passed.
 - Initial test collection exposed an import-path issue in the new helper. The import
-  and host wrapper `PYTHONPATH` were corrected, then all seven tests passed.
+  and host wrapper `PYTHONPATH` were corrected, then the focused suite passed.
+- Codex review found that a timed-out Docker client might leave its daemon-managed
+  container running. Each run now has a unique project-scoped name and a `finally`
+  cleanup that force-removes only that container and verifies its absence. A timeout
+  regression test covers this cleanup path. Fresh CI is required for the updated head.
+
+## Actual host preflight
+
+- SSM operation `8d6fd5b9-fba0-4065-adc9-42e70768b97c` succeeded with the host source
+  clean at `7162f42`, a digest-pinned vLLM image present in the local Docker cache, and
+  `nvidia-smi` identifying one L4.
+- SSM operation `3e68b6c1-3424-438f-8583-fec03b3087fc` ran `nvidia-smi` inside the
+  already-serving vLLM container and returned `NVIDIA L4`.
+- An earlier read-only preflight attempt stopped because SSM's `/bin/sh` rejected
+  `pipefail`; no host checks or mutations occurred. The retry used POSIX shell syntax.
+- These checks prove the image is available and its utility works in the existing
+  serving container. They do not prove the isolated no-GPU failure or the one-shot
+  positive GPU-access run.
+
+## Actual host preflight
+
+- SSM operation `8d6fd5b9-fba0-4065-adc9-42e70768b97c` succeeded with the host source
+  clean at `7162f42`, a digest-pinned vLLM image present in the local Docker cache, and
+  `nvidia-smi` identifying one L4.
+- SSM operation `3e68b6c1-3424-438f-8583-fec03b3087fc` ran `nvidia-smi` inside the
+  already-serving vLLM container and returned `NVIDIA L4`.
+- An earlier read-only preflight attempt stopped because SSM's `/bin/sh` rejected
+  `pipefail`; no host checks or mutations occurred. The retry used POSIX shell syntax.
+- These checks prove the image is available and its utility works in the existing
+  serving container. They do not prove the isolated no-GPU failure or the one-shot
+  positive GPU-access run.
 
 ## Safety, cost, and evidence
 
 The helper uses only an already-cached digest-pinned image with `--pull=never`, sets
 `--network none`, and uses `--rm`. It does not stop or restart Compose services and
 does not issue Terraform operations. It captures container output internally and
-prints only sanitized classifications. The live test is bounded to one minute.
+prints only sanitized classifications. Each Docker run is capped at 20 seconds, cleanup
+operations are capped at 10 seconds each, and the host wrapper allows up to three
+minutes so it does not kill the helper before its cleanup path completes.
 
-No live result is claimed by this ticket revision. If the image lacks `nvidia-smi`,
-the test will stop as inconclusive; it will not pull a different image or change the
-serving stack to force a pass.
+The read-only host preflight and in-container GPU query are documented above; no
+isolated failure/recovery result is claimed. If the image lacks `nvidia-smi`, the test
+will stop as inconclusive; it will not pull a different image or change the serving
+stack to force a pass.
+
+## Official references
+
+- [Docker `run` reference: GPU access with `--gpus`](https://docs.docker.com/reference/cli/docker/container/run/)
+- [NVIDIA Container Toolkit: GPU enumeration and runtime environment](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/docker-specialized.html)
+- [AWS Systems Manager: `aws:runShellScript` command plugin](https://docs.aws.amazon.com/systems-manager/latest/userguide/documents-command-ssm-plugin-reference.html)
 
 ## Outstanding work
 
-Run CI and review, merge the implementation, then perform one fresh host/expiry/image
-preflight and execute the bounded drill on the running L4. Save actual sanitized
-output and incident evidence, update the evidence manifest, journal, phase tracker,
-and goal, and keep this incident category open unless both branches are observed.
+Pass fresh CI and review after the cleanup fix, merge the implementation, then perform
+one fresh host/expiry/image preflight and execute the bounded drill on the
+running L4. Save actual sanitized output and incident evidence, update the evidence
+manifest, journal, phase tracker, and goal, and keep this incident category open unless
+both branches are observed.

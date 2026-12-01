@@ -1,8 +1,10 @@
+import subprocess
 from pathlib import Path
 
 import pytest
 
 from scripts.gpu_ec2_container_gpu_visibility import (
+    _run_drill_container,
     gpu_output_is_one_l4,
     no_device_failure,
     pinned_image,
@@ -52,3 +54,28 @@ def test_requires_exactly_one_l4_when_gpu_access_is_granted():
     assert gpu_output_is_one_l4("NVIDIA L4\n")
     assert not gpu_output_is_one_l4("NVIDIA L4\nNVIDIA L4\n")
     assert not gpu_output_is_one_l4("NVIDIA T4\n")
+
+
+def test_timed_out_docker_client_still_removes_its_named_container(monkeypatch):
+    calls = []
+
+    def fake_run(command, **kwargs):
+        calls.append(command)
+        if command[:2] == ["docker", "run"]:
+            raise subprocess.TimeoutExpired(command, timeout=20)
+        if command[:3] == ["docker", "container", "inspect"]:
+            if sum(call[:3] == ["docker", "container", "inspect"] for call in calls) == 1:
+                return subprocess.CompletedProcess(command, 0, "[]", "")
+            return subprocess.CompletedProcess(command, 1, "", "Error: No such object")
+        if command[:4] == ["docker", "container", "rm", "--force"]:
+            return subprocess.CompletedProcess(command, 0, "removed", "")
+        raise AssertionError("unexpected Docker command")
+
+    monkeypatch.setattr(subprocess, "run", fake_run)
+    with pytest.raises(subprocess.TimeoutExpired):
+        _run_drill_container(["docker", "run", "--rm", "image"], "mtai-test-container")
+
+    assert calls[0][:4] == ["docker", "run", "--name", "mtai-test-container"]
+    assert calls[1] == ["docker", "container", "inspect", "mtai-test-container"]
+    assert calls[2] == ["docker", "container", "rm", "--force", "mtai-test-container"]
+    assert calls[3] == ["docker", "container", "inspect", "mtai-test-container"]
