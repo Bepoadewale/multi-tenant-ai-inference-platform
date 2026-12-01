@@ -6,16 +6,23 @@ package uses a focused branch and pull request. Review and required CI checks mu
 before merge; implementation pull requests must include the repository's clean-room
 evidence.
 
-**Current execution update (2026-12-01 14:08 UTC):** PR #170 is merged, and its real
+**Current execution update (2026-12-01 15:08 UTC):** PR #170 is merged, and its real
 L4 cross-gateway request-concurrency test passed with one admitted research request,
-one tenant-ledger rejection, and independently verified zero cleanup counters. A new
-bounded three-request noisy-tenant helper is being prepared in PR #172; it requires one
-research success, one research concurrency rejection, a successful customer-support
-request, and zero post-test state. It has not run on AWS. The L4 remains under its
-19:40 UTC expiry and the `$40` cap / 30-hour plan; verify current state and remaining
-cost before any next host operation. Remaining gates include noisy-tenant proof,
-release review/approval and rollback, observability/incident evidence, GPU clean-room,
-teardown, final cost reconciliation, and educational deliverables.
+one tenant-ledger rejection, and independently verified zero cleanup counters. PR #172
+has passed CI and is ready for review, but automated review found that simultaneous
+client starts did not prove the customer-support response overlapped the active
+research request. The helper is being revised to observe research admission, require a
+second research rejection while it remains active, and sample both tenant gauges while
+support inference is in flight. A separate review correction also makes a missing
+active-request metric fail closed. The overlap revision now also requires the support
+response to complete before the long research request and observes both tenant gauges
+while support is in flight. Twenty-one focused tests pass locally, but this revised
+source has not yet been pushed or validated by CI and has not run on AWS. The L4
+remains under its 19:40 UTC expiry and the `$40` cap / 30-hour plan; verify current
+state and remaining cost before any next host operation. Remaining gates include
+noisy-tenant proof, release review/approval and rollback, observability/incident
+evidence, GPU clean-room, teardown, final cost reconciliation, and educational
+deliverables.
 
 **Historical readiness update (2026-11-30 18:23 UTC):** the latest PR #141 merged as
 `aecc98e`. A fresh GPU Terraform root is applied in `us-east-1c`; one `g6.xlarge` is

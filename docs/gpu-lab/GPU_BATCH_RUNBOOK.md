@@ -7,8 +7,10 @@ checks confirmed all active and queued state returned to zero. The project L4 re
 under the last verified expiry of `2026-12-01T19:40:00Z`; no extension was applied.
 Tracked use is about 17h50m and compute-only arithmetic about `$14.36`; billing is not
 settled. The `$40` project cap and 30-hour / `$37.09` estimate remain binding; 40 hours
-is about `$49.45`. A three-request noisy-tenant helper is being prepared; it has not
-been run on the L4. Governed release and rollback, dashboard/trace and cost evidence,
+is about `$49.45`. PR #172 prepares a bounded noisy-tenant check; code review now
+requires it to observe customer-support and research active at the same time, not just
+eventual HTTP success. The overlap fix is being validated; no live test has run.
+Governed release and rollback, dashboard/trace and cost evidence,
 other incident drills, final clean-room reproduction, evidence export, teardown, and
 learning deliverables remain. Recheck AWS, host, expiry, and cost before later paid
 operations.
@@ -727,6 +729,18 @@ rejection and sequential known-good rollback. With one L4, do not claim concurre
 zero-downtime canary traffic. Perform incident drills only when their fault and
 recovery procedures are staged and reversible. Store each real incident's failure and
 recovery evidence separately.
+
+The bounded noisy-tenant check uses exactly three requests. It starts one 1,024-token
+research request through gateway 8081 and waits for its active gauge. While that
+request remains active, it checks that a second research request through gateway 8082
+is rejected by the tenant request-admission limit. It then sends one short
+customer-support request through gateway 8082 and samples both tenant gauges while
+the support request is in flight. A pass requires both gauges to overlap, real vLLM
+HTTP 200 for support before the first research response completes, the expected
+research HTTP 429, and zero admission state afterward. The helper has a three-minute
+host limit, per-request timeouts, a 45-second overlap bound, and explicit confirmation.
+If either gauge is absent, or support only succeeds after research ends, the result is
+incomplete. This tests logical scheduling on one shared L4, not physical isolation.
 
 ## Evidence export and teardown
 

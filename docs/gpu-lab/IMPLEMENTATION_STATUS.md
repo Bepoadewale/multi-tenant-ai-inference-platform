@@ -17,8 +17,21 @@ limit, and 19:40 UTC expiry are unchanged.
 **Code-review correction (2026-12-01 14:50 UTC):** source review caught a missing
 gateway active-request metric being treated as zero. The helper now fails closed; two
 new tests cover missing metrics versus an observed zero, bringing the focused tenant
-suite to 17 passing tests. Ruff and formatting pass. This fix is local and awaits
-push/new-head CI. No live AWS test or infrastructure change occurred.
+suite to 17 passing tests. The fix was pushed as `47a0a69`; its six checks, including
+clean-room, passed in `46672463185`. A second automated review found the earlier
+simultaneous client start did not prove support was served while research remained
+active. The current local overlap revision waits for research activity, samples both
+tenant gauges while support inference is in flight, and requires support to finish
+before research. Twenty-one focused tests pass;
+this revision is not yet pushed or CI-validated. No live AWS test or infrastructure
+change occurred.
+
+**Review follow-up (2026-12-01 15:08 UTC):** Codex review found the prior simultaneous
+client start did not prove support inference completed while research remained active.
+The current local revision sequences those requests, observes both tenant gauges
+overlap during the support call, and requires the support response to complete first.
+The focused tenant suite passes 21 tests with Ruff/format clean. This revision has not
+been pushed or CI-validated; no live AWS test occurred.
 
 **Owner update (2026-12-01 11:39 UTC):** PR #166 merged at 10:51 and PR #167 merged
 at 11:37 as `6bf6383`; all six required checks passed on #167. #167 demonstrated a

@@ -9,7 +9,6 @@ import re
 import stat
 import subprocess
 import sys
-import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -30,11 +29,9 @@ OTHER_TENANT = "customer-support"
 TOKEN_KEYS = {NOISY_TENANT: "research", OTHER_TENANT: "customer_support"}
 TENANTS = (NOISY_TENANT, OTHER_TENANT)
 POOL = "single-l4-logical"
-REQUESTS = (
-    (NOISY_TENANT, 8081, 256),
-    (NOISY_TENANT, 8082, 256),
-    (OTHER_TENANT, 8082, 32),
-)
+NOISY_OUTPUT_TOKENS = 1024
+REJECTED_OUTPUT_TOKENS = 16
+OTHER_OUTPUT_TOKENS = 32
 
 
 def _token_file(path: Path) -> dict[str, str]:
@@ -113,6 +110,33 @@ def _state_clear(redis_state: dict[str, int], active: dict[str, int]) -> bool:
     return _all_zero(redis_state) and _all_zero(active)
 
 
+def _request_active(future, port: int, tenant: str) -> bool:
+    return not future.done() and _active_count(port, tenant) > 0
+
+
+def _overlap_active(research_future, research_port: int, other_port: int) -> bool:
+    return (
+        _request_active(research_future, research_port, NOISY_TENANT)
+        and _active_count(other_port, OTHER_TENANT) > 0
+    )
+
+
+def _require_research_still_active(research_future) -> None:
+    if research_future.done() or _active_count(8081, NOISY_TENANT) < 1:
+        raise RuntimeError("customer-support response completed after research ended")
+
+
+def _wait_active(future, port: int, tenant: str, timeout_seconds: float = 10) -> None:
+    deadline = time.monotonic() + timeout_seconds
+    while time.monotonic() < deadline:
+        if _request_active(future, port, tenant):
+            return
+        if future.done():
+            raise RuntimeError("research request finished before active state was observed")
+        time.sleep(0.05)
+    raise RuntimeError("research request did not become active within the bounded wait")
+
+
 def _wait_clear(timeout_seconds: float = 15) -> None:
     deadline = time.monotonic() + timeout_seconds
     while time.monotonic() < deadline:
@@ -177,7 +201,11 @@ def validate_trial(
     results: list[tuple[str, int, tuple[int, bytes]]],
     redis_state: dict[str, int],
     active: dict[str, int],
+    *,
+    overlap_observed: bool,
 ) -> list[dict[str, object]]:
+    if not overlap_observed:
+        raise RuntimeError("other tenant did not complete while research remained active")
     research_results = [(t, p, r) for t, p, r in results if t == NOISY_TENANT]
     other_results = [(t, p, r) for t, p, r in results if t == OTHER_TENANT]
     if len(other_results) != 1 or other_results[0][2][0] != 200:
@@ -211,43 +239,84 @@ def run(token_file: Path = TOKEN_FILE) -> dict[str, object]:
     if not _state_clear(initial_redis, initial_active):
         raise RuntimeError("tenant admission state is not clear before the trial")
 
-    barrier = threading.Barrier(len(REQUESTS))
+    def body(max_tokens: int) -> dict[str, object]:
+        return {
+            "model": "chat-default",
+            "messages": [
+                {
+                    "role": "user",
+                    "content": "Give a detailed synthetic explanation of how an AI inference service manages shared GPU requests.",
+                }
+            ],
+            "max_tokens": max_tokens,
+            "temperature": 0,
+        }
 
-    def request(item: tuple[str, int, int]) -> tuple[str, int, tuple[int, bytes]]:
-        tenant, port, max_tokens = item
-        barrier.wait(timeout=5)
-        result = _post(
-            f"http://127.0.0.1:{port}/v1/chat/completions",
-            tokens[TOKEN_KEYS[tenant]],
-            {
-                "model": "chat-default",
-                "messages": [
-                    {
-                        "role": "user",
-                        "content": "Give a detailed synthetic explanation of how an AI inference service manages shared GPU requests.",
-                    }
-                ],
-                "max_tokens": max_tokens,
-                "temperature": 0,
-            },
-        )
-        return tenant, port, result
+    research_request = (
+        "http://127.0.0.1:8081/v1/chat/completions",
+        tokens["research"],
+        body(NOISY_OUTPUT_TOKENS),
+    )
+    rejected_request = (
+        "http://127.0.0.1:8082/v1/chat/completions",
+        tokens["research"],
+        body(REJECTED_OUTPUT_TOKENS),
+    )
+    support_request = (
+        "http://127.0.0.1:8082/v1/chat/completions",
+        tokens["customer_support"],
+        body(OTHER_OUTPUT_TOKENS),
+    )
 
-    results: list[tuple[str, int, tuple[int, bytes]]] = []
-    failures = []
-    with ThreadPoolExecutor(max_workers=len(REQUESTS)) as pool:
-        futures = [pool.submit(request, item) for item in REQUESTS]
-        for future in futures:
-            try:
-                results.append(future.result(timeout=45))
-            except Exception as error:  # wait for peers before verifying their cleanup
-                failures.append(type(error).__name__)
-    _wait_clear()
-    if failures:
-        raise RuntimeError("a bounded request failed; cleanup completed before reporting failure")
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        research_future = pool.submit(_post, *research_request)
+        support_future = None
+        failure = None
+        overlap_observed = False
+        try:
+            _wait_active(research_future, 8081, NOISY_TENANT)
+            rejected_result = _post(*rejected_request)
+            if not _request_active(research_future, 8081, NOISY_TENANT):
+                raise RuntimeError(
+                    "research request ended before the competing request was checked"
+                )
+
+            support_future = pool.submit(_post, *support_request)
+            support_deadline = time.monotonic() + 45
+            while not support_future.done() and time.monotonic() < support_deadline:
+                if _overlap_active(research_future, 8081, 8082):
+                    overlap_observed = True
+                time.sleep(0.02)
+            if not support_future.done():
+                raise RuntimeError("customer-support request exceeded its bounded wait")
+            support_result = support_future.result()
+            _require_research_still_active(research_future)
+            research_result = research_future.result(timeout=45)
+        except Exception as error:
+            failure = type(error).__name__
+            for future in (research_future, support_future):
+                if future is not None:
+                    try:
+                        future.result(timeout=45)
+                    except Exception:
+                        pass
+        _wait_clear()
+    if failure:
+        raise RuntimeError(f"bounded overlap trial failed ({failure}); cleanup completed")
+
     final_redis = _redis_state(COMPOSE_FILE, ENV_FILE)
     final_active = _active_counts()
-    summaries = validate_trial(results, final_redis, final_active)
+    results = [
+        (NOISY_TENANT, 8081, research_result),
+        (NOISY_TENANT, 8082, rejected_result),
+        (OTHER_TENANT, 8082, support_result),
+    ]
+    summaries = validate_trial(
+        results,
+        final_redis,
+        final_active,
+        overlap_observed=overlap_observed,
+    )
     return {
         "passed": True,
         "region": identity["region"],
@@ -255,7 +324,8 @@ def run(token_file: Path = TOKEN_FILE) -> dict[str, object]:
         "gpu": identity["gpu"],
         "noisy_tenant": NOISY_TENANT,
         "other_tenant": OTHER_TENANT,
-        "concurrent_requests": len(REQUESTS),
+        "concurrent_requests": 3,
+        "other_tenant_overlap_observed": overlap_observed,
         "request_results": summaries,
         "redis_state_after": final_redis,
         "gateway_active_requests_after": final_active,

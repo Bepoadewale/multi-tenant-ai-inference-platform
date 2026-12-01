@@ -16,11 +16,13 @@ results before the AWS run.
 
 ## Proposed trial
 
-- Start exactly two simultaneous signed `research` requests and one signed
-  `customer-support` request across gateway ports 8081 and 8082.
-- Require one research HTTP 200, one research HTTP 429 from
-  `tenant_request_admission`, and one customer-support HTTP 200 from the real vLLM
-  backend.
+- Start one long, bounded signed `research` request on gateway 8081 and observe its
+  active-request gauge before proceeding.
+- While that request is still active, send a second signed `research` request through
+  gateway 8082 and require HTTP 429 from `tenant_request_admission`.
+- Then send a signed `customer-support` request through gateway 8082. Require HTTP 200
+  from vLLM and observe both research and customer-support active gauges above zero
+  during that request, proving real overlap rather than eventual recovery.
 - Check research and customer-support lease, reservation, request-queue, tenant GPU
   allocation, shared GPU allocation/queue, and both gateway active-request gauges
   before and after the trial.
@@ -53,10 +55,13 @@ admission state is not zero and never runs an open-ended load generator.
 
 ## Acceptance criteria
 
-The live result must independently demonstrate the two research outcomes and the
-customer-support success while proving all checked counters and gauges return to zero.
-If capacity, rather than tenant request admission, produces the rejection, or the
-second tenant fails, record the real failure and keep this gate incomplete.
+The live result must independently demonstrate one admitted research request, one
+request-admission rejection while the first request is still active, and a
+customer-support vLLM response while both tenant active gauges overlap. It must also
+prove all checked counters and gauges return to zero afterward.
+If capacity, rather than tenant request admission, produces the rejection, if
+customer-support only succeeds after research completes, or if any counter remains
+nonzero, record the real failure and keep this gate incomplete.
 
 ## CI clean-room results (2026-12-01)
 
@@ -75,9 +80,13 @@ remain pending.
 
 ## Review follow-up: require the active-request metric
 
-Source review found that a missing `inference_gateway_active_requests` sample was
-being treated as zero, which could falsely report clean gateway state. The helper now
-fails closed when the metric is absent; two tests distinguish a missing sample from an
-observed zero. The focused tenant helper suite passes 17 tests, and Ruff plus format
-checks pass. This fix is prepared locally and needs to be committed, pushed, and
-validated by new-head CI before any merge or live test. No AWS operation occurred.
+Source review first found that a missing `inference_gateway_active_requests` sample was
+being treated as zero, which could falsely report clean gateway state. That was fixed
+with tests distinguishing a missing sample from an observed zero. A follow-up Codex
+review found the simultaneous client start did not prove the second tenant was served
+while research remained active. The prepared revision now waits for the first
+research gauge, tests the research rejection, observes both tenant gauges active while
+the customer-support request is in flight, and requires support to complete before
+the research request. The focused tenant helper suite now passes 21 tests with Ruff
+and formatting clean. The overlap revision is local and
+needs publication, review, and current-head CI; no AWS operation has occurred.

@@ -1,4 +1,5 @@
 import io
+from concurrent.futures import Future
 
 import pytest
 
@@ -28,6 +29,7 @@ def test_noisy_tenant_is_rejected_while_other_tenant_succeeds():
         ],
         redis_state,
         active,
+        overlap_observed=True,
     )
     assert [item["status"] for item in summaries] == [200, 429, 200]
 
@@ -45,6 +47,7 @@ def test_gpu_capacity_rejection_is_not_accepted_as_tenant_isolation():
             ],
             redis_state,
             active,
+            overlap_observed=True,
         )
 
 
@@ -59,6 +62,7 @@ def test_other_tenant_must_remain_serviceable():
             ],
             redis_state,
             active,
+            overlap_observed=True,
         )
 
 
@@ -74,6 +78,7 @@ def test_stale_redis_or_gateway_state_fails_validation():
             ],
             redis_state,
             active,
+            overlap_observed=True,
         )
 
 
@@ -88,8 +93,24 @@ def test_rejection_reason_is_sanitized():
             ],
             redis_state,
             active,
+            overlap_observed=True,
         )
     assert "private synthetic payload detail" not in str(caught.value)
+
+
+def test_other_tenant_success_after_research_finishes_is_not_overlap():
+    redis_state, active = _clear_state()
+    with pytest.raises(RuntimeError, match="while research remained active"):
+        validate_trial(
+            [
+                _success("research", 8081),
+                _rejected("tenant queue wait exceeded"),
+                _success("customer-support", 8082),
+            ],
+            redis_state,
+            active,
+            overlap_observed=False,
+        )
 
 
 def test_missing_active_metric_fails_closed(monkeypatch):
@@ -109,3 +130,38 @@ def test_active_metric_zero_is_observed(monkeypatch):
         ),
     )
     assert noisy_tenant._active_count(8081, "research") == 0
+
+
+def test_overlap_requires_both_tenants_active_while_research_future_is_pending(monkeypatch):
+    future = Future()
+    monkeypatch.setattr(
+        noisy_tenant,
+        "_active_count",
+        lambda port, tenant: (
+            1 if (port, tenant) in {(8081, "research"), (8082, "customer-support")} else 0
+        ),
+    )
+    assert noisy_tenant._overlap_active(future, 8081, 8082)
+    future.set_result((200, b"{}"))
+    assert not noisy_tenant._overlap_active(future, 8081, 8082)
+
+
+def test_overlap_is_false_without_customer_support_active_gauge(monkeypatch):
+    future = Future()
+    monkeypatch.setattr(
+        noisy_tenant,
+        "_active_count",
+        lambda _port, tenant: 1 if tenant == "research" else 0,
+    )
+    assert not noisy_tenant._overlap_active(future, 8081, 8082)
+
+
+def test_support_response_must_complete_before_research_request(monkeypatch):
+    future = Future()
+    monkeypatch.setattr(noisy_tenant, "_active_count", lambda *_args: 1)
+    noisy_tenant._require_research_still_active(future)
+    future.set_result((200, b"{}"))
+    with pytest.raises(
+        RuntimeError, match="customer-support response completed after research ended"
+    ):
+        noisy_tenant._require_research_still_active(future)
