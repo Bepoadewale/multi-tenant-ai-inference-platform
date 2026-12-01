@@ -7438,3 +7438,83 @@ software or host configuration was changed.
   the champion, perform bounded candidate rejection/release/rollback, and continue
   high-value incident drills. Keep the Compose stack active only while executing this
   consolidated GPU batch; export results and destroy the GPU root before expiry.
+
+## 2026-12-01 03:01–03:15 UTC — Bounded timeout and vLLM startup memory failure
+
+- **Phase / PR:** Phases 4–6 and 10; source/doc package PR #156 is open on
+  `codex/gpu-batch-launch-recovery` at `e6625be`. Required GitHub run
+  `46566416231` has five passing jobs; its `local-e2e` job is still pending. Do not
+  start a second CI watcher; the existing `gh pr checks --watch --interval 120`
+  process owns monitoring.
+- **Backend timeout drill:** started a temporary Compose gateway on loopback port
+  18083 with `INFERENCE_BACKEND_TIMEOUT_SECONDS=1`; this did not change either main
+  gateway. A signed research request asked for 1,024 output tokens. It returned HTTP
+  502 after 1.071 seconds. The research active-request gauge and shared Redis active
+  lease count were zero after the error. Both main gateways and vLLM returned HTTP
+  200, a short follow-up inference returned HTTP 200, and the temporary container was
+  stopped and removed. No prompt or output text was printed. This confirms bounded
+  gateway behavior and cleanup on this host; it does not prove every vLLM scheduler
+  action stopped at the same instant.
+- **vLLM startup and memory-pressure failure:** attempted a one-off model startup while
+  the primary Qwen service was resident. The intent was to override the model ID with
+  an invalid local path and cause an early model-load failure. This did not work:
+  Compose had already interpolated the service command from `.env`, and `docker compose
+  run -e GPU_MODEL_ID=...` did not replace that command. The one-off actually attempted
+  a second copy of the pinned model, then exited 1 with `No available memory for the
+  cache blocks`. This is an avoidable test setup mistake and violated the project's
+  caution against trying to load multiple large models before proving memory capacity.
+  No second vLLM process is running now; the one-off `--rm` container is absent.
+- **Recovery:** the primary vLLM health endpoint and both normal gateway health checks
+  remained HTTP 200. A signed follow-up inference returned HTTP 200. `nvidia-smi`
+  reported 18,471 MiB used on the L4 after the failed process was gone; a later
+  Prometheus sample had zero vLLM running/waiting requests and zero KV-cache usage.
+  Exact recovery latency was not measured. This does not demonstrate a sequential
+  release-controller rollback; that remains outstanding. Future model changes must
+  stop the old server and replace it sequentially through the reviewed controller.
+- **Troubleshooting:** first used `docker compose run -e` expecting it to rewrite an
+  interpolated model command; the actual error log disproved that assumption. The
+  private raw vLLM log is retained at `/var/tmp/gpu-lab/evidence/incidents/`
+  with mode 0600 and is not committed. A later PromQL query had a missing closing
+  parenthesis (`count(up == 1`) and returned HTTP 400; the corrected
+  `count(up == 1)` returned six healthy targets. No other service was changed.
+- **Other operational note:** Compose reported that the shared model-cache volume
+  pre-existed and was not created by the Compose project. The volume is intentionally
+  retained across manual and Compose serving; the warning is known. Model cache and
+  service startup costs remain inside the active GPU lifecycle.
+- **Documentation/evidence:** added bounded-timeout and startup/memory-pressure
+  incident reports plus sanitized evidence, updated runbook/status/manifest, and
+  recorded why the startup test did not perform its intended invalid-model fault.
+  The raw error log and all request content are excluded from public Git.
+- **Runtime/cost:** at 03:15 UTC the current instance had run about 1h16m37s. With the
+  earlier 6h00m38s, tracked cumulative GPU runtime is about 7h17m15s. At
+  `$0.8048/hour`, tracked compute-only arithmetic is about `$5.865`; it omits all
+  ancillary resources and is not a settled bill. The existing 17h cumulative model
+  remains `$23.7489` with `$1.2511` projected headroom, but the task duration and actual
+  cost are not proven. The `$25` ceiling remains hard; independent expiry is
+  `2026-12-01T12:50:00Z`.
+- **Next:** wait on PR #156's existing CI watcher; inspect review findings; merge only
+  when checks and review pass. Then update the EC2 checkout to the merged source,
+  repeat the repository cancellation helper, and use sequential model replacement for
+  actual release/rejection/rollback. Continue remaining tenant and fault drills within
+  the approved cost and runtime boundary, then export evidence and tear down.
+
+## 2026-12-01 03:15 UTC — Address PR #156 cancellation evidence review
+
+- **Review state:** the initial PR head `e6625be` passed all six checks in GitHub run
+  `46566416231`, including one local end-to-end clean-room run in 6m20s. Automated
+  review raised a valid P2: a terminal-only SSE event could be mistaken for content,
+  and zero gauges/leases alone did not prove that the request outcome was recorded as
+  cancelled.
+- **Fix prepared locally:** the helper now parses SSE payloads and only closes after
+  a nonempty content delta. Before each request it snapshots the
+  `inference_gateway_requests_total` counter for the tenant/model/outcome labels; after
+  disconnect it requires the `cancelled` counter to increase, the active gauge to be
+  zero, and the Redis lease count to be zero. New tests cover terminal-only events,
+  content events, and cancellation-counter parsing.
+- **Validation:** focused pytest now passes 22 tests; Ruff lint and formatting for the
+  new helper/test, Python 3.12 compilation, Markdown link validation (150 files), and
+  `git diff --check` pass. The actual L4 cancellation helper has not yet been rerun
+  with this stricter implementation.
+- **Remaining:** commit and push this correction plus the timeout/startup-memory
+  evidence reports. Re-run all checks and respond to the review thread after the code
+  is published. Do not merge until review is resolved and the new head's checks pass.

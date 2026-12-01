@@ -1,0 +1,43 @@
+{
+  "date_utc": "2026-12-01",
+  "evidence_type": "real-aws-single-l4-controlled-and-investigated-faults",
+  "source_commit": "c32b4460a205eb77dc482895a3f2cd3bf6d4509e",
+  "backend_timeout": {
+    "scenario_id": "INCIDENT-GPU-BACKEND-TIMEOUT-001",
+    "temporary_gateway_timeout_seconds": 1,
+    "request_output_token_limit": 1024,
+    "response_status": 502,
+    "elapsed_seconds": 1.071,
+    "active_requests_after_timeout": 0,
+    "redis_leases_after_timeout": 0,
+    "main_gateway_health": [200, 200],
+    "main_vllm_health": 200,
+    "post_timeout_inference_status": 200,
+    "temporary_gateway_removed": true,
+    "request_or_response_content_saved": false
+  },
+  "vllm_startup_memory_pressure": {
+    "scenario_id": "INCIDENT-GPU-STARTUP-MEMORY-001",
+    "one_off_start_exit_code": 1,
+    "cause": "A second vLLM process attempted to load the pinned model while the primary model was resident; the engine could not allocate KV-cache blocks.",
+    "compose_override_note": "docker compose run -e did not change the command interpolated from the env file, so this did not test the intended missing-model path.",
+    "failure_class": "GPU memory pressure during vLLM startup",
+    "main_gateway_health": [200, 200],
+    "main_vllm_health": 200,
+    "post_failure_inference_status": 200,
+    "failed_container_removed": true,
+    "gpu_memory_used_mib_after_failure": 18471,
+    "gpu_utilization_after_failure_percent": 0,
+    "later_vllm_running_requests": 0,
+    "later_vllm_waiting_requests": 0,
+    "later_vllm_kv_cache_usage_ratio": 0,
+    "private_raw_log": "/var/tmp/gpu-lab/evidence/incidents/vllm-invalid-model-start.log",
+    "controller_rollback_demonstrated": false,
+    "limitations": [
+      "The failed attempt was caused by the test command launching a duplicate model process, not by the intended invalid model ID.",
+      "The primary service remained available, so this does not demonstrate sequential release-controller rollback.",
+      "Exact recovery duration was not measured."
+    ]
+  },
+  "privacy": "No prompt text, completion text, bearer token, AWS/account/instance identifier, GPU UUID, host name, or raw error log is included."
+}

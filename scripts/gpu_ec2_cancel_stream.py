@@ -38,6 +38,40 @@ def active_requests(metrics: str) -> float:
     return float(match.group(1)) if match else 0.0
 
 
+def cancelled_requests(metrics: str) -> float:
+    pattern = re.compile(
+        rf'^inference_gateway_requests_total\{{tenant="{re.escape(TENANT_ID)}",'
+        r'model="chat-default",outcome="cancelled"\}\s+([0-9.eE+-]+)$',
+        re.MULTILINE,
+    )
+    match = pattern.search(metrics)
+    return float(match.group(1)) if match else 0.0
+
+
+def is_content_event(line: bytes) -> bool:
+    if not line.startswith(b"data: "):
+        return False
+    data = line.removeprefix(b"data: ").strip()
+    if not data or data == b"[DONE]":
+        return False
+    try:
+        payload = json.loads(data)
+    except json.JSONDecodeError:
+        return False
+    if not isinstance(payload, dict):
+        return False
+    choices = payload.get("choices")
+    if not isinstance(choices, list):
+        return False
+    return any(
+        isinstance(choice, dict)
+        and isinstance(choice.get("delta"), dict)
+        and isinstance(choice["delta"].get("content"), str)
+        and bool(choice["delta"]["content"])
+        for choice in choices
+    )
+
+
 def _http(port: int, path: str, *, token: str | None = None, body: dict | None = None):
     connection = http.client.HTTPConnection("127.0.0.1", port, timeout=20)
     encoded = json.dumps(body).encode() if body is not None else None
@@ -86,7 +120,13 @@ def _lease_count(compose_file: Path, env_file: Path) -> int:
     return int(result.stdout.strip())
 
 
-def _wait_released(port: int, compose_file: Path, env_file: Path, timeout: float = 5) -> None:
+def _wait_released(
+    port: int,
+    compose_file: Path,
+    env_file: Path,
+    cancelled_before: float,
+    timeout: float = 5,
+) -> None:
     deadline = time.monotonic() + timeout
     active = lease_count = -1
     while time.monotonic() < deadline:
@@ -96,12 +136,14 @@ def _wait_released(port: int, compose_file: Path, env_file: Path, timeout: float
         if response.status != 200:
             raise RuntimeError("gateway metrics endpoint did not return HTTP 200")
         active = active_requests(body)
+        cancelled = cancelled_requests(body)
         lease_count = _lease_count(compose_file, env_file)
-        if active == 0 and lease_count == 0:
+        if active == 0 and lease_count == 0 and cancelled > cancelled_before:
             return
         time.sleep(0.1)
     raise RuntimeError(
-        f"cancelled request did not release admission (active={active}, leases={lease_count})"
+        "cancelled stream was not recorded and released "
+        f"(active={active}, leases={lease_count}, cancelled={cancelled})"
     )
 
 
@@ -114,6 +156,12 @@ def run(iterations: int, token_file: Path, compose_file: Path, env_file: Path) -
     records = []
     for index in range(iterations):
         port = GATEWAY_PORTS[index % len(GATEWAY_PORTS)]
+        metrics_connection, metrics_response = _http(port, "/metrics")
+        metrics_body = metrics_response.read().decode("utf-8", errors="replace")
+        metrics_connection.close()
+        if metrics_response.status != 200:
+            raise RuntimeError("gateway metrics endpoint did not return HTTP 200")
+        cancelled_before = cancelled_requests(metrics_body)
         connection, response = _http(
             port,
             "/v1/chat/completions",
@@ -129,20 +177,27 @@ def run(iterations: int, token_file: Path, compose_file: Path, env_file: Path) -
         if response.status != 200:
             connection.close()
             raise RuntimeError(f"stream request returned HTTP {response.status}")
-        first_event = False
+        content_event = False
         deadline = time.monotonic() + 15
         while time.monotonic() < deadline:
             line = response.readline()
-            if line.startswith(b"data: ") and line.strip() != b"data: [DONE]":
-                first_event = True
+            if is_content_event(line):
+                content_event = True
                 break
             if not line:
                 break
         connection.close()
-        if not first_event:
-            raise RuntimeError("stream ended before a cancellable data event arrived")
-        _wait_released(port, compose_file, env_file)
-        records.append({"gateway_port": port, "http_status": response.status, "released": True})
+        if not content_event:
+            raise RuntimeError("stream ended before a content event could be cancelled")
+        _wait_released(port, compose_file, env_file, cancelled_before)
+        records.append(
+            {
+                "gateway_port": port,
+                "http_status": response.status,
+                "cancelled_outcome_recorded": True,
+                "released": True,
+            }
+        )
 
     connection, response = _http(
         GATEWAY_PORTS[1],

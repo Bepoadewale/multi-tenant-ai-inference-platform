@@ -1,6 +1,6 @@
 # Single-L4 GPU Batch Runbook
 
-**Status (2026-12-01 03:01 UTC):** PR #155 is merged as `c32b446`. The reviewed
+**Status (2026-12-01 03:15 UTC):** PR #155 is merged as `c32b446`. The reviewed
 capacity-retry plan applied successfully in `us-east-1b`; the single `g6.xlarge` is
 running under SSM with IMDSv2, encrypted 100-GiB gp3, no inbound rules, and a Scheduler
 expiry at `2026-12-01T12:50:00Z`. The fresh Ubuntu 24.04 host passed pinned Ansible
@@ -11,10 +11,13 @@ passed six checks with no failures; its one subjective summary still needs owner
 review. Prometheus had six live targets, and real GPU/vLLM series were present. Four
 live streams were cancelled across both gateways with Redis leases and active gauges
 returning to zero. Pausing DCGM Exporter for 75 seconds produced its Prometheus alert;
-resuming it restored the scrape. The release-controller first-champion check exposed
-a positional-model argument compatibility bug; no release was initialized, and a
-source fix plus a reusable cancellation command are being prepared for PR review.
-Tracked successful L4 use is about 7h03m33s. The 20-hour target is still subordinate
+resuming it restored the scrape. A one-second temporary gateway timeout returned 502
+in 1.071 seconds and released admission state. A second vLLM process failed during
+KV-cache allocation while the first model remained healthy; this exposed an unsafe
+Compose override attempt and is documented in detail. The release-controller
+first-champion check exposed a positional-model compatibility bug; no release was
+initialized, and PR #156 contains the fix and a reusable cancellation command.
+Tracked successful L4 use is about 7h17m15s. The 20-hour target is still subordinate
 to the hard $25 project ceiling. Settled AWS billing remains unavailable. Do not extend
 the independent instance expiry without a fresh cost and authorization review.
 On the earlier L4 runs, manual NVIDIA/CUDA setup, container GPU access, PyTorch
@@ -22,14 +25,13 @@ computation, Ansible idempotency, Qwen/vLLM streaming, the Compose platform, sig
 tenant inference, live metrics, benchmarks, deterministic evaluation, and a Redis
 alert/recovery drill were demonstrated. The first Compose deployment and initial CUDA
 timing gate failed; both issues were corrected and retested. Governed release/rollback,
-remaining quota/timeout/overload tests, a repeatable cancellation helper run, dashboard
+remaining quota/overload tests, a repeatable cancellation helper run, dashboard
 and trace exports, release/rollback, other incident drills, clean-room reproduction,
 evidence export, and teardown remain incomplete. Earlier successful L4 lifecycles
-contributed 6h00m38s; the current instance has added about 1h02m55s. The earlier failed
+contributed 6h00m38s; the current instance has added about 1h16m37s. The earlier failed
 apply did not launch an instance; its partial network/IAM resources were reconciled by
-the successful retry plan.
-the known compute-only estimate was `$4.84` before this batch; settled project billing
-is not available.
+the successful retry plan. Tracked compute-only arithmetic is now about `$5.87`; settled
+project billing is not available.
 **Last source review:** the `g6.xlarge` AWS Price List rate refreshed 2026-12-01;
 quota, G6 zone offerings, other AWS prices, package indexes, vLLM image metadata, and
 Qwen revision last refreshed 2026-11-30.
