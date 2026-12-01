@@ -1,0 +1,40 @@
+{
+  "captured_at_utc": "2026-12-01T11:19:07Z",
+  "feature_commit": "1fff1f9",
+  "platform_source_commit": "7162f42e00a39743342bdbf30bbb00b55de16f03",
+  "ssm_operation_id": "41a31852-7a67-4b6e-976f-1a9c74804149",
+  "region": "us-east-1",
+  "instance_type": "g6.xlarge",
+  "gpu": "NVIDIA L4",
+  "tenant": "research",
+  "tenant_gpu_slot_limit": 1,
+  "tenant_request_concurrency_limit": 1,
+  "gateway_results": [
+    {
+      "port": 8081,
+      "status": 429,
+      "rejection_layer": "tenant_gpu_slot_capacity",
+      "rejection_reason": "simulated GPU tenant capacity quota exceeded"
+    },
+    {
+      "port": 8082,
+      "status": 200,
+      "backend": "vllm-single-l4",
+      "total_tokens": 294
+    }
+  ],
+  "redis_state_after": {
+    "active_leases": 0,
+    "reservations": 0,
+    "queued": 0,
+    "capacity_pool_allocated": 0,
+    "capacity_tenant_allocated": 0,
+    "capacity_queued": 0
+  },
+  "gateway_active_requests_after": [0, 0],
+  "request_content_saved": false,
+  "limitations": [
+    "The shared GPU-slot capacity service rejected the second request before the separate request-concurrency ledger could reject it.",
+    "One bounded overlap does not establish sustained-load behavior, physical GPU isolation, or high availability."
+  ]
+}

@@ -54,7 +54,7 @@ Terraform mutation was active at the last check. Do not reuse an old saved plan.
 extension must fit the new cap and use a no-replacement Terraform plan plus Ansible
 guest-timer reconciliation.
 
-- **Latest execution reconciliation (2026-12-01 10:37 UTC):** PR #165 merged as
+- **Latest execution reconciliation (2026-12-01 11:19 UTC):** PR #165 merged as
   `7162f42` after all six checks passed. The host checkout/source pin match the merge.
   The 7B AWQ v3 evaluation passed six deterministic cases, zero failed, and is stored
   in current MLflow run `0fd7a88766d246f89b6afed6c3f15da6`; its subjective summary
@@ -62,8 +62,14 @@ guest-timer reconciliation.
   authenticated tenant smoke passed. A current-store 1.5B v1 evaluation then failed
   two deterministic checks; the current candidate-manifest builder rejected the
   report. Because it tested the active champion artifact, this proves the gate but
-  not distinct-candidate or live release-API rejection. See ticket #166 and evidence.
-- **Active work:** subjective candidate review;
+  not distinct-candidate or live release-API rejection. A bounded two-gateway live
+  request then passed the shared Redis GPU-slot quota check: one research-tenant call
+  was rejected at gateway 8081 and the other completed real L4 inference at 8082.
+  All six Redis counters and both active-request gauges returned to zero. The
+  separate tenant request-concurrency ledger remains unproven. See tickets #166/#167
+  and the evidence manifest.
+- **Active work:** subjective candidate review; separate request-concurrency ledger
+  demonstration;
   independent approval and sequential release/rollback; remaining tenant,
   observability, and incident gates; evidence export and scoped teardown. The
   persistent goal remains active.
@@ -90,7 +96,8 @@ guest-timer reconciliation.
   bounded cache pressure; retry amplification. The original Phase 10 catalogue has
   29 candidate scenarios, but that is not a mandate to execute every scenario when
   unsafe, redundant, or outside the cost envelope.
-- **Other remaining work:** cross-replica quotas and failure accounting; additional
+- **Other remaining work:** separate cross-replica request-concurrency ledger proof
+  and failure accounting; additional
   dashboard/trace evidence; governed distinct-candidate rejection and rollback with independent
   approval; representative incident evidence; a genuinely clean-room reproduction;
   authorized teardown and independent absence checks; complete final reports, learning

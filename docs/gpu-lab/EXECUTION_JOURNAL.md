@@ -8319,3 +8319,87 @@ software or host configuration was changed.
   independent approval and a sequential, guarded release/rollback if the candidate
   is accepted. If review or approval is unavailable, continue safe tenant,
   observability, evidence, and incident work without promoting the model.
+
+### 2026-12-01 10:54–11:11 UTC — Begin cross-gateway tenant concurrency drill
+
+- **Phase/PR:** Phase 6 and Phase 10 / draft PR #167, branch
+  `codex/gpu-cross-replica-tenant-admission`; latest feature source is `6856521`.
+- **Preflight:** AWS profile identity matched the project state-bucket suffix. The
+  remote GPU Terraform state contained 14 managed resources and two data sources.
+  Exactly one tagged `g6.xlarge` was running in `us-east-1b`; SSM was Online; its
+  Scheduler target referenced the instance; the enabled schedule and guest timer
+  both expire at 19:40 UTC. The host guard identified one NVIDIA L4. Both gateways,
+  vLLM, Redis, and monitoring Compose services were running. Host source and private
+  source pin matched `7162f42`. No Terraform mutation or expiry change occurred.
+- **Implementation:** added a bounded research-tenant test that sends two requests at
+  once through gateway ports 8081 and 8082, requires one vLLM success and one
+  concurrency/queue rejection, then waits for Redis leases, reservations, queued
+  count, and both gateway active-request gauges to clear. Local tests, Ruff, shell
+  syntax, documentation links, and `git diff --check` passed.
+- **Live operation 1:** SSM operation `ab74dafc-8cde-4ff2-a3cb-0f810183834a` failed
+  with a generic `RuntimeError`; the first helper version did not report response
+  status. The checkout trap restored host source `7162f42`. A subsequent read-only
+  SSM check confirmed the GPU host and source and observed Redis active leases `0`,
+  reservations `0`, and no queue count. Its Python metrics-print command failed at
+  local shell quoting before collecting gateway metrics; no service state changed.
+- **Live operation 2:** after improving status reporting, SSM operation
+  `50525902-89dd-47bd-9d76-5dda0a751701` returned one HTTP 200 and one HTTP 429, but
+  the rejection did not match expected concurrency categories. Cleanup completed
+  before response validation; the helper observed zero Redis and gateway active
+  state, then correctly failed acceptance. No request content or token was logged.
+- **Local command failure:** one attempt to construct the follow-up SSM JSON failed
+  at Python syntax before `send-command`; no AWS operation was started by that
+  command. The next helper revision classifies only known quota categories, avoiding
+  raw response-body output.
+- **Evidence status:** observations are recorded in ticket #167. No passing live
+  cross-replica concurrency evidence exists yet. The initial failures do not prove
+  an application incident. The latest known host checkout returned to `7162f42`
+  through its trap.
+- **Implementation refinement from source review:** `GatewayService.chat` calls the
+  Redis-backed GPU-slot capacity service before the separate tenant request
+  concurrency limiter. Both can reject a same-tenant overlap. The current helper now
+  checks both Redis counter families and accepts only known capacity or request
+  concurrency rejection categories; a capacity-slot result must not be presented as
+  proof that the separate request-concurrency ledger rejected the request.
+- **Cost/runtime:** requests ran on the already-authorized L4; no resource was
+  provisioned and no expiry was changed. The $40 spending and 30-hour planning
+  boundaries remain in effect.
+- **Next:** run the category-reporting helper after local checks and fresh account,
+  instance, SSM, expiry, and Redis-state checks. Diagnose the actual 429 category and
+  correct the underlying test setup or implementation before another retry. Then
+  update evidence and PR #167 and wait for checks and review.
+
+### 2026-12-01 11:19 UTC — Pass a bounded cross-gateway tenant slot-quota check
+
+- **Phase/PR:** Phase 6 / draft PR #167; helper commit `1fff1f9`, platform source
+  `7162f42`.
+- **Preflight:** the project S3 backend matched the authenticated account; remote GPU
+  state had 14 managed resources and two data sources. Exactly one tagged `g6.xlarge`
+  was running in `us-east-1b`, SSM was Online, and the enabled Scheduler target and
+  host timer matched the 19:40 UTC expiry. No Terraform mutation was active.
+- **Run:** successful SSM operation `41a31852-7a67-4b6e-976f-1a9c74804149` sent two
+  simultaneous synthetic research-tenant requests through gateway ports 8081 and
+  8082. Port 8081 returned HTTP 429 from
+  `simulated GPU tenant capacity quota exceeded`; port 8082 returned HTTP 200 from
+  `vllm-single-l4` and reported 294 total tokens.
+- **Cleanup:** after completion, Redis request active leases, reservations, and queue
+  were zero; the shared pool, tenant pool, and capacity queue counters were also zero.
+  Both gateway active-request gauges were zero. The helper's exit trap restored the
+  host checkout to `7162f42`. No model, Compose service, or expiry setting changed.
+- **Interpretation:** this is real evidence that both gateways share the Redis-backed
+  tenant GPU-slot capacity quota and that the accepted request reached the L4. The
+  capacity service runs before the separate request-concurrency limiter. The request
+  concurrency ledger has not independently rejected a live request, so do not claim
+  that specific gate has been live-tested. Evidence is in
+  `evidence/multi-tenancy/2026-12-01-cross-gateway-quota-success.*`.
+- **Earlier attempts retained:** SSM run `ab74dafc-8cde-4ff2-a3cb-0f810183834a`
+  lacked status diagnostics; `50525902-89dd-47bd-9d76-5dda0a751701` showed one 200
+  and one 429 but did not capture the reason. A local SSM-request construction syntax
+  error and a read-only metrics-command quoting failure stopped before changing
+  services. The failed attempts and cleanup checks remain in ticket #167 and the
+  evidence manifest.
+- **Cost/runtime:** no resource or expiry was changed. The $40 project cap and
+  30-hour cumulative planning limit remain in force; settled billing is unavailable.
+- **Next:** update PR #167 with the passing evidence, run current-head CI and review,
+  and merge only after they pass. Continue the separate request-concurrency test,
+  noisy-tenant overload, dashboard/trace evidence, and other remaining gates.
