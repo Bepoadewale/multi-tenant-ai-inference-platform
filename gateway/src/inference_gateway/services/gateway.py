@@ -37,6 +37,7 @@ from inference_gateway.observability.metrics import (
     CAPACITY_TENANT_ALLOCATED,
     ESTIMATED_COST,
     LATENCY,
+    PRE_DISPATCH_REJECTIONS,
     QUEUE,
     QUEUE_WAIT,
     RELEASE_CORRELATED_REQUESTS,
@@ -113,7 +114,13 @@ class GatewayService:
         release_context = self._apply_shared_rollout(model)
         # Authorize before consuming an admission quota; rejected model access cannot
         # deliberately exhaust a tenant's valid workload budget.
-        target = self.router.choose(tenant, model, request_id)
+        try:
+            target = self.router.choose(tenant, model, request_id)
+        except HTTPException as error:
+            reason = "unauthorized_model" if error.status_code == 403 else "no_healthy_backend"
+            raise self._pre_dispatch_rejection(
+                tenant, request.model, request_id, error, reason
+            ) from error
         backend = self.backend_for(model, target)
         uses_vllm_tokenizer = model.runtime == "vllm"
         if uses_vllm_tokenizer and not isinstance(backend, VllmBackend):
@@ -187,7 +194,13 @@ class GatewayService:
                     await self._release(tenant, reservation, 0)
                 finally:
                     await self._release_capacity(tenant, allocation)
-                raise HTTPException(503, "model tokenizer unavailable") from error
+                raise self._pre_dispatch_rejection(
+                    tenant,
+                    request.model,
+                    request_id,
+                    HTTPException(503, "model tokenizer unavailable"),
+                    "tokenizer_unavailable",
+                ) from error
         if preflight_lease_task is not None:
             await self._stop_lease_watch(preflight_lease_task)
         if request.stream:
@@ -451,6 +464,20 @@ class GatewayService:
                 "X-Capacity-Hardware": "simulated" if allocation.simulated_hardware else "cpu",
             },
         )
+
+    @staticmethod
+    def _pre_dispatch_rejection(
+        tenant: Tenant, model: str, request_id: str, error: HTTPException, reason: str
+    ) -> HTTPException:
+        """Count a rejection that never reaches _record and return it with a request ID.
+
+        Routing and tokenizer-preflight failures occur before a completion is dispatched,
+        so they write no usage record. Without this, operators and drills would see an
+        unexplained status code with no correlatable request.
+        """
+        PRE_DISPATCH_REJECTIONS.labels(tenant.id, model, reason).inc()
+        headers = {**(error.headers or {}), "X-Request-ID": request_id}
+        return HTTPException(error.status_code, error.detail, headers=headers)
 
     async def _admit_capacity(self, tenant: Tenant, model) -> CapacityAllocation:
         try:

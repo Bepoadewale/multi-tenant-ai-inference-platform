@@ -30,8 +30,15 @@ from scripts.gpu_ec2_noisy_tenant import (  # noqa: E402
 from scripts.gpu_ec2_smoke import run_smoke  # noqa: E402
 
 GATEWAY = "http://127.0.0.1:8081/v1/chat/completions"
+GATEWAY_METRICS = "http://127.0.0.1:8081/metrics"
 MAX_ATTEMPTS = 2
 RECOVERY_TIMEOUT_SECONDS = 240
+# With vLLM stopped, the gateway's tokenizer preflight fails before any completion is
+# dispatched. It returns 503 (not 502) and records a pre-dispatch rejection, not a
+# backend_error. Source: gateway/src/inference_gateway/services/gateway.py.
+EXPECTED_STATUS = 503
+EXPECTED_DETAIL = "model tokenizer unavailable"
+EXPECTED_REJECTION_REASON = "tokenizer_unavailable"
 CURRENT_STAGE = "startup"
 
 
@@ -73,7 +80,16 @@ def _vllm_service_state() -> str:
     return rows[0]["State"].lower()
 
 
-def _request(token: str) -> tuple[int, str | None]:
+def _error_detail(body: bytes) -> str | None:
+    try:
+        parsed = json.loads(body.decode("utf-8", errors="replace"))
+    except json.JSONDecodeError:
+        return None
+    detail = parsed.get("detail") if isinstance(parsed, dict) else None
+    return detail if isinstance(detail, str) else None
+
+
+def _request(token: str) -> tuple[int, str | None, str | None]:
     request = Request(
         GATEWAY,
         data=json.dumps(
@@ -89,31 +105,42 @@ def _request(token: str) -> tuple[int, str | None]:
     )
     try:
         with urlopen(request, timeout=15) as response:
-            response.read(4096)
-            return response.status, response.headers.get("X-Request-ID")
+            body = response.read(4096)
+            return response.status, response.headers.get("X-Request-ID"), _error_detail(body)
     except HTTPError as error:
-        error.read(4096)
-        return error.code, error.headers.get("X-Request-ID")
+        body = error.read(4096)
+        return error.code, error.headers.get("X-Request-ID"), _error_detail(body)
 
 
-def _backend_error_count() -> int:
-    with urlopen("http://127.0.0.1:8081/metrics", timeout=5) as response:
+def _metric_value(metric: str, expected_labels: dict[str, str]) -> int:
+    with urlopen(GATEWAY_METRICS, timeout=5) as response:
         payload = response.read(2 * 1024 * 1024 + 1)
     if len(payload) > 2 * 1024 * 1024:
         raise RuntimeError("gateway metrics response exceeded the bounded body size")
-    sample = re.compile(
-        r"^inference_gateway_requests_total\{([^}]+)\}\s+([0-9.eE+-]+)$", re.MULTILINE
-    )
+    sample = re.compile(rf"^{re.escape(metric)}\{{([^}}]+)\}}\s+([0-9.eE+-]+)$", re.MULTILINE)
     labels = re.compile(r'([a-zA-Z_]+)="([^"]*)"')
     for label_text, value in sample.findall(payload.decode("utf-8", errors="replace")):
-        parsed = dict(labels.findall(label_text))
-        if parsed == {
-            "tenant": "research",
-            "model": "chat-default",
-            "outcome": "backend_error",
-        }:
+        if dict(labels.findall(label_text)) == expected_labels:
             return int(float(value))
     return 0
+
+
+def _backend_error_count() -> int:
+    return _metric_value(
+        "inference_gateway_requests_total",
+        {"tenant": "research", "model": "chat-default", "outcome": "backend_error"},
+    )
+
+
+def _pre_dispatch_rejection_count() -> int:
+    return _metric_value(
+        "inference_gateway_pre_dispatch_rejections_total",
+        {
+            "tenant": "research",
+            "model": "chat-default",
+            "reason": EXPECTED_REJECTION_REASON,
+        },
+    )
 
 
 def _restore_vllm() -> float:
@@ -150,9 +177,10 @@ def run(token_file: Path = TOKEN_FILE) -> dict[str, object]:
     if not _state_clear(before_redis, before_active):
         raise RuntimeError("tenant admission state must be clear before the drill")
     before_backend_errors = _backend_error_count()
+    before_rejections = _pre_dispatch_rejection_count()
 
     stopped = False
-    observed: list[tuple[int, str | None]] = []
+    observed: list[tuple[int, str | None, str | None]] = []
     primary_error: Exception | None = None
     primary_error_stage: str | None = None
     recovery_error: Exception | None = None
@@ -176,8 +204,12 @@ def run(token_file: Path = TOKEN_FILE) -> dict[str, object]:
         CURRENT_STAGE = "bounded-gateway-attempts"
         for attempt in range(MAX_ATTEMPTS):
             observed.append(_request(tokens["research"]))
-            if observed[-1][0] != 502:
-                raise RuntimeError("unavailable backend did not produce the expected gateway 502")
+            status, _request_id, detail = observed[-1]
+            if status != EXPECTED_STATUS or detail != EXPECTED_DETAIL:
+                raise RuntimeError(
+                    f"unavailable backend produced HTTP {status} detail={detail!r}; "
+                    f"expected HTTP {EXPECTED_STATUS} detail={EXPECTED_DETAIL!r}"
+                )
             if attempt + 1 < MAX_ATTEMPTS:
                 time.sleep(0.1)
     except Exception as error:
@@ -217,12 +249,16 @@ def run(token_file: Path = TOKEN_FILE) -> dict[str, object]:
     CURRENT_STAGE = "request-id-check"
     if len(observed) != MAX_ATTEMPTS or len({item[1] for item in observed}) != MAX_ATTEMPTS:
         raise RuntimeError("the bounded client retry did not produce two distinct gateway requests")
+    CURRENT_STAGE = "rejection-metric-check"
+    rejection_delta = _pre_dispatch_rejection_count() - before_rejections
+    if rejection_delta != MAX_ATTEMPTS:
+        raise RuntimeError(
+            "gateway metrics did not record exactly the two bounded pre-dispatch rejections"
+        )
     CURRENT_STAGE = "backend-error-metric-check"
     backend_error_delta = _backend_error_count() - before_backend_errors
-    if backend_error_delta != MAX_ATTEMPTS:
-        raise RuntimeError(
-            "gateway metrics did not record exactly the two bounded backend failures"
-        )
+    if backend_error_delta != 0:
+        raise RuntimeError("tokenizer-preflight rejections must not be recorded as backend errors")
     CURRENT_STAGE = "admission-cleanup"
     _wait_clear()
     CURRENT_STAGE = "recovery-smoke"
@@ -241,8 +277,12 @@ def run(token_file: Path = TOKEN_FILE) -> dict[str, object]:
         "maximum_attempts_per_operation": MAX_ATTEMPTS,
         "observed_attempts": len(observed),
         "amplification_factor": len(observed),
-        "failed_attempt_statuses": [status for status, _request_id in observed],
-        "distinct_gateway_request_ids": len({request_id for _status, request_id in observed}),
+        "failed_attempt_statuses": [status for status, _request_id, _detail in observed],
+        "failed_attempt_details": [detail for _status, _request_id, detail in observed],
+        "distinct_gateway_request_ids": len(
+            {request_id for _status, request_id, _detail in observed}
+        ),
+        "gateway_pre_dispatch_rejection_metric_delta": rejection_delta,
         "gateway_backend_error_metric_delta": backend_error_delta,
         "gateway_retries_backend_calls_automatically": False,
         "recovery_smoke_passed": bool(smoke["passed"]),
