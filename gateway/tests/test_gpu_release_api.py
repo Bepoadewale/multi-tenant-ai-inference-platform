@@ -248,3 +248,71 @@ def test_mlflow_candidate_gate_rejects_unfinished_or_failing_run(
     )
     with pytest.raises(HTTPException):
         _candidate_from_evaluation(candidate)
+
+
+def test_live_plan_endpoint_rejects_distinct_failed_candidate_without_persisting_plan(
+    tmp_path, monkeypatch
+):
+    candidate_revision = "f" * 40
+    candidate_model_id = "Qwen/Qwen2.5-7B-Instruct-AWQ"
+    candidate_sha = "9" * 64
+    run = SimpleNamespace(
+        info=SimpleNamespace(status="FINISHED"),
+        data=SimpleNamespace(
+            tags={
+                "runtime": "vllm",
+                "content_policy": "prompt_and_completion_text_excluded",
+            },
+            params={
+                "model_revision": candidate_revision,
+                "model_id": candidate_model_id,
+                "model": "gpu-default",
+                "suite_id": "single-l4-qwen-smoke-v1",
+                "suite_sha256": "d" * 64,
+                "source_commit": SOURCE_COMMIT,
+                "model_artifact_sha256": candidate_sha,
+                "vllm_image": IMAGE,
+                "runtime_config_sha256": digest_json(RUNTIME_CONFIG),
+            },
+            metrics={"automatic_gate_pass": 0.0, "failed_count": 1.0},
+        ),
+    )
+
+    class FakeMlflowClient:
+        def __init__(self, tracking_uri):
+            assert tracking_uri == "http://mlflow:5000"
+
+        def get_run(self, run_id):
+            assert run_id == "failed-distinct-candidate"
+            return run
+
+        def download_artifacts(self, *_args, **_kwargs):
+            raise AssertionError("failed candidate must be rejected before artifact download")
+
+    monkeypatch.setattr(gpu_release.mlflow, "MlflowClient", FakeMlflowClient)
+    monkeypatch.setenv("MLFLOW_TRACKING_URI", "http://mlflow:5000")
+    store = ReleaseApprovalStore(tmp_path / "release.sqlite")
+    client = _client(store)
+    champion = _manifest(_report(tmp_path / "champion.json", "e" * 40), "champion", "e" * 40)
+    response = client.post(
+        "/gpu-release/v1/plans",
+        json={
+            "environment": "single-l4-lab",
+            "champion": asdict(champion),
+            "candidate": {
+                "evaluation_run_id": "failed-distinct-candidate",
+                "model_id": candidate_model_id,
+                "model_revision": candidate_revision,
+                "model_license": "Apache-2.0",
+                "model_artifact_sha256": candidate_sha,
+                "vllm_image": IMAGE,
+                "runtime_config": RUNTIME_CONFIG,
+                "source_commit": SOURCE_COMMIT,
+            },
+        },
+    )
+
+    assert response.status_code == 422
+    assert response.json()["detail"] == "candidate did not pass deterministic evaluation"
+    with store._connect() as database:
+        assert database.execute("SELECT COUNT(*) FROM llm_release_plans").fetchone()[0] == 0

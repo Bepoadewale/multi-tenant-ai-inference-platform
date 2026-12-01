@@ -177,3 +177,17 @@ champion. It records the submitted champion manifest and candidate provenance, b
 does not restart vLLM. A separate host-side deployment controller must verify current
 state and model files before applying a plan. These limits are recorded in the
 [sequential release design](../../docs/gpu-lab/SEQUENTIAL_LLM_RELEASE_DESIGN.md).
+
+## Replaying the v1 failing candidate
+
+The original v1 suite is retained at [`archive/tasks-v1.json`](archive/tasks-v1.json).
+Its SHA-256 is `76b86baa2d3e9322bd06372045d230419a4d50a8e56d69ab8aa0a40208354f8e`.
+Keeping this exact version makes the earlier Qwen 7B AWQ structured-output failure
+reproducible after the default suite advances. A live release-rejection drill uses the
+runbook's sequential model swap, captures the sanitized report under `/var/tmp`,
+restores the champion, then calls `make gpu-ec2-release-rejection`. The helper checks
+the failed MLflow metrics and distinct model artifact before sending one signed
+request to the live API. It expects HTTP 422 with the deterministic-quality rejection
+and verifies that no release plan was returned. It never prints the admin token or
+evaluation content. Until matching live evidence is added to the evidence manifest,
+this describes the prepared procedure rather than a completed API drill.

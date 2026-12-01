@@ -569,6 +569,63 @@ champion manifest below, then initialize active state. The first run must not ca
 `restore-active` because there is no recorded champion yet. Candidate evaluation
 causes service downtime. Evaluation is not deployment approval.
 
+### Reject a distinct failing candidate through the live release API
+
+The v1 suite is retained at `evaluations/gpu_llm/archive/tasks-v1.json` with its
+original SHA-256. The earlier 7B AWQ run using that suite failed the deterministic
+structured-output check. This procedure repeats the evaluation against the pinned 7B
+artifact and then asks the live authenticated API to reject the failed run. The API
+must return HTTP 422 for the quality gate before creating any approval plan.
+
+Run this only on the guarded L4 host within the current expiry and cost limits. First
+record the current champion identity and verify the 7B artifact digest. Stop both
+gateways, update only `GPU_MODEL_ID`, `GPU_MODEL_REVISION`, and
+`GPU_MODEL_ARTIFACT_SHA256` in the private `.env`, and restart vLLM as described in
+the candidate-evaluation steps above. Do not route tenant traffic to the candidate.
+The candidate values are:
+
+```text
+GPU_MODEL_ID=Qwen/Qwen2.5-7B-Instruct-AWQ
+GPU_MODEL_REVISION=b25037543e9394b818fdfca67ab2a00ecc7dd641
+GPU_MODEL_ARTIFACT_SHA256=cda2c325d8901c67da8c1f477f7382f3d369b93c1ea57212f5cfe2ca88959bee
+```
+
+Create a restricted output directory for the evaluator container's unprivileged user,
+then run the archived suite. It stores only the sanitized report; do not enable
+`--show-subjective-response` for this failure drill:
+
+```bash
+install -d -o 65532 -g 65532 -m 0700 /var/tmp/gpu-lab/evaluation
+docker compose --env-file deployments/single-gpu/.env \
+  -f deployments/single-gpu/compose.yaml --profile gpu-evaluation run --rm --no-deps \
+  --volume /var/tmp/gpu-lab/evaluation:/results:rw \
+  --entrypoint python evaluator \
+  /app/evaluations/gpu_llm/run_evaluation.py \
+  --suite /app/evaluations/gpu_llm/archive/tasks-v1.json \
+  --output /results/qwen-7b-awq-v1-failure.json
+```
+
+The evaluator returns exit code 1 when deterministic checks fail. Preserve its MLflow
+run ID from the printed summary, but do not treat the nonzero exit as proof by itself.
+Restore the active champion with `python3 scripts/gpu_release_controller.py restore-active`,
+then run the authenticated smoke check with `GPU_EC2_SMOKE_CONFIRM=run make gpu-ec2-smoke`.
+Only after the 1.5B champion is ready, call the one-shot live rejection helper:
+
+```bash
+GPU_EC2_RELEASE_REJECTION_CONFIRM=run \
+GPU_EVALUATION_RUN_ID=<failed-mlflow-run-id> \
+GPU_EVALUATION_REPORT=/var/tmp/gpu-lab/evaluation/qwen-7b-awq-v1-failure.json \
+make gpu-ec2-release-rejection
+```
+
+The helper verifies the L4 identity, champion manifest digest, report/run provenance,
+failed MLflow metrics, candidate distinction, and owner-only token-file permissions
+before it sends one request. It reads the `platform.admin` token without displaying
+it. Expected output reports `rejected_before_plan_creation` and the quality-gate
+reason. If the response differs, stop and inspect the release database before any
+approval action; do not approve an unexpected plan. This experiment does not prove
+that an approved candidate can be safely deployed or rolled back.
+
 Live evidence now covers a later Qwen 7B AWQ candidate run on merged source `7162f42`.
 The v3 deterministic suite passed six cases, but its subjective summary remains marked
 for human review. The release controller restored the recorded 1.5B champion and the
