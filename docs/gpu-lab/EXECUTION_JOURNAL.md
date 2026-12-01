@@ -8225,3 +8225,97 @@ software or host configuration was changed.
   checks pass. Then regenerate candidate evaluation evidence in the current MLflow
   store against the merged
   platform source before creating or approving any release plan.
+
+### 2026-12-01 09:30–10:18 UTC — Fix provenance, re-evaluate 7B candidate, and restore champion
+
+- **Phase/PR:** Phases 6, 9, and 10; PR #165 merged as `7162f42`; evidence follow-up
+  is in ticket #166.
+- **AWS starting state:** authenticated account matched the recorded project
+  account; exactly one tagged `g6.xlarge` was running in `us-east-1b`, SSM was Online,
+  and Scheduler/guest timer remained at `19:40 UTC`. No Terraform mutation occurred.
+- **Provenance fix:** the host checkout was clean at `7a5a8ce`. It fast-forwarded to
+  merged `7162f42`, the private mode-0600 `GPU_SOURCE_COMMIT` pin was advanced to the
+  same SHA, and the guarded full Compose deployment passed. Gateway ports 8081 and
+  8082 and vLLM readiness all returned HTTP 200. The 1.5B model remained active.
+- **Live source-pin recovery check:** the actual release controller restored the
+  recorded champion. It verified the model artifact and runtime and preserved the
+  `7162f42` host pin. The first follow-on smoke omitted account/instance variables
+  from the smoke process and stopped with a guarded `ValueError`; rerunning the
+  smoke with those variables passed tenant inference, spoofed-header protection,
+  invalid-identity rejection, model denial, and streaming across both gateways.
+- **Model research and capacity:** the official [Qwen model card](https://huggingface.co/Qwen/Qwen2.5-7B-Instruct-AWQ)
+  reports Apache 2.0 and 4-bit AWQ; it lists 7.61 billion parameters. The pinned
+  [vLLM 0.34 AWQ documentation](https://docs.vllm.ai/en/v0.34.0/features/quantization/auto_awq/)
+  documents AutoAWQ support. Before download, the exact snapshot was absent from the
+  model cache and the root filesystem had 31 GiB free. No other model was kept on the
+  GPU while this candidate loaded.
+- **Candidate evaluation:** stopped both tenant gateway containers, loaded
+  `Qwen/Qwen2.5-7B-Instruct-AWQ` at revision
+  `b25037543e9394b818fdfca67ab2a00ecc7dd641`, and calculated its full snapshot digest
+  as `cda2c325d8901c67da8c1f477f7382f3d369b93c1ea57212f5cfe2ca88959bee`. vLLM
+  reached healthy state on the single L4. Suite `single-l4-qwen-smoke-v3`
+  (`225aa989955b8a5d39490aae39f57f82f3998c1aba72bb61ed7aded8813c79dc`) was
+  recorded in current MLflow run `0fd7a88766d246f89b6afed6c3f15da6`. Six
+  deterministic checks passed, zero failed, and the automatic gate passed. The
+  subjective summary is explicitly marked for human review. Evaluator exit code 2
+  means that review is still required; it does not indicate a deterministic failure.
+- **Artifact export:** MLflow `http://localhost:5000` rejected a client running
+  inside the MLflow container because that host was not allow-listed. The configured
+  Compose host `http://mlflow:5000` worked. The sanitized report was exported to
+  `docs/gpu-lab/evidence/evaluations/2026-12-01-qwen-7b-awq-v3-evaluation.json`; it
+  contains case IDs, metrics, pass flags, and completion hashes, not prompt or
+  generated text.
+- **Recovery:** the release controller restored the recorded 1.5B champion after
+  the candidate evaluation. The source pin remained `7162f42`. The post-restore
+  authenticated smoke passed, including four tenant inference/stream requests. No
+  release plan or approval was created.
+- **Failed attempts retained:** an initial read-only SSM probe had a nested-shell
+  quoting error after confirming the host was clean. A candidate-preparation script
+  had a Python escaped-newline syntax error before changing model settings; its
+  recovery path restored the champion. The AWS CLI default waiter exhausted its
+  short retry window while SSM remained `InProgress`; one 60-second monitor watched
+  that same command through completion, without a duplicate operation.
+- **Cost/runtime:** tracked cumulative L4 runtime was about 14h20m by 10:18 UTC;
+  compute-only arithmetic was about `$11.55` at `$0.8048/hour`. The expiry remains
+  `19:40 UTC`; no extension was applied. The `$40` cap and 30-hour planning boundary
+  remain binding while clarification of a `$50` cap for 40 hours is pending. These
+  are estimates, not settled billing or a hard AWS spend control.
+- **Next:** complete human review of the subjective 7B case, demonstrate candidate
+  rejection from a current MLflow run, obtain independent release approval, and
+  execute a governed promotion/rollback before moving to remaining incident drills,
+  evidence export, and teardown.
+
+### 2026-12-01 10:33–10:37 UTC — Current-store quality-gate rejection control
+
+- **Phase/PR:** Phase 9 / PR #166, source `7162f42`.
+- **Starting state:** the 1.5B champion was restored and serving. The current MLflow
+  store contained the new 7B v3 pass, but no current-store deterministic failure
+  report. The L4 expiry remained 19:40 UTC; no Terraform mutation was active.
+- **Evaluation:** ran the historical synthetic v1 suite against the current 1.5B
+  champion artifact and current platform source. SSM operation
+  `f232b9f8-9b17-4eac-854a-23c4ce97a776` succeeded. Current MLflow run
+  `b9d56b0afc6b44458eddd0874849c6e0` recorded four deterministic passes and two
+  failures: structured JSON was invalid and required technical terms were missing.
+  The automatic gate failed; the subjective summary is also marked for review.
+- **Gate verification:** exported the sanitized run through successful SSM operation
+  `a7de0750-17da-4598-8b49-f5a01b95afda`. The local candidate-manifest builder
+  rejected it with `candidate did not pass deterministic evaluation gates`.
+  No release plan was created and the live release API was not called for this run.
+  The artifact is the current champion itself, so this is a current-store quality
+  gate control, not rejection of a distinct model or a live API rejection. The
+  serving model and gateway were unchanged.
+- **Troubleshooting:** the first attempt stopped before model inference because the
+  temporary suite file was mode `0600`, unreadable by the unprivileged evaluator
+  container. Changing only that synthetic file to `0644` allowed the same bounded
+  evaluation to complete. No host or model configuration was changed.
+- **Evidence:** sanitized JSON and explanation are in
+  `evidence/evaluations/2026-12-01-qwen-1.5b-v1-current-store-rejection.*` and are
+  indexed in the evidence manifest and ticket #166. Prompts and completions are not
+  stored.
+- **Cost/runtime:** no expiry extension or Terraform mutation was made. Continue
+  within the existing $40/30-hour boundary; the request for 40 hours does not change
+  that ceiling by itself.
+- **Next:** complete a human review of the 7B v3 subjective result; then perform
+  independent approval and a sequential, guarded release/rollback if the candidate
+  is accepted. If review or approval is unavailable, continue safe tenant,
+  observability, evidence, and incident work without promoting the model.
