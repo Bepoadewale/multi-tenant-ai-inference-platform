@@ -158,8 +158,10 @@ def run() -> dict[str, object]:
     recovery_verified: datetime | None = None
     first_result: dict[str, int] | None = None
     recovered_result: dict[str, int] | None = None
+    stage = "gateway2_stop"
     try:
         _compose("stop", "--timeout", "10", "gateway-2")
+        stage = "gateway2_outage_detection"
         try:
             _readiness(GATEWAY_2)
         except (OSError, HTTPError, URLError):
@@ -167,16 +169,23 @@ def run() -> dict[str, object]:
         else:
             raise RuntimeError("gateway-2 remained ready after its container was stopped")
 
+        stage = "gateway1_inference"
         _readiness(GATEWAY_1)
         first_result = _inference(GATEWAY_1, research_token)
 
+        stage = "gateway2_start"
         _compose("start", "gateway-2")
+        stage = "gateway2_readiness"
         _wait_ready(GATEWAY_2)
         _readiness(GATEWAY_1)
         _verify_vllm()
+        stage = "gateway2_recovery_inference"
         recovered_result = _inference(GATEWAY_2, research_token)
+        stage = "admission_cleanup"
         _require_clear_state()
         recovery_verified = datetime.now(UTC)
+    except Exception as error:
+        raise RuntimeError(f"stage={stage}; error_class={type(error).__name__}") from None
     finally:
         # The test only stops one project container. Always request its restart even
         # when an assertion or client request fails; the independent check is still
@@ -209,7 +218,7 @@ def main() -> int:
     try:
         print(json.dumps(run(), sort_keys=True))
     except (OSError, RuntimeError, ValueError, subprocess.SubprocessError, KeyError) as error:
-        print(f"gateway failover drill failed: {type(error).__name__}", file=sys.stderr)
+        print(f"gateway failover drill failed: {error}", file=sys.stderr)
         return 1
     return 0
 
