@@ -31,19 +31,22 @@ shared by both gateway replicas through Redis, then verify request state is rele
 
 ## Acceptance criteria
 
-- [x] Local tests validate success/rejection shape and zero-state checks.
+- [x] Six local tests validate success/rejection shape, zero-state checks, known quota
+      categories, and omission of unknown response text.
 - [x] Static shell, lint, and documentation checks pass.
 - [ ] Live L4 run admits exactly one request and rejects the other specifically for
-      concurrency or bounded queue wait.
-- [ ] Redis and both gateway active-request counters return to zero.
+      concurrency or bounded queue wait. The latest run returned one HTTP 200 and one
+      HTTP 429, but the reason did not match the concurrency categories.
+- [x] The helper waited for cleanup before validating the response pair; its Redis
+      active-lease, reservation, and queue counts and both gateway gauges were zero.
 - [ ] Sanitized evidence and incident record are captured.
 - [ ] PR checks and review pass; merge and verify the merge commit.
 
 ## Commands and validation
 
 - `bash -n scripts/gpu-ec2-host-action.sh` — passed.
-- `./.venv/bin/pytest -q gateway/tests/test_gpu_ec2_tenant_concurrency.py` — five
-  tests passed.
+- `./.venv/bin/pytest -q gateway/tests/test_gpu_ec2_tenant_concurrency.py` — six
+  tests passed after safe quota-category reporting was added.
 - `./.venv/bin/ruff check scripts/gpu_ec2_tenant_concurrency.py gateway/tests/test_gpu_ec2_tenant_concurrency.py` — passed.
 - `make gpu-docs-validate` and `git diff --check` — to be rerun after evidence is
   added.
@@ -81,3 +84,13 @@ before retrying.
   reason when its assertion fails. It still excludes response content, tokens, and
   credentials. Re-run only after the updated commit is checked out and readiness is
   confirmed. Verify cleanup again even if the expected status pair is not observed.
+- **Updated live attempt:** SSM operation `50525902-89dd-47bd-9d76-5dda0a751701`
+  reached response validation after cleanup and observed exactly one HTTP 200 and one
+  HTTP 429. The 429 did not match the expected concurrency categories, so the test
+  failed. The current code version classified it generically and did not preserve
+  the exact category. It is not counted as successful shared-concurrency evidence.
+- A command-construction syntax error happened locally before the next SSM request was
+  sent; it made no host change. The follow-up code maps known gateway rejection
+  details to a small safe category list so the next bounded run can identify whether
+  the rejection came from request rate, token quota, or the concurrency queue without
+  logging response text.

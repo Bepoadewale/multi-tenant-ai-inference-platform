@@ -139,11 +139,21 @@ def _result_summary(result: tuple[int, bytes]) -> dict[str, object]:
             detail = json.loads(payload).get("detail", "")
         except (json.JSONDecodeError, AttributeError) as error:
             raise RuntimeError("rejected inference did not return a bounded JSON reason") from error
-        if not isinstance(detail, str) or not any(
-            reason in detail for reason in ("queue wait exceeded", "concurrent_requests")
-        ):
-            raise RuntimeError("request was rejected for a reason other than concurrency")
-        summary["rejection_reason"] = detail
+        if not isinstance(detail, str):
+            raise RuntimeError("rejected inference returned an unknown bounded reason")
+        known_reasons = (
+            "tenant queue wait exceeded",
+            "tenant concurrent_requests quota exceeded",
+            "tenant requests_per_minute quota exceeded",
+            "tenant tokens_per_minute quota exceeded",
+            "tenant daily_token_quota quota exceeded",
+            "shared admission unavailable",
+            "shared admission lease unavailable",
+        )
+        reason = next((candidate for candidate in known_reasons if candidate in detail), "unknown")
+        summary["rejection_reason"] = reason
+        if reason not in known_reasons[:2]:
+            raise RuntimeError(f"request was rejected for unexpected quota category: {reason}")
     return summary
 
 

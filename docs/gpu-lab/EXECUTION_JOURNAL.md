@@ -8319,3 +8319,46 @@ software or host configuration was changed.
   independent approval and a sequential, guarded release/rollback if the candidate
   is accepted. If review or approval is unavailable, continue safe tenant,
   observability, evidence, and incident work without promoting the model.
+
+### 2026-12-01 10:54–11:11 UTC — Begin cross-gateway tenant concurrency drill
+
+- **Phase/PR:** Phase 6 and Phase 10 / draft PR #167, branch
+  `codex/gpu-cross-replica-tenant-admission`; latest feature source is `6856521`.
+- **Preflight:** AWS profile identity matched the project state-bucket suffix. The
+  remote GPU Terraform state contained 14 managed resources and two data sources.
+  Exactly one tagged `g6.xlarge` was running in `us-east-1b`; SSM was Online; its
+  Scheduler target referenced the instance; the enabled schedule and guest timer
+  both expire at 19:40 UTC. The host guard identified one NVIDIA L4. Both gateways,
+  vLLM, Redis, and monitoring Compose services were running. Host source and private
+  source pin matched `7162f42`. No Terraform mutation or expiry change occurred.
+- **Implementation:** added a bounded research-tenant test that sends two requests at
+  once through gateway ports 8081 and 8082, requires one vLLM success and one
+  concurrency/queue rejection, then waits for Redis leases, reservations, queued
+  count, and both gateway active-request gauges to clear. Local tests, Ruff, shell
+  syntax, documentation links, and `git diff --check` passed.
+- **Live operation 1:** SSM operation `ab74dafc-8cde-4ff2-a3cb-0f810183834a` failed
+  with a generic `RuntimeError`; the first helper version did not report response
+  status. The checkout trap restored host source `7162f42`. A subsequent read-only
+  SSM check confirmed the GPU host and source and observed Redis active leases `0`,
+  reservations `0`, and no queue count. Its Python metrics-print command failed at
+  local shell quoting before collecting gateway metrics; no service state changed.
+- **Live operation 2:** after improving status reporting, SSM operation
+  `50525902-89dd-47bd-9d76-5dda0a751701` returned one HTTP 200 and one HTTP 429, but
+  the rejection did not match expected concurrency categories. Cleanup completed
+  before response validation; the helper observed zero Redis and gateway active
+  state, then correctly failed acceptance. No request content or token was logged.
+- **Local command failure:** one attempt to construct the follow-up SSM JSON failed
+  at Python syntax before `send-command`; no AWS operation was started by that
+  command. The next helper revision classifies only known quota categories, avoiding
+  raw response-body output.
+- **Evidence status:** observations are recorded in ticket #167. No passing live
+  cross-replica concurrency evidence exists yet. The initial failures do not prove
+  an application incident. The latest known host checkout returned to `7162f42`
+  through its trap.
+- **Cost/runtime:** requests ran on the already-authorized L4; no resource was
+  provisioned and no expiry was changed. The $40 spending and 30-hour planning
+  boundaries remain in effect.
+- **Next:** run the category-reporting helper after local checks and fresh account,
+  instance, SSM, expiry, and Redis-state checks. Diagnose the actual 429 category and
+  correct the underlying test setup or implementation before another retry. Then
+  update evidence and PR #167 and wait for checks and review.

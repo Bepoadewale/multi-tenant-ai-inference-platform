@@ -40,9 +40,26 @@ def test_trial_rejects_unrelated_429():
             [0, 0],
         )
     except RuntimeError as error:
-        assert "other than concurrency" in str(error)
+        assert "unexpected quota category: tenant requests_per_minute quota exceeded" in str(error)
     else:
         raise AssertionError("a request-rate rejection is not concurrency evidence")
+
+
+def test_unrecognized_rejection_does_not_echo_response_text():
+    try:
+        validate_trial(
+            [
+                (200, b'{"x_backend":"vllm-single-l4","usage":{"total_tokens":3}}'),
+                (429, b'{"detail":"unrecognized diagnostic payload"}'),
+            ],
+            {"active_leases": 0, "reservations": 0, "queued": 0},
+            [0, 0],
+        )
+    except RuntimeError as error:
+        assert "unexpected quota category: unknown" in str(error)
+        assert "diagnostic payload" not in str(error)
+    else:
+        raise AssertionError("an unknown rejection reason must fail safely")
 
 
 def test_trial_rejects_stale_redis_reservation():
