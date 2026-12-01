@@ -107,13 +107,16 @@ account identity, quota, selected-zone offering, expiry, and Budget. The preflig
 `gpu-ec2-plan` repeats the account, quota, offering, instance, and Budget guards.
 
 For a capacity retry, `GPU_EC2_PLAN_MODE=capacity-retry` selects a separate strict
-validator path. It accepts only five creates (the instance, its scoped expiry policy,
-the termination schedule, and a replacement subnet plus route association), zero
-updates, and two deletes (only the old project subnet and its association). All other
-GPU-root resources must be unchanged. The target remains one encrypted, IMDSv2
-`g6.xlarge`, with no inbound rules and the same approved expiry. The validator refuses
-any extra create, update, or delete. Inspect the full plan locally and confirm the
-sanitized summary and digest before applying:
+validator path. It accepts five creates (the instance, its scoped expiry policy, the
+termination schedule, and a replacement subnet plus route association) and two deletes
+(only the old project subnet and its association). Eight retained resources may be
+unchanged, or may have their existing `expires_at` value updated to the new reviewed
+deadline. When updated, the validator confirms that `tags` and `tags_all` change only
+that one value and that all other resource fields remain the same. No other update or
+replacement is allowed. The target remains one encrypted, IMDSv2 `g6.xlarge`, with no
+inbound rules. Depending on whether the old expiry remains valid, the summary may report
+5 creates, 0 or 8 updates, and 2 deletes. Inspect the full plan locally and confirm
+the sanitized summary and digest before applying:
 
 ```bash
 export GPU_EC2_AZ='us-east-1b' # Choose a currently offered alternative after fresh checks.

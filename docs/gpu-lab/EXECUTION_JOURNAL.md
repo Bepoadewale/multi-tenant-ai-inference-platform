@@ -1,3 +1,33 @@
+# 2026-12-01 00:44–01:01 UTC — Fix expiry renewal in capacity-retry review
+
+- **Phase / branch / PR:** Phase 2; `codex/gpu-capacity-retry`; PR #155, current
+  pushed head `29aa688`. The original PR revision had six passing required checks.
+- **Review finding:** the automated review found that, after the current expiry passes,
+  a capacity retry must renew it. Terraform includes `expires_at` in tags on retained
+  resources, so an exact safe retry plan may include tag-only updates. The original
+  `no-op` allowlist would incorrectly reject that valid plan and the old deadline could
+  expire before the retry.
+- **New evidence:** a read-only preflight passed and a new saved plan used a refreshed
+  future expiry. It contained five creates, eight updates, and two deletes. Machine
+  comparison of `before` and `after` confirmed the eight updates change only
+  `expires_at` in `tags` and `tags_all`; the two deletes remain the AZ-bound project
+  subnet and route association. The earlier plan with its still-future expiry had zero
+  tag updates. Neither plan was applied. The binary plans and raw JSON remain private.
+- **Changes in progress:** the validator now accepts either no expiry update or exact
+  expiry-tag-only changes on the eight retained tagged resources. It checks all other
+  fields and tag values stay fixed, while preserving the strict create/replace allowlist.
+  Added test cases for both deadlines and for unrelated property, owner-tag, and wrong
+  expiry changes. Updated the runbook, ticket, evidence, cost report, backlog, status,
+  and goal. These post-review changes still need formatting, focused tests, docs checks,
+  commit, push, and fresh PR CI/review.
+- **AWS:** read-only plan and preflight only. No AWS resource mutation or GPU runtime.
+  The 11-resource partial root remains; no instance exists. Account, region, quota,
+  Budget and offerings were rechecked by the preflight. `$25` cap and 20-hour target
+  remain unchanged.
+- **Next:** complete tests and formatting, push the review fix, watch current-head CI,
+  confirm review findings are resolved, then merge if all required gates pass. After
+  merge, regenerate the exact plan using a future expiry and a currently available AZ.
+
 # 2026-12-01 00:21–00:34 UTC — Failed initial G6 launch; prepare AZ recovery
 
 - **Phase / branch / PR:** Phase 2; `codex/gpu-capacity-retry`; PR #155 is open at
@@ -7144,3 +7174,35 @@ software or host configuration was changed.
   one email subscriber that matched the owner-provided address; the private address
   was not printed or saved. All three are in `ALARM` state. This verifies configuration,
   not a hard stop or delivery from this specific query. All calls were read-only.
+
+## 2026-12-01 01:06 UTC — Tighten refreshed-expiry capacity-retry validation
+
+- **Phase / PR:** Phase 2 non-billable recovery work for PR #155, branch
+  `codex/gpu-capacity-retry`; PR remains open at remote head `29aa688` while the local
+  review fix is validated.
+- **Review finding addressed:** the capacity-retry validator previously rejected
+  retained resources whose `expires_at` tags must be renewed after a delay. The retry
+  mode now permits a retained resource update only when its `tags` and `tags_all`
+  change from the old expiry to the exact reviewed expiry and every other resource
+  attribute and tag remains identical. Initial-plan mode stays create-only.
+- **Failed validation and fix:** the first expanded test run had 17 failures because
+  the test fixture shared mutable project tags across plan objects and did not model
+  the old and new `tags_all` values separately. After copying fixture tags and making
+  the prior expiry explicit, 37 tests passed and one CLI test still failed because its
+  environment deadline did not match the refreshed-expiry fixture. Correcting that
+  deadline produced 38 passing focused tests. No production cloud call was involved.
+- **Plan evidence:** both previously saved, unapplied plans passed the updated summary
+  validator. The renewed-expiry plan reports 5 creates, 8 tag-only updates, and 2
+  deletes; the same-expiry plan reports 5 creates, 0 updates, and 2 deletes. These
+  local saved plans are not apply-ready and must be regenerated after PR review and a
+  fresh preflight. No AWS mutation occurred.
+- **Validation:** focused test result: 38 passed. Ruff lint and format checks passed.
+  `make gpu-docs-validate` passed for 150 Markdown files, `bash -n` passed for both
+  plan/apply wrappers, and `git diff --check` passed.
+- **Cost/runtime and AWS:** no resource was created or changed in this session. The
+  failed launch remains reconciled as 11 tagged resources in partial Terraform state;
+  successful L4 runtime remains 6h 00m 38s. The `$25` ceiling and 20-hour cumulative
+  target remain in force.
+- **Next:** complete documentation and static validation, commit and push the review
+  fix, update PR #155, rerun CI and automated review, then refresh AWS state and
+  capacity before any separately guarded apply.

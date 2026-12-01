@@ -18,6 +18,7 @@ ACCOUNT = "123456789012"
 AMI = "ami-0123456789abcdef0"
 AZ = "us-east-1a"
 EXPIRY = "2026-11-28T18:00:00Z"
+RETRY_EXPIRY = "2026-11-28T19:00:00Z"
 TAGS = {
     "Name": "multi-tenant-ai-inference-platform-gpu-ec2",
     "project": "multi-tenant-ai-inference-platform",
@@ -110,7 +111,7 @@ def _plan() -> dict:
             {
                 "address": address,
                 "mode": "managed",
-                "change": {"actions": ["create"], "after": after},
+                "change": {"actions": ["create"], "after": deepcopy(after)},
             }
         )
     return {
@@ -236,12 +237,13 @@ def _validate(plan: dict) -> list[dict]:
     )
 
 
-def _capacity_retry_plan() -> dict:
+def _capacity_retry_plan(expiry: str = RETRY_EXPIRY) -> dict:
     plan = _plan()
     target_az = "us-east-1b"
     for item in plan["resource_changes"]:
         address = item["address"]
         change = item["change"]
+        after = change["after"]
         if address in {
             "aws_instance.gpu",
             "aws_iam_role_policy.expiry",
@@ -250,18 +252,37 @@ def _capacity_retry_plan() -> dict:
             change["actions"] = ["create"]
         elif address in {"aws_subnet.gpu", "aws_route_table_association.gpu"}:
             change["actions"] = ["delete", "create"]
+        elif address in TAGGED_ADDRESSES - {"aws_instance.gpu", "aws_subnet.gpu"}:
+            change["actions"] = ["update"] if expiry != EXPIRY else ["no-op"]
+            after["tags"] = deepcopy(TAGS)
+            after["tags_all"] = deepcopy(TAGS)
+            after["tags"]["expires_at"] = expiry
+            after["tags_all"]["expires_at"] = expiry
+            change["before"] = deepcopy(after)
+            change["before"]["tags"]["expires_at"] = EXPIRY
+            change["before"]["tags_all"]["expires_at"] = EXPIRY
         else:
             change["actions"] = ["no-op"]
         if address == "aws_subnet.gpu":
-            change["before"] = {
-                "id": "subnet-old",
-                "availability_zone": AZ,
-            }
+            change["before"] = deepcopy(after)
+            change["before"].update(id="subnet-old", availability_zone=AZ)
             change["after"]["availability_zone"] = target_az
+            change["before"].setdefault("tags_all", deepcopy(TAGS))
+            change["after"].setdefault("tags_all", deepcopy(TAGS))
+            for field in ("tags", "tags_all"):
+                change["before"][field] = deepcopy(TAGS)
+                change["before"][field]["expires_at"] = EXPIRY
+                change["after"][field] = deepcopy(TAGS)
+                change["after"][field]["expires_at"] = expiry
         elif address == "aws_route_table_association.gpu":
             change["before"] = {"subnet_id": "subnet-old"}
         elif address == "aws_instance.gpu":
             change["after"]["availability_zone"] = target_az
+            change["after"]["tags"] = {**TAGS, "expires_at": expiry}
+            change["after"]["tags_all"] = {**TAGS, "expires_at": expiry}
+            change["after"]["volume_tags"] = {**TAGS, "expires_at": expiry}
+        elif address == "aws_scheduler_schedule.expiry":
+            after["schedule_expression"] = f"at({expiry[:19]})"
     return plan
 
 
@@ -290,6 +311,17 @@ def test_accepts_capacity_retry_with_only_project_network_replacements() -> None
         _capacity_retry_plan(),
         expected_ami=AMI,
         expected_az="us-east-1b",
+        expected_expiry=RETRY_EXPIRY,
+        mode="capacity-retry",
+    )
+    assert len(changes) == 14
+
+
+def test_accepts_capacity_retry_without_changing_the_existing_expiry() -> None:
+    changes = validate(
+        _capacity_retry_plan(EXPIRY),
+        expected_ami=AMI,
+        expected_az="us-east-1b",
         expected_expiry=EXPIRY,
         mode="capacity-retry",
     )
@@ -302,7 +334,7 @@ def test_capacity_retry_cli_reports_only_the_scoped_replacements() -> None:
         {
             "GPU_EC2_UBUNTU_AMI_ID": AMI,
             "GPU_EC2_AZ": "us-east-1b",
-            "GPU_EC2_EXPIRES_AT": EXPIRY,
+            "GPU_EC2_EXPIRES_AT": RETRY_EXPIRY,
         }
     )
     result = subprocess.run(
@@ -319,8 +351,8 @@ def test_capacity_retry_cli_reports_only_the_scoped_replacements() -> None:
         check=False,
     )
     assert result.returncode == 0, result.stderr
-    assert "5 create, 0 update, 2 delete" in result.stdout
-    assert "only the existing project subnet and route association are replaced" in result.stdout
+    assert "5 create, 8 update, 2 delete" in result.stdout
+    assert "only expiry tags on retained resources change" in result.stdout
     assert "SENTINEL_PRIVATE_USER_DATA" not in result.stdout + result.stderr
 
 
@@ -334,7 +366,7 @@ def test_rejects_capacity_retry_that_changes_an_unrelated_resource() -> None:
             plan,
             expected_ami=AMI,
             expected_az="us-east-1b",
-            expected_expiry=EXPIRY,
+            expected_expiry=RETRY_EXPIRY,
             mode="capacity-retry",
         )
 
@@ -349,7 +381,28 @@ def test_rejects_capacity_retry_without_changing_zones() -> None:
             plan,
             expected_ami=AMI,
             expected_az="us-east-1b",
-            expected_expiry=EXPIRY,
+            expected_expiry=RETRY_EXPIRY,
+            mode="capacity-retry",
+        )
+
+
+@pytest.mark.parametrize(
+    "mutation",
+    [
+        lambda plan: _change(plan, "aws_vpc.gpu").update(cidr_block="10.75.0.0/16"),
+        lambda plan: _change(plan, "aws_vpc.gpu")["tags"].update(owner="someone-else"),
+        lambda plan: _change(plan, "aws_vpc.gpu")["tags"].update(expires_at="2026-11-28T20:00:00Z"),
+    ],
+)
+def test_rejects_capacity_retry_updates_beyond_the_reviewed_expiry(mutation) -> None:
+    plan = _capacity_retry_plan()
+    mutation(plan)
+    with pytest.raises(ValueError, match="may update only the reviewed expiry tags"):
+        validate(
+            plan,
+            expected_ami=AMI,
+            expected_az="us-east-1b",
+            expected_expiry=RETRY_EXPIRY,
             mode="capacity-retry",
         )
 

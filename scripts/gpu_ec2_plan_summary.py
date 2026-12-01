@@ -7,6 +7,7 @@ import json
 import os
 import re
 import sys
+from copy import deepcopy
 from typing import Any
 
 PROJECT = "multi-tenant-ai-inference-platform"
@@ -74,6 +75,35 @@ def _references(expression: Any) -> set[str]:
     return set(references)
 
 
+def _only_expiry_tag_change(change: dict[str, Any], expected_expiry: str) -> bool:
+    before = change.get("before")
+    after = change.get("after")
+    if not isinstance(before, dict) or not isinstance(after, dict):
+        return False
+
+    before_copy = deepcopy(before)
+    after_copy = deepcopy(after)
+    changed = False
+    for field in ("tags", "tags_all"):
+        old_tags = before_copy.get(field)
+        new_tags = after_copy.get(field)
+        if not isinstance(old_tags, dict) or not isinstance(new_tags, dict):
+            return False
+        old_expiry = old_tags.pop("expires_at", None)
+        new_expiry = new_tags.pop("expires_at", None)
+        if old_expiry in (None, expected_expiry) or new_expiry != expected_expiry:
+            return False
+        if old_tags != new_tags:
+            return False
+        changed = True
+
+    before_copy.pop("tags", None)
+    before_copy.pop("tags_all", None)
+    after_copy.pop("tags", None)
+    after_copy.pop("tags_all", None)
+    return changed and before_copy == after_copy
+
+
 def validate(
     plan: dict[str, Any],
     *,
@@ -95,16 +125,18 @@ def validate(
     if addresses != EXPECTED_ADDRESSES or len(changes) != len(EXPECTED_ADDRESSES):
         raise ValueError("saved plan does not contain exactly the 14 approved GPU-root resources")
     if mode == "initial":
-        expected_actions = {address: ["create"] for address in EXPECTED_ADDRESSES}
+        allowed_actions = {address: [["create"]] for address in EXPECTED_ADDRESSES}
     elif mode == "capacity-retry":
-        expected_actions = {address: ["no-op"] for address in EXPECTED_ADDRESSES}
-        expected_actions.update(
+        allowed_actions = {address: [["no-op"]] for address in EXPECTED_ADDRESSES}
+        for address in TAGGED_ADDRESSES - {"aws_instance.gpu", "aws_subnet.gpu"}:
+            allowed_actions[address] = [["no-op"], ["update"]]
+        allowed_actions.update(
             {
-                "aws_instance.gpu": ["create"],
-                "aws_iam_role_policy.expiry": ["create"],
-                "aws_scheduler_schedule.expiry": ["create"],
-                "aws_subnet.gpu": ["delete", "create"],
-                "aws_route_table_association.gpu": ["delete", "create"],
+                "aws_instance.gpu": [["create"]],
+                "aws_iam_role_policy.expiry": [["create"]],
+                "aws_scheduler_schedule.expiry": [["create"]],
+                "aws_subnet.gpu": [["delete", "create"]],
+                "aws_route_table_association.gpu": [["delete", "create"]],
             }
         )
     else:
@@ -112,16 +144,25 @@ def validate(
 
     if any(
         not isinstance(item.get("change"), dict)
-        or item["change"].get("actions") != expected_actions.get(item.get("address"))
+        or item["change"].get("actions") not in allowed_actions.get(item.get("address"), [])
         for item in changes
     ):
         if mode == "initial":
             raise ValueError("initial GPU plan must contain creates only")
         raise ValueError(
             "capacity-retry plan may only create the GPU instance and expiry controls, "
-            "replace the project subnet and route association, and leave all other "
-            "resources unchanged"
+            "update retained-resource expiry tags, replace the project subnet and route "
+            "association, and leave all other resources unchanged"
         )
+
+    if mode == "capacity-retry":
+        for item in changes:
+            address = item["address"]
+            if item["change"]["actions"] == ["update"]:
+                if not _only_expiry_tag_change(item["change"], expected_expiry):
+                    raise ValueError(
+                        f"capacity-retry may update only the reviewed expiry tags on {address}"
+                    )
 
     after = {}
     for item in changes:
@@ -221,6 +262,15 @@ def validate(
         if after[address].get("tags") != resource_tags:
             raise ValueError(
                 f"saved plan resource {address} does not have the required project tags"
+            )
+        if (
+            mode == "capacity-retry"
+            and next(item for item in changes if item["address"] == address)["change"]["actions"]
+            == ["update"]
+            and after[address].get("tags_all") != resource_tags
+        ):
+            raise ValueError(
+                f"capacity-retry {address}.tags_all must match the required project tags"
             )
     required_tags = resource_tags
     for key in ("tags", "volume_tags"):
@@ -379,7 +429,10 @@ def main() -> int:
         f"Actions: {counts['create']} create, {counts['update']} update, {counts['delete']} delete"
     )
     if args.mode == "capacity-retry":
-        print("Recovery: only the existing project subnet and route association are replaced")
+        print(
+            "Recovery: only expiry tags on retained resources change; the project subnet "
+            "and route association are replaced"
+        )
     print(f"Instance: one g6.xlarge in {expected_az}; Ubuntu AMI matches reviewed input")
     print("Root disk: encrypted gp3, 100-120 GiB, deleted with the instance")
     print("Network: one project subnet and gateway; no inbound rules; outbound TCP 80 and 443 only")

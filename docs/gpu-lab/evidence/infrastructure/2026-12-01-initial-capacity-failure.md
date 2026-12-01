@@ -2,7 +2,7 @@
 
 ## Capture record
 
-- **Captured:** 2026-12-01 00:21–00:31 UTC
+- **Captured:** 2026-12-01 00:21–00:55 UTC
 - **Phase:** 2, isolated EC2 GPU infrastructure
 - **Terraform run:** `20261130T233040Z-gpu-apply-batch1`
 - **Source commit:** `7d8c86d` (PR #154)
@@ -41,17 +41,24 @@ instance-hours.
 ## Recovery preparation
 
 A read-only preflight confirmed the expected AWS account, the 4-vCPU quota, and G6
-offerings in `1b`, `1c`, `1d`, and `1f`. A fresh saved plan for `us-east-1b` was
-generated but not applied. Its machine-readable resource actions are:
+offerings in `1b`, `1c`, `1d`, and `1f`. A saved plan for `us-east-1b` was generated
+but not applied. The first plan kept the old expiry and had five creates, zero updates,
+and two deletes. Review found that waiting could make that expiry unusable. A second
+real plan refreshed the expiry and had five creates, eight updates limited to expiry
+tags, and two deletes. Its machine-readable resource actions are:
 
 | Resource | Action |
 | --- | --- |
 | GPU instance and two instance-expiry controls | Create (3 resources) |
 | Project subnet and route-table association | Delete and recreate (2 resources) |
-| All remaining project resources | No change (9 resources) |
+| Eight tagged resources retained in place | Update only `expires_at` in `tags` and `tags_all` |
+| Other retained project resources | No change (1 resource) |
 
-The sanitized plan validator reports **5 creates, 0 updates, 2 deletes**. The two
-deletes affect only the AZ-bound subnet and its association in the isolated GPU root.
+The latest sanitized plan validator reports **5 creates, 8 updates, 2 deletes**. The
+eight updates change only the retained resources' `expires_at` tags to the refreshed
+deadline. The two deletes affect only the AZ-bound subnet and its association in the
+isolated GPU root. If the old expiry is still valid, a new plan may show zero tag
+updates instead.
 The target instance remains one encrypted 100 GiB `gp3` `g6.xlarge`, requires IMDSv2,
 has no public inbound rules, and retains the reviewed expiry. This saved plan is a local
 artifact and must be regenerated after PR review; it is not authorization for reuse.
@@ -60,7 +67,8 @@ artifact and must be regenerated after PR review; it is not authorization for re
 
 This evidence does not show that another zone has live capacity, that the GPU instance
 was launched, or that any driver, CUDA, inference, benchmark, or incident work ran in
-this lifecycle. It is not evidence of settled AWS billing. The exact resource IDs,
+this lifecycle. Both alternate-zone plans are unapplied and must be regenerated after
+PR review. This is not evidence of settled AWS billing. The exact resource IDs,
 account number, request ID, raw Terraform state, binary plan, and unredacted apply log
 are intentionally omitted.
 

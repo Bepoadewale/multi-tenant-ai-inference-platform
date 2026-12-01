@@ -16,8 +16,10 @@ Keep a new availability-zone attempt bound to an exact, reviewed plan.
   subnet in `us-east-1a`. A scoped EC2 query returned no active project instance.
 - The expected AWS identity and 4-vCPU On-Demand quota passed. A read-only offering
   check listed `g6.xlarge` in `us-east-1b`, `1c`, `1d`, and `1f`.
-- A fresh but un-applied plan for `1b` contains 5 creates, 0 updates, and 2 deletes.
-  The two deletes are the project subnet and route association, which are AZ-bound.
+- The first fresh plan for `1b` kept the current future expiry and contained 5 creates,
+  0 updates, and 2 deletes. A second plan with a renewed expiry contains 5 creates,
+  8 tag-only updates, and 2 deletes; the eight updates only change `expires_at` in
+  `tags` and `tags_all` on existing tagged resources.
 - Successful GPU runtime remains 6h 00m 38s. The failed launch did not create a GPU
   instance. The `$25` cost ceiling and 20-hour cumulative runtime target remain.
 
@@ -33,11 +35,13 @@ exact action allowlist. It must allow no unrelated replacement, update, or delet
 The retry keeps the same region, `g6.xlarge`, Ubuntu AMI, encrypted 100 GiB gp3 root
 disk, IMDSv2 requirement, no-inbound network rules, project tags, and exact expiry.
 Only the subnet and route association may be replaced, and only when the target zone
-differs from the prior subnet zone.
+differs from the prior subnet zone. Existing tags may be updated only to the exact new
+expiry; all other resource properties and tags must remain unchanged.
 
 ## Implementation tasks
 
-- Add capacity-retry validation for the exact partial-state action map.
+- Add capacity-retry validation for the exact partial-state action map, including either
+  no expiry changes or narrowly scoped expiry-tag updates.
 - Keep initial plan mode as the default.
 - Pass an explicit plan mode through the existing plan and apply wrappers.
 - Validate the replacement's old subnet and route-association binding.
@@ -52,7 +56,9 @@ differs from the prior subnet zone.
 - The existing initial 14-create plan still validates.
 - Capacity-retry mode accepts only the 3 missing instance/expiry creates and the 2
   expected network replacements; all other project resources are no-op.
-- The actual saved plan is summarized as 5 creates, 0 updates, and 2 deletes.
+- A same-expiry recovery plan is summarized as 5 creates, 0 updates, and 2 deletes.
+- A renewed-expiry recovery plan is summarized as 5 creates, 8 tag-only updates, and 2
+  deletes; unrelated tag or resource changes are rejected.
 - The default validator rejects that partial-state plan.
 - A wrong or extra action, same-zone retry, unsafe network, unsafe instance, or invalid
   expiry remains rejected.
@@ -66,8 +72,8 @@ differs from the prior subnet zone.
 - Exact project-tag `aws ec2 describe-instances` query — returned no active project instance.
 - Read-only `describe-instance-type-offerings` query — returned `1b`, `1c`, `1d`, `1f` for `g6.xlarge`.
 - `make gpu-ec2-plan` in `us-east-1b` — passed identity, quota, offering, and Budget preflight and generated a saved plan; the old initial-only summary rejected the partial-state action set as designed.
-- `terraform show -json` plus the new capacity-retry summary — reports the actual saved plan as 5 creates, 0 updates, and 2 deletes limited to the project subnet and route association.
-- The first local `pytest` and `ruff` commands could not run because this worktree's `.venv` has no pytest, pip, or Ruff executable. Reran with isolated `uv` tools: 34 focused tests passed; Ruff lint and format checks passed. The first Terraform validation attempt lacked AWS profile variables and failed before any mutation; the retry with `AWS_PROFILE=ai-platform-pilot-key AWS_SDK_LOAD_CONFIG=true AWS_REGION=us-east-1` passed formatting, validation, and all 12 mocked Terraform tests. Documentation links passed for 150 Markdown files; `git diff --check` passed.
+- `terraform show -json` — first plan with unchanged expiry reported 5 creates, 0 updates, and 2 deletes; the refreshed-expiry plan reported 5 creates, 8 tag updates, and 2 deletes. The summary must prove the updates touch only `expires_at` and the deletes affect the project subnet and route association.
+- Initial local `pytest` and `ruff` commands could not run because this worktree's `.venv` has no pytest, pip, or Ruff executable; isolated `uv` tools were used. During the expiry-fix work, an expanded test run exposed mutable fixture tags and a missing old `tags_all` value (17 failed); both were corrected. A second run exposed one mismatched CLI fixture deadline; correcting it produced 38 passing focused tests. Ruff lint/format, links across 150 Markdown files, `bash -n` on the plan/apply wrappers, and `git diff --check` pass. Both real saved plans pass the updated summary at 5 creates / 0 updates / 2 deletes and 5 creates / 8 expiry-only updates / 2 deletes. The first Terraform validation attempt lacked AWS profile variables and failed before mutation; retrying with the configured profile and region passed formatting, validation, and all 12 mocked Terraform tests.
 
 ## Security and financial considerations
 
@@ -87,7 +93,6 @@ raw state, the binary plan, credentials, request IDs, or unsanitized logs.
 ## Outstanding work
 
 - PR #155 is open at https://github.com/Bepoadewale/multi-tenant-ai-inference-platform/pull/155. Complete current-head validation, documentation review, CI, and review.
-- Open PR #155 and resolve all required CI and review feedback.
 - After merge, refresh the exact plan and capacity signal, then continue the authorized
   GPU batch in a viable AZ. Keep under both the `$25` project cap and 20 cumulative
   L4-hours, export evidence, and destroy project GPU infrastructure after the batch.

@@ -46,11 +46,13 @@ behavior is proven by these checks.
 25 attempts in `us-east-1a`. No instance or GPU runtime was created. Remote Terraform
 state contains 11 project resources from that apply; the old statement below that the
 GPU root is empty described the pre-apply state and is superseded. PR #155 adds a
-capacity-retry mode that strictly allows only the GPU and expiry resources to be
-created and the project subnet plus route association to be replaced in a different
-offered zone. A real saved plan for `us-east-1b` was inspected and contains exactly
-5 creates, 0 updates, and 2 deletes in those two network resources. It is a local,
-unapplied plan; refresh it after PR review and immediately before any apply. The four
+capacity-retry mode that strictly allows the GPU and expiry resources to be created,
+the project subnet plus route association to be replaced, and retained-resource tags
+to change only when updating the exact expiry. A first saved plan for `us-east-1b` had
+5 creates, 0 updates, and 2 deletes. After review found the original expiry could become
+stale, a second plan with a refreshed
+expiry had 5 creates, 8 expiry-tag-only updates, and 2 deletes. Both are private,
+unapplied plans; refresh after PR review and immediately before any apply. The four
 alternatives were listed as G6 offerings at the read-only check, but none is guaranteed
 to have live capacity.
 

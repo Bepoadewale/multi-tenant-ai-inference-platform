@@ -1,14 +1,15 @@
 # GPU Lab Implementation Status
 
-**Latest AWS execution (2026-12-01 00:21 UTC):** the authorized Terraform apply failed
+**Latest AWS execution (2026-12-01 00:21 UTC; latest local validation 01:06 UTC):** the authorized Terraform apply failed
 after 25 launch attempts because `g6.xlarge` capacity was unavailable in `us-east-1a`.
 AWS recommended checking `1b`, `1c`, `1d`, or `1f`; current read-only offering checks
 confirmed those four zones list the instance type. The apply created 11 project-scoped
 resources, but no EC2 instance, EBS volume, or expiry schedule. The remote state is
-partial, not empty. Successful tracked GPU runtime remains 6h 00m 38s. PR #155 is open with
-strict validation and exact-plan controls for replacing only the subnet and route
-association when retrying in a different zone; CI and review are pending, and no retry
-has been applied yet. The
+partial, not empty. Successful tracked GPU runtime remains 6h 00m 38s. PR #155 is open
+with strict validation for AZ-bound subnet/route replacement and optional expiry-tag-only
+updates on retained resources. Review found the expiry edge case; the fix now passes
+38 focused tests, Ruff, documentation validation, and both actual saved-plan summaries.
+The updated change is local and has not yet been pushed for CI/review. No retry has been applied. The
 `$25` spending ceiling and 20-hour cumulative runtime target remain binding.
 
 **Historical status snapshot (2026-11-30 23:05 UTC; superseded by the latest execution below).** PR #152 merged as `f55a4fd`; PR #153 merged as `d362602` after all six CI jobs passed in run `46529632371`; their review summaries found no issues and their source branches were removed. PR #154 is open with a revised 11-hour cost scenario; local validation passed and PR checks are pending. The 20-hour cumulative runtime target and `$25` project ceiling are unchanged. The conservative 20-hour estimate is `$26.82`; the revised 11-hour additional-work case models `$23.7489` total, 17h 00m 38s cumulative, and `$1.2511` headroom. The extra incident allowance and execution time are unvalidated; no GPU is running. Tracked L4 use remains 6h 00m 38s across four lifecycles, with `$4.84` compute-only arithmetic and no settled project bill. November Cost Explorer marks the account-wide estimate as about `$25.02` and the project-tag estimate as `$0.9426`; both are estimated, and the project tag does not reconcile with tracked GPU compute. The remote GPU state has zero managed resources, the expiry group is absent, and no active/stopped project instance is returned in `us-east-1`. The Tagging API still lists two EC2 instance ARNs not returned by EC2 `DescribeInstances` or `DescribeTags`; a follow-up direct EC2 lookup returned empty instance lists for both. The root cause remains unknown. The state bucket, active lock table, and `$10` account notification Budget are retained. Eleven GPU-backed incident scenarios remain planned, including the three added by PR #150; their 1-hour additional planning allowance is not validated.
@@ -133,7 +134,7 @@ availability or physical tenant isolation.
 
 ## Current Next Actions
 
-1. Finish PR #155: validate the capacity-retry allowlist, confirm the real saved plan reports only 5 creates and 2 scoped network deletes, and pass focused tests, documentation checks, CI, and review.
+1. Finish PR #155: validate the capacity-retry allowlist, confirm the renewed-expiry plan reports 5 creates, 8 expiry-tag-only updates, and 2 scoped network deletes, and pass focused tests, documentation checks, CI, and review.
 2. Once PR #155 is merged, verify the current remote state and active instance inventory. Recheck identity, quota, Budget controls, live offerings, expiry, cumulative runtime, and total estimated cost.
 3. Create a fresh saved plan for an available alternative AZ. Do not reuse the previous `us-east-1b` plan or retry the failed `us-east-1a` capacity attempt. Apply only after the exact SHA-bound plan is reviewed and the all-in estimate remains below $25.
 4. If launch succeeds, use the prepared bounded GPU batch, track actual instance-hours and estimated cost, export sanitized evidence, then destroy the authorized GPU-root resources and independently verify their absence.
