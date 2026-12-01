@@ -4,7 +4,7 @@
 
 **Date:** 2026-12-01 UTC
 
-**Status:** Recovered; automated retry fix added, live helper validation pending
+**Status:** Recovered; the tracked helper passed a real L4 run and independent post-check
 
 **Environment:** one AWS `g6.xlarge` with one NVIDIA L4; both gateways share the same EC2 host
 
@@ -12,7 +12,9 @@
 
 Gateway 2 was deliberately stopped to check whether gateway 1 could continue serving a tenant request. Gateway 2 became unreachable. Gateway 1 completed authenticated inference through vLLM on the L4 with HTTP 200 and 35 reported tokens. Restarting gateway 2 exposed a timing gap: Docker reported the container started before its HTTP readiness endpoint had recovered. The first immediate probe received a connection reset. A separate recovery check waited for readiness, sent another authenticated L4 request through gateway 2, and verified all ten Redis admission counters and four gateway active-request gauges had returned to zero.
 
-The service was independently verified recovered by 17:34:27 UTC. The interval from the initial drill start at 17:30:45 UTC to that verification was about 3 minutes 42 seconds. This is an upper bound to verified recovery, not a precise service-restoration time; the restart trap may have restored the process earlier.
+The first manual exercise was independently verified recovered by 17:34:27 UTC. The interval from the initial drill start at 17:30:45 UTC to that verification was about 3 minutes 42 seconds. This is an upper bound to verified recovery, not a precise service-restoration time; the restart trap may have restored the process earlier.
+
+After the retry logic was fixed, the committed helper passed a live replay at 17:55:21 UTC in 4.656 seconds. It observed gateway 2 unreachable, got HTTP 200 L4 inference through gateway 1, restarted gateway 2, and got HTTP 200 L4 inference through gateway 2. A separate check at 17:56:45 UTC confirmed gateway 2 container health was `healthy`, both gateways and vLLM returned HTTP 200, an additional authenticated L4 request succeeded, and all ten Redis counters and four gateway gauges were zero.
 
 ## Expected behavior
 
@@ -45,9 +47,11 @@ No alert or dashboard was consulted during this drill. This did not test externa
 
 The service recovered; the first recovery check was too narrow. Container start and application readiness are separate events. The retry helper now catches `OSError` (including `ConnectionResetError`) and retries until a fixed 60-second deadline. The tracked helper also verifies successful inference through the surviving gateway, successful inference after recovery, and zero admission state. Unit tests cover the connection-reset retry and reject responses that do not prove L4 inference.
 
+During an early helper attempt, the gateway returned HTTP 401. Sanitized token metadata showed that the four-hour synthetic research token had expired by 538 seconds. The service and admission state remained healthy. The identity generator reissued synthetic tokens with the existing Ed25519 keypair; the private/public key hashes did not change, the token file remained mode 0600, and the new test token had about 14,399 seconds remaining. The helper was updated to report HTTP status without recording response content. The later replay and independent check passed.
+
 ## Recovery verification
 
-The independent SSM recovery operation started gateway 2, waited for both gateway health checks and vLLM readiness, completed real L4 inference through gateway 2, and checked Redis/gateway admission state. It returned success. This is the verification that permits the drill to be called recovered; the failed inline probe alone would not.
+The independent SSM checks waited for both gateway health checks and vLLM readiness, completed real L4 inference through gateway 2, and checked Redis/gateway admission state. Both recovery after the manual exercise and the post-check after the tracked helper returned success. These checks permit the drill to be called recovered; the failed inline probe alone would not.
 
 ## Production implications and limits
 

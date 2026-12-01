@@ -32,9 +32,9 @@ The first restart probe received `ConnectionResetError` immediately after Docker
 
 ## Validation
 
-- Five focused tests pass with Python 3.14 in the preserved local virtual environment.
+- Six focused tests pass with Python 3.14 in the preserved local virtual environment.
 - Ruff passes for the new helper/tests; shell syntax and `git diff --check` pass.
-- Real AWS failure and independent recovery executed as described above. The committed helper still needs its own post-merge live invocation before claiming the automated path was validated.
+- Real AWS failure and independent recovery executed as described above. The tracked helper passed on the L4 at 17:55:21 UTC, after all six PR checks for commit `76814e8` passed. A separate check at 17:56:45 UTC verified the recovered container was healthy, real gateway-2 inference worked, and all admission state was clear.
 
 ## Acceptance
 
@@ -43,6 +43,12 @@ The first restart probe received `ConnectionResetError` immediately after Docker
 - [x] Gateway 2 recovered and served authenticated NVIDIA L4 inference.
 - [x] All Redis and gateway admission state returned to zero.
 - [x] Failure, troubleshooting, and recovery are retained without secret or prompt content.
-- [ ] Run the committed helper on the L4 after CI/merge to verify automation end-to-end.
+- [x] Run the committed helper on the L4 after CI passed to verify automation end-to-end.
+
+## Additional troubleshooting during automated validation
+
+- The first tracked-helper SSM attempt omitted the expected account/instance environment variables. The host guard refused it before any container action; an independent check verified the host checkout and all services remained healthy.
+- A later helper invocation reached the L4 host but the request returned HTTP 401. Sanitized metadata showed the synthetic research token was expired by 538 seconds. The existing keypair was reused to issue fresh tokens; key hashes were unchanged, `tokens.json` remained mode 0600, and the new test-token lifetime was 14,399 seconds. No token content was printed.
+- A code update makes the helper report HTTP status without returning response content. Six focused tests pass, including the 401 status classification. The refreshed-token live run then passed.
 
 This is a single-host lab result. It does not establish EC2 high availability, production failover, physical isolation, or zero downtime.
