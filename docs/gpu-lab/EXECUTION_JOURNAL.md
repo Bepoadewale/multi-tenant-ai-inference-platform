@@ -31,8 +31,9 @@
 - **Changes:** added an explicit capacity-retry mode to the sanitized plan validator
   and existing plan/apply wrappers. Added regression coverage for exact allowed actions,
   unrelated-resource changes, and same-zone rejection. Updated the runbook, risk
-  register, status, backlog, goal, evidence manifest, and a sanitized failure evidence
-  record. Added ticket #155 and opened PR #155 at `32b2416`.
+  register, status, backlog, goal, cost report, evidence manifest, and a sanitized
+  failure evidence record. Added ticket #155 and opened PR #155 at implementation
+  commit `32b2416`; documentation follow-up is `5643ad4`.
 - **Validation:** actual saved plan passed the new local summary: `5 create, 0 update,
   2 delete`. Default mode still rejected it. The initial local pytest and Ruff attempts could not
   run because this checkout's `.venv` has no pytest, pip, or Ruff. Isolated `uv`

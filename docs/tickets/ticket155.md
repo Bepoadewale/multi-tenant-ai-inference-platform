@@ -43,6 +43,7 @@ differs from the prior subnet zone.
 - Validate the replacement's old subnet and route-association binding.
 - Add tests for accepted recovery, unrelated resource changes, and same-zone rejection.
 - Document capacity versus quota and AZ offerings in the batch runbook.
+- Update the cost report with the failed launch, partial state, and current billing-evidence limits.
 - Record the real failure, partial state, plan actions, and current limitations in the
   goal, status, backlog, journal, evidence manifest, and evidence record.
 
