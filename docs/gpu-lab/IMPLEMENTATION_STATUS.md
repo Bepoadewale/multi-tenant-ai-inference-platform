@@ -1,5 +1,7 @@
 # GPU Lab Implementation Status
 
+**Current-head result (2026-12-01 15:40 UTC):** PR #172 head `74822f43d00791f234fb8d927d3eb59a986477fa` passed all six required CI jobs in run `46680518866`, including the fresh-runner local CPU clean-room job. The latest fix initializes all configured tenant active/queue gauge series at zero when each gateway starts; the focused tenant suite passes 22 tests and Ruff/format checks pass. Both P2 review findings are fixed and the threads are resolved; a fresh review on the current head is still needed. The AWS noisy-tenant test has not run. The last live AWS/host/cost snapshot in merged `main` is 13:48 UTC; refresh before any cloud operation. The L4 expiry remains 19:40 UTC, with the $40 cap and 30-hour cost plan binding.
+
 **Latest update (2026-12-01 14:41 UTC):** PR #172 is ready for review and adds a
 finite noisy-tenant and second-tenant service check. Initial head `72c4a08` passed all
 six required GitHub Actions jobs in run `46666467346`, including the fresh-runner

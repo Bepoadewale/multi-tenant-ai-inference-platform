@@ -111,3 +111,7 @@ startup. A focused test scrapes the registry and verifies every configured tenan
 both zero-valued samples. The focused tenant suite passes 22 tests with Ruff/format
 checks clean. This gateway initialization change is local and needs current-head CI
 and review before the live test. No AWS operation occurred.
+
+## Current-head CI result and review status (2026-12-01 15:40 UTC)
+
+The fix initializes active-request and queue-depth gauge samples for every configured tenant on each gateway at startup. A registry scrape test verifies the expected zero-valued samples. The focused tenant suite passes 22 tests, and Ruff/format checks pass. Exact PR head `74822f43d00791f234fb8d927d3eb59a986477fa` passed all six required GitHub Actions jobs in run [46680518866](https://github.com/Bepoadewale/multi-tenant-ai-inference-platform/actions/runs/46680518866), including the fresh-runner `local-e2e` clean-room job. The metric-initialization review finding is fixed in code and its inline thread is resolved; request fresh review on the current head. This is local/CI evidence only: the AWS noisy-tenant trial has not run, and no cloud operation was performed for this fix. Refresh live host, AWS identity, expiry, runtime, and cost before attempting it.

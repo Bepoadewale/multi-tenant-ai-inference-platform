@@ -1429,6 +1429,16 @@
 
 # GPU Lab Execution Journal
 
+## 2026-12-01 15:35–15:40 UTC — Validate gauge initialization on PR #172
+
+- **Phase / branch / PR:** Phase 6; `codex/noisy-tenant-saturation-drill`; PR #172, head `74822f43d00791f234fb8d927d3eb59a986477fa`.
+- **Starting state:** previous automated review found configured tenant metric series were absent on a gateway before its first request. The fix initialized active-request and queue-depth gauges for each catalog tenant at gateway startup and added a registry-scrape test. The L4 noisy-tenant trial had not run.
+- **Validation:** focused tenant tests passed (22); Ruff and format checks passed. GitHub Actions run [46680518866](https://github.com/Bepoadewale/multi-tenant-ai-inference-platform/actions/runs/46680518866) passed all six required jobs: Python, manifests, supply-chain, Ansible, GPU observability, and `local-e2e`. The fresh-runner `local-e2e` job passed `make verify` and the workflow's project-scoped clean-room sequence.
+- **Cloud/cost:** no AWS or host operation occurred. The latest merged-main preflight remains 13:48 UTC: expiry at 19:40 UTC, $40 ceiling, 30-hour cost plan. Those are stale for any action and must be refreshed first; no runtime or cost increment is claimed here.
+- **Review:** the P2 finding about idle-gateway metric series is fixed in source and its thread was resolved after current-head CI passed; a fresh review is still required. No live noisy-tenant result is claimed.
+- **Next:** request fresh review on this exact head, update PR details, then merge only after all review gates pass. Refresh AWS/SSM/host/token/Redis/expiry/runtime/cost and budget status before considering the three-request live trial.
+
+
 ## 2026-11-29 13:25 UTC — Merge preflight record and update deprecated action runtimes
 
 - **Phase:** Phase 2 static readiness and CI maintenance; no AWS writes.
