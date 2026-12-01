@@ -8067,3 +8067,60 @@ software or host configuration was changed.
   cancellation; complete governed candidate rejection/approval/release/rollback;
   capture remaining platform evidence; then destroy only the GPU Terraform root after
   evidence export and independently verify cleanup.
+
+## 2026-12-01 08:15–08:41 UTC — Reproduce and fix missing cancellation outcomes
+
+- **PR #162:** all six required checks passed in run `46606162242`; the docs follow-up
+  merged as `00cfbfa23ac0e03ea14d2d249fc8e15499c45162`. GitHub had already removed its
+  remote source branch; after verifying the merge, the local source branch was deleted.
+- **Host checkout and deployment:** after PR #161, the clean SSM host checkout was
+  advanced from `73f172b` to merged `d81fb8b`. A guarded deployment initially refused
+  because the private `GPU_SOURCE_COMMIT` still named `c32b446`; this failed before
+  Compose changed services. Updating only that provenance value to the checked-out
+  commit let `make gpu-ec2-deploy` rebuild both gateways and MLflow. vLLM stayed
+  running. Gateway and vLLM readiness passed. Compose warned that its existing model
+  cache volume was not created by this Compose project; no volume was removed or
+  recreated.
+- **Expired test identity:** the first post-deploy cancellation helper received HTTP
+  401. The test identity generator uses a four-hour token lifetime. Reissuing the
+  synthetic tenant tokens with the existing key pair produced a valid
+  customer-support identity with about 14,399 seconds remaining. No token or key was
+  printed. The authenticated smoke then passed four inference requests through both
+  gateways, invalid identity returned 401, unauthorized model returned 403, tenant
+  header spoofing remained ineffective, and streaming returned HTTP 200.
+- **Live cancellation failure:** the bounded helper still returned a generic runtime
+  error. A one-iteration diagnostic and a separate 512-token-capped stream both
+  returned HTTP 200 and a content event. After client close, the active request gauge
+  and Redis lease count returned to zero, but neither the success nor cancelled
+  counter changed in the longer probe. No prompt or response text was printed or
+  retained. The helper has not passed and normal post-cancellation inference from that
+  helper was not established.
+- **Root-cause review:** the stream set `recorded=True` before awaiting
+  `self._record`. Redis usage persistence awaits a transaction; Prometheus counters
+  increment only after that await. Cancellation during the write can therefore leave
+  `recorded` true while no outcome counter is updated, preventing the `finally`
+  fallback. This code path matches the live failure, but confirmation still requires
+  the merged fix to pass on the L4.
+- **Source fix:** branch `codex/gpu-cancellation-recording-shield`, commit
+  `b3c3485`, starts one per-request outcome task and awaits it through
+  `asyncio.shield`. Cancellation and finalization reuse the same task. A new regression
+  cancels the stream and then cancels again while an async meter write is blocked; it
+  verifies that the record finishes exactly once before cleanup.
+- **Local validation:** focused stream and cancellation suites passed 33 tests; Ruff
+  lint and `git diff --check` passed. `uvx --with pytest` first failed because the
+  isolated tool environment lacked `httpx`; the existing Python 3.12 environment then
+  lacked the generated ONNX fixture. Creating the ignored local fixture allowed the
+  suite to pass. Ruff format check still reports pre-existing unrelated formatting in
+  these files; no file-wide reformat was made.
+- **Evidence:** sanitized live failure and local fix status are in
+  `docs/gpu-lab/evidence/incidents/2026-12-01-cancel-outcome-write-race.json`. The fix
+  is not yet CI-passed, merged, or deployed. Raw tokens and logs remain private.
+- **Runtime/cost:** at 08:40 UTC, tracked L4 runtime was about 12h42m and compute-only
+  arithmetic about `$10.22` at `$0.8048/hour`. The 30-hour all-in estimate remains
+  `$37.0912` with `$2.9088` modeled headroom under the `$40` cap. These figures are
+  not settled billing or a hard spend stop. The AWS expiry and guest timer remain
+  `19:40 UTC`.
+- **Next:** complete PR #163 review and CI; merge only after all required checks pass;
+  update the SSM checkout and private source-commit pin to the merged SHA; redeploy
+  both gateways; issue fresh short-lived synthetic identities; rerun cancellation and
+  require the cancelled outcome, zero active state, and successful normal inference.

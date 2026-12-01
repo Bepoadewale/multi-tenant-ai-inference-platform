@@ -1,13 +1,14 @@
 # GPU Lab Implementation Status
 
-**Owner update (2026-12-01 08:15 UTC):** PR #161 merged as `d81fb8b`; its reviewed
+**Owner update (2026-12-01 08:40 UTC):** PR #161 merged as `d81fb8b`; its reviewed
 Terraform renewal applied successfully with 0 creates, 11 in-place changes, and 0
-deletes. The validator limited those changes to project expiry tags and the exact
-Scheduler time. The same `g6.xlarge` remains running in `us-east-1b`, SSM is Online,
-and both the enabled Scheduler and active guest `systemd` timer now expire at
-`2026-12-01T19:40:00Z`. At 08:15 UTC, tracked L4 runtime is about 12h17m and
-compute-only arithmetic about `$9.89`; both are estimates rather than settled billing.
-The `$40` cap and 30-hour projection of `$37.0912` remain the planning boundary.
+deletes. The same `g6.xlarge` remains running in `us-east-1b`, SSM is Online, and
+both expiry controls now read `19:40 UTC`. Tracked L4 runtime is about 12h42m and
+compute-only arithmetic about `$10.22`, not settled billing. The `$40` cap and
+30-hour projection of `$37.0912` remain the planning boundary. PR #163 adds a
+cancellation-safe outcome write after authenticated live probes produced no outcome
+counter delta even though active gauges and Redis leases returned to zero. Its local
+regression tests pass; CI and deployment of the fix to the live gateway are pending.
 
 **Renewal evidence:** plan SHA-256
 `441b5543e382bb0b1e29e1b216057e9dfb76e373663d0a61eabb4a0674b78112`; monitored
@@ -133,7 +134,7 @@ absent, so its full alert configuration is covered by mocked preflight tests onl
 | 3. Ubuntu/NVIDIA/CUDA/Ansible | Manual install, GPU checks, and post-merge Ansible convergence/idempotency passed; the package-install transition was not observed | Ubuntu 24.04 host identified the L4; driver 580.196.11 and CUDA Toolkit 13.0.3 (`nvcc` 13.0.88) worked. A digest-pinned CUDA container ran `nvidia-smi`; CUDA vector addition and hash-locked PyTorch 2.14.0+cu130 matrix multiplication passed. Two post-merge Ansible runs reported `changed=0`; `python3.12-dev` had already been installed manually, so the role's behavior from absent state remains unobserved. The merged Triton wrapper passed with complete host/source metadata. |
 | 4. CUDA performance lab | CUDA and Triton computation measured; Nsight Systems capture completed; Nsight Compute remains unavailable | Corrected BF16 and FP16 numerical gates passed for matrix sizes 256, 512, and 1024. CPU, CUDA kernel, H2D, and D2H medians were captured. Triton vector add passed exact PyTorch comparison with ten synchronized CUDA-event samples. A separate Nsight Systems profile captured 25 CUDA C++ kernel launches, API summaries, and transfers on the L4; raw reports remain private outside Git. Both vector-add effective byte rates are cache-sensitive, not physical DRAM bandwidth. |
 | 5. vLLM and Qwen serving | Manual and Compose inference passed | Pinned Qwen revision `989aa7980e4cf806f80c7fef2b1adb7bc71aa306` and artifact digest were verified. vLLM 0.34.0 passed health, model listing, real completion, and stream checks; the Compose vLLM service and both gateways became ready on the L4. |
-| 6. Multi-tenant GPU gateway | Real tenant inference, cancellation, bounded timeout, and Redis outage passed | Three signed tenants completed real inference through both gateway replicas; invalid-identity 401, model-denial 403, signed-identity spoofing protection, and fail-closed Redis 503 behavior passed. Four client-cancelled L4 streams across both gateways released active gauges and Redis leases. A one-second backend timeout returned 502 in 1.071 seconds and released admission state; normal gateways recovered. The reusable cancellation helper still needs post-merge repeat execution. Cross-replica quota exhaustion and noisy-tenant/overload remain. |
+| 6. Multi-tenant GPU gateway | Tenant inference and authorization passed; cancellation outcome accounting remains unresolved | Three signed tenants completed real inference through both gateway replicas; invalid-identity 401, model-denial 403, signed-identity spoofing protection, and fail-closed Redis 503 behavior passed. Authenticated smoke passed again after fresh test identities were issued. A live 512-token stream returned HTTP 200 and content, then active gauges and Redis leases returned to zero without either success or cancelled outcome being recorded. PR #163 shields one shared asynchronous outcome task and adds a cancellation-during-write regression case; CI and live retest remain. Cross-replica quota exhaustion and noisy-tenant/overload remain. |
 | 7. GPU/AI observability | Live metrics, Redis alert, and DCGM scrape alert/recovery passed; dashboards/traces remain | Prometheus had six healthy targets and live DCGM, vLLM, and tenant-labeled gateway series. The Redis outage triggered `RedisTargetUnavailable`. Pausing DCGM Exporter for 75 seconds triggered `DCGMExporterUnavailable`; resuming restored its target to `up=1`. Dashboard screenshot/export, trace export/correlation, and external Alertmanager delivery remain. |
 | 8. Benchmarks and FinOps | Direct and gateway benchmarks executed; cost/telemetry analysis remains | The official vLLM runner completed 33 included runs (3,300 successful requests), replacing one terminal-affected run in isolation. The authenticated gateway comparison completed with 18 concurrent requests, 6 successful and 12 rejected by logical admission. Sanitized aggregates and chart are in `benchmark-results/`; benchmark-window cost per token is documented in PR #146; settled billing and a sanitized time-aligned GPU telemetry join remain unavailable. |
 | 9. Evaluation and releases | 1.5B v3 gate and initial champion registration passed; candidate/release/rollback remain | Six deterministic checks passed with zero failures; one subjective summary still needs owner review. On merged source `c699042`, the initial champion passed live runtime, artifact, and gateway checks; both gateways and vLLM were healthy, and signed post-check inference returned HTTP 200. Candidate rejection, independent approval, deployment, and verified rollback remain open. |
@@ -200,7 +201,7 @@ availability or physical tenant isolation.
 
 ## Current Next Actions
 
-1. Rerun the live cancellation helper and require a changed outcome counter, zero active gauges/Redis leases, and successful normal inference after cancellation.
+1. Merge PR #163 after required CI passes; deploy its merged gateway source on the L4, refresh short-lived identities, then rerun the bounded cancellation helper and require a changed outcome counter, zero active gauges/Redis leases, and successful normal inference afterward.
 2. Complete the evaluated candidate rejection, independent approval, sequential release, and verified rollback; keep subjective evaluation separate for owner review.
 3. Run remaining high-value tenant/noisy-neighbor, dashboard/trace, and incident recovery gates within the live expiry and remaining 30-hour/$40 planning allowance.
 4. Export sanitized evidence and actual benchmark/incident outputs. Reconcile current cost estimates without treating the Budget alert as a hard stop.

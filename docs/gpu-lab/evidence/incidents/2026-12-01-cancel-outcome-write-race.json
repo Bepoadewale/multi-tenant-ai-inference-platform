@@ -1,0 +1,76 @@
+{
+  "captured_at_utc": "2026-12-01T08:40:23Z",
+  "phase": 6,
+  "pr": 163,
+  "source_under_test": "d81fb8bf7f321403b0a8770fdb0f0289a9f57c2a",
+  "classification": "real AWS L4 request and sanitized command evidence; code fix local and pending review",
+  "gateway_refresh": {
+    "source_commit": "d81fb8bf7f321403b0a8770fdb0f0289a9f57c2a",
+    "result": "gateway-1, gateway-2, and MLflow rebuilt; existing vLLM stayed running",
+    "readiness": {
+      "gateway_1_http": 200,
+      "gateway_2_http": 200,
+      "vllm_http": 200
+    },
+    "authenticated_smoke": {
+      "passed": true,
+      "inference_requests": 4,
+      "observed": [
+        "signed tenant requests through both gateways",
+        "invalid identity rejected with 401",
+        "unauthorized model rejected with 403",
+        "tenant spoofing did not change signed tenant routing",
+        "streaming returned HTTP 200"
+      ]
+    }
+  },
+  "test_identity": {
+    "problem": "the previous synthetic Ed25519 tenant token had expired; the generator uses a four-hour lifetime",
+    "recovery": "reissued tokens with the existing private/public key pair; decoded customer-support claims matched issuer, audience, tenant, and inference.invoke role",
+    "seconds_until_expiry_at_check": 14399,
+    "secret_values_saved": false
+  },
+  "cancellation_probe": {
+    "route": "authenticated customer-support request through gateway 8081",
+    "output_cap_tokens": 512,
+    "http_status": 200,
+    "first_content_event_received": true,
+    "success_counter_before": 1.0,
+    "success_counter_after": 1.0,
+    "cancelled_counter_before": 0.0,
+    "cancelled_counter_after": 0.0,
+    "active_gauge_after": 0.0,
+    "redis_active_leases_after": 0,
+    "prompt_and_response_saved": false
+  },
+  "source_review": {
+    "observed_code_path": "the stream marks its outcome recorded before awaiting asynchronous metering; RedisMeter awaits a transactional pipeline and Prometheus counters increment after that await",
+    "failure_consistent_with": "cancellation interrupting the write after the recorded flag changes, which prevents the finally fallback from retrying",
+    "status": "reproduced locally with a cancellation-during-async-meter-write regression test; live cause remains a strong code-supported diagnosis until the merged fix is deployed and the probe passes"
+  },
+  "fix_status": {
+    "branch": "codex/gpu-cancellation-recording-shield",
+    "commit": "b3c3485",
+    "change": "one shielded per-request outcome task; the cancellation and finally paths await the same task",
+    "focused_tests": {
+      "passed": 33,
+      "failed": 0
+    },
+    "ruff_check": "passed",
+    "ci": "pending",
+    "merged": false,
+    "deployed_to_l4": false
+  },
+  "troubleshooting": [
+    "The first guarded Compose refresh was refused because the private GPU_SOURCE_COMMIT was stale; no containers changed. Updating that single provenance value to the verified checkout commit allowed the guarded deployment to succeed.",
+    "The first post-deploy cancellation requests received HTTP 401 because their four-hour synthetic tokens had expired. Reissuing identities with the existing key pair made the authenticated smoke pass.",
+    "A shell quoting error stopped one diagnostic before sending it to AWS Systems Manager. A corrected read-only diagnostic succeeded.",
+    "The first isolated pytest invocation lacked httpx; using the repository's existing Python 3.12 test environment initially found no generated ONNX fixture. Creating the ignored local fixture allowed the focused tests to pass."
+  ],
+  "limitations": [
+    "The new fix has not yet passed GitHub CI or been deployed to the live gateway.",
+    "The successful authenticated smoke is not a cancellation test.",
+    "No outcome counter increment was observed in the real cancellation probe; do not claim cancellation accounting is fixed."
+  ],
+  "redaction": "No AWS identifiers, IP addresses, tokens, private keys, prompts, response text, raw state, plans, or logs are present."
+}
