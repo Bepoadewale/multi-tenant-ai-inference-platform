@@ -8470,3 +8470,23 @@ software or host configuration was changed.
 - **CI/clean-room:** GitHub Actions run `46666467346` completed successfully with all six jobs: `python`, `local-e2e`, `gpu-observability`, `manifests`, `ansible`, and `supply-chain`. The fresh Ubuntu 24.04 local-e2e job ran `make install`, `make bootstrap-local`, `make smoke`, `make demo-flagship`, `make verify`, and `make clean-local`. Exact outcome is now recorded in `docs/governance/VALIDATION.md` and the evidence manifest. This is local CPU clean-room evidence only; it does not execute the helper on AWS or the L4.
 - **AWS/runtime:** no AWS action, deployment, test, GPU hours, or expiry change occurred. Last verified live snapshot is still 13:48 UTC: approximately 17h50m runtime, `$14.36` compute-only, and 19:40 UTC expiry. Settled billing is unavailable; the $40 cap and 30-hour planning limit remain.
 - **Next:** push this validation-ledger update; pass new-head CI and review; only then mark ready/merge. After merge, refresh AWS/host/token/cost/expiry and Redis state, deploy the exact merged source through the guarded path, run the finite test, and independently verify cleanup.
+
+### 2026-12-01 14:30–14:41 UTC — Revalidate recorded evidence and mark PR #172 ready
+
+- **Current PR/head:** PR #172 was changed from draft to ready for review on head `8b5fe9bb2344ffb06cf6d5ba62493146bf98da7c`. The first `gh pr ready` GraphQL request and a direct GraphQL retry returned GitHub internal errors; the GitHub connector's dedicated ready-for-review action succeeded. A REST read independently confirmed `draft=false`. The PR description now reflects the passing CI and remaining live-test limitations.
+- **CI:** current head run `46668274457` passed all six jobs, including a second fresh-runner `local-e2e` sequence (`make install`, `make bootstrap-local`, `make smoke`, `make demo-flagship`, `make verify`, `make clean-local`). Its exact result is recorded in the governance validation file and manifest. The earlier initial code head run `46666467346` also passed all six jobs and clean-room.
+- **Push workflow:** a separate push-event workflow run `46668259541` ended failed with no jobs and no downloadable log. The pull-request event workflow for the same head passed all six required jobs. This unexplained push-event outcome does not change the PR checks result; the PR workflow remains the validation source of record.
+- **Review:** no PR review submissions or review requests were present at 14:38 UTC. The PR is ready for review; no approval or merge is claimed.
+- **AWS/runtime:** no AWS action, GPU request, infrastructure mutation, or expiry change occurred. The last live preflight remains 13:48 UTC, so it must be refreshed before any host action. The 19:40 UTC expiry, $40 cap, and 30-hour planning ceiling remain unchanged.
+- **Next:** finish appending the current-head clean-room run to ticket, journal, status, and goal, validate and push this documentation correction, wait for current-head checks/review, merge when required gates pass, then conduct fresh live preflight and the bounded noisy-tenant test.
+
+### 2026-12-01 14:41 UTC — Record the current-head CI cycle and PR review state
+
+The validation-ledger update is being completed on PR #172 after run `46668274457`
+passed all six jobs, including local-e2e on the then-current docs head `8b5fe9b`. The
+same cycle is now indexed in the goal, ticket172, implementation status, governance
+validation, and evidence manifest. PR #172 is ready for review; there are no submitted
+reviews or review requests yet. A separate branch-push workflow run `46668259541`
+failed before creating any jobs and has no downloadable logs; the required PR workflow
+on the same commit passed. No AWS or L4 action was performed. Fresh AWS/host/token/
+expiry/cost reconciliation remains required before deployment or the finite live test.

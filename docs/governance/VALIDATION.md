@@ -1070,3 +1070,11 @@ Compose resources, images, volumes, and generated artifacts. This is the require
 project-scoped CI clean-room cycle for the helper source. It validates the local CPU
 platform and does not execute the noisy-tenant helper against AWS, Redis on the L4,
 or GPU inference. The live noisy-tenant gate remains open.
+
+The documentation record was added in a follow-up commit. The resulting current PR
+head `8b5fe9bb2344ffb06cf6d5ba62493146bf98da7c` also passed all six checks, including
+a second fresh-runner `local-e2e` clean-room cycle, in run
+[46668274457](https://github.com/Bepoadewale/multi-tenant-ai-inference-platform/actions/runs/46668274457).
+That run executed the same six commands above and confirms the validation-ledger
+update itself did not invalidate the clean-room result. It still does not exercise
+AWS or the live noisy-tenant helper.

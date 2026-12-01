@@ -79,7 +79,7 @@ guest-timer reconciliation.
   All six Redis counters and both active-request gauges returned to zero. The
   separate tenant request-concurrency ledger remains unproven. See tickets #166/#167
   and the evidence manifest.
-- **Active work:** bounded noisy-tenant proof (draft PR #172 is prepared and its
+- **Active work:** bounded noisy-tenant proof (PR #172 is ready for review and its
   CI/clean-room cycle passed; AWS execution remains pending); subjective candidate
   review;
   independent approval and sequential release/rollback; remaining tenant,

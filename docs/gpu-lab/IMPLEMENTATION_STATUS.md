@@ -1,9 +1,11 @@
 # GPU Lab Implementation Status
 
-**Latest update (2026-12-01 14:26 UTC):** draft PR #172 adds a finite noisy-tenant
-and second-tenant service check. Its head `72c4a08` passed all six required GitHub
-Actions jobs in run `46666467346`, including the fresh-runner local CPU clean-room
-sequence, now recorded in the governance validation ledger and evidence manifest.
+**Latest update (2026-12-01 14:41 UTC):** PR #172 is ready for review and adds a
+finite noisy-tenant and second-tenant service check. Initial head `72c4a08` passed all
+six required GitHub Actions jobs in run `46666467346`, including the fresh-runner
+local CPU clean-room sequence. After that record was added, current head `8b5fe9b`
+also passed all six jobs in run `46668274457`, including a second clean-room cycle;
+both are recorded in the governance validation ledger and evidence manifest.
 Fifteen focused tests, Ruff, shell syntax, 165-file Markdown link validation, and
 whitespace checks passed locally. The full local suite passed 357 tests with 2
 skips; local dependency audit could not run because the preserved Python 3.14 `.venv`

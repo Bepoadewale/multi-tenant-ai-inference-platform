@@ -58,13 +58,17 @@ customer-support success while proving all checked counters and gauges return to
 If capacity, rather than tenant request admission, produces the rejection, or the
 second tenant fails, record the real failure and keep this gate incomplete.
 
-## CI clean-room result (2026-12-01)
+## CI clean-room results (2026-12-01)
 
-Draft PR #172 head `72c4a089eb07b0fe6734dcdbb5503a341017ca30` passed all six required
+PR #172 initial head `72c4a089eb07b0fe6734dcdbb5503a341017ca30` passed all six required
 jobs in GitHub Actions run [46666467346](https://github.com/Bepoadewale/multi-tenant-ai-inference-platform/actions/runs/46666467346).
 The fresh Ubuntu 24.04 `local-e2e` job ran `make install`, `make bootstrap-local`,
 `make smoke`, `make demo-flagship`, `make verify`, and `make clean-local`; the
 project-scoped cleanup passed. This validates the local CPU package only. The AWS
-noisy-tenant run remains pending. The run is recorded in the governance validation
-ledger and evidence manifest. After committing this record, current-head CI and
-review must pass before the PR is marked ready.
+noisy-tenant run remains pending. The initial run is recorded in the governance
+validation ledger and evidence manifest. After that record was added, current head
+`8b5fe9bb2344ffb06cf6d5ba62493146bf98da7c` also passed all six checks, including a
+second clean-room cycle in
+[46668274457](https://github.com/Bepoadewale/multi-tenant-ai-inference-platform/actions/runs/46668274457).
+Both runs are recorded. PR #172 is now ready for review; merge and live AWS execution
+remain pending.
