@@ -1,6 +1,7 @@
 import asyncio
 import inspect
 import json
+import logging
 import os
 from contextlib import suppress
 from time import perf_counter
@@ -49,6 +50,9 @@ from inference_gateway.operations.service import analyse, estimate_cost, evaluat
 from inference_gateway.routing.rollout_store import RolloutStore
 from inference_gateway.routing.router import Router
 from opentelemetry import trace
+
+logger = logging.getLogger(__name__)
+OUTCOME_RECORD_TIMEOUT_SECONDS = 2.0
 
 
 class GatewayService:
@@ -278,6 +282,7 @@ class GatewayService:
             finish_reason_emitted = False
             ttft_ms = None
             recorded = False
+            recording_task: asyncio.Task | None = None
             actual_tokens = None
             lease_task = self._start_lease_watch(
                 tenant, reservation, asyncio.current_task()
@@ -289,28 +294,51 @@ class GatewayService:
                     usage.total_tokens = usage.prompt_tokens + usage.completion_tokens
 
             async def record(outcome: str) -> None:
-                nonlocal recorded
+                nonlocal recorded, recording_task
                 if recorded:
                     return
-                # Set before awaiting so a metering error cannot cause duplicate records.
+                if recording_task is None:
+                    update_estimated_usage()
+                    recording_task = asyncio.create_task(
+                        self._record(
+                            tenant,
+                            request.model,
+                            backend_name,
+                            version,
+                            request_id,
+                            usage,
+                            started,
+                            ttft_ms,
+                            True,
+                            outcome,
+                            release_context,
+                            usage_source=("backend_reported" if measured_usage else "gateway_estimate"),
+                        ),
+                        name=f"inference-outcome-{request_id}",
+                    )
+                # A client disconnect can cancel this generator while Redis is
+                # committing usage. Shield one per-request task, but keep the
+                # wait bounded so an unresponsive Redis server cannot retain the
+                # tenant's concurrency slot or lease indefinitely.
+                try:
+                    await asyncio.wait_for(
+                        asyncio.shield(recording_task),
+                        timeout=OUTCOME_RECORD_TIMEOUT_SECONDS,
+                    )
+                except TimeoutError:
+                    recording_task.cancel()
+
+                    def consume_recording_result(task: asyncio.Task) -> None:
+                        if not task.cancelled():
+                            task.exception()
+
+                    recording_task.add_done_callback(consume_recording_result)
+                    logger.warning(
+                        "inference outcome recording exceeded %.1f seconds; "
+                        "releasing request capacity",
+                        OUTCOME_RECORD_TIMEOUT_SECONDS,
+                    )
                 recorded = True
-                update_estimated_usage()
-                await self._record(
-                    tenant,
-                    request.model,
-                    backend_name,
-                    version,
-                    request_id,
-                    usage,
-                    started,
-                    ttft_ms,
-                    True,
-                    outcome,
-                    release_context,
-                    usage_source=(
-                        "backend_reported" if measured_usage else "gateway_estimate"
-                    ),
-                )
 
             try:
                 async for event in backend.stream(request):
