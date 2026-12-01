@@ -3,6 +3,11 @@ from prometheus_client import Counter, Gauge, Histogram
 REQUESTS = Counter(
     "inference_gateway_requests_total", "Inference requests", ["tenant", "model", "outcome"]
 )
+PRE_DISPATCH_REJECTIONS = Counter(
+    "inference_gateway_pre_dispatch_rejections_total",
+    "Inference requests rejected before any completion is dispatched to a backend",
+    ["tenant", "model", "reason"],
+)
 TOKENS = Counter("inference_gateway_tokens_total", "Metered tokens", ["tenant", "model", "type"])
 THROTTLES = Counter("inference_gateway_throttles_total", "Tenant throttles", ["tenant", "reason"])
 LATENCY = Histogram(
