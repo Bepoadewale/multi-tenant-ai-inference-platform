@@ -1,14 +1,15 @@
 # GPU Lab Implementation Status
 
-**Owner update (2026-12-01 08:40 UTC):** PR #161 merged as `d81fb8b`; its reviewed
-Terraform renewal applied successfully with 0 creates, 11 in-place changes, and 0
-deletes. The same `g6.xlarge` remains running in `us-east-1b`, SSM is Online, and
-both expiry controls now read `19:40 UTC`. Tracked L4 runtime is about 12h42m and
-compute-only arithmetic about `$10.22`, not settled billing. The `$40` cap and
-30-hour projection of `$37.0912` remain the planning boundary. PR #163 adds a
-cancellation-safe outcome write after authenticated live probes produced no outcome
-counter delta even though active gauges and Redis leases returned to zero. Its local
-regression tests pass; CI and deployment of the fix to the live gateway are pending.
+**Owner update (2026-12-01 09:12 UTC):** PR #163 merged as `7a5a8ce` after all six
+required CI jobs passed; the local end-to-end job passed on retry. The merged fix was
+deployed with the guarded host action. Four live client-cancelled streams across both
+gateways each recorded the cancelled outcome and cleared active gauges/Redis leases;
+post-cancellation inference returned HTTP 200. The same `g6.xlarge` is running in
+`us-east-1b`, SSM is Online, and both expiry controls remain at `19:40 UTC`. Tracked
+runtime is about 13h15m; compute-only arithmetic is about `$10.67`, not settled
+billing. The `$40` cap and 30-hour projection of `$37.0912` remain current. The user
+requested 40 runtime hours; that projects about `$49.45` all-in, so clarification on
+raising the spending cap to `$50` is pending. No new expiry was applied.
 
 **Renewal evidence:** plan SHA-256
 `441b5543e382bb0b1e29e1b216057e9dfb76e373663d0a61eabb4a0674b78112`; monitored
@@ -134,11 +135,11 @@ absent, so its full alert configuration is covered by mocked preflight tests onl
 | 3. Ubuntu/NVIDIA/CUDA/Ansible | Manual install, GPU checks, and post-merge Ansible convergence/idempotency passed; the package-install transition was not observed | Ubuntu 24.04 host identified the L4; driver 580.196.11 and CUDA Toolkit 13.0.3 (`nvcc` 13.0.88) worked. A digest-pinned CUDA container ran `nvidia-smi`; CUDA vector addition and hash-locked PyTorch 2.14.0+cu130 matrix multiplication passed. Two post-merge Ansible runs reported `changed=0`; `python3.12-dev` had already been installed manually, so the role's behavior from absent state remains unobserved. The merged Triton wrapper passed with complete host/source metadata. |
 | 4. CUDA performance lab | CUDA and Triton computation measured; Nsight Systems capture completed; Nsight Compute remains unavailable | Corrected BF16 and FP16 numerical gates passed for matrix sizes 256, 512, and 1024. CPU, CUDA kernel, H2D, and D2H medians were captured. Triton vector add passed exact PyTorch comparison with ten synchronized CUDA-event samples. A separate Nsight Systems profile captured 25 CUDA C++ kernel launches, API summaries, and transfers on the L4; raw reports remain private outside Git. Both vector-add effective byte rates are cache-sensitive, not physical DRAM bandwidth. |
 | 5. vLLM and Qwen serving | Manual and Compose inference passed | Pinned Qwen revision `989aa7980e4cf806f80c7fef2b1adb7bc71aa306` and artifact digest were verified. vLLM 0.34.0 passed health, model listing, real completion, and stream checks; the Compose vLLM service and both gateways became ready on the L4. |
-| 6. Multi-tenant GPU gateway | Tenant inference and authorization passed; cancellation outcome accounting remains unresolved | Three signed tenants completed real inference through both gateway replicas; invalid-identity 401, model-denial 403, signed-identity spoofing protection, and fail-closed Redis 503 behavior passed. Authenticated smoke passed again after fresh test identities were issued. A live 512-token stream returned HTTP 200 and content, then active gauges and Redis leases returned to zero without either success or cancelled outcome being recorded. PR #163 shields one shared asynchronous outcome task and adds a cancellation-during-write regression case; CI and live retest remain. Cross-replica quota exhaustion and noisy-tenant/overload remain. |
+| 6. Multi-tenant GPU gateway | Authenticated L4 inference, authorization, and cancellation outcome accounting passed; quota-stress gates remain | Three signed tenants completed real inference through both replicas; invalid identity 401, model denial 403, spoofing protection, and fail-closed Redis 503 passed. After PR #163 was merged and deployed, four client-cancelled streams across both gateways each incremented the cancelled outcome, cleared the active gauge and shared Redis lease, and a subsequent inference returned HTTP 200. Cross-replica quota exhaustion and noisy-tenant/overload remain. |
 | 7. GPU/AI observability | Live metrics, Redis alert, and DCGM scrape alert/recovery passed; dashboards/traces remain | Prometheus had six healthy targets and live DCGM, vLLM, and tenant-labeled gateway series. The Redis outage triggered `RedisTargetUnavailable`. Pausing DCGM Exporter for 75 seconds triggered `DCGMExporterUnavailable`; resuming restored its target to `up=1`. Dashboard screenshot/export, trace export/correlation, and external Alertmanager delivery remain. |
 | 8. Benchmarks and FinOps | Direct and gateway benchmarks executed; cost/telemetry analysis remains | The official vLLM runner completed 33 included runs (3,300 successful requests), replacing one terminal-affected run in isolation. The authenticated gateway comparison completed with 18 concurrent requests, 6 successful and 12 rejected by logical admission. Sanitized aggregates and chart are in `benchmark-results/`; benchmark-window cost per token is documented in PR #146; settled billing and a sanitized time-aligned GPU telemetry join remain unavailable. |
 | 9. Evaluation and releases | 1.5B v3 gate and initial champion registration passed; candidate/release/rollback remain | Six deterministic checks passed with zero failures; one subjective summary still needs owner review. On merged source `c699042`, the initial champion passed live runtime, artifact, and gateway checks; both gateways and vLLM were healthy, and signed post-check inference returned HTTP 200. Candidate rejection, independent approval, deployment, and verified rollback remain open. |
-| 10. Incidents and recovery | Redis, initial stream cancellation, backend timeout, DCGM scrape alert/recovery, and startup memory pressure observed; governed rollback and remaining drills remain | Redis alert/recovery, four client-cancelled L4 streams, 1.071-second backend timeout, and 75-second DCGM scrape pause/alert/recovery have evidence. A later stricter cancellation helper failed because of a metric-label order assumption; the cleanup gauges and leases were zero, but no exact delta is claimed. A second vLLM startup failed at KV-cache allocation while the primary service remained healthy; this did not test release-controller rollback. Remaining: fix/repeat the helper; candidate rollback; noisy-tenant queue saturation; gateway replica loss/recovery; host reboot; container-only GPU visibility failure; bounded cache pressure; and retry amplification. |
+| 10. Incidents and recovery | Redis, live stream cancellation, backend timeout, DCGM scrape alert/recovery, and startup memory pressure observed; governed rollback and remaining drills remain | Redis alert/recovery, four L4 stream cancellations with outcome and lease cleanup verified across both gateways, a 1.071-second backend timeout, and 75-second DCGM scrape pause/alert/recovery have evidence. A second vLLM startup failed at KV-cache allocation while the primary service stayed healthy; this did not test release-controller rollback. Remaining: candidate rollback; noisy-tenant queue saturation; gateway replica loss/recovery; host reboot; container-only GPU visibility failure; bounded cache pressure; and retry amplification. |
 | 11. Automation and CI | Terraform, Ansible, and Compose host paths used successfully; clean-room proof pending | Terraform applied the reviewed migration; Ansible configured the host idempotently; guarded deployment started the full Compose stack. Static/CI and local validations continue; final repeatable automation and teardown evidence remain. Paid cloud steps are excluded from ordinary PR CI. |
 | 12. Clean-room and teardown | Not complete; current GPU root remains active under expiry | The present 14-resource GPU root is running for the consolidated lab batch. It must be destroyed after evidence export and before the authorized expiry; independent resource-absence verification and one complete clean-room reproduction are still required. Final cost reconciliation and PDF/Word reports also remain. |
 
@@ -201,11 +202,10 @@ availability or physical tenant isolation.
 
 ## Current Next Actions
 
-1. Merge PR #163 after required CI passes; deploy its merged gateway source on the L4, refresh short-lived identities, then rerun the bounded cancellation helper and require a changed outcome counter, zero active gauges/Redis leases, and successful normal inference afterward.
-2. Complete the evaluated candidate rejection, independent approval, sequential release, and verified rollback; keep subjective evaluation separate for owner review.
-3. Run remaining high-value tenant/noisy-neighbor, dashboard/trace, and incident recovery gates within the live expiry and remaining 30-hour/$40 planning allowance.
-4. Export sanitized evidence and actual benchmark/incident outputs. Reconcile current cost estimates without treating the Budget alert as a hard stop.
-5. After evidence is complete, use the exact scoped Terraform destroy workflow and independently verify project-resource absence. Then finish the handbook, reproduction guide, interview guide, final report, and downloadable documents; keep the goal active until all required criteria have evidence.
+1. Complete the evaluated candidate rejection, independent approval, sequential release, and verified rollback; keep subjective evaluation separate for owner review.
+2. Run remaining high-value tenant/noisy-neighbor, dashboard/trace, and incident recovery gates within the live expiry and current 30-hour/$40 planning allowance. The requested 40-hour runtime awaits a decision on the modeled $50 cap.
+3. Export sanitized evidence and actual benchmark/incident outputs. Reconcile current cost estimates without treating the Budget alert as a hard stop.
+4. After evidence is complete, use the exact scoped Terraform destroy workflow and independently verify project-resource absence. Then finish the handbook, reproduction guide, interview guide, final report, and downloadable documents; keep the goal active until all required criteria have evidence.
 
 Earlier failed capacity attempts and their recoveries remain documented in the
 execution journal. The current deployment is a separate, verified `us-east-1b` L4

@@ -8143,3 +8143,47 @@ software or host configuration was changed.
   remains unverified against the fix.
 - **Next:** commit and push the bounded follow-up; allow the single existing GitHub
   checks watcher to finish; then deploy only after all required checks pass.
+
+### 2026-12-01 09:05–09:12 UTC — Merge, deploy, and verify cancellation recovery
+
+- **Phase/PR:** Phase 6, PR #163, merged as `7a5a8ce9fa69a075e82854ad4580aef38bcea3b8`.
+- **CI/review:** all six required jobs passed. The initial local-e2e job failed at the
+  sandbox-control demo with HTTP 500; the five other jobs passed. Reran only the failed
+  job; local-e2e then passed in 5m14s. The automated review finding about a stalled
+  Redis write was addressed by the two-second recording bound and regression test; its
+  review thread was replied to and resolved. The source branch was deleted after
+  verifying merge; this worktree was detached at merged main and retained.
+- **Starting AWS state:** expected AWS account verified; one `g6.xlarge` in
+  `us-east-1b`, SSM Online, IMDSv2 required, expiry still `19:40 UTC`. No Terraform
+  mutation or expiry extension was performed.
+- **Host source/deployment:** read-only SSM inspection confirmed a clean host checkout
+  at `d81fb8b` and private source pin matching that checkout. SSM fast-forwarded the
+  checkout to merged `7a5a8ce` and changed only `GPU_SOURCE_COMMIT` in the private
+  mode-0600 environment file. The guarded `make gpu-ec2-deploy` action succeeded,
+  rebuilding gateway-1, gateway-2, and MLflow. Gateway ports 8081/8082 and vLLM all
+  passed readiness with HTTP 200; Compose left vLLM running.
+- **Identity troubleshooting:** the first token-refresh attempt referenced an absent
+  host `.venv/bin/python` and failed with exit 127 before changing tokens. A read-only
+  SSM check confirmed `/usr/bin/python3` had the required packages. The corrected
+  system-Python refresh preserved the existing private-key SHA-256 and token-file
+  mode 0600. The key/token values were not printed or captured.
+- **Live cancellation validation:** the bounded four-iteration repository helper
+  passed. It cancelled streams across ports 8081, 8082, 8081, and 8082. Every request
+  returned HTTP 200, advanced the cancelled outcome, and observed zero active gateway
+  requests and zero shared Redis leases. A normal post-cancellation inference to port
+  8082 returned HTTP 200. Prompts and completions were not saved.
+- **Evidence:** sanitized result added at
+  `docs/gpu-lab/evidence/incidents/2026-12-01-cancel-outcome-live-pass.json` and
+  indexed in the manifest. It identifies a real AWS execution but omits the account,
+  instance ID, private key, tokens, prompt, and model output.
+- **Runtime/cost:** at 09:12 UTC, tracked runtime is approximately 13h15m and
+  compute-only arithmetic approximately `$10.67` at `$0.8048/hour`. The existing
+  30-hour all-in model remains `$37.0912` under the `$40` ceiling. The user requested
+  40 runtime hours; the comparable all-in estimate is about `$49.45`. A clarification
+  on a `$50` spending ceiling is pending. No extension beyond the current
+  `19:40 UTC` expiry was made. These values are estimates, not settled billing or a
+  hard AWS spend stop.
+- **Next:** complete governed candidate rejection, independent release approval,
+  sequential release/rollback, and the remaining high-value tenant, observability,
+  and incident gates within the confirmed spending/runtime boundary. Export evidence,
+  then perform the authorized scoped teardown and independent absence verification.

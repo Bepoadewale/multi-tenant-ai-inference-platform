@@ -1,0 +1,51 @@
+{
+  "captured_at_utc": "2026-12-01T09:11:54Z",
+  "phase": [6, 10, 11],
+  "classification": "real AWS single-L4 execution",
+  "source": {
+    "pull_request": 163,
+    "merge_commit": "7a5a8ce9fa69a075e82854ad4580aef38bcea3b8",
+    "required_ci": "all six jobs passed after the failed local-e2e job was rerun"
+  },
+  "environment": {
+    "region": "us-east-1",
+    "instance_type": "g6.xlarge",
+    "gpu": "one NVIDIA L4",
+    "administration": "AWS Systems Manager",
+    "expiry_at_utc": "2026-12-01T19:40:00Z"
+  },
+  "deployment": {
+    "guarded_host_action": "make gpu-ec2-deploy",
+    "status": "success",
+    "rebuilt_services": ["gateway-1", "gateway-2", "mlflow"],
+    "readiness": {
+      "gateway_8081_http": 200,
+      "gateway_8082_http": 200,
+      "vllm_http": 200
+    }
+  },
+  "identity_refresh": {
+    "synthetic_tenant_tokens_regenerated": true,
+    "existing_ed25519_private_key_sha256_unchanged": true,
+    "token_file_permissions": "0600",
+    "credential_values_retained": false
+  },
+  "cancellation_drill": {
+    "iterations": 4,
+    "gateway_ports": [8081, 8082, 8081, 8082],
+    "stream_http_statuses": [200, 200, 200, 200],
+    "cancelled_outcome_recorded_each_time": true,
+    "active_request_gauge_zero_after_each_stream": true,
+    "shared_redis_lease_absent_after_each_stream": true,
+    "post_cancellation_inference_http_status": 200,
+    "prompt_or_response_saved": false
+  },
+  "troubleshooting": [
+    "The first identity-refresh command referred to a nonexistent host .venv and failed before regenerating tokens.",
+    "A read-only host check confirmed system Python had the required identity packages; retry used system Python and verified the existing signing-key digest was unchanged."
+  ],
+  "limitations": [
+    "This is a bounded laboratory result on one EC2 host; it does not prove physical tenant isolation, high availability, or production reliability.",
+    "The drill validates four short client-cancelled streams and a post-cancellation request, not sustained load or every disconnect timing."
+  ]
+}
