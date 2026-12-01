@@ -259,14 +259,14 @@ unresponsive, or Docker reports no space left.
 
 ## Controlled fault-injection plan
 
-The live L4 Redis outage and recovery drill is complete. The local gateway
-cancellation check is also complete, but it did not use vLLM. The following table is
-the full controlled fault plan; each failure must be recorded only after it is
-actually observed and recovered. The three added scenarios—noisy tenant, gateway
-replica loss, and host reboot—are planned work, not completed evidence. Three further
-interview-focused scenarios are now included: container GPU device visibility, bounded
-model-cache storage pressure, and retry amplification. These also remain planned. Use
-the runbook's batch window and prepare recovery before each fault:
+The live L4 Redis outage and recovery drill is complete. The tracked gateway replica
+recovery and container GPU visibility drills are also complete. A planned EC2 reboot
+recovered the host and all 13 services; its report records that exact inference
+downtime was not measured. The following table is the controlled fault plan; each
+failure must be recorded only after it is observed and recovered. The noisy-tenant,
+gateway-replica, container-visibility, and host-reboot scenarios now have live evidence.
+Bounded model-cache storage pressure and retry amplification remain planned. Use the
+runbook's batch window and prepare recovery before each fault:
 
 | Scenario | Safe test boundary | Recovery verification | Current evidence |
 | --- | --- | --- | --- |
@@ -277,9 +277,9 @@ the runbook's batch window and prepare recovery before each fault:
 | GPU memory pressure | Increase one bounded request dimension only after measuring baseline headroom | Stop load, let sequences drain, verify service recovers | Not yet executed; require real L4 and budget window |
 | Prometheus scrape failure | Stop only the project exporter or use a local invalid target | Restore the target and confirm scrape resumes | Static config validation only |
 | Noisy tenant and bounded queue saturation | Start a bounded research request, require a second research request to be rejected, and send customer-support inference while both tenant gauges overlap; do not use open-ended load | Confirm tenant admission rejected the competing request, support returned HTTP 200 through vLLM before research completed, and Redis/gateway counters settled to zero | Live PR #172 drill passed; see `evidence/incidents/2026-12-01-noisy-tenant-fairness-drill.md`. This proves one bounded logical-policy case only. |
-| One gateway replica stops | Stop only one named gateway container after both replicas pass readiness; keep the other replica and shared services running | The surviving gateway serves one synthetic request; restart the stopped replica and verify both replicas and shared counters recover | Added to plan; not yet executed on L4; same-host behavior is not high availability |
-| EC2 host reboot | Issue one planned reboot through SSM after preserving evidence and confirming the independent expiry safeguard | Wait for SSM recovery; verify the driver, Docker services, vLLM, both gateways, monitoring targets, and one short inference request | Added to plan; not yet executed on L4 |
-| GPU visible on host but absent in a container | First verify the L4 on the host; run one digest-pinned CUDA image without GPU device passthrough, then repeat with the documented `--gpus all` setting; do not alter host driver or Docker daemon configuration | Confirm the negative control cannot access the GPU, the corrected container sees the same L4 and completes a tiny CUDA check, and the application health check reports readiness only after GPU access works | Added to plan; not yet executed as a controlled failure/recovery drill |
+| One gateway replica stops | Stop only one named gateway container after both replicas pass readiness; keep the other replica and shared services running | The surviving gateway serves one synthetic request; restart the stopped replica and verify both replicas and shared counters recover | Live L4 helper and independent post-check passed; see `INCIDENT-GPU-GATEWAY-REPLICA-001.md`. Same-host behavior is not high availability. |
+| EC2 host reboot | Issue one planned reboot through SSM after preserving evidence and confirming the independent expiry safeguard | Verify new kernel boot time, L4 and driver, Docker, vLLM, gateways, monitoring targets, authenticated inference, and clean admission state | Passed 2026-12-01; see `INCIDENT-GPU-HOST-REBOOT-001.md`. Exact service downtime was not measured because the SSM watcher missed the brief offline period. |
+| GPU visible on host but absent in a container | First verify the L4 on the host; run one digest-pinned CUDA image without GPU device passthrough, then repeat with the documented `--gpus all` setting; do not alter host driver or Docker daemon configuration | Confirm the negative control cannot access the GPU, the corrected container sees the same L4 and completes a tiny CUDA check, and the application health check reports readiness only after GPU access works | Live L4 negative control and corrected container passed in PR #168; see `evidence/incidents/2026-12-01-container-gpu-visibility-drill.md`. |
 | Bounded model-cache storage pressure | Use only an isolated, size-limited temporary filesystem or test volume with synthetic files; never fill the host root disk or persistent model cache | Confirm the test detects the capacity error, preserve logs, remove only the test container/volume after evidence export, and verify the real model cache and inference service remain healthy | Added to plan; not yet executed; an isolated test does not prove host EBS exhaustion behavior |
 | Retry amplification during a slow or failing backend | Send a fixed, small request set through a test-only slow/503 backend or an explicitly bounded L4 exercise; record original requests, attempts, queue depth, and Redis reservations; keep automatic retries bounded | Verify attempts stay within configured limits, requests do not multiply without bound, tenant leases/counters settle, and a fresh request succeeds after backend recovery | Added to plan; not yet executed; do not infer retry safety from a mock alone |
 
