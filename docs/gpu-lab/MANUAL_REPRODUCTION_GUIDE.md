@@ -1023,6 +1023,28 @@ physical GPU isolation, high availability, sustained-load behavior, or safety fo
 arbitrary request sizes. If it fails, check the rejection category and all six Redis
 counters plus both gateway gauges; do not repeat until all are zero.
 
+The next bounded command checks whether one noisy tenant can exhaust its own request
+concurrency limit while a second tenant still receives service. It starts exactly two
+simultaneous `research` requests and one `customer-support` request across the two
+gateways. A passing result requires one research HTTP 200, one research HTTP 429 caused
+by the research request-admission limit, and a customer-support HTTP 200. The helper
+checks initial state, limits response sizes and timeouts, saves only statuses and token
+counts, then verifies the research and customer-support Redis leases/reservations,
+shared GPU allocations/queues, and both tenants' gateway active gauges return to zero.
+It does not flush Redis or run an open-ended load generator. It still uses the same
+single shared L4; a passing test does not prove hardware isolation or sustained-load
+capacity.
+
+After this helper is merged and the L4 has been freshly reconciled, run it once:
+
+```bash
+GPU_EC2_NOISY_TENANT_CONFIRM=run make gpu-ec2-noisy-tenant
+```
+
+The current source change prepares this command; it has not yet been run on the L4.
+If another tenant is rejected or any admission counter remains nonzero, keep the gate
+open and inspect the sanitized result before another trial.
+
 Collect a private host snapshot outside the checkout. The tool refuses to write
 under the public repository and creates a new mode-`0700` directory with a mode-`0600`
 JSON file. It records versions, one-line GPU status, service states, readiness codes,

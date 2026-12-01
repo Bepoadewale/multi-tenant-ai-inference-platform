@@ -6,6 +6,17 @@ package uses a focused branch and pull request. Review and required CI checks mu
 before merge; implementation pull requests must include the repository's clean-room
 evidence.
 
+**Current execution update (2026-12-01 14:08 UTC):** PR #170 is merged, and its real
+L4 cross-gateway request-concurrency test passed with one admitted research request,
+one tenant-ledger rejection, and independently verified zero cleanup counters. A new
+bounded three-request noisy-tenant helper is being prepared in PR #172; it requires one
+research success, one research concurrency rejection, a successful customer-support
+request, and zero post-test state. It has not run on AWS. The L4 remains under its
+19:40 UTC expiry and the `$40` cap / 30-hour plan; verify current state and remaining
+cost before any next host operation. Remaining gates include noisy-tenant proof,
+release review/approval and rollback, observability/incident evidence, GPU clean-room,
+teardown, final cost reconciliation, and educational deliverables.
+
 **Historical readiness update (2026-11-30 18:23 UTC):** the latest PR #141 merged as
 `aecc98e`. A fresh GPU Terraform root is applied in `us-east-1c`; one `g6.xlarge` is
 stopped between work sessions, while its 14-resource state and support resources
@@ -96,8 +107,7 @@ guest-timer reconciliation.
   bounded cache pressure; retry amplification. The original Phase 10 catalogue has
   29 candidate scenarios, but that is not a mandate to execute every scenario when
   unsafe, redundant, or outside the cost envelope.
-- **Other remaining work:** separate cross-replica request-concurrency ledger proof
-  and failure accounting; additional
+- **Other remaining work:** noisy-tenant proof and failure accounting; additional
   dashboard/trace evidence; governed distinct-candidate rejection and rollback with independent
   approval; representative incident evidence; a genuinely clean-room reproduction;
   authorized teardown and independent absence checks; complete final reports, learning

@@ -1,0 +1,89 @@
+import pytest
+
+from scripts.gpu_ec2_noisy_tenant import validate_trial
+
+
+def _success(tenant: str, port: int) -> tuple[str, int, tuple[int, bytes]]:
+    return tenant, port, (200, b'{"x_backend":"vllm-single-l4","usage":{"total_tokens":9}}')
+
+
+def _rejected(reason: str) -> tuple[str, int, tuple[int, bytes]]:
+    return "research", 8082, (429, f'{{"detail":"{reason}"}}'.encode())
+
+
+def _clear_state() -> tuple[dict[str, int], dict[str, int]]:
+    return ({"leases": 0, "reservations": 0, "gpu_allocated": 0}, {"research": 0, "support": 0})
+
+
+def test_noisy_tenant_is_rejected_while_other_tenant_succeeds():
+    redis_state, active = _clear_state()
+    summaries = validate_trial(
+        [
+            _success("research", 8081),
+            _rejected("tenant queue wait exceeded"),
+            _success("customer-support", 8082),
+        ],
+        redis_state,
+        active,
+    )
+    assert [item["status"] for item in summaries] == [200, 429, 200]
+
+
+def test_gpu_capacity_rejection_is_not_accepted_as_tenant_isolation():
+    redis_state, active = _clear_state()
+    with pytest.raises(
+        RuntimeError, match="request was not rejected by its tenant concurrency limit"
+    ):
+        validate_trial(
+            [
+                _success("research", 8081),
+                _rejected("simulated GPU tenant capacity quota exceeded"),
+                _success("customer-support", 8082),
+            ],
+            redis_state,
+            active,
+        )
+
+
+def test_other_tenant_must_remain_serviceable():
+    redis_state, active = _clear_state()
+    with pytest.raises(RuntimeError, match="other tenant did not remain serviceable"):
+        validate_trial(
+            [
+                _success("research", 8081),
+                _rejected("tenant concurrent_requests quota exceeded"),
+                ("customer-support", 8082, (429, b'{"detail":"temporary capacity issue"}')),
+            ],
+            redis_state,
+            active,
+        )
+
+
+def test_stale_redis_or_gateway_state_fails_validation():
+    redis_state, active = _clear_state()
+    redis_state["research_reservations"] = 1
+    with pytest.raises(RuntimeError, match="state or a gateway active gauge remained nonzero"):
+        validate_trial(
+            [
+                _success("research", 8081),
+                _rejected("tenant queue wait exceeded"),
+                _success("customer-support", 8082),
+            ],
+            redis_state,
+            active,
+        )
+
+
+def test_rejection_reason_is_sanitized():
+    redis_state, active = _clear_state()
+    with pytest.raises(RuntimeError) as caught:
+        validate_trial(
+            [
+                _success("research", 8081),
+                _rejected("private synthetic payload detail"),
+                _success("customer-support", 8082),
+            ],
+            redis_state,
+            active,
+        )
+    assert "private synthetic payload detail" not in str(caught.value)

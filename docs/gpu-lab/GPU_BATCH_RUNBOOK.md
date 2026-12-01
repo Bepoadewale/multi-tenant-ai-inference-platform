@@ -1,17 +1,17 @@
 # Single-L4 GPU Batch Runbook
 
-**Current owner update (2026-12-01 12:49 UTC):** PR #168 merged as `6f2965c` after
-all six checks passed and review found no major issues. The project L4 remains under
-its last verified expiry of `2026-12-01T19:40:00Z`; no extension was applied. The
-bounded container visibility drill passed on the real L4: no-device output exited 6,
-explicit access exposed one L4, the serving Compose stack remained healthy, and both
-temporary containers were removed. Cumulative tracked use is about 16h51m and
-compute-only arithmetic about `$13.56`; billing is not settled. The `$40` project cap
-and 30-hour / `$37.09` estimate remain binding; 40 hours is about `$49.45`. Still
-outstanding are request-concurrency and noisy-tenant gates, governed release and
-rollback, dashboard/trace and cost evidence, other incident drills, final clean-room
-reproduction, evidence export, teardown, and learning deliverables. The latest AWS
-inventory was read-only at 12:46 UTC; recheck it before any later host or cloud action.
+**Current owner update (2026-12-01 13:48 UTC):** PR #170 merged as `3bad66f` after
+all six checks passed. Its live L4 request-concurrency trial returned one successful
+vLLM request and one request-admission rejection across the two gateways; independent
+checks confirmed all active and queued state returned to zero. The project L4 remains
+under the last verified expiry of `2026-12-01T19:40:00Z`; no extension was applied.
+Tracked use is about 17h50m and compute-only arithmetic about `$14.36`; billing is not
+settled. The `$40` project cap and 30-hour / `$37.09` estimate remain binding; 40 hours
+is about `$49.45`. A three-request noisy-tenant helper is being prepared; it has not
+been run on the L4. Governed release and rollback, dashboard/trace and cost evidence,
+other incident drills, final clean-room reproduction, evidence export, teardown, and
+learning deliverables remain. Recheck AWS, host, expiry, and cost before later paid
+operations.
 
 **Historical owner update (2026-12-01 10:18 UTC):** PRs #161–#165 are merged. The
 expiry-only renewal and guest timer now agree on `2026-12-01T19:40:00Z`; no further
