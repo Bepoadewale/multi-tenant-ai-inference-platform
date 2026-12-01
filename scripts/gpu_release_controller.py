@@ -276,7 +276,6 @@ def verify_container_config(inspect: dict[str, Any], manifest: ReleaseManifest) 
         raise ControllerError("running vLLM container does not use the verified model-cache volume")
     command = config.get("Cmd") or []
     expected = {
-        "--model": manifest.model_id,
         "--revision": manifest.model_revision,
         "--served-model-name": manifest.runtime_config["served_model_name"],
         "--dtype": manifest.runtime_config["dtype"],
@@ -287,7 +286,14 @@ def verify_container_config(inspect: dict[str, Any], manifest: ReleaseManifest) 
         "--tensor-parallel-size": str(manifest.runtime_config["tensor_parallel_size"]),
     }
     actual = {command[index]: command[index + 1] for index in range(len(command) - 1)}
-    if any(actual.get(key) != value for key, value in expected.items()):
+    # vLLM 0.34 accepts the model ID positionally; older releases also used
+    # --model. Accept both forms while still checking the exact live model.
+    actual_model = actual.get("--model")
+    if actual_model is None and command and not command[0].startswith("--"):
+        actual_model = command[0]
+    if actual_model != manifest.model_id or any(
+        actual.get(key) != value for key, value in expected.items()
+    ):
         raise ControllerError("running vLLM command does not match the active manifest")
 
 

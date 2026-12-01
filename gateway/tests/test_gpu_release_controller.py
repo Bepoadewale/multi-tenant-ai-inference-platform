@@ -260,6 +260,32 @@ def test_running_container_must_match_the_active_manifest(tmp_path):
         },
     }
     verify_container_config(inspect, champion)
+    inspect["Config"]["Cmd"] = [
+        MODEL_ID,
+        "--revision", "a" * 40,
+        "--served-model-name", "gpu-default",
+        "--dtype", "bfloat16",
+        "--max-model-len", "8192",
+        "--max-num-seqs", "2",
+        "--max-num-batched-tokens", "8192",
+        "--gpu-memory-utilization", "0.85",
+        "--tensor-parallel-size", "1",
+    ]
+    verify_container_config(inspect, champion)
+    inspect["Config"]["Cmd"][0] = "Qwen/another-model"
+    with pytest.raises(ControllerError, match="command does not match"):
+        verify_container_config(inspect, champion)
+    inspect["Config"]["Cmd"] = [
+        "--model", MODEL_ID,
+        "--revision", "a" * 40,
+        "--served-model-name", "gpu-default",
+        "--dtype", "bfloat16",
+        "--max-model-len", "8192",
+        "--max-num-seqs", "2",
+        "--max-num-batched-tokens", "8192",
+        "--gpu-memory-utilization", "0.85",
+        "--tensor-parallel-size", "1",
+    ]
     inspect["Config"]["Image"] = "vllm/vllm-openai:latest"
     with pytest.raises(ControllerError, match="image does not match"):
         verify_container_config(inspect, champion)

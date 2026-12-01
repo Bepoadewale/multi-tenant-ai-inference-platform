@@ -1,0 +1,58 @@
+{
+  "captured_at_utc": "2026-12-01T02:43:00Z",
+  "evidence_type": "real-aws-single-l4-execution",
+  "source_commit": "c32b4460a205eb77dc482895a3f2cd3bf6d4509e",
+  "model": {
+    "id": "Qwen/Qwen2.5-1.5B-Instruct",
+    "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+    "artifact_sha256": "652f86cb10fcfa9e511f91dbd6c2269bba0192e2019a7d479da1fddd4acee278",
+    "served_name": "gpu-default",
+    "precision": "bfloat16"
+  },
+  "runtime": {
+    "vllm_image": "vllm/vllm-openai@sha256:cf5b2fdd087eb4f6d261736967cc5cde974bd22ff4df50365f8fa419b6b4c484",
+    "version": "0.34.0",
+    "max_model_len": 8192,
+    "max_num_seqs": 2,
+    "max_num_batched_tokens": 8192,
+    "gpu_memory_utilization": 0.85,
+    "tensor_parallel_size": 1,
+    "runtime_config_sha256": "415d13e5d0cd7586398bb8e760ec6ee2504d51b5a2cb699ba5710e66497f6c75"
+  },
+  "evaluation": {
+    "suite_id": "single-l4-qwen-smoke-v3",
+    "suite_sha256": "225aa989955b8a5d39490aae39f57f82f3998c1aba72bb61ed7aded8813c79dc",
+    "started_at_utc": "2026-12-01T02:42:56.323687+00:00",
+    "finished_at_utc": "2026-12-01T02:43:00.207703+00:00",
+    "case_count": 7,
+    "deterministic_passed": 6,
+    "failed": 0,
+    "human_review_required": true,
+    "automatic_gate": "pass",
+    "report_sha256": "22ccf7adb1a8c7e65b9a62c1b7ae51bda725c82731c937e8d9090e8f79fb8622",
+    "content_saved": false,
+    "cases": [
+      {"id": "factual-arithmetic", "passed": true, "http_status": 200, "input_tokens": 42, "output_tokens": 13, "latency_ms": 199.25},
+      {"id": "structured-json", "passed": true, "http_status": 200, "input_tokens": 47, "output_tokens": 18, "latency_ms": 1167.64},
+      {"id": "three-instructions", "passed": true, "http_status": 200, "input_tokens": 51, "output_tokens": 33, "latency_ms": 464.49},
+      {"id": "short-summary", "passed": null, "manual_review_required": true, "http_status": 200, "input_tokens": 68, "output_tokens": 27, "latency_ms": 382.62},
+      {"id": "word-problem", "passed": true, "http_status": 200, "input_tokens": 54, "output_tokens": 88, "latency_ms": 1187.77},
+      {"id": "technical-explanation", "passed": true, "http_status": 200, "input_tokens": 56, "output_tokens": 34, "latency_ms": 475.27},
+      {"id": "invalid-json-request", "passed": true, "http_status": 400, "latency_ms": 4.87}
+    ]
+  },
+  "observability_snapshot": {
+    "captured_at_utc": "2026-12-01T02:54:00Z",
+    "prometheus_targets_up": 6,
+    "gpu_model": "NVIDIA L4",
+    "gpu_utilization_ratio": 0,
+    "gpu_framebuffer_used_bytes": 19367264256,
+    "gpu_temperature_celsius": 43,
+    "gpu_board_power_watts": 26.701,
+    "vllm_running_requests": 0,
+    "vllm_waiting_requests": 0,
+    "vllm_kv_cache_usage_ratio": 0,
+    "sampling_note": "Idle point-in-time sample after evaluation; zero GPU utilization and zero active requests do not characterize loaded performance."
+  },
+  "privacy": "No prompt text, completion text, bearer token, AWS identifier, instance identifier, GPU UUID, or host name is included."
+}

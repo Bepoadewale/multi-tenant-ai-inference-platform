@@ -1,0 +1,90 @@
+{
+  "captured_at_utc": "2026-12-01T02:24:20Z",
+  "phase": "Phases 2 and 3; clean-room host configuration",
+  "pull_request": 155,
+  "source_commit": "c32b4460a205eb77dc482895a3f2cd3bf6d4509e",
+  "execution_kind": "real AWS EC2 execution through Systems Manager Session Manager",
+  "aws_region": "us-east-1",
+  "availability_zone": "us-east-1b",
+  "instance_type": "g6.xlarge",
+  "host": {
+    "image": "Canonical Ubuntu 24.04 amd64",
+    "kernel": "7.0.0-1018-aws",
+    "vcpus": 4,
+    "system_memory_gib_approx": 15,
+    "root_volume": "100 GiB encrypted gp3",
+    "imds": "v2 required",
+    "inbound_rules": 0,
+    "ssm": "Online after reboot"
+  },
+  "configuration": {
+    "nvidia_driver": "580.196.11",
+    "cuda_toolkit_package": "13.0.3-1",
+    "cuda_compiler": "13.0.88",
+    "docker_engine": "29.9.3",
+    "nvidia_container_toolkit": "1.20.2",
+    "pytorch": "2.14.0+cu130",
+    "ansible_first_run": {
+      "ok": 32,
+      "changed": 18,
+      "failed": 0,
+      "rebooted": true
+    },
+    "ansible_second_run": {
+      "ok": 34,
+      "changed": 0,
+      "failed": 0
+    }
+  },
+  "gpu_checks": {
+    "pci_device": "one NVIDIA L4 at 0000:31:00.0",
+    "nvidia_smi": "driver 580.196.11; one L4; CUDA driver API reports 13.0",
+    "docker_runtime_names": [
+      "io.containerd.runc.v2",
+      "nvidia",
+      "runc"
+    ],
+    "cuda_container": {
+      "image": "nvidia/cuda:13.0.2-base-ubuntu24.04@sha256:605fb0c8acf8674e164d822da8a8521f3a655056e569f0899e72ae940e1fe7dc",
+      "result": "nvidia-smi inside the container identified one NVIDIA L4"
+    },
+    "pytorch": {
+      "cuda_available": true,
+      "device": "NVIDIA L4",
+      "matrix": "2048x2048 ones multiplied on CUDA; synchronized result element was 2048.0",
+      "peak_allocated_bytes": 42074112,
+      "note": "PyTorch emitted a warning that optional NumPy was not installed; CUDA computation succeeded."
+    }
+  },
+  "failed_attempts": [
+    {
+      "operation": "Ansible check mode",
+      "observed_error": "Could not open /var/tmp/gpu-lab-cuda-keyring.deb; check mode had predicted but not created the file.",
+      "resolution": "Retained the failure and changed the local role to skip vendor/GPU package tasks in check mode with an explanatory message. The source fix still needs local/CI validation."
+    },
+    {
+      "operation": "first guarded Make target on the clean Ubuntu host",
+      "observed_error": "make: not found",
+      "resolution": "Ran the repository's direct pinned Ansible command after installing its locked Ansible environment; that role installed build-essential, making make available for the second guarded run."
+    }
+  ],
+  "does_demonstrate": [
+    "One standard Ubuntu EC2 guest exposed one NVIDIA L4.",
+    "Pinned NVIDIA, CUDA, Docker, NVIDIA Container Toolkit, and PyTorch components were configured by Ansible.",
+    "A real synchronized PyTorch operation and a digest-pinned CUDA container used the L4.",
+    "The second Ansible configuration reported no changes."
+  ],
+  "does_not_demonstrate": [
+    "Model inference; the pinned vLLM image and model download were still in progress at capture time.",
+    "The validity of the local Ansible check-mode source fix; its CI validation remains pending.",
+    "Bare-metal control, physical GPU isolation, multi-host reliability, or production availability.",
+    "Settled AWS billing."
+  ],
+  "redactions": [
+    "AWS account and instance identifiers",
+    "Public IP address",
+    "SSM session identifier",
+    "GPU serial number and UUID",
+    "Credential and token contents"
+  ]
+}

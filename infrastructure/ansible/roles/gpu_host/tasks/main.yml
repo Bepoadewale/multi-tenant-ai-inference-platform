@@ -67,9 +67,22 @@
 
 - name: Configure NVIDIA drivers, CUDA compiler, Docker, and container GPU support
   ansible.builtin.import_tasks: install_gpu_stack.yml
+  when: not ansible_check_mode
 
 - name: Install the hash-locked standalone PyTorch CUDA environment
   ansible.builtin.import_tasks: install_torch.yml
+  when: not ansible_check_mode
 
 - name: Verify host GPU driver and compiler
   ansible.builtin.import_tasks: verify_gpu_stack.yml
+  when: not ansible_check_mode
+
+- name: Explain GPU package checks deferred in Ansible check mode
+  ansible.builtin.debug:
+    msg: >-
+      Check mode validated the target OS and visible L4, and previewed base OS
+      prerequisites. It cannot model the vendor keyring, repository metadata,
+      pinned GPU packages, Docker runtime, and PyTorch install chain as one
+      transaction. Those tasks were skipped; review the pinned role defaults and
+      run the normal guarded configuration to apply and verify them.
+  when: ansible_check_mode

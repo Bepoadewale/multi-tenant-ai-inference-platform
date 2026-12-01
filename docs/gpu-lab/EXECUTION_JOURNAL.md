@@ -1,3 +1,48 @@
+# 2026-12-01 01:58–02:24 UTC — Launch and configure a clean L4 host
+
+- **Phase / branch / PR:** Phases 2–3 and clean-room preparation; local review branch
+  `codex/gpu-batch-launch-recovery`; PR #155 merged as `c32b446`. Follow-up playbook
+  fix is uncommitted on the local branch.
+- **Starting AWS state:** expected AWS identity verified. Remote GPU Terraform state
+  contained 11 network/IAM resources and no instance. A fresh exact saved plan in
+  `us-east-1b` passed the strict retry validator. Its apply completed under run
+  `20261201T0155Z-gpu-capacity-retry`; the run monitor recorded success. The live
+  `g6.xlarge` is in `us-east-1b`, requires IMDSv2, has an encrypted 100-GiB gp3 root,
+  has no inbound rules, is online in SSM, and has an enabled UTC expiry schedule at
+  `2026-12-01T12:50:00Z`. The first tag query used `Project` instead of the actual
+  lowercase `project` key and returned no rows. The exact instance lookup from the
+  private apply log reconciled the result; no second apply was started.
+- **Cost/runtime:** the earlier four L4 lifecycles used 6h00m38s. At 02:24 UTC this
+  new instance had used about 25m33s, making cumulative successful runtime about
+  6h26m11s. The $25 ceiling remains binding; the refreshed batch must finish inside
+  the remaining project runtime/cost allowance and scheduled expiry. Cost Explorer
+  has not supplied settled, reconcilable project billing.
+- **Clean host checks:** Ubuntu 24.04 x86_64, four vCPUs, 15 GiB RAM, encrypted
+  100-GiB root volume, and one PCI-visible NVIDIA L4 were confirmed before the
+  driver was installed. `nvidia-smi` was absent, as expected on the standard AMI.
+- **Failed attempts retained:** Ansible `--check --diff` failed at the CUDA keyring
+  installation because check mode predicted a download but did not create the file.
+  The source now skips the vendor/GPU install chain during check mode and explains
+  that limitation; local Ansible validation is still pending because Ansible is not
+  installed on the Mac. The first guarded `make gpu-ec2-configure` command failed
+  because this standard Ubuntu image did not include `make`. The documented direct
+  Ansible command then installed `build-essential` and succeeded. Do not erase either
+  failure from the project history.
+- **Host configuration:** pinned NVIDIA driver `580.196.11`, CUDA Toolkit `13.0.3`
+  with `nvcc 13.0.88`, Docker Engine `29.9.3`, NVIDIA Container Toolkit `1.20.2`,
+  and the hash-locked PyTorch CUDA environment (`2.14.0+cu130`) installed through the
+  repository's Ansible playbook. First run: `ok=32 changed=18 failed=0`; host rebooted
+  through the active SSM session. After reconnect, `nvidia-smi` identified one L4,
+  Docker listed the NVIDIA runtime, a 2048×2048 CUDA matrix multiplication returned
+  the expected `2048.0`, and the digest-pinned CUDA container saw the L4. The Python
+  output warned that optional NumPy was absent; PyTorch CUDA computation still
+  succeeded. Second guarded Ansible run: `ok=34 changed=0 failed=0`, including the
+  playbook's synchronized 512×512 GPU check.
+- **Next:** complete the manual pinned vLLM and Qwen inference checks; hash the actual
+  downloaded model snapshot; start the Compose stack; run the prioritized multi-tenant,
+  evaluation, monitoring, benchmark, and incident checks; export sanitized evidence;
+  then destroy and independently reconcile the project resources.
+
 # 2026-12-01 00:44–01:01 UTC — Fix expiry renewal in capacity-retry review
 
 - **Phase / branch / PR:** Phase 2; `codex/gpu-capacity-retry`; PR #155, current
@@ -7269,3 +7314,246 @@ software or host configuration was changed.
 - **Next:** request renewed review; resolve any remaining findings, then merge only
   after checks remain green and review is clear. Continue waiting for authorization to
   delete only the specified temporary generated files.
+
+## 2026-12-01 01:51–01:58 UTC — Merge capacity recovery and start bounded retry
+
+- **Phase / PR:** Phase 2 infrastructure recovery. PR #155 merged as `c32b446` at
+  01:51:49 UTC after all six CI jobs passed and both review threads were resolved.
+  GitHub deleted the remote source branch; after confirming the PR was merged, the
+  local source branch was deleted. The next work is on
+  `codex/gpu-batch-launch-recovery`.
+- **AWS preflight and reconciliation:** the configured key profile matched the
+  expected project account without printing the identifier. The approved On-Demand
+  G/VT quota is 4 vCPUs. AWS lists `g6.xlarge` in `us-east-1b`, `1c`, `1d`, and `1f`;
+  this is an offering check, not reserved capacity. Terraform remote state contains
+  11 managed GPU-root resources. An exact project-tag EC2 query found no non-terminated
+  instance. The project Scheduler group exists but has no schedules. The retained
+  Budget preflight confirmed the expected monthly project Budget and three actual-cost
+  email notifications, with subscriber addresses hidden. All these checks were
+  read-only.
+- **Cost inputs:** AWS Price List API again returned Linux shared `g6.xlarge` at
+  `$0.8048/hour`. December 1 Cost Explorer by project tag returned no groups with
+  `Estimated=true`; this is delayed/absent tagging data, not proof of zero spend. The
+  conservative case for 11 more instance-hours remains 17h 00m 38s cumulative and
+  `$23.7489` modeled all-in, with `$1.2511` headroom under the `$25` ceiling. It is not
+  settled billing or a hard stop. The 20-hour target does not override the cost cap.
+- **Exact plan:** fresh plan file is private at
+  `.local/gpu-ec2-azb-retry-20261201T0155Z.tfplan`; SHA-256 is
+  `3f811aa76f2e619dbd6dae7833529a5c0c3f8b3b54bbec32a4d7f9fef13c72da`. The validator
+  passed in `capacity-retry` mode and reported 5 creates, 8 updates limited to the
+  reviewed expiry value in `tags` and `tags_all`, and 2 destroys limited to the old
+  subnet and route association. Target is one encrypted 100 GiB gp3 `g6.xlarge` in
+  `us-east-1b`, with IMDSv2 and no inbound rules. Expiry is `2026-12-01T12:50:00Z`.
+- **Cloud mutation:** apply was started only after exact-plan and cost review through
+  the existing PID monitor. Run ID `20261201T0155Z-gpu-capacity-retry`; Terraform root
+  `infrastructure/terraform/environments/gpu-ec2`; monitor PID `10296`; wrapper PID
+  `10308`; private log `.local/terraform-runs/20261201T0155Z-gpu-capacity-retry/apply.log`.
+  The run record said `running` when last checked. No success or instance launch is
+  claimed yet. Do not start another Terraform operation against this state.
+- **Local host:** the earlier isolated macOS clean-room attempt had Docker Desktop
+  image-layer I/O errors and reduced free space to 116 MiB; scoped image deletion freed
+  about 2 GiB but did not return. The temporary checkout's generated `.venv`, `models/`,
+  and `.local/` still await owner authorization before file removal. Do not run another
+  local Docker test until that state is resolved.
+- **Next:** after at least five minutes, inspect only this run ID's `run.json` and
+  `apply.log`. Once terminal, independently reconcile Terraform state, EC2, Scheduler,
+  and SSM. If launch succeeds, continue the prepared GPU session within the 11-hour
+  remaining-work estimate and export evidence before scoped teardown.
+
+## 2026-12-01 02:24–03:01 UTC — Real Qwen evaluation, admission cancellation, and scrape recovery
+
+- **Phase / PR:** Phases 5–10 on branch `codex/gpu-batch-launch-recovery`; PR for this
+  work is being prepared. The GPU host and Compose services are still active under the
+  existing expiry schedule. No new infrastructure was created.
+- **Starting state:** one fresh Ubuntu 24.04 `g6.xlarge` in `us-east-1b` was SSM-online.
+  Ansible had installed NVIDIA driver `580.196.11`, CUDA Toolkit `13.0.3`, Docker
+  `29.9.3`, NVIDIA Container Toolkit `1.20.2`, and PyTorch `2.14.0+cu130`; reboot and
+  `changed=0` idempotency were already verified. The manual vLLM test, Compose deploy,
+  and tenant smoke were completed. All 13 Compose services were running, with vLLM,
+  MLflow, Redis, and both gateways healthy.
+- **LLM evaluation:** vLLM image `v0.34.0` loaded pinned Qwen/Qwen2.5-1.5B-Instruct
+  revision `989aa7980e4cf806f80c7fef2b1adb7bc71aa306` in BF16. The model artifact
+  digest recomputed as
+  `652f86cb10fcfa9e511f91dbd6c2269bba0192e2019a7d479da1fddd4acee278`. The seven-case
+  suite ran from `02:42:56` to `02:43:00 UTC`; six deterministic cases passed, zero
+  cases failed, and the one subjective summary case remains for human review. The
+  automatic gate passed. Raw sanitized report SHA-256 is
+  `22ccf7adb1a8c7e65b9a62c1b7ae51bda725c82731c937e8d9090e8f79fb8622`; the report
+  stores only case IDs, check summaries, token counts, latency, completion hashes, and
+  provenance, not prompts or generated text. MLflow recorded the run and its artifact
+  list exposed `evaluation/results.json`; an initial guessed download URL returned
+  404. The actual sanitized host artifact was already available at
+  `/var/tmp/gpu-lab/evidence/evaluation/results.json` and is retained privately.
+- **Live observability:** Prometheus returned six healthy targets. An idle point sample
+  showed L4 utilization 0, framebuffer memory 19,367,264,256 bytes, temperature 43 C,
+  board power 26.701 W, vLLM running/waiting requests 0, and KV-cache use 0. These
+  idle values are not loaded performance results. A previous attempt to use a
+  `DCGM_FI_DEV_GPU_UTIL` metric returned no series; the actual field is
+  `DCGM_FI_DEV_GPU_UTIL_RATIO`. Queries from a container confirmed Tempo is not
+  published on the host; use the private Compose network for trace search.
+- **Cancellation fault:** four signed customer-support streams alternated through
+  gateway ports 8081 and 8082. The client closed each stream after the first data
+  event. All requests began with HTTP 200; after close, each gateway active gauge and
+  Redis `inference:{customer-support}:active-leases` count returned to zero within the
+  bounded four-second check. No prompt or response body was printed. This first pass
+  used a temporary host script and did not perform its own post-cancellation request.
+  A reproducible `make gpu-ec2-cancel-stream` helper and focused tests were added for a
+  repeat after merge.
+- **Scrape fault:** paused only the `dcgm-exporter` Compose container for 75 seconds.
+  With a five-second Prometheus scrape interval and one-minute alert duration,
+  `up{job="dcgm"}` returned 0 and `DCGMExporterUnavailable` was firing. The exporter
+  was resumed; `up` returned to 1 within the bounded 30-second recovery check. Exact
+  recovery latency and external Alertmanager delivery were not measured. This was a
+  controlled lab fault, not a production incident.
+- **Release failure discovered:** copied the sanitized evaluation report into the
+  private host release directory, created a runtime manifest with the verified model
+  digest, and ran `gpu_release_controller.py initialize`. It refused with
+  `running vLLM command does not match the active manifest`. No active-release record
+  was written and no container or model was changed. Inspection showed vLLM 0.34 puts
+  the model ID first in `Config.Cmd`, while the controller only recognized `--model`.
+  This source issue had escaped because the fake container fixture only covered the
+  old flag form. A compatibility fix now recognizes both forms and the regression test
+  accepts either while rejecting a wrong positional model. A local direct check passed.
+- **Validation:** `uvx --with pytest pytest gateway/tests/test_gpu_ec2_cancel_stream.py
+  gateway/tests/test_gpu_release_controller.py -q` passed 19 tests. Python 3.12
+  compilation, Ruff lint, and `git diff --check` passed. Latest Ruff format check
+  reported pre-existing formatting differences in the release-controller test file;
+  only the new helper was formatted, avoiding broad unrelated churn. The Mac checkout's
+  existing Python 3.14 `.venv` has no `pip` or `pytest`; this did not prevent the
+  isolated `uvx` focused test run. Required PR CI remains outstanding.
+- **Documentation/evidence:** added sanitized evaluation/telemetry JSON, two incident
+  reports, a controlled-drill evidence JSON, a runbook command, and updates to status,
+  goal, and manifest. All public evidence omits model text, tokens, identifiers, and
+  GPU UUIDs. No screenshots were captured in this checkpoint.
+- **Runtime/cost:** the current instance launched at `01:58:47 UTC`. At `03:01 UTC` it
+  had run about 1h02m55s; adding this to the earlier 6h00m38s gives approximately
+  7h03m33s cumulative L4 runtime. Compute-only arithmetic is about `$5.68` at the
+  recorded `$0.8048/hour`; complete project charges and settled billing are unknown.
+  The 20-hour target and hard `$25` cap remain binding. The conservative plan models
+  `$23.7489` at 17h cumulative with `$1.2511` headroom, but current remaining task time
+  and all-in charges need fresh review. The independent instance expiry remains
+  `2026-12-01T12:50:00Z`.
+- **Next:** finish local review and PR, wait for CI and review, merge only when clean,
+  update the host checkout from merged main, rerun the cancellation helper, initialize
+  the champion, perform bounded candidate rejection/release/rollback, and continue
+  high-value incident drills. Keep the Compose stack active only while executing this
+  consolidated GPU batch; export results and destroy the GPU root before expiry.
+
+## 2026-12-01 03:01–03:15 UTC — Bounded timeout and vLLM startup memory failure
+
+- **Phase / PR:** Phases 4–6 and 10; source/doc package PR #156 is open on
+  `codex/gpu-batch-launch-recovery` at `e6625be`. Required GitHub run
+  `46566416231` has five passing jobs; its `local-e2e` job is still pending. Do not
+  start a second CI watcher; the existing `gh pr checks --watch --interval 120`
+  process owns monitoring.
+- **Backend timeout drill:** started a temporary Compose gateway on loopback port
+  18083 with `INFERENCE_BACKEND_TIMEOUT_SECONDS=1`; this did not change either main
+  gateway. A signed research request asked for 1,024 output tokens. It returned HTTP
+  502 after 1.071 seconds. The research active-request gauge and shared Redis active
+  lease count were zero after the error. Both main gateways and vLLM returned HTTP
+  200, a short follow-up inference returned HTTP 200, and the temporary container was
+  stopped and removed. No prompt or output text was printed. This confirms bounded
+  gateway behavior and cleanup on this host; it does not prove every vLLM scheduler
+  action stopped at the same instant.
+- **vLLM startup and memory-pressure failure:** attempted a one-off model startup while
+  the primary Qwen service was resident. The intent was to override the model ID with
+  an invalid local path and cause an early model-load failure. This did not work:
+  Compose had already interpolated the service command from `.env`, and `docker compose
+  run -e GPU_MODEL_ID=...` did not replace that command. The one-off actually attempted
+  a second copy of the pinned model, then exited 1 with `No available memory for the
+  cache blocks`. This is an avoidable test setup mistake and violated the project's
+  caution against trying to load multiple large models before proving memory capacity.
+  No second vLLM process is running now; the one-off `--rm` container is absent.
+- **Recovery:** the primary vLLM health endpoint and both normal gateway health checks
+  remained HTTP 200. A signed follow-up inference returned HTTP 200. `nvidia-smi`
+  reported 18,471 MiB used on the L4 after the failed process was gone; a later
+  Prometheus sample had zero vLLM running/waiting requests and zero KV-cache usage.
+  Exact recovery latency was not measured. This does not demonstrate a sequential
+  release-controller rollback; that remains outstanding. Future model changes must
+  stop the old server and replace it sequentially through the reviewed controller.
+- **Troubleshooting:** first used `docker compose run -e` expecting it to rewrite an
+  interpolated model command; the actual error log disproved that assumption. The
+  private raw vLLM log is retained at `/var/tmp/gpu-lab/evidence/incidents/`
+  with mode 0600 and is not committed. A later PromQL query had a missing closing
+  parenthesis (`count(up == 1`) and returned HTTP 400; the corrected
+  `count(up == 1)` returned six healthy targets. No other service was changed.
+- **Other operational note:** Compose reported that the shared model-cache volume
+  pre-existed and was not created by the Compose project. The volume is intentionally
+  retained across manual and Compose serving; the warning is known. Model cache and
+  service startup costs remain inside the active GPU lifecycle.
+- **Documentation/evidence:** added bounded-timeout and startup/memory-pressure
+  incident reports plus sanitized evidence, updated runbook/status/manifest, and
+  recorded why the startup test did not perform its intended invalid-model fault.
+  The raw error log and all request content are excluded from public Git.
+- **Runtime/cost:** at 03:15 UTC the current instance had run about 1h16m37s. With the
+  earlier 6h00m38s, tracked cumulative GPU runtime is about 7h17m15s. At
+  `$0.8048/hour`, tracked compute-only arithmetic is about `$5.865`; it omits all
+  ancillary resources and is not a settled bill. The existing 17h cumulative model
+  remains `$23.7489` with `$1.2511` projected headroom, but the task duration and actual
+  cost are not proven. The `$25` ceiling remains hard; independent expiry is
+  `2026-12-01T12:50:00Z`.
+- **Next:** wait on PR #156's existing CI watcher; inspect review findings; merge only
+  when checks and review pass. Then update the EC2 checkout to the merged source,
+  repeat the repository cancellation helper, and use sequential model replacement for
+  actual release/rejection/rollback. Continue remaining tenant and fault drills within
+  the approved cost and runtime boundary, then export evidence and tear down.
+
+## 2026-12-01 03:15–03:28 UTC — PR #156 review, Triton compiler failure, and CI completion
+
+- **Phase / branch / PR:** Phases 4, 6, 9, and 10; branch
+  `codex/gpu-batch-launch-recovery`; PR #156 head `252f776`.
+- **PR validation:** the existing CI watcher completed run `46567982553` with all six
+  required jobs passing, including the 4m58s local end-to-end job. The cancellation
+  review thread was answered with the code and test details and marked resolved.
+  GitHub reports the PR merge state as clean. The prior review referred to an older
+  head; the new head requires content-bearing SSE, an incremented cancelled counter,
+  zero active gauges, and zero Redis leases. The focused tests on this head passed 22
+  cases before CI.
+- **Triton experiment:** the first call to `GPU_EC2_TRITON_CONFIRM=run make
+  gpu-ec2-triton` was rejected by the expected host guard because SSM shell `2455` did
+  not have the expected AWS account and instance environment. It compiled no kernel
+  and made no GPU call. A read-only AWS identity and project-instance check matched
+  the expected account and exactly one running `g6.xlarge`; those expected values were
+  exported into the existing SSM shell without printing identifiers. The command was
+  then run once in that shell. Triton failed while compiling its CUDA driver helper:
+  `fatal error: Python.h: No such file or directory`, with the compiler searching
+  `/usr/include/python3.12`. PyTorch also warned that NumPy is absent from the lab
+  virtual environment. No kernel result or Triton benchmark was produced. The host
+  already has `build-essential`; the Ansible package set includes `python3.12-venv`
+  but not `python3.12-dev`. Add and validate the development-header package in a
+  focused follow-up PR before retrying. Consider pinning NumPy only if an executed
+  benchmark needs it; the current failure itself is specifically missing headers.
+  `ncu` is unavailable; do not claim Nsight Compute evidence.
+- **GPU and cost state:** at 03:28:52 UTC the instance was still running, launched at
+  `01:58:47 UTC`, with the existing `12:50 UTC` expiry. The last confirmed cumulative
+  runtime was 6h00m38s. Adding the current lifecycle gives approximately 7h30m43s.
+  Compute-only arithmetic at `$0.8048/hour` is about `$6.05`; it excludes ancillary
+  charges and is not a settled bill. The `$25` hard ceiling and 20-hour target remain
+  in force, and 20 hours is still above the current all-in estimate. No expiry was
+  extended and no new AWS resources were created in this checkpoint.
+- **Next:** merge PR #156 now that its checks and review are clear, delete its source
+  branch after verifying the merge, update the running host checkout, then run the
+  stricter cancellation helper and continue the release and incident work. Prepare a
+  small PR for the missing Python development headers and Triton reproducibility;
+  keep the expensive rerun inside the current bounded GPU batch.
+
+## 2026-12-01 03:15 UTC — Address PR #156 cancellation evidence review
+
+- **Review state:** the initial PR head `e6625be` passed all six checks in GitHub run
+  `46566416231`, including one local end-to-end clean-room run in 6m20s. Automated
+  review raised a valid P2: a terminal-only SSE event could be mistaken for content,
+  and zero gauges/leases alone did not prove that the request outcome was recorded as
+  cancelled.
+- **Fix prepared locally:** the helper now parses SSE payloads and only closes after
+  a nonempty content delta. Before each request it snapshots the
+  `inference_gateway_requests_total` counter for the tenant/model/outcome labels; after
+  disconnect it requires the `cancelled` counter to increase, the active gauge to be
+  zero, and the Redis lease count to be zero. New tests cover terminal-only events,
+  content events, and cancellation-counter parsing.
+- **Validation:** focused pytest now passes 22 tests; Ruff lint and formatting for the
+  new helper/test, Python 3.12 compilation, Markdown link validation (150 files), and
+  `git diff --check` pass. The actual L4 cancellation helper has not yet been rerun
+  with this stricter implementation.
+- **Remaining:** commit and push this correction plus the timeout/startup-memory
+  evidence reports. Re-run all checks and respond to the review thread after the code
+  is published. Do not merge until review is resolved and the new head's checks pass.

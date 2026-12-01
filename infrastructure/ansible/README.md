@@ -26,8 +26,11 @@ the workstation running Ansible.
 - Checks the driver, `nvcc`, Docker runtime, and pending reboot state.
 - After reboot, runs a small synchronized matrix multiplication through the separate
   PyTorch environment and confirms exactly one L4 is visible.
-- Check mode still executes read-only inventory and verification commands so the L4
-  and active runtime can be checked while APT and file changes are only previewed.
+- Check mode verifies the target OS and visible L4 and previews base OS prerequisites.
+  It skips vendor repository setup, GPU packages, Docker runtime changes, PyTorch
+  installation, and checks that require those packages. Ansible cannot accurately
+  simulate that dependent install chain as a dry run. Review the pinned role defaults
+  and use the normal guarded run to apply and verify those components.
 
 Package and repository key values are dated candidates, not a promise that those
 versions will still be available. Before any paid batch, refresh the package index,
@@ -67,8 +70,9 @@ ANSIBLE_CONFIG=ansible.cfg .venv/bin/ansible-playbook \
   playbooks/configure-gpu-host.yml --check --diff
 ```
 
-Review the check-mode report. If the proposed changes match the reviewed package
-matrix, run it once without `--check`, reboot manually if the play reports a pending
+Review the check-mode report for the target host and base OS prerequisites. Check mode
+does not preview every vendor package change. After reviewing the pinned versions in
+`roles/gpu_host/defaults/main.yml`, run it once without `--check`, reboot manually if the play reports a pending
 reboot, reconnect, and run it again. The second run should report no package or
 configuration changes. `--check` is not a complete simulation for every APT or
 external command, so it does not replace review or the cost/runtime gates.

@@ -1,9 +1,9 @@
 # GPU Lab Cost Report — Preliminary Estimate
 
-**Latest status (2026-12-01 00:21 UTC):** the authorized apply failed before an EC2 instance was created because AWS had no `g6.xlarge` capacity in `us-east-1a`. The remote GPU Terraform state now contains 11 project resources; no instance, EBS root volume, or expiry schedule exists. Successful GPU instance runtime remains 6h 00m 38s. The first unapplied recovery plan for `us-east-1b` had 5 creates, 0 updates, and 2 deletes. A second plan with a renewed expiry had 5 creates, 8 updates limited to retained-resource expiry tags, and 2 deletes limited to the AZ-bound subnet and route association. Recreate the plan after PR #155 review; do not reuse either saved plan. The last known Cost Explorer values are still estimated and incomplete; no settled charge reconciliation has been made after the capacity failure. The `$25` ceiling and 20-hour cumulative target remain binding.
-**Pricing research date:** 2026-11-30 for EC2, public IPv4, gp3, S3, DynamoDB and internet egress; Scheduler pricing was rechecked on the official AWS page on the same date. Refresh all inputs before the GPU plan.
+**Latest status (2026-12-01 03:28 UTC):** the fresh `us-east-1b` L4 host passed Ansible setup/idempotency, PyTorch and CUDA-container checks, direct and Compose Qwen inference, three-tenant gateway smoke, the v3 evaluation, four stream cancellations, a one-second backend timeout, and DCGM scrape alert/recovery. A second vLLM startup failed at KV-cache allocation because the Compose command accidentally launched the already configured model a second time; the primary stayed healthy and served a later request. The strict cancellation helper is merged-ready but has not yet been rerun on EC2. Triton did not compile because `Python.h` is absent on the host; no Triton measurements were produced. The instance launched at `01:58:47 UTC` and, at 03:28:52, had run about 1h30m05s in this lifecycle. Prior successful L4 runtime was 6h00m38s, so tracked cumulative GPU instance time is about 7h30m43s. At `$0.8048/hour`, cumulative compute-only arithmetic is about `$6.05`. The prior 11-hour remaining-work scenario models `$23.7489` total at 17h00m38s cumulative with `$1.2511` headroom; it is not a new billing query and does not guarantee the current task list fits. Cost Explorer has not provided reconcilable settled project billing. The `$25` hard ceiling remains binding; the 20-hour target does not override it.
+**Pricing research date:** EC2 on-demand rate rechecked 2026-12-01; public IPv4, gp3, S3, DynamoDB, internet egress, and Scheduler assumptions were last checked 2026-11-30. Refresh all other inputs before later paid batches.
 **Hard initial ceiling:** USD $25 for this project's AWS usage.  
-**Current project-attributed spend:** unavailable from settled billing data. The known GPU compute estimate is `$4.84`; it is only one part of project charges and is not a settled invoice. The 23:02 UTC Cost Explorer recheck returned `$0.942552` estimated across four service groups, which remains inconsistent with the measured GPU runtime and therefore does not capture the full project cost. Do not treat it as zero or as complete attribution. The account-wide estimated service details remain private and include unrelated resources.
+**Current project-attributed spend:** unavailable from settled billing data. The tracked GPU compute-only estimate is now about `$6.05`; it is only one part of project charges and is not a settled invoice. The 23:02 UTC Cost Explorer recheck returned `$0.942552` estimated across four service groups, which remains inconsistent with the measured GPU runtime and therefore does not capture the full project cost. Do not treat it as zero or as complete attribution. The account-wide estimated service details remain private and include unrelated resources.
 
 ## Measured benchmark compute allocation
 
@@ -381,7 +381,7 @@ existing `$25` ceiling and the stated safety conditions. The owner does not need
 repeat that approval for every guarded step. The applied quota still does not reserve
 instance capacity.
 
-## Current outcome
+## Historical bootstrap and teardown outcome
 
 The bootstrap plan ran on 2026-11-30 and created exactly seven AWS resources: the
 account-scoped state bucket and four security/configuration controls, the pay-per-request
@@ -405,4 +405,18 @@ absent, and remote `terraform state list` returned no managed addresses. The sep
 managed state bucket, lock table, and account-wide notification Budget remain. The
 `$18.6023` envelope is a planning estimate; project-attributed settled billing remains
 unavailable. The destroy-plan digest and run evidence are in the execution journal;
-do not infer a settled invoice from instance-hour arithmetic.
+do not infer a settled invoice from instance-hour arithmetic. This describes the earlier
+completed teardown before the 2026-12-01 capacity-retry apply.
+
+## Current apply state
+
+At 2026-12-01 01:58 UTC, Terraform run `20261201T0155Z-gpu-capacity-retry` was
+running. It applies the private plan with SHA-256
+`3f811aa76f2e619dbd6dae7833529a5c0c3f8b3b54bbec32a4d7f9fef13c72da`, which replaces
+only the former AZ-bound subnet and association, renews expiry tags on eight retained
+resources, and creates the missing single-L4 instance plus its scoped expiry controls.
+The deadline is `2026-12-01T12:50:00Z`. The 11-hour additional-work estimate is the
+maximum planning allowance for this batch; actual instance time and cost must be
+tracked from confirmed launch and termination timestamps. If the estimated project
+total approaches `$25` or becomes uncertain, stop GPU work and reconcile before
+continuing. AWS Budget alerts do not stop an instance.
