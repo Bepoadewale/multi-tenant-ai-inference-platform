@@ -7989,3 +7989,22 @@ software or host configuration was changed.
 - **Cloud state:** no Terraform plan/apply, host action, or AWS mutation was run. The
   expiry is still `2026-12-01T12:50:00Z`.
 - **Next:** publish this monitor correction on PR #161 and follow the new head's CI.
+
+## 2026-12-01 07:51 UTC — Fix repeated expiry-renewal review finding
+
+- **PR review:** the automated review found that requiring the cloud-init guest
+  deadline to equal the mutable current AWS expiry would reject every renewal after
+  the first. Changing it to the current deadline would alter Terraform user data and
+  replace the live instance.
+- **Fix:** renewal preflight now accepts the recorded original cloud-init deadline
+  when it is no later than the current AWS expiry. The plan still rejects any change
+  to instance user data or any instance replacement. The runbook now says to retain
+  the first-boot value for all future renewals; the first renewal uses the same value
+  as the current AWS expiry.
+- **Regression check:** added a repeated-renewal saved-plan test with a later current
+  AWS expiry and verified the instance retains identical user data. The focused plan
+  and script suites passed 74 tests; Ruff, shell syntax, and whitespace checks passed.
+- **AWS:** no plan, apply, or host timer operation occurred. The expiry remained at
+  `2026-12-01T12:50:00Z` in the last read-only check.
+- **Next:** push the review fix, refresh PR #161 CI, and resolve the review thread once
+  GitHub confirms the new head contains the correction.

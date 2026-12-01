@@ -38,6 +38,8 @@ is no more than 12 hours.
 - Add existing-instance renewal preflight and a PID/log/run-record monitor for apply.
 - Add an Ansible expiry role, renewal playbook, and guarded host command.
 - Document the `$40` cap, the 30-hour cost projection, and exact renewal sequence.
+- Preserve the first-boot cloud-init expiry across repeated renewals while the AWS
+  expiry tags and Scheduler deadline move forward.
 - After merge and current-state preflight, review and apply one exact expiry plan.
 - Verify Terraform state, tags, enabled Scheduler target and deadline, SSM, and the
   guest timer's next fire time independently.

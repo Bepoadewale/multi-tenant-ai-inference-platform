@@ -72,8 +72,11 @@ schedule uses the exact project name and remains managed through this dedicated 
 For an initial apply or deliberate instance replacement, the expiry timestamp is
 part of cloud-init user data and sets the guest `systemd` timer. An active-host renewal
 uses `GPU_EC2_PLAN_MODE=expiry-renewal`: keep
-`GPU_EC2_GUEST_EXPIRY_AT` at the original cloud-init value, let Terraform update only
-project expiry tags and the Scheduler deadline, then run the pinned Ansible
+`GPU_EC2_GUEST_EXPIRY_AT` at the original cloud-init value on every renewal. On the
+first renewal it matches the current AWS expiry; on later renewals it remains the
+initial value while the current AWS expiry advances. The saved-plan validator confirms
+Terraform does not change the instance's user data. Let Terraform update only project
+expiry tags and the Scheduler deadline, then run the pinned Ansible
 `gpu_expiry` role with the new deadline to update the live guest timer. The strict
 renewal validator rejects instance replacement, user-data changes, unrelated tag
 changes, disabled schedules, and all other resource mutations. Review the full saved
@@ -88,7 +91,7 @@ and the private deployment record, then run:
 ```bash
 export GPU_EC2_PLAN_MODE=expiry-renewal
 export GPU_EC2_CURRENT_EXPIRY_AT='<current expiry from Terraform and AWS>'
-export GPU_EC2_GUEST_EXPIRY_AT="$GPU_EC2_CURRENT_EXPIRY_AT"
+export GPU_EC2_GUEST_EXPIRY_AT='<original cloud-init expiry from the first instance creation; keep this unchanged for every renewal>'
 export GPU_EC2_RENEWAL_INSTANCE_ID='<current project instance ID>'
 export GPU_EC2_EXPIRES_AT='<new exact UTC expiry, no more than 12 hours away>'
 make gpu-ec2-plan

@@ -20,6 +20,7 @@ AZ = "us-east-1a"
 EXPIRY = "2026-11-28T18:00:00Z"
 RETRY_EXPIRY = "2026-11-28T19:00:00Z"
 RENEWED_EXPIRY = "2026-11-28T20:00:00Z"
+SECOND_RENEWED_EXPIRY = "2026-11-29T08:00:00Z"
 TAGS = {
     "Name": "multi-tenant-ai-inference-platform-gpu-ec2",
     "project": "multi-tenant-ai-inference-platform",
@@ -287,7 +288,9 @@ def _capacity_retry_plan(expiry: str = RETRY_EXPIRY) -> dict:
     return plan
 
 
-def _expiry_renewal_plan() -> dict:
+def _expiry_renewal_plan(
+    current_expiry: str = EXPIRY, new_expiry: str = RENEWED_EXPIRY
+) -> dict:
     plan = _plan()
     for item in plan["resource_changes"]:
         address = item["address"]
@@ -297,15 +300,15 @@ def _expiry_renewal_plan() -> dict:
         actions = ["no-op"]
         if address in TAGGED_ADDRESSES:
             for field in ("tags", "tags_all"):
-                before[field] = {**TAGS, "expires_at": EXPIRY}
-                after[field] = {**TAGS, "expires_at": RENEWED_EXPIRY}
+                before[field] = {**TAGS, "expires_at": current_expiry}
+                after[field] = {**TAGS, "expires_at": new_expiry}
             if address == "aws_instance.gpu":
-                before["volume_tags"] = {**TAGS, "expires_at": EXPIRY}
-                after["volume_tags"] = {**TAGS, "expires_at": RENEWED_EXPIRY}
+                before["volume_tags"] = {**TAGS, "expires_at": current_expiry}
+                after["volume_tags"] = {**TAGS, "expires_at": new_expiry}
             actions = ["update"]
         if address == "aws_scheduler_schedule.expiry":
-            before["schedule_expression"] = f"at({EXPIRY[:19]})"
-            after["schedule_expression"] = f"at({RENEWED_EXPIRY[:19]})"
+            before["schedule_expression"] = f"at({current_expiry[:19]})"
+            after["schedule_expression"] = f"at({new_expiry[:19]})"
             actions = ["update"]
         change["actions"] = actions
         change["before"] = before
@@ -366,6 +369,21 @@ def test_accepts_expiry_renewal_without_replacing_or_reconfiguring_the_instance(
         mode="expiry-renewal",
     )
     assert len(changes) == 14
+    instance = next(item for item in changes if item["address"] == "aws_instance.gpu")
+    assert instance["change"]["actions"] == ["update"]
+    assert instance["change"]["before"]["user_data"] == instance["change"]["after"]["user_data"]
+
+
+def test_accepts_repeated_renewal_while_preserving_original_cloud_init() -> None:
+    plan = _expiry_renewal_plan(RENEWED_EXPIRY, SECOND_RENEWED_EXPIRY)
+    changes = validate(
+        plan,
+        expected_ami=AMI,
+        expected_az=AZ,
+        expected_expiry=SECOND_RENEWED_EXPIRY,
+        current_expiry=RENEWED_EXPIRY,
+        mode="expiry-renewal",
+    )
     instance = next(item for item in changes if item["address"] == "aws_instance.gpu")
     assert instance["change"]["actions"] == ["update"]
     assert instance["change"]["before"]["user_data"] == instance["change"]["after"]["user_data"]

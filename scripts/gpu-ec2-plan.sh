@@ -8,10 +8,19 @@ set -euo pipefail
 if [[ "${GPU_EC2_PLAN_MODE:-initial}" == "expiry-renewal" ]]; then
   : "${GPU_EC2_CURRENT_EXPIRY_AT:?set the exact existing UTC expiry}"
   : "${GPU_EC2_RENEWAL_INSTANCE_ID:?set the exact running project GPU instance ID}"
-  [[ "${GPU_EC2_GUEST_EXPIRY_AT:-}" == "$GPU_EC2_CURRENT_EXPIRY_AT" ]] || {
-    echo "refusing expiry renewal: guest cloud-init expiry must remain at the current value" >&2
-    exit 1
-  }
+  python3 - "$GPU_EC2_GUEST_EXPIRY_AT" "$GPU_EC2_CURRENT_EXPIRY_AT" <<'PY'
+from datetime import datetime
+import re
+import sys
+
+guest, current = sys.argv[1:]
+pattern = r"20[0-9]{2}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z"
+if not re.fullmatch(pattern, guest) or not re.fullmatch(pattern, current):
+    raise SystemExit("refusing expiry renewal: both original and current expiry must be exact UTC timestamps")
+parse = lambda value: datetime.fromisoformat(value.replace("Z", "+00:00"))
+if parse(guest) > parse(current):
+    raise SystemExit("refusing expiry renewal: original cloud-init expiry cannot be later than the current AWS expiry")
+PY
 fi
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
