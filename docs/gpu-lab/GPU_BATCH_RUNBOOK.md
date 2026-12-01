@@ -1,5 +1,7 @@
 # Single-L4 GPU Batch Runbook
 
+**Current owner update (2026-12-01 17:08 UTC):** ticket #176 renewed the existing L4 deadline in place to `2026-12-02T01:58:00Z`; Terraform made 11 in-place expiry updates, with zero creates/destroys or instance replacement. The EC2 tag, Scheduler, and guest timer independently agree. At capture, tracked use was 21.1775 cumulative hours and compute-only estimate `$17.04`. The 30-hour project estimate remains `$37.09` under the `$40` ceiling; 40 hours is `$47.36` and is outside the cap. Cost is not settled. Continue only within this bounded window, then perform scoped teardown and independent verification.
+
 **Current owner update (2026-12-01 13:48 UTC):** PR #170 merged as `3bad66f` after
 all six checks passed. Its live L4 request-concurrency trial returned one successful
 vLLM request and one request-admission rejection across the two gateways; independent
