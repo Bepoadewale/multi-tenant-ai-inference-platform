@@ -2,6 +2,8 @@
 
 **Latest execution update (2026-12-01 17:08 UTC):** ticket #176 records the in-place renewal of the same L4, with zero creates/destroys and independent agreement between EC2 tag, Scheduler, and guest timer at 2026-12-02 01:58 UTC. Runtime was 21.1775 cumulative hours at 17:08:48. The 30-hour estimate is `$37.09` under the `$40` cap; 40 hours is `$47.36` and outside the cap. Remaining work and evidence gates are listed below.
 
+**Gateway drill update (2026-12-01 17:56 UTC):** PR #177 adds the tracked helper and real L4 evidence. It passed in 4.656 seconds, and the independent post-check confirmed both gateways, vLLM, and all admission state healthy. Five other planned incident categories remain. The helper is on a draft PR pending final documentation/CI updates.
+
 **Prior repository snapshot (2026-12-01 16:40 UTC; superseded by the 17:08 update above):** PRs #173 and #174 were merged and no PRs were open. The noisy-tenant serviceability test had completed. Its AWS expiry and cost figures are historical.
 
 **Historical PR #172 review snapshot (2026-12-01 15:40 UTC; superseded by the live result below):** head `74822f43d00791f234fb8d927d3eb59a986477fa` passed all six jobs in run `46680518866`, including clean-room. The gauge-startup review finding is fixed in source and tested (22 focused tests); the finding is fixed and the thread is resolved; obtain a fresh review. Noisy-tenant live validation remains unrun. Refresh AWS, host, expiry, runtime, and cost state before a bounded trial.
@@ -114,7 +116,7 @@ guest-timer reconciliation.
   multi-tenant inference, direct and gateway benchmarks, deterministic evaluation,
   Redis outage/alert/recovery, and selected streaming/timeout/metrics checks. See the
   evidence manifest and goal for exact scope and limitations.
-- **Remaining failure drills:** six categories remain: invalid candidate startup/recovery, bounded GPU memory pressure, gateway replica loss/recovery, host reboot, bounded cache pressure, and retry amplification. The original Phase 10 catalogue has 29 possible scenarios, but this does not require running every scenario when unsafe, redundant, or outside the cost envelope.
+- **Remaining failure drills:** five categories remain after the actual gateway-2 failure/recovery check recorded in ticket #177: invalid candidate startup/recovery, bounded GPU memory pressure, host reboot, bounded cache pressure, and retry amplification. The tracked helper's retry fix still needs a live run. The original Phase 10 catalogue has 29 possible scenarios, but this does not require running every scenario when unsafe, redundant, or outside the cost envelope.
 - **Other remaining work:** human review of the 7B subjective case; distinct-candidate/live-release-API rejection; independent release approval and rollback; dashboard/trace evidence and cost telemetry join; GPU clean-room reproduction; authorized teardown and independent absence checks; final reports, learning guides, 100-question interview guide, and downloadable PDF/Word outputs.
 - **Next:** obtain human review of the 7B v3 subjective result; if it passes, obtain the required independent approval and demonstrate guarded sequential release and rollback. Continue observability and remaining incident drills, then perform the GPU clean-room run, evidence export, Terraform-only teardown, independent cleanup checks, and final cost reconciliation.
   Recheck identity, state, locks, expiry, and cost before each cloud mutation.
