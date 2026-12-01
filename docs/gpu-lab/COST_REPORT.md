@@ -1,5 +1,14 @@
 # GPU Lab Cost Report — Preliminary Estimate
 
+**Latest runtime update (2026-12-01 20:27 UTC):** the same single `g6.xlarge` is
+still running in `us-east-1b`; the expiry remains `2026-12-02T01:58:00Z`. The latest
+tracked value was 24.10 cumulative L4 hours at 20:04 UTC. Extrapolating to 20:27 gives
+approximately 24.48/30 hours and 5.52 hours remaining; the actual candidate startup
+used about 12 seconds, plus bounded smoke and verification. Compute-only arithmetic
+extrapolates to about `$19.71` at `$0.8048/hour`. These are estimates, not settled
+billing or complete project cost. The `$40` cap and 30-hour runtime ceiling remain
+binding; no infrastructure or expiry mutation occurred for this drill.
+
 **Latest runtime snapshot (2026-12-01 20:04 UTC):** the same `g6.xlarge` remains in `us-east-1b`; the host completed a planned guest reboot and the EC2 expiry tag, enabled EventBridge Scheduler, and active guest `gpu-lab-expiry.timer` still agree at `2026-12-02T01:58:00Z`. From its 01:58:47 UTC launch plus prior tracked lifecycles, cumulative L4 use is approximately 24.10 hours, leaving 5.90 hours before the 30-hour limit. Compute-only arithmetic is about `$19.40` at `$0.8048/hour`; this is not settled billing. No resource replacement, Terraform change, or expiry extension occurred for the reboot.
 
 **Latest runtime snapshot (2026-12-01 19:43 UTC):** the same `g6.xlarge` remains running in `us-east-1b`. EC2 describes it as requiring IMDSv2, with the `expires_at` tag at `2026-12-02T01:58:00Z`; the enabled EventBridge Scheduler uses that exact time and targets the same instance with no flexible window. Since launch at 01:58:47 UTC, this instance has run about 17h45m. Adding the earlier tracked L4 lifecycles gives approximately 23.76 cumulative GPU hours, leaving about 6.24 hours under the 30-hour ceiling. Compute-only arithmetic at `$0.8048/hour` is about `$19.12`; it is not settled billing. The `$40` cap and 30-hour ceiling remain binding, and automatic expiry remains enabled.
