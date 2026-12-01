@@ -1,9 +1,9 @@
 # GPU Lab Cost Report — Preliminary Estimate
 
-**Latest status (2026-12-01 04:09 UTC):** the fresh `us-east-1b` L4 host passed Ansible setup/idempotency, PyTorch and CUDA-container checks, direct and Compose Qwen inference, three-tenant gateway smoke, the v3 evaluation, four earlier stream cancellations, a one-second backend timeout, and DCGM scrape alert/recovery. A second vLLM startup failed at KV-cache allocation because the Compose command accidentally launched the already configured model a second time; the primary stayed healthy and served a later request. Triton vector addition passes after a manual `python3.12-dev` install. The initial champion manifest passed runtime, artifact, and gateway checks; a follow-up signed inference returned HTTP 200. The stricter cancellation helper then failed with a generic `RuntimeError`; post-run gauges and Redis leases were zero, but live Prometheus label order differed from the parser's fixture, so no exact cancellation count or delta is claimed. PR #156 merged at 03:42 UTC. PR #157's six checks passed on initial head `ad7d5ef`; this current doc update needs a fresh run. AWS read-only reconciliation at 04:08:54 confirmed one running L4, SSM Online, and the enabled 12:50 UTC one-time termination schedule in the project schedule group. Cumulative runtime was about 8h10m45s; compute-only arithmetic about `$6.59`. The Triton raw output remains owner-only and a sanitized copy is in the repository. The previous plan modeled `$23.7489` at 17h00m38s cumulative with `$1.2511` headroom; that was a pre-launch planning estimate, not a fresh bill. The current 20-hour all-in estimate is `$26.82`, above the hard `$25` ceiling, so the target does not extend the current scheduled expiry or authorize additional spend. Cost Explorer has not provided reconcilable settled project billing.
+**Latest status (2026-12-01 05:14 UTC):** PR #157 merged as `1929e93`; all six checks passed. The live `us-east-1b` L4 host is still running under its existing one-time termination schedule at 12:50 UTC. Two Ansible plays completed with `ok=34 changed=0 unreachable=0 failed=0 skipped=7`; this proves idempotency on the configured host, but not an absent-to-installed transition for `python3.12-dev`, which had been installed manually before these plays. The post-merge Triton vector-add experiment passed against PyTorch on the L4 (1,048,576 FP32 elements, block size 256, three warm-ups, ten synchronized CUDA-event samples, 60-second limit): median 0.066 ms and cache-sensitive effective bandwidth 177.5568 GiB/s. This tiny vector-add case is not a DRAM-bandwidth or LLM performance measurement, and it does not establish a performance trend. Cumulative tracked L4 runtime was about 9h16m; compute-only arithmetic was about `$7.46` at `$0.8048/hour`. These numbers are not settled project charges. The previous 11-hour remaining-work scenario modeled `$23.7489` total and `$1.2511` headroom, but the full 20-hour model is `$26.82`, above the hard `$25` ceiling. Neither estimate authorizes more runtime; the host's fixed expiry is unchanged. Cost Explorer has not provided reconcilable settled project billing.
 **Pricing research date:** EC2 on-demand rate rechecked 2026-12-01; public IPv4, gp3, S3, DynamoDB, internet egress, and Scheduler assumptions were last checked 2026-11-30. Refresh all other inputs before later paid batches.
 **Hard initial ceiling:** USD $25 for this project's AWS usage.  
-**Current project-attributed spend:** unavailable from settled billing data. The tracked GPU compute-only estimate is about `$6.59`; it is only one part of project charges and is not a settled invoice. The 23:02 UTC Cost Explorer recheck returned `$0.942552` estimated across four service groups, which remains inconsistent with the measured GPU runtime and therefore does not capture the full project cost. Do not treat it as zero or as complete attribution. The account-wide estimated service details remain private and include unrelated resources.
+**Current project-attributed spend:** unavailable from settled billing data. The tracked GPU compute-only estimate is about `$7.46`; it is only one part of project charges and is not a settled invoice. The latest available project-tag Cost Explorer result (`$0.942552`, estimated) predates this additional GPU runtime and remains inconsistent with compute arithmetic; it cannot establish total project spend. Do not treat it as zero or complete attribution. Account-wide estimated service details remain private and include unrelated resources.
 
 ## Measured benchmark compute allocation
 
@@ -31,7 +31,14 @@ inference cost. See the
 [benchmark report](BENCHMARK_REPORT.md) and retained
 [`direct-vllm-summary.json`](benchmark-results/direct-vllm-summary.json).
 
-## Current AWS billing visibility
+## Historical AWS billing snapshots
+
+The entries below are retained as an audit trail. Their point-in-time statements about
+an empty GPU root, absent instance, or earlier runtime are not the current state. The
+latest inventory and cost reconciliation is summarized above and in the persistent
+[goal document](../goals/SINGLE_L4_GPU_INFRASTRUCTURE_GOAL.md).
+
+### Snapshot at 2026-11-30 22:04 UTC (historical)
 
 ### Read-only refresh at 2026-11-30 22:04 UTC
 

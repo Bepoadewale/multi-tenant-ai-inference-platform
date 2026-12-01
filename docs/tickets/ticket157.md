@@ -10,16 +10,34 @@ bandwidth.
 
 ## Current state
 
-- PR #156 merged as `c699042` after six CI checks passed in run `46569136992`; its
-  review finding about false cancellation evidence was resolved.
-- This ticket is tracked by PR #157 at head `ad7d5ef`; its six required CI checks
-  passed on that head, and no review has been submitted. A local status/evidence
-  update requires a fresh check run before merge.
-- AWS was reconciled read-only at 04:08:54 UTC: one `g6.xlarge` L4 is running in
-  `us-east-1b`, SSM is Online, the remote GPU state lists 14 managed resources, and
-  the project Scheduler group has one enabled termination at `2026-12-01T12:50:00Z`.
-  Cumulative L4 use was about 8h10m45s, with about 8h41m left before that expiry if
-  needed. Do not extend it. The $25 ceiling remains binding beneath the 20-hour target.
+- PR #157 merged as `1929e93bac41e338c489cecef99400cfafd4b84c`; all six merge-commit
+  CI checks passed. The remote source branch was automatically removed.
+- At 05:02 UTC, AWS identity matched the expected project account. One `g6.xlarge` L4
+  was running in `us-east-1b`, SSM was Online, remote GPU state contained 14 managed
+  resources (16 total entries including two data sources), and the one-time Scheduler
+  termination remained enabled for `2026-12-01T12:50:00Z`. Applied G/VT quota was
+  4.0 vCPUs. No Terraform process or GPU-state lock was active. Do not extend expiry.
+- The host repository was clean at `c699042` before this continuation and is now
+  checked out at the merged commit. The first SSM command failed at `set -o pipefail`
+  because Run Command uses `/bin/sh`; it stopped before Git or Ansible ran. The
+  corrected command succeeded.
+- Two post-merge Ansible runs both reported `ok=34`, `changed=0`, `failed=0`,
+  `unreachable=0`, and `skipped=7`. `python3.12-dev` was already installed manually
+  after the original Triton compile failure. The role converged successfully twice,
+  but its absent-to-installed transition was not observed.
+- The merged `gpu-ec2-triton` wrapper ran a 60-second-bounded workload and passed exact
+  comparison against PyTorch. The sanitized post-merge result is
+  `docs/gpu-lab/evidence/benchmarks/2026-12-01-triton-vector-add-post-ansible.json`.
+  It records NVIDIA L4, `g6.xlarge`, `us-east-1`, driver `580.196.11`, CUDA `13.0`,
+  PyTorch `2.14.0+cu130`, Triton `3.8.0`, and the full merged source SHA. Ten-sample
+  median was `0.066 ms`; effective rate was `177.5568 GiB/s`, which is cache-sensitive
+  and not a DRAM measurement or inference result.
+- The Python environment still warns that NumPy is absent; the kernel passed. No
+  GPU-utilization sample was captured.
+- At 05:14 UTC, cumulative tracked L4 runtime was about 9h16m, compute-only arithmetic
+  about `$7.46`, and about 7h35m remained before the fixed expiry. Running to expiry
+  would total about 16h52m, within the earlier `$23.7489` modeled scenario, but settled
+  project billing is unavailable and the `$25` cap remains binding.
 - Triton 3.8.0 initially failed to compile because
   `/usr/include/python3.12/Python.h` was missing. The host Ansible role installed
   `python3.12-venv` but not `python3.12-dev`.
@@ -155,15 +173,16 @@ host; automation validation and PR review are non-billable.
 
 ## Outstanding work
 
-- Complete PR #157 CI and resolve any review feedback.
-- Run Ansible on the host once to install the new package and again to confirm
-  idempotency; record exact changed counts.
-- Re-run the Triton kernel through the merged wrapper and verify the result records
-  `g6.xlarge`, `us-east-1`, and the merged commit SHA without `UNSET` metadata.
-- Continue remaining GPU release, tenant, incident, observability, benchmark, clean-room,
-  teardown, and educational-documentation requirements.
+- The Ansible runs did not install `python3.12-dev` because the earlier manual repair
+  had already installed it. Keep this limitation; do not remove the package solely to
+  manufacture an absent-state test.
+- Continue remaining GPU release, tenant, incident, observability, benchmark,
+  clean-room, teardown, and educational-documentation requirements within the fixed
+  expiry and $25 cost boundary.
 
 ## Final acceptance status
 
-In progress. The genuine Triton result is proven, but Ansible reproduction and a
-post-automation run with complete metadata remain unverified.
+In progress. The post-merge wrapper and Triton metadata are proven, and Ansible
+converged twice. Ansible's package-install transition from an absent package remains
+unobserved because the documented manual repair preceded the automation run. Broader
+goal gates remain open.

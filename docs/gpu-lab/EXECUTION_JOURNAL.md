@@ -7774,3 +7774,47 @@ software or host configuration was changed.
   updated CI clears, merge and delete the source branch. Continue only the highest-value
   prepared GPU tasks inside the fixed expiry/cost allowance, then export evidence and
   perform the authorized, project-scoped teardown and independent cleanup verification.
+
+## 2026-12-01 04:57–05:14 UTC — Merge PR #157, verify Ansible, and repeat Triton
+
+- **Starting state:** the root checkout remained on old PR #38 branch `5256060` with
+  uncommitted quota/#38 documentation and an untracked appeal draft. Those files were
+  preserved and not used as the current source. A clean host checkout was at `c699042`.
+- **GitHub:** PR #157 merged as `1929e93bac41e338c489cecef99400cfafd4b84c` at
+  04:57:39 UTC. All six merge-commit checks passed. GitHub had already deleted the
+  remote source branch. Local branch deletion was blocked because Git still associates
+  it with a stale worktree registration whose path no longer exists; the worktree
+  registration was not pruned.
+- **AWS read-only reconciliation:** designated profile identity matched the expected
+  account. The `g6.xlarge` in `us-east-1b` was running and SSM Online, quota was 4.0
+  G/VT vCPUs, the one-time termination remained enabled for `12:50 UTC`, and the remote
+  GPU state contained 14 managed resources plus two data-source entries. No Terraform
+  process, S3 lock file, or GPU-state lock was present. The shared state bucket, lock
+  table, and account notification Budget remain outside the GPU root. No Terraform
+  mutation was run.
+- **Ansible shell failure:** the first SSM Run Command began with Bash-only
+  `set -o pipefail`; AWS Run Command uses `/bin/sh`, so it exited before Git or Ansible
+  ran. Retrying with POSIX `set -eu` fetched main and checked out the merged SHA.
+- **Ansible result:** two `GPU_EC2_CONFIGURE_CONFIRM=apply make gpu-ec2-configure`
+  passes on the exact host both ended `ok=34 changed=0 unreachable=0 failed=0
+  skipped=7`. The package `python3.12-dev` was already present from the earlier manual
+  repair. This validates repeatable convergence but does not prove Ansible's
+  absent-to-installed transition; the package was not removed to force that result.
+- **Triton:** the merged guarded wrapper ran 1,048,576 FP32 values, block size 256,
+  three warm-ups, ten synchronized CUDA-event samples, and a 60-second maximum. Exact
+  PyTorch comparison passed. It recorded NVIDIA L4, `g6.xlarge`, `us-east-1`, driver
+  `580.196.11`, CUDA `13.0`, PyTorch `2.14.0+cu130`, Triton `3.8.0`, and source SHA
+  `1929e93bac41e338c489cecef99400cfafd4b84c`. The median was `0.066 ms`; the derived
+  effective rate was `177.5568 GiB/s`. This cache-sensitive short kernel result is not
+  an LLM performance claim. PyTorch warned that NumPy is missing from its standalone
+  environment, but the run passed. No GPU-utilization sample was captured.
+- **Command recovery:** an initial local zsh command for reading the private aggregate
+  failed during shell quoting before it made an AWS call. A corrected read emitted only
+  sanitized result fields; the aggregate file remains private on the host.
+- **Cost/runtime:** at `05:14 UTC`, tracked L4 runtime was about `9h16m` and compute-only
+  arithmetic about `$7.46`. The fixed expiry leaves about `7h35m`; the `$25` ceiling
+  remains binding. No Terraform resources or expiry controls changed.
+- **Remaining:** cancellation metric-parser correction and live repeat; candidate
+  rejection/approval/release/rollback; remaining tenant and incident drills; dashboard,
+  trace, and cost reconciliation; clean-room run; scoped destroy and independent
+  absence checks; final learning documents and exports.

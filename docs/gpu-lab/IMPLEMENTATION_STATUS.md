@@ -1,7 +1,7 @@
 # GPU Lab Implementation Status
 
-**Current GPU batch (2026-12-01 04:09 UTC):** the capacity-retry plan applied
-successfully in `us-east-1b`. AWS read-only checks at 04:08:54 confirmed one running
+**Current GPU batch (2026-12-01 05:14 UTC):** PR #157 merged as `1929e93`, and all six
+merge-commit CI checks passed. AWS read-only checks confirm one running
 `g6.xlarge`, SSM Online, 14 resources in remote GPU state, and an enabled project
 Scheduler termination at `2026-12-01T12:50:00Z`. IMDSv2 is required, the encrypted
 100-GiB gp3 disk is attached, and the security group has no inbound rules. The Ubuntu
@@ -21,10 +21,14 @@ synchronized CUDA-event samples. The initial champion passed live manifest/runti
 artifact checks and a signed follow-up inference returned HTTP 200. The stricter
 cancellation helper later failed because it parsed a different Prometheus label order
 than the real exposition; post-run gauges and Redis leases were zero, but no exact count
-is claimed. PR #157 adds the Ansible package and Triton metadata fix; its latest checks
-are running. Cumulative L4 use is about 8h10m45s. The $25 cap remains binding under the
-20-hour target; the 20-hour conservative estimate is $26.82 and settled billing is not
-available.
+is claimed. After #157 merged, two Ansible runs both reported `changed=0`, with no
+failures or unreachable hosts; the Python development headers were already present
+from the earlier manual repair, so the runs do not prove the absent-to-installed
+transition. The merged Triton wrapper then passed exact PyTorch comparison and recorded
+verified host and source metadata; its 0.066 ms median and cache-sensitive
+177.5568 GiB/s effective rate are a separate small sample, not a performance trend.
+Cumulative L4 use is about 9h16m. The $25 cap remains binding under the 20-hour target;
+the conservative 20-hour estimate is $26.82 and settled billing is unavailable.
 
 The first Ansible check-mode attempt failed when it tried to install a CUDA keyring
 that check mode had not downloaded. The failure is recorded and a source fix now skips
@@ -111,7 +115,7 @@ absent, so its full alert configuration is covered by mocked preflight tests onl
 | --- | --- | --- |
 | 1. Audit, research, architecture | Complete | Direct source audit, baseline validation, proposed diagrams, official-source research, risk register, backlog, and evidence records are merged and linked. |
 | 2. Single-L4 EC2 Terraform | One approved instance running; prior roots were destroyed and verified | The current root has 14 managed resources in `us-east-1b`, including one encrypted `g6.xlarge`, network, scoped IAM, and expiry controls. EC2 and SSM were independently checked at 04:08 UTC; the enabled one-time termination is 12:50 UTC. Final teardown and independent absence checks remain. Shared state bucket, lock table, and Budget are retained. |
-| 3. Ubuntu/NVIDIA/CUDA/Ansible | Manual install, GPU checks, and initial idempotency passed; Python development headers still need automated validation | Ubuntu 24.04 host identified the L4; driver 580.196.11 and CUDA Toolkit 13.0.3 (`nvcc` 13.0.88) worked. A digest-pinned CUDA container ran `nvidia-smi`; CUDA vector addition and hash-locked PyTorch 2.14.0+cu130 matrix multiplication passed. Ansible's second run previously reported `changed=0`. A Triton attempt found `python3.12-dev` missing; a manual install enabled Triton. PR #157 adds the package, but a fresh Ansible run through merged source remains. |
+| 3. Ubuntu/NVIDIA/CUDA/Ansible | Manual install, GPU checks, and post-merge Ansible convergence/idempotency passed; the package-install transition was not observed | Ubuntu 24.04 host identified the L4; driver 580.196.11 and CUDA Toolkit 13.0.3 (`nvcc` 13.0.88) worked. A digest-pinned CUDA container ran `nvidia-smi`; CUDA vector addition and hash-locked PyTorch 2.14.0+cu130 matrix multiplication passed. Two post-merge Ansible runs reported `changed=0`; `python3.12-dev` had already been installed manually, so the role's behavior from absent state remains unobserved. The merged Triton wrapper passed with complete host/source metadata. |
 | 4. CUDA performance lab | CUDA and Triton computation measured; Nsight Systems capture completed; Nsight Compute remains unavailable | Corrected BF16 and FP16 numerical gates passed for matrix sizes 256, 512, and 1024. CPU, CUDA kernel, H2D, and D2H medians were captured. Triton vector add passed exact PyTorch comparison with ten synchronized CUDA-event samples. A separate Nsight Systems profile captured 25 CUDA C++ kernel launches, API summaries, and transfers on the L4; raw reports remain private outside Git. Both vector-add effective byte rates are cache-sensitive, not physical DRAM bandwidth. |
 | 5. vLLM and Qwen serving | Manual and Compose inference passed | Pinned Qwen revision `989aa7980e4cf806f80c7fef2b1adb7bc71aa306` and artifact digest were verified. vLLM 0.34.0 passed health, model listing, real completion, and stream checks; the Compose vLLM service and both gateways became ready on the L4. |
 | 6. Multi-tenant GPU gateway | Real tenant inference, cancellation, bounded timeout, and Redis outage passed | Three signed tenants completed real inference through both gateway replicas; invalid-identity 401, model-denial 403, signed-identity spoofing protection, and fail-closed Redis 503 behavior passed. Four client-cancelled L4 streams across both gateways released active gauges and Redis leases. A one-second backend timeout returned 502 in 1.071 seconds and released admission state; normal gateways recovered. The reusable cancellation helper still needs post-merge repeat execution. Cross-replica quota exhaustion and noisy-tenant/overload remain. |

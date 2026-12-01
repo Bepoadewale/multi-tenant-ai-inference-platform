@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "created_at": "2026-12-01T05:11:13.429363+00:00",
+  "platform": {
+    "gpu_name": "NVIDIA L4",
+    "gpu_memory_bytes": 23659151360,
+    "compute_capability": "8.9",
+    "driver_version": "580.196.11",
+    "pytorch_version": "2.14.0+cu130",
+    "torch_cuda_version": "13.0",
+    "triton_version": "3.8.0",
+    "instance_type": "g6.xlarge",
+    "region": "us-east-1",
+    "git_sha": "1929e93bac41e338c489cecef99400cfafd4b84c"
+  },
+  "method": {
+    "elements": 1048576,
+    "dtype": "float32",
+    "block_size": 256,
+    "warmups": 3,
+    "repeats": 10,
+    "max_runtime_seconds": 60,
+    "timing": "CUDA events; stream synchronized after every sample",
+    "effective_bytes_formula": "elements * 3 * sizeof(float32)",
+    "effective_gib_per_second_formula": "effective bytes / median seconds / 2^30"
+  },
+  "result": {
+    "samples_ms": [
+      0.150144,
+      0.0768,
+      0.060416,
+      0.063488,
+      0.064416,
+      0.059392,
+      0.073728,
+      0.067584,
+      0.057344,
+      0.079872
+    ],
+    "median_ms": 0.066,
+    "median_effective_gib_per_second": 177.5568,
+    "correctness_vs_torch": "passed"
+  },
+  "limitations": [
+    "The effective byte count does not measure physical DRAM traffic or cache hits.",
+    "This single-kernel microbenchmark does not represent LLM inference performance.",
+    "The effective byte rate may exceed physical DRAM bandwidth when data is served from cache."
+  ]
+}

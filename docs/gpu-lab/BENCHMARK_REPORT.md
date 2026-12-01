@@ -405,6 +405,36 @@ remain to be verified. PyTorch also warned that NumPy was absent from its separa
 Triton compilation and this kernel still succeeded. No GPU utilization sample was
 captured during the very short Triton run.
 
+### Post-merge automation check — 2026-12-01
+
+After PR #157 merged as `1929e93`, the guarded Ansible configuration ran twice on the
+same verified host. Both runs ended with `ok=34`, `changed=0`, `failed=0`, and
+`unreachable=0`. The `python3.12-dev` package had already been installed manually to
+repair the first Triton compile, so these successful no-change runs verify the Ansible
+role's converged and repeatable state, but do not demonstrate Ansible installing the
+package from an absent state. Removing the package simply to replay that transition
+would add unnecessary host risk; the remaining limit is recorded honestly.
+
+The merged `gpu-ec2-triton` wrapper then ran the same bounded workload: 1,048,576 FP32
+values, block size 256, three warm-ups, ten synchronized CUDA-event samples, and a
+60-second limit. Exact PyTorch comparison passed. The record now includes the verified
+L4, `g6.xlarge`, `us-east-1`, driver `580.196.11`, CUDA `13.0`, PyTorch `2.14.0+cu130`,
+Triton `3.8.0`, and source SHA `1929e93bac41e338c489cecef99400cfafd4b84c`.
+
+| Measure | Post-merge observed result |
+| --- | ---: |
+| Median kernel time | 0.066 ms |
+| Median effective byte rate | 177.5568 GiB/s |
+| Correctness | Passed exact PyTorch comparison |
+| Repetitions | 10, after 3 warm-ups |
+
+This short result differs from the earlier 0.037376 ms sample. The runs are too small
+to establish a performance trend; the effective byte rate remains cache-sensitive and
+does not measure DRAM traffic. The standalone PyTorch environment still emits a warning
+that NumPy is missing, but Triton compilation and execution passed. Sanitized samples
+and host metadata are in
+[`2026-12-01-triton-vector-add-post-ansible.json`](evidence/benchmarks/2026-12-01-triton-vector-add-post-ansible.json).
+
 ## Nsight Systems vector-add experiment — 2026-12-01
 
 **Question:** Can Nsight Systems on the configured L4 capture a real CUDA launch and
