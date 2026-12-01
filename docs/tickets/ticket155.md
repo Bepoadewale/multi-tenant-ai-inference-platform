@@ -85,7 +85,7 @@ raw state, the binary plan, credentials, request IDs, or unsanitized logs.
 
 ## Outstanding work
 
-- Complete final current-head validation, documentation review, PR CI, and review.
+- PR #155 is open at https://github.com/Bepoadewale/multi-tenant-ai-inference-platform/pull/155. Complete current-head validation, documentation review, CI, and review.
 - Open PR #155 and resolve all required CI and review feedback.
 - After merge, refresh the exact plan and capacity signal, then continue the authorized
   GPU batch in a viable AZ. Keep under both the `$25` project cap and 20 cumulative

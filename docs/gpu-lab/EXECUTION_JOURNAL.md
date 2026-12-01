@@ -1,7 +1,8 @@
 # 2026-12-01 00:21–00:34 UTC — Failed initial G6 launch; prepare AZ recovery
 
-- **Phase / branch / PR:** Phase 2; `codex/gpu-capacity-retry`; PR #155 is being
-  prepared. Starting `main` was `7d8c86d` (PR #154).
+- **Phase / branch / PR:** Phase 2; `codex/gpu-capacity-retry`; PR #155 is open at
+  https://github.com/Bepoadewale/multi-tenant-ai-inference-platform/pull/155. Starting
+  `main` was `7d8c86d` (PR #154); implementation commit is `32b2416`.
 - **Objective:** complete the already authorized single-L4 apply under the `$25`
   project ceiling, then verify the GPU and run the prepared workload.
 - **Apply evidence:** monitor `20261130T233040Z-gpu-apply-batch1` reached terminal
@@ -31,7 +32,7 @@
   and existing plan/apply wrappers. Added regression coverage for exact allowed actions,
   unrelated-resource changes, and same-zone rejection. Updated the runbook, risk
   register, status, backlog, goal, evidence manifest, and a sanitized failure evidence
-  record. Added ticket #155.
+  record. Added ticket #155 and opened PR #155 at `32b2416`.
 - **Validation:** actual saved plan passed the new local summary: `5 create, 0 update,
   2 delete`. Default mode still rejected it. The initial local pytest and Ruff attempts could not
   run because this checkout's `.venv` has no pytest, pip, or Ruff. Isolated `uv`
@@ -49,7 +50,7 @@
   constrained plan. The new validator makes the permitted AZ-bound replacements
   explicit while retaining exact plan and digest checks.
 - **Next:** run isolated Python tests and formatting; validate the real plan and docs;
-  open and resolve PR #155. After merge, recheck AWS state and capacity, refresh the
+  resolve PR #155 CI and review, then merge when all required gates pass. After merge, recheck AWS state and capacity, refresh the
   exact plan and cost estimate, apply only the approved saved plan, then immediately
   proceed with the prepared GPU batch and scoped teardown.
 
