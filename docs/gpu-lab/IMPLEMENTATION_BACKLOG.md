@@ -6,7 +6,7 @@ package uses a focused branch and pull request. Review and required CI checks mu
 before merge; implementation pull requests must include the repository's clean-room
 evidence.
 
-**Current execution update (2026-12-01 15:08 UTC):** PR #170 is merged, and its real
+**Current execution update (2026-12-01 15:17 UTC):** PR #170 is merged, and its real
 L4 cross-gateway request-concurrency test passed with one admitted research request,
 one tenant-ledger rejection, and independently verified zero cleanup counters. PR #172
 has passed CI and is ready for review, but automated review found that simultaneous
@@ -16,9 +16,10 @@ second research rejection while it remains active, and sample both tenant gauges
 support inference is in flight. A separate review correction also makes a missing
 active-request metric fail closed. The overlap revision now also requires the support
 response to complete before the long research request and observes both tenant gauges
-while support is in flight. Twenty-one focused tests pass locally, but this revised
-source has not yet been pushed or validated by CI and has not run on AWS. The L4
-remains under its 19:40 UTC expiry and the `$40` cap / 30-hour plan; verify current
+while support is in flight. Twenty-one focused tests pass locally; revision `0b6f05f`
+is pushed and all six CI jobs, including clean-room, passed in run `46675904491`. The
+P2 review thread is resolved. The helper has not run on AWS. The L4 remains under its
+19:40 UTC expiry and the `$40` cap / 30-hour plan; verify current
 state and remaining cost before any next host operation. Remaining gates include
 noisy-tenant proof, release review/approval and rollback, observability/incident
 evidence, GPU clean-room, teardown, final cost reconciliation, and educational

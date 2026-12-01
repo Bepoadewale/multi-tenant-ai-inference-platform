@@ -90,3 +90,13 @@ the customer-support request is in flight, and requires support to complete befo
 the research request. The focused tenant helper suite now passes 21 tests with Ruff
 and formatting clean. The overlap revision is local and
 needs publication, review, and current-head CI; no AWS operation has occurred.
+
+## Temporal-overlap revision CI (2026-12-01)
+
+The exact revised source at head `0b6f05f529db0d928376b5345ca930d0c3bd904c` passed
+all six required jobs in run
+[46675904491](https://github.com/Bepoadewale/multi-tenant-ai-inference-platform/actions/runs/46675904491).
+The fresh-runner `local-e2e` job completed install, bootstrap, smoke, flagship,
+verification, and scoped cleanup. This does not exercise the helper against AWS or
+real GPU traffic. The review thread is resolved against the source change. The live
+noisy-tenant acceptance gate remains open.

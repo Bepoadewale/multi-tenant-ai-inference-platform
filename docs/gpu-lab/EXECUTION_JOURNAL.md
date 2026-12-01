@@ -8507,3 +8507,11 @@ expiry/cost reconciliation remains required before deployment or the finite live
 - **Remote state:** the pushed code head `47a0a69` passed all six checks, including clean-room, in `46672463185`, but it predates this temporal-overlap revision. No new CI result exists for the current working tree. PR #172 remains ready for review; no merge is claimed.
 - **Cloud:** no AWS or GPU operation occurred. The last verified host state remains 13:48 UTC; refresh AWS identity, running/stopped state, SSM, source/pin, expiry, token lifetime, Redis/gauges, and cost before any later live run. Do not alter the 19:40 expiry or exceed the $40/30-hour limits.
 - **Next:** update the runbook/ticket/backlog/goal with the exact temporal acceptance condition; validate docs and code; commit/push; pass current-head CI and resolve the review thread; then refresh preflight and run the bounded test only after merge.
+
+### 2026-12-01 15:10–15:17 UTC — Pass CI for the tenant-overlap correction
+
+- **Head/PR:** PR #172 head `0b6f05f529db0d928376b5345ca930d0c3bd904c`.
+- **CI:** run `46675904491` passed all six jobs, including fresh-runner `local-e2e`. It ran install, bootstrap, smoke, flagship, repository verification, and project-scoped cleanup. Exact evidence is recorded in `docs/governance/VALIDATION.md`, ticket #172, and the evidence manifest.
+- **Review:** the P2 finding about proving cross-tenant overlap is fixed by requiring both tenant gauges active while support inference is in flight and support completion before research completion. The review thread `PRRT_kwDOUhGZwc6-G1-r` was resolved. The latest local suite had 21 passing focused tests, and Ruff/format/docs checks passed.
+- **AWS:** no live run or infrastructure mutation occurred. Fresh AWS/host/expiry/token/cost reconciliation is still required before the L4 trial. Existing 19:40 UTC expiry and $40/30-hour boundaries are unchanged.
+- **Next:** finish recording this exact run in persistent status, ticket, and manifest; rerun docs validation; update PR text and resolve any additional findings; then merge under repository rules. Only after merge and fresh preflight run the bounded live overlap trial.

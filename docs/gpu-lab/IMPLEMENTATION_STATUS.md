@@ -33,6 +33,14 @@ overlap during the support call, and requires the support response to complete f
 The focused tenant suite passes 21 tests with Ruff/format clean. This revision has not
 been pushed or CI-validated; no live AWS test occurred.
 
+**PR #172 follow-up (2026-12-01 15:17 UTC):** the temporal-overlap change is pushed
+as `0b6f05f529db0d928376b5345ca930d0c3bd904c`; all six required jobs passed in run
+`46675904491`, including a fresh-runner local CPU clean-room cycle recorded in the
+governance validation file and evidence manifest. The P2 review thread is resolved.
+Twenty-one focused tests, Ruff, and documentation checks pass. No AWS noisy-tenant
+test has run. The last cloud preflight remains 13:48 UTC; refresh it before any host
+operation.
+
 **Owner update (2026-12-01 11:39 UTC):** PR #166 merged at 10:51 and PR #167 merged
 at 11:37 as `6bf6383`; all six required checks passed on #167. #167 demonstrated a
 real L4 inference through gateway 8082 and a shared Redis GPU-slot capacity rejection

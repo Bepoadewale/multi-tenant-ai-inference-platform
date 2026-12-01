@@ -1044,7 +1044,8 @@ After this helper is merged and the L4 has been freshly reconciled, run it once:
 GPU_EC2_NOISY_TENANT_CONFIRM=run make gpu-ec2-noisy-tenant
 ```
 
-The current source change prepares this command; it has not yet been run on the L4.
+The source change and CI clean-room check are complete; this command has not yet been
+run on the L4.
 If another tenant is rejected or any admission counter remains nonzero, keep the gate
 open and inspect the sanitized result before another trial.
 

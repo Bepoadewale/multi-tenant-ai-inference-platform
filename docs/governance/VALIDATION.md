@@ -1078,3 +1078,15 @@ a second fresh-runner `local-e2e` clean-room cycle, in run
 That run executed the same six commands above and confirms the validation-ledger
 update itself did not invalidate the clean-room result. It still does not exercise
 AWS or the live noisy-tenant helper.
+
+## PR #172 temporal-overlap revision clean-room validation
+
+**Head:** `0b6f05f529db0d928376b5345ca930d0c3bd904c`. **GitHub Actions run:**
+[46675904491](https://github.com/Bepoadewale/multi-tenant-ai-inference-platform/actions/runs/46675904491).
+
+All six required jobs passed. The fresh Ubuntu 24.04 `local-e2e` job completed
+`make install`, `make bootstrap-local`, `make smoke`, `make demo-flagship`,
+`make verify`, and `make clean-local`, including project-scoped cleanup. This validates
+the temporal-overlap helper source and documentation in the local CPU environment.
+It does not execute the helper against AWS, the L4, or real model traffic; the live
+overlap test remains pending.
