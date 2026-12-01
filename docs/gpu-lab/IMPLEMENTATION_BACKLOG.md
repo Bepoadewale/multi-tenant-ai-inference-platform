@@ -54,13 +54,16 @@ Terraform mutation was active at the last check. Do not reuse an old saved plan.
 extension must fit the new cap and use a no-replacement Terraform plan plus Ansible
 guest-timer reconciliation.
 
-- **Latest execution reconciliation (2026-12-01 10:18 UTC):** PR #165 merged as
+- **Latest execution reconciliation (2026-12-01 10:37 UTC):** PR #165 merged as
   `7162f42` after all six checks passed. The host checkout/source pin match the merge.
   The 7B AWQ v3 evaluation passed six deterministic cases, zero failed, and is stored
   in current MLflow run `0fd7a88766d246f89b6afed6c3f15da6`; its subjective summary
   still requires human review. The recorded 1.5B champion was restored and the
-  authenticated tenant smoke passed. See ticket #166 and the evidence manifest.
-- **Active work:** subjective candidate review; current-store candidate rejection;
+  authenticated tenant smoke passed. A current-store 1.5B v1 evaluation then failed
+  two deterministic checks; the current candidate-manifest builder rejected the
+  report. Because it tested the active champion artifact, this proves the gate but
+  not distinct-candidate or live release-API rejection. See ticket #166 and evidence.
+- **Active work:** subjective candidate review;
   independent approval and sequential release/rollback; remaining tenant,
   observability, and incident gates; evidence export and scoped teardown. The
   persistent goal remains active.
@@ -88,14 +91,14 @@ guest-timer reconciliation.
   29 candidate scenarios, but that is not a mandate to execute every scenario when
   unsafe, redundant, or outside the cost envelope.
 - **Other remaining work:** cross-replica quotas and failure accounting; additional
-  dashboard/trace evidence; governed candidate rejection and rollback with independent
+  dashboard/trace evidence; governed distinct-candidate rejection and rollback with independent
   approval; representative incident evidence; a genuinely clean-room reproduction;
   authorized teardown and independent absence checks; complete final reports, learning
   guides, 100-question interview guide, and downloadable PDF/Word outputs.
-- **Next:** finish and merge the expiry renewal workflow; apply its exact
-  no-replacement plan and verify both guest timer and Scheduler deadline. Diagnose the
-  live cancellation accounting path before retrying. Recheck identity, state, locks,
-  expiry, and cost before each cloud mutation.
+- **Next:** complete human review of the 7B v3 subjective result. Then, if accepted,
+  obtain the independent approval and run guarded sequential release/rollback.
+  Continue remaining tenant, observability, and incident gates and export evidence.
+  Recheck identity, state, locks, expiry, and cost before each cloud mutation.
   Reconcile the two project-tag EC2 ARNs that the Tagging API returned but direct EC2
   queries did not; do not delete or claim absence based only on one API.
 

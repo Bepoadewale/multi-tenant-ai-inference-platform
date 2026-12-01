@@ -48,4 +48,27 @@ Run the current Qwen 7B AWQ candidate evaluation against the merged release-cont
 
 ## Remaining work
 
-Human review of the subjective case, current-store failing-candidate rejection, independent release approval, actual sequential promotion and rollback, remaining tenant/incident/observability gates, final teardown, and the educational deliverables remain open.
+### Current-store quality-gate rejection control (2026-12-01 10:33–10:36 UTC)
+
+- Evaluated the current 1.5B champion artifact on the L4 against the historical
+  synthetic v1 suite, using current platform source `7162f42` and the current MLflow
+  store. SSM operation `f232b9f8-9b17-4eac-854a-23c4ce97a776` succeeded; MLflow run
+  is `b9d56b0afc6b44458eddd0874849c6e0`.
+- Four deterministic checks passed and two failed (structured JSON and required
+  technical terms). The automatic quality gate failed. The report was exported by
+  SSM operation `a7de0750-17da-4598-8b49-f5a01b95afda`.
+- The local manifest builder rejected the current report with
+  `candidate did not pass deterministic evaluation gates`. No release plan was
+  created and the release API was not asked to reject it.
+- This demonstrates a real current-store gate rejection, but the model artifact is
+  identical to the serving champion. The model/gateway remained active and unchanged;
+  this is not distinct-candidate rejection or a release API test. See the sanitized
+  [report](../gpu-lab/evidence/evaluations/2026-12-01-qwen-1.5b-v1-current-store-rejection.md).
+- First attempt failed before inference because the temporary suite file was mode
+  `0600` and unreadable to the unprivileged evaluator container. Changing only that
+  synthetic file to `0644` allowed the bounded evaluation to complete.
+
+Human review of the subjective 7B case, independent release approval, actual
+sequential promotion and rollback, remaining tenant/incident/observability gates,
+final teardown, and educational deliverables remain open. Distinct-candidate
+rejection and live release-API rejection remain unproven.

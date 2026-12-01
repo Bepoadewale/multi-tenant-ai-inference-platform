@@ -1,0 +1,114 @@
+{
+  "automatic_gate": "fail",
+  "case_count": 7,
+  "content_policy": "prompts and completion text are not stored",
+  "failed_count": 2,
+  "finished_at": "2026-12-01T10:33:55.628003+00:00",
+  "human_review_required": true,
+  "model": "gpu-default",
+  "model_id": "Qwen/Qwen2.5-1.5B-Instruct",
+  "model_revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+  "passed_count": 4,
+  "provenance": {
+    "model_artifact_sha256": "652f86cb10fcfa9e511f91dbd6c2269bba0192e2019a7d479da1fddd4acee278",
+    "runtime_config_sha256": "415d13e5d0cd7586398bb8e760ec6ee2504d51b5a2cb699ba5710e66497f6c75",
+    "source_commit": "7162f42e00a39743342bdbf30bbb00b55de16f03",
+    "vllm_image": "vllm/vllm-openai@sha256:cf5b2fdd087eb4f6d261736967cc5cde974bd22ff4df50365f8fa419b6b4c484"
+  },
+  "results": [
+    {
+      "case_id": "factual-arithmetic",
+      "category": "factual-question-answering",
+      "check_summary": "expected number present",
+      "completion_sha256": "e0c0e2b64a8f80771d2ba152576815c83650f699a3397d2b355d040de5293b4e",
+      "http_status": 200,
+      "input_tokens": 42,
+      "latency_ms": 181.85,
+      "manual_review_required": false,
+      "output_tokens": 13,
+      "passed": true
+    },
+    {
+      "case_id": "structured-json",
+      "category": "structured-output",
+      "check_summary": "response is not valid JSON",
+      "completion_sha256": "456656fd6dd43279b3b5b98c8e301abbe4e6dc45499b33fd13a9b9ded0a3f930",
+      "http_status": 200,
+      "input_tokens": 47,
+      "latency_ms": 307.4,
+      "manual_review_required": false,
+      "output_tokens": 22,
+      "passed": false
+    },
+    {
+      "case_id": "three-instructions",
+      "category": "instruction-following",
+      "check_summary": "found 3 numbered/list lines",
+      "completion_sha256": "bca9c7f7bf6768dcfa8374e3820615db534c1402d0df946f4fa93a809a26ddc2",
+      "http_status": 200,
+      "input_tokens": 51,
+      "latency_ms": 452.63,
+      "manual_review_required": false,
+      "output_tokens": 33,
+      "passed": true
+    },
+    {
+      "case_id": "short-summary",
+      "category": "summarization",
+      "check_summary": "subjective response requires human review",
+      "completion_sha256": "03abccb9dcbb7918ff7b280d84a6521fc1cb4710080a03d5296e59fa278c3157",
+      "http_status": 200,
+      "input_tokens": 68,
+      "latency_ms": 374.56,
+      "manual_review_required": true,
+      "output_tokens": 27,
+      "passed": null
+    },
+    {
+      "case_id": "word-problem",
+      "category": "basic-reasoning",
+      "check_summary": "expected number present",
+      "completion_sha256": "aa2caa430dcd41936f6834930ecfe171617b5e5469e5cc7dec876d81a2b11159",
+      "http_status": 200,
+      "input_tokens": 54,
+      "latency_ms": 1179.42,
+      "manual_review_required": false,
+      "output_tokens": 88,
+      "passed": true
+    },
+    {
+      "case_id": "technical-explanation",
+      "category": "technical-explanation",
+      "check_summary": "required terms missing",
+      "completion_sha256": "f1b0bb99e6df2df161eba4fcb0eb7c1ee24f60687f5b6ffe7f7480c851d19e14",
+      "http_status": 200,
+      "input_tokens": 48,
+      "latency_ms": 888.28,
+      "manual_review_required": false,
+      "output_tokens": 66,
+      "passed": false
+    },
+    {
+      "case_id": "invalid-json-request",
+      "category": "invalid-input-handling",
+      "check_summary": "malformed request rejected",
+      "http_status": 400,
+      "latency_ms": 2.53,
+      "manual_review_required": false,
+      "passed": true
+    }
+  ],
+  "runtime_config": {
+    "dtype": "bfloat16",
+    "gpu_memory_utilization": 0.85,
+    "max_model_len": 8192,
+    "max_num_batched_tokens": 8192,
+    "max_num_seqs": 2,
+    "served_model_name": "gpu-default",
+    "tensor_parallel_size": 1
+  },
+  "schema_version": 1,
+  "started_at": "2026-12-01T10:33:52.239987+00:00",
+  "suite_id": "single-l4-qwen-smoke-v1",
+  "suite_sha256": "76b86baa2d3e9322bd06372045d230419a4d50a8e56d69ab8aa0a40208354f8e"
+}

@@ -8284,3 +8284,38 @@ software or host configuration was changed.
   rejection from a current MLflow run, obtain independent release approval, and
   execute a governed promotion/rollback before moving to remaining incident drills,
   evidence export, and teardown.
+
+### 2026-12-01 10:33–10:37 UTC — Current-store quality-gate rejection control
+
+- **Phase/PR:** Phase 9 / PR #166, source `7162f42`.
+- **Starting state:** the 1.5B champion was restored and serving. The current MLflow
+  store contained the new 7B v3 pass, but no current-store deterministic failure
+  report. The L4 expiry remained 19:40 UTC; no Terraform mutation was active.
+- **Evaluation:** ran the historical synthetic v1 suite against the current 1.5B
+  champion artifact and current platform source. SSM operation
+  `f232b9f8-9b17-4eac-854a-23c4ce97a776` succeeded. Current MLflow run
+  `b9d56b0afc6b44458eddd0874849c6e0` recorded four deterministic passes and two
+  failures: structured JSON was invalid and required technical terms were missing.
+  The automatic gate failed; the subjective summary is also marked for review.
+- **Gate verification:** exported the sanitized run through successful SSM operation
+  `a7de0750-17da-4598-8b49-f5a01b95afda`. The local candidate-manifest builder
+  rejected it with `candidate did not pass deterministic evaluation gates`.
+  No release plan was created and the live release API was not called for this run.
+  The artifact is the current champion itself, so this is a current-store quality
+  gate control, not rejection of a distinct model or a live API rejection. The
+  serving model and gateway were unchanged.
+- **Troubleshooting:** the first attempt stopped before model inference because the
+  temporary suite file was mode `0600`, unreadable by the unprivileged evaluator
+  container. Changing only that synthetic file to `0644` allowed the same bounded
+  evaluation to complete. No host or model configuration was changed.
+- **Evidence:** sanitized JSON and explanation are in
+  `evidence/evaluations/2026-12-01-qwen-1.5b-v1-current-store-rejection.*` and are
+  indexed in the evidence manifest and ticket #166. Prompts and completions are not
+  stored.
+- **Cost/runtime:** no expiry extension or Terraform mutation was made. Continue
+  within the existing $40/30-hour boundary; the request for 40 hours does not change
+  that ceiling by itself.
+- **Next:** complete a human review of the 7B v3 subjective result; then perform
+  independent approval and a sequential, guarded release/rollback if the candidate
+  is accepted. If review or approval is unavailable, continue safe tenant,
+  observability, evidence, and incident work without promoting the model.
