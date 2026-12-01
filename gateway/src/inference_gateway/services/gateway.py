@@ -118,14 +118,23 @@ class GatewayService:
         estimate = 0 if uses_vllm_tokenizer else (
             sum(len(message.content.split()) for message in request.messages) + request.max_tokens
         )
-        allocation = await self._admit_capacity(tenant, model)
         try:
             reservation = await self._admit(tenant, estimate, request_id)
-            ACTIVE.labels(tenant.id).inc()
         except HTTPException as error:
-            await self._release_capacity(tenant, allocation)
             THROTTLES.labels(tenant.id, error.detail).inc()
             raise
+        # Enforce the tenant's request and token limits before reserving scarce GPU
+        # capacity. A request rejected by the shared tenant ledger must not consume a
+        # GPU slot, and the concurrency control must be observable independently of
+        # the GPU-slot quota.
+        try:
+            allocation = await self._admit_capacity(tenant, model)
+        except BaseException as error:
+            await asyncio.shield(self._release(tenant, reservation, 0))
+            if isinstance(error, HTTPException) and error.status_code == 429:
+                THROTTLES.labels(tenant.id, error.detail).inc()
+            raise
+        ACTIVE.labels(tenant.id).inc()
         preflight_lease_task = (
             self._start_lease_watch(tenant, reservation) if uses_vllm_tokenizer else None
         )
