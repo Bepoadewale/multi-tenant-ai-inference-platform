@@ -24,6 +24,7 @@ def test_trial_rejects_two_successes():
         )
     except RuntimeError as error:
         assert "one admitted inference" in str(error)
+        assert "observed HTTP statuses [200, 200]" in str(error)
     else:
         raise AssertionError("two concurrent admissions must not both succeed")
 

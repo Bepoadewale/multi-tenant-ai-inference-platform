@@ -64,3 +64,20 @@ Run the helper on the current L4 host after rechecking account, instance, Schedu
 guest timer, and Terraform state. Record the exact run and result here and in the
 execution journal. If the workload fails, preserve the real failure and investigate
 before retrying.
+
+## Initial live attempt and recovery
+
+- **SSM operation:** `ab74dafc-8cde-4ff2-a3cb-0f810183834a` failed with a generic
+  `RuntimeError`. The script did not include HTTP statuses in its error output, so
+  this attempt cannot establish whether requests were both admitted or a different
+  condition failed. It is recorded as an unsuccessful test-helper run, not a proven
+  application failure.
+- The helper's exit trap restored the host checkout to `7162f42`. A separate
+  read-only check (SSM operation `105fc833-b065-4791-a6a0-e036fb865160`) confirmed
+  the L4 host guard and source commit, with Redis active leases `0`, reservations
+  `0`, and no queued count. Its final metrics-print command failed at shell/Python
+  quoting before it could read gateway counters; no service or data was changed.
+- The test helper now reports only the observed HTTP statuses and bounded quota
+  reason when its assertion fails. It still excludes response content, tokens, and
+  credentials. Re-run only after the updated commit is checked out and readiness is
+  confirmed. Verify cleanup again even if the expected status pair is not observed.

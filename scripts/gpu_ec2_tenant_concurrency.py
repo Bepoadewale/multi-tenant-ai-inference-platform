@@ -148,8 +148,12 @@ def _result_summary(result: tuple[int, bytes]) -> dict[str, object]:
 
 
 def validate_trial(results: list[tuple[int, bytes]], redis_counts: dict[str, int], active: list[int]) -> None:
-    if sorted(status for status, _ in results) != [200, 429]:
-        raise RuntimeError("expected one admitted inference and one tenant concurrency rejection")
+    statuses = sorted(status for status, _ in results)
+    if statuses != [200, 429]:
+        raise RuntimeError(
+            "expected one admitted inference and one tenant concurrency rejection; "
+            f"observed HTTP statuses {statuses}"
+        )
     _result_summary(next(result for result in results if result[0] == 200))
     _result_summary(next(result for result in results if result[0] == 429))
     if not _counts_are_clear(redis_counts, active):
@@ -226,7 +230,10 @@ def main() -> int:
         parser.error("set GPU_EC2_TENANT_CONCURRENCY_CONFIRM=run after reviewing the bounded drill")
     try:
         print(json.dumps(run(args.token_file, args.compose_file, args.env_file), sort_keys=True))
-    except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as error:
+    except RuntimeError as error:
+        print(f"GPU tenant concurrency drill failed: {error}", file=sys.stderr)
+        return 1
+    except (OSError, ValueError, subprocess.SubprocessError) as error:
         print(f"GPU tenant concurrency drill failed: {type(error).__name__}", file=sys.stderr)
         return 1
     return 0

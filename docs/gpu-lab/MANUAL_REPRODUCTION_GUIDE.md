@@ -940,7 +940,9 @@ dry-run output.
 ### Use the guarded host-operation wrappers after the manual lesson
 
 The commands below automate repeated host work only after the matching manual steps
-above have been understood and verified. They have not run on an EC2 host. They fail
+above have been understood and verified. Earlier deployment, smoke, cancellation,
+and evidence commands have run on the project host; the new tenant-concurrency helper
+is a separate bounded check. These commands fail
 closed unless the host's Instance Metadata Service v2 identity matches the expected
 AWS account, exact GPU instance ID, `us-east-1`, and one `g6.xlarge` with one visible
 L4. Get the exact instance ID from the reviewed Terraform output and keep it in the
