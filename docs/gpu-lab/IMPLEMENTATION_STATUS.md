@@ -10,7 +10,8 @@ no release plan was created. The controller restored the active 1.5B champion, a
 post-restore authenticated smoke passed across both gateways. The same `g6.xlarge`
 is running in `us-east-1b`, SSM is Online, and both expiry controls remain at
 `19:40 UTC`. Tracked runtime is about 14h20m; compute-only arithmetic is about
-`$11.55`, not settled billing. The `$40` cap and 30-hour projection of `$37.0912`
+`$11.55`, not settled billing. The evidence/status follow-up is open as PR #166. The
+`$40` cap and 30-hour projection of `$37.0912`
 remain current. The requested 40 runtime hours projects about `$49.45` all-in, so
 clarification on a `$50` spending cap is pending. No expiry extension was applied.
 
