@@ -994,3 +994,19 @@ head `473db1cee7fa0aacb826d7a6e94fbf020c7c9c74` passed all five required jobs,
 including another local CPU end-to-end job, in run
 [46105533251](https://github.com/Bepoadewale/multi-tenant-ai-inference-platform/actions/runs/46105533251).
 No host model release, AWS action, or GPU behavior was exercised.
+
+## PR #159 cancellation-counter parser clean-room validation
+
+**Head:** `df14cf248714351a42a71c78e1ed0c86a5a843e8`. **GitHub Actions run:**
+[46583524938](https://github.com/Bepoadewale/multi-tenant-ai-inference-platform/actions/runs/46583524938).
+
+All six required jobs passed, including the fresh-runner `local-e2e` job. That job ran
+`make install`, `make bootstrap-local`, `make smoke`, `make demo-flagship`, `make verify`,
+and `make clean-local` in order. The project-scoped cleanup passed. The Python job also
+passed the focused test and repository suite; the independent local focused run passed
+seven tests for the parser, including label-order and escaped-value cases. Ruff and docs
+link validation passed locally.
+
+This proves the existing local CPU platform's clean bootstrap, demos, validation, and
+scoped cleanup with the parser change present. It does not prove live GPU cancellation;
+that bounded host helper rerun and post-cancellation inference remain outstanding.

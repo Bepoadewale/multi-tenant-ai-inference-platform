@@ -21,8 +21,8 @@ synchronized CUDA-event samples. The initial champion passed live manifest/runti
 artifact checks and a signed follow-up inference returned HTTP 200. The stricter
 cancellation helper failed because it parsed a different Prometheus label order
 than the real exposition; post-run gauges and Redis leases were zero, but no exact count
-is claimed. A local parser correction now matches labels by name and its seven focused
-tests pass; the live helper rerun remains unverified. After #157 merged, two Ansible runs both reported `changed=0`, with no
+is claimed. A local parser correction now matches labels by name; seven focused tests and PR #159
+CI (including clean-room) pass. The live helper rerun remains unverified. After #157 merged, two Ansible runs both reported `changed=0`, with no
 failures or unreachable hosts; the Python development headers were already present
 from the earlier manual repair, so the runs do not prove the absent-to-installed
 transition. The merged Triton wrapper then passed exact PyTorch comparison and recorded

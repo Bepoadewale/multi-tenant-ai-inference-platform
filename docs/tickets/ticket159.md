@@ -52,9 +52,10 @@ The focused test command passed seven tests. Ruff passed. A live AWS/GPU rerun i
 claimed by these local checks.
 
 The workstation's Docker client reports that it cannot connect to the Docker daemon.
-Therefore no workstation clean-room run is claimed. The PR's required GitHub Actions
-`local-e2e` job must complete the clean bootstrap/demo/validation/scoped-cleanup cycle
-before this implementation is marked ready.
+Therefore no workstation clean-room run is claimed. The required GitHub Actions `local-e2e` job later completed the clean
+bootstrap/demo/validation/scoped-cleanup cycle successfully; see
+`docs/governance/VALIDATION.md` and the evidence manifest. This is local CPU evidence,
+not a live GPU cancellation result.
 
 ## Security and financial considerations
 
@@ -71,7 +72,6 @@ bounded by the existing single-L4 expiry and the $25 project ceiling; do not ext
 
 ## Outstanding work
 
-- Complete the required GitHub Actions local clean-room job and remaining checks.
 - Run the corrected helper on the current host, if time and fixed expiry permit.
 - Confirm cancellation counter increment, zero active gauges/leases, and successful
   post-cancellation inference; otherwise preserve the failure and investigate further.
@@ -80,5 +80,6 @@ bounded by the existing single-L4 expiry and the $25 project ceiling; do not ext
 
 ## Final acceptance status
 
-In progress. The parser fix and local regression tests are implemented and pass. The
-live cancellation retry and post-cancellation recovery verification remain outstanding.
+In progress. The parser fix, seven focused tests, lint, and all six required CI jobs
+(including clean-room) pass. The live cancellation retry and post-cancellation recovery
+verification remain outstanding.

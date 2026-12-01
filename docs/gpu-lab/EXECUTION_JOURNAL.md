@@ -7839,9 +7839,22 @@ software or host configuration was changed.
   workstation's Docker daemon, so the local clean-room sequence could not start. The
   PR's GitHub Actions `local-e2e` workflow is the available clean-room validation path.
   No cleanup command was run locally.
-- **Next:** finish PR #159's GitHub clean-room and required CI. Then, only within the
-  already running fixed-expiry window, run the corrected bounded helper and require the
+- **Next:** merge PR #159 after review. Then, only within the already running fixed-
+  expiry window, run the corrected bounded helper and require the
   cancellation counter to advance, gauges/Redis leases to return to zero, and a normal
   post-cancellation inference to return HTTP 200. Keep the live result unknown until
   all three checks pass; export sanitized evidence and perform scoped teardown before
   expiry.
+
+
+## 2026-12-01 05:38 UTC — PR #159 clean-room CI passed
+
+- **GitHub:** PR #159 head `df14cf2` passed all six required jobs in run `46583524938`.
+  The fresh-runner `local-e2e` job completed install, bootstrap, smoke, flagship demo,
+  verification, and project-scoped cleanup. Seven focused parser tests, Ruff, and docs
+  validation passed locally.
+- **Workstation limitation:** the local Docker client could not reach the Docker daemon,
+  so no workstation clean-room run was attempted. No cleanup command ran locally.
+- **Current work:** PR #159 is ready for review. The live GPU helper retry and the exact
+  cancellation counter delta plus post-cancel inference remain outstanding. No AWS
+  resources or expiry controls changed.
