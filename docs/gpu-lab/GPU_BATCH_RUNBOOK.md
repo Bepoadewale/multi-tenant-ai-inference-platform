@@ -259,9 +259,10 @@ The exact Terraform plan and refreshed full-cost review must still fit under `$2
 
 The container visibility drill is prepared as `make gpu-ec2-gpu-visibility` (ticket
 #168). It runs only the cached, digest-pinned vLLM image with networking disabled:
-first without GPU access, then with `--gpus all`. The first run must report a
-recognized NVIDIA no-device failure; the second must report exactly one L4. It uses
-`--rm`, does not pull an image, and does not restart serving services. Run it only
+first with the NVIDIA runtime and `NVIDIA_VISIBLE_DEVICES=none` plus the `utility`
+driver capability, then with `--gpus all`. The first run must report a recognized
+NVIDIA no-device failure; the second must report exactly one L4. It uses `--rm`, does
+not pull an image, and does not restart serving services. Run it only
 after refreshing the instance identity, L4, cached-image, and expiry checks. Until the
 actual sanitized result is added to the evidence manifest and incident report, this
 is an implemented helper, not completed failure evidence.

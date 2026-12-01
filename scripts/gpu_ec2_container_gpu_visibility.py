@@ -103,7 +103,19 @@ def run(args: argparse.Namespace) -> dict[str, object]:
     base = ["docker", "run", "--rm", "--pull=never", "--network", "none"]
     query = ["--entrypoint", "nvidia-smi", image, *NVIDIA_SMI]
     names = [f"mtai-gpu-visibility-{label}-{uuid4().hex}" for label in ("no-gpu", "with-gpu")]
-    without_gpu = _run_drill_container([*base[:2], "--runtime=runc", *base[2:], *query], names[0])
+    without_gpu = _run_drill_container(
+        [
+            *base[:2],
+            "--runtime=nvidia",
+            "--env",
+            "NVIDIA_VISIBLE_DEVICES=none",
+            "--env",
+            "NVIDIA_DRIVER_CAPABILITIES=utility",
+            *base[2:],
+            *query,
+        ],
+        names[0],
+    )
     if without_gpu.returncode == 0 or not no_device_failure(without_gpu.stderr):
         raise ValueError("container without GPU access did not show the expected no-device failure")
 

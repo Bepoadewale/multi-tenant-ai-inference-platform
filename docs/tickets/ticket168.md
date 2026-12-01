@@ -20,9 +20,11 @@ extend the expiry or alter infrastructure.
 - Added `scripts/gpu_ec2_container_gpu_visibility.py` with fail-closed host identity
   and L4 checks, root and explicit-run guards, a pinned-image check, no-pull behavior,
   and isolated temporary Docker runs on a networkless container.
-- The negative run explicitly uses Docker's `runc` runtime without GPU device
-  requests and must fail with a recognized no-device/NVML error. Missing executables
-  and unrelated startup errors do not count as the expected result.
+- The negative run explicitly uses the NVIDIA runtime with
+  `NVIDIA_VISIBLE_DEVICES=none` and the `utility` driver capability. This withholds
+  GPU devices while keeping `nvidia-smi` and NVML available; it must return a
+  recognized no-device error. Missing executables and unrelated startup errors do not
+  count as the expected result.
 - The positive run must report exactly one L4.
 - Added `make gpu-ec2-gpu-visibility` and a host-action wrapper.
 - Added unit tests for pin validation, expected failure classification, and exact GPU
@@ -41,19 +43,10 @@ extend the expiry or alter infrastructure.
   cleanup that force-removes only that container and verifies its absence. A timeout
   regression test covers this cleanup path. A second test verifies the expected Docker
   flags and order. Fresh CI is required for the updated head.
-
-## Actual host preflight
-
-- SSM operation `8d6fd5b9-fba0-4065-adc9-42e70768b97c` succeeded with the host source
-  clean at `7162f42`, a digest-pinned vLLM image present in the local Docker cache, and
-  `nvidia-smi` identifying one L4.
-- SSM operation `3e68b6c1-3424-438f-8583-fec03b3087fc` ran `nvidia-smi` inside the
-  already-serving vLLM container and returned `NVIDIA L4`.
-- An earlier read-only preflight attempt stopped because SSM's `/bin/sh` rejected
-  `pipefail`; no host checks or mutations occurred. The retry used POSIX shell syntax.
-- These checks prove the image is available and its utility works in the existing
-  serving container. They do not prove the isolated no-GPU failure or the one-shot
-  positive GPU-access run.
+- A follow-up review found that `runc` can hide the NVIDIA utility itself, making the
+  no-device result inconclusive. The negative control now uses NVIDIA's runtime,
+  `NVIDIA_VISIBLE_DEVICES=none`, and `NVIDIA_DRIVER_CAPABILITIES=utility`, as specified
+  by NVIDIA's runtime documentation. The focused orchestration test asserts these flags.
 
 ## Actual host preflight
 

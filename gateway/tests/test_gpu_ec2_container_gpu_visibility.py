@@ -112,7 +112,9 @@ def test_run_uses_no_gpu_then_explicit_l4_and_removes_both_containers(monkeypatc
 
     run_commands = [command for command in calls if command[:2] == ["docker", "run"]]
     assert len(run_commands) == 2
-    assert "--runtime=runc" in run_commands[0]
+    assert "--runtime=nvidia" in run_commands[0]
+    assert "NVIDIA_VISIBLE_DEVICES=none" in run_commands[0]
+    assert "NVIDIA_DRIVER_CAPABILITIES=utility" in run_commands[0]
     assert "--gpus" not in run_commands[0]
     assert "--gpus" in run_commands[1] and "all" in run_commands[1]
     assert all("--network" in command and "none" in command for command in run_commands)
