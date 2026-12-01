@@ -1,5 +1,8 @@
+import io
+
 import pytest
 
+import scripts.gpu_ec2_noisy_tenant as noisy_tenant
 from scripts.gpu_ec2_noisy_tenant import validate_trial
 
 
@@ -87,3 +90,22 @@ def test_rejection_reason_is_sanitized():
             active,
         )
     assert "private synthetic payload detail" not in str(caught.value)
+
+
+def test_missing_active_metric_fails_closed(monkeypatch):
+    monkeypatch.setattr(
+        noisy_tenant, "urlopen", lambda *_args, **_kwargs: io.BytesIO(b"# no gauge\n")
+    )
+    with pytest.raises(RuntimeError, match="active-request metric is missing"):
+        noisy_tenant._active_count(8081, "research")
+
+
+def test_active_metric_zero_is_observed(monkeypatch):
+    monkeypatch.setattr(
+        noisy_tenant,
+        "urlopen",
+        lambda *_args, **_kwargs: io.BytesIO(
+            b'inference_gateway_active_requests{tenant="research"} 0\n'
+        ),
+    )
+    assert noisy_tenant._active_count(8081, "research") == 0

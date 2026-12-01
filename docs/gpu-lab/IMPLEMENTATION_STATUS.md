@@ -14,6 +14,12 @@ noisy-tenant test remains unrun. Last verified L4 snapshot remains 13:48 UTC; re
 AWS/host/token/expiry/cost state before any live action. The $40 cap, 30-hour planning
 limit, and 19:40 UTC expiry are unchanged.
 
+**Code-review correction (2026-12-01 14:50 UTC):** source review caught a missing
+gateway active-request metric being treated as zero. The helper now fails closed; two
+new tests cover missing metrics versus an observed zero, bringing the focused tenant
+suite to 17 passing tests. Ruff and formatting pass. This fix is local and awaits
+push/new-head CI. No live AWS test or infrastructure change occurred.
+
 **Owner update (2026-12-01 11:39 UTC):** PR #166 merged at 10:51 and PR #167 merged
 at 11:37 as `6bf6383`; all six required checks passed on #167. #167 demonstrated a
 real L4 inference through gateway 8082 and a shared Redis GPU-slot capacity rejection

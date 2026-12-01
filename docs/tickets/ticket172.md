@@ -72,3 +72,12 @@ second clean-room cycle in
 [46668274457](https://github.com/Bepoadewale/multi-tenant-ai-inference-platform/actions/runs/46668274457).
 Both runs are recorded. PR #172 is now ready for review; merge and live AWS execution
 remain pending.
+
+## Review follow-up: require the active-request metric
+
+Source review found that a missing `inference_gateway_active_requests` sample was
+being treated as zero, which could falsely report clean gateway state. The helper now
+fails closed when the metric is absent; two tests distinguish a missing sample from an
+observed zero. The focused tenant helper suite passes 17 tests, and Ruff plus format
+checks pass. This fix is prepared locally and needs to be committed, pushed, and
+validated by new-head CI before any merge or live test. No AWS operation occurred.

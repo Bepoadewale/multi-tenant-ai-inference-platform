@@ -8490,3 +8490,11 @@ reviews or review requests yet. A separate branch-push workflow run `46668259541
 failed before creating any jobs and has no downloadable logs; the required PR workflow
 on the same commit passed. No AWS or L4 action was performed. Fresh AWS/host/token/
 expiry/cost reconciliation remains required before deployment or the finite live test.
+
+### 2026-12-01 14:50 UTC — Fail closed when a gateway activity metric is missing
+
+- **Finding:** source review found the noisy-tenant helper interpreted an absent `inference_gateway_active_requests` sample as zero. A missing metric could therefore be mistaken for cleared request state.
+- **Change:** `_active_count` now raises if the expected tenant series is absent. Added tests showing that absent metrics fail and a real reported zero is accepted.
+- **Validation:** 17 focused tenant helper tests pass; Ruff check/format and `git diff --check` pass. The previously published head `ddaacb6` has all six checks green in run `46670615752`, but that CI result predates this fix. New-head CI is required.
+- **Cloud:** no AWS request, deployment, GPU action, or expiry change occurred. The last live-state check is 13:48 UTC and must be refreshed before any live operation. The $40 cap, 30-hour limit, and 19:40 UTC expiry remain unchanged.
+- **Next:** record this review correction in the PR ticket and status, push the fail-closed fix, run all checks, then continue review/merge and perform a fresh live preflight before the bounded noisy-tenant check.

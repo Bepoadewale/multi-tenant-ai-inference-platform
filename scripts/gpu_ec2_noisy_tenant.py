@@ -94,7 +94,9 @@ def _active_count(port: int, tenant: str) -> int:
         re.MULTILINE,
     )
     match = pattern.search(payload.decode("utf-8", errors="replace"))
-    return int(float(match.group(1))) if match else 0
+    if match is None:
+        raise RuntimeError("gateway active-request metric is missing for a tenant")
+    return int(float(match.group(1)))
 
 
 def _active_counts() -> dict[str, int]:
