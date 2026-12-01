@@ -187,7 +187,16 @@ def validate_trial(results: list[tuple[int, bytes]], redis_counts: dict[str, int
             f"observed HTTP statuses {statuses}"
         )
     _result_summary(next(result for result in results if result[0] == 200))
-    _result_summary(next(result for result in results if result[0] == 429))
+    rejected = _result_summary(next(result for result in results if result[0] == 429))
+    if rejected.get("rejection_layer") != "tenant_request_admission":
+        raise RuntimeError(
+            "expected the separate tenant request-concurrency ledger to reject the request"
+        )
+    if rejected.get("rejection_reason") not in (
+        "tenant queue wait exceeded",
+        "tenant concurrent_requests quota exceeded",
+    ):
+        raise RuntimeError("rejection was not caused by tenant request concurrency")
     if not _counts_are_clear(redis_counts, active):
         raise RuntimeError("tenant Redis leases or gateway active-request gauges did not clear")
 

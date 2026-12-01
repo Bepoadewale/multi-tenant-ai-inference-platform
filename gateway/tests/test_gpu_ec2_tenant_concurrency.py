@@ -1,5 +1,7 @@
 from io import BytesIO
 
+import pytest
+
 from scripts.gpu_ec2_tenant_concurrency import _counts_are_clear, _read_bounded, validate_trial
 
 
@@ -14,22 +16,23 @@ def test_trial_requires_one_success_and_one_concurrency_rejection():
     )
 
 
-def test_trial_accepts_shared_tenant_gpu_slot_quota_rejection():
-    validate_trial(
-        [
-            (200, b'{"x_backend":"vllm-single-l4","usage":{"total_tokens":3}}'),
-            (429, b'{"detail":"simulated GPU tenant capacity quota exceeded"}'),
-        ],
-        {
-            "active_leases": 0,
-            "reservations": 0,
-            "queued": 0,
-            "capacity_pool_allocated": 0,
-            "capacity_tenant_allocated": 0,
-            "capacity_queued": 0,
-        },
-        [0, 0],
-    )
+def test_trial_does_not_accept_gpu_slot_quota_as_request_concurrency_evidence():
+    with pytest.raises(RuntimeError, match="separate tenant request-concurrency ledger"):
+        validate_trial(
+            [
+                (200, b'{"x_backend":"vllm-single-l4","usage":{"total_tokens":3}}'),
+                (429, b'{"detail":"simulated GPU tenant capacity quota exceeded"}'),
+            ],
+            {
+                "active_leases": 0,
+                "reservations": 0,
+                "queued": 0,
+                "capacity_pool_allocated": 0,
+                "capacity_tenant_allocated": 0,
+                "capacity_queued": 0,
+            },
+            [0, 0],
+        )
 
 
 def test_trial_does_not_accept_pool_wide_queue_pressure_as_tenant_quota():

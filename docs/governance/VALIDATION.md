@@ -1,5 +1,29 @@
 # Validation
 
+## PR #170 tenant-admission-order clean-room cycle
+
+**Date:** 2026-12-01, 13:20–13:26 UTC
+**Commit:** `0b44218ae4e21f7d2bbb3423ee79fac7af49c47a`
+**Evidence:** GitHub Actions run [46655265644](https://github.com/Bepoadewale/multi-tenant-ai-inference-platform/actions/runs/46655265644), `local-e2e` job, successful.
+
+On a fresh GitHub-hosted Ubuntu 24.04 runner, the project workflow executed:
+
+```bash
+make install
+make bootstrap-local
+make smoke
+make demo-flagship
+make verify
+make clean-local
+```
+
+All six required workflow jobs passed. The `local-e2e` job confirms each listed step
+completed in order, including unconditional project-scoped cleanup. This validates
+the changed gateway admission order in the repository's local CPU platform and its
+clean bootstrap, demos, checks, and cleanup. It does not exercise AWS, an NVIDIA L4,
+or the live cross-gateway request-concurrency helper. Those checks remain outstanding
+and are tracked in ticket #170.
+
 ## PR #168 project-scoped clean-room cycle
 
 **Date:** 2026-12-01, 12:28–12:34 UTC
