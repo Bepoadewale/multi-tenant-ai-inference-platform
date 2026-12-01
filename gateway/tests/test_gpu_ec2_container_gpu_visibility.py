@@ -71,7 +71,7 @@ def test_timed_out_docker_client_still_removes_its_named_container(monkeypatch):
         if command[:3] == ["docker", "container", "inspect"]:
             if sum(call[:3] == ["docker", "container", "inspect"] for call in calls) == 1:
                 return subprocess.CompletedProcess(command, 0, "[]", "")
-            return subprocess.CompletedProcess(command, 1, "", "Error: No such object")
+            return subprocess.CompletedProcess(command, 1, "", "Error: No such container")
         if command[:4] == ["docker", "container", "rm", "--force"]:
             return subprocess.CompletedProcess(command, 0, "removed", "")
         raise AssertionError("unexpected Docker command")
@@ -107,7 +107,7 @@ def test_run_uses_no_gpu_then_explicit_l4_and_removes_both_containers(monkeypatc
         if command[:2] == ["docker", "run"] and "--gpus" in command:
             return subprocess.CompletedProcess(command, 0, "NVIDIA L4\n", "")
         if command[:3] == ["docker", "container", "inspect"]:
-            return subprocess.CompletedProcess(command, 1, "", "Error: No such object")
+            return subprocess.CompletedProcess(command, 1, "", "Error: No such container")
         raise AssertionError("unexpected Docker command")
 
     monkeypatch.setattr(visibility.subprocess, "run", fake_run)

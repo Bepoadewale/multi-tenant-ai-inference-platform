@@ -65,7 +65,7 @@ def _remove_drill_container(name: str) -> None:
         timeout=10,
     )
     if inspected.returncode != 0:
-        if "no such object" in inspected.stderr.lower():
+        if _container_not_found(inspected.stderr):
             return
         raise RuntimeError("could not verify temporary container state")
     subprocess.run(
@@ -80,8 +80,13 @@ def _remove_drill_container(name: str) -> None:
         text=True,
         timeout=10,
     )
-    if verified.returncode == 0 or "no such object" not in verified.stderr.lower():
+    if verified.returncode == 0 or not _container_not_found(verified.stderr):
         raise RuntimeError("temporary container removal could not be verified")
+
+
+def _container_not_found(stderr: str) -> bool:
+    lowered = stderr.lower()
+    return "no such container" in lowered or "no such object" in lowered
 
 
 def run(args: argparse.Namespace) -> dict[str, object]:

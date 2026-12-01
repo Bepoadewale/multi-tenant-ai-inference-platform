@@ -50,6 +50,10 @@ extend the expiry or alter infrastructure.
 - A further review required the no-GPU command to fail as well as emit a recognized
   diagnostic. The helper now requires a nonzero exit and scans both stdout and stderr;
   the orchestration fixture exercises the stdout case with exit code 1.
+- The latest review identified Docker's `No such container` message after automatic
+  `--rm` cleanup. Cleanup verification now recognizes that Docker diagnostic (and the
+  prior equivalent wording); the timeout test now models the actual container-specific
+  message. Focused tests pass. A fresh CI run on this correction is pending.
 
 ## Actual host preflight
 
@@ -86,8 +90,9 @@ stack to force a pass.
 
 ## Outstanding work
 
-Pass fresh CI and review after the cleanup fix, merge the implementation, then perform
-one fresh host/expiry/image preflight and execute the bounded drill on the
-running L4. Save actual sanitized output and incident evidence, update the evidence
-manifest, journal, phase tracker, and goal, and keep this incident category open unless
-both branches are observed.
+Record the successful project-scoped clean-room CI run in `docs/governance/VALIDATION.md`
+before marking this PR ready. Pass fresh CI and review after the cleanup fix, merge the
+implementation, then perform one fresh host/expiry/image preflight and execute the
+bounded drill on the running L4. Save actual sanitized output and incident evidence,
+update the evidence manifest, journal, phase tracker, and goal, and keep this incident
+category open unless both branches are observed.
