@@ -2,7 +2,7 @@
 
 ## Objective
 
-Add a guarded, bounded check that proves the research tenant's concurrency limit is
+Add a guarded, bounded check that proves a research tenant's admission quota is
 shared by both gateway replicas through Redis, then verify request state is released.
 
 ## Starting state
@@ -11,8 +11,10 @@ shared by both gateway replicas through Redis, then verify request state is rele
   `7162f42`.
 - One NVIDIA L4 is shared by two gateway containers and one Redis service. Both
   gateways share the same Redis-backed tenant admission state.
-- The `research` tenant has a concurrency limit of one and an eight-slot bounded
-  queue with a 250 ms wait. This is a logical quota, not hardware isolation.
+- The `research` tenant has one logical GPU-capacity slot, a request concurrency
+  limit of one, and a bounded wait queue. The gateway checks shared GPU-capacity
+  admission before the request-concurrency ledger. These are logical controls, not
+  hardware isolation.
 - The project runtime and spend ceiling remain 30 cumulative L4 hours and $40.
   The currently configured Scheduler and guest expiry is 19:40 UTC; this package
   does not change the expiry or provision infrastructure.
@@ -22,7 +24,8 @@ shared by both gateway replicas through Redis, then verify request state is rele
 - Add `scripts/gpu_ec2_tenant_concurrency.py`, which requires explicit confirmation,
   validates the exact host and one L4, reads only the owner-only research identity,
   and sends two simultaneous bounded requests through ports 8081 and 8082.
-- Require exactly one vLLM-backed success and one concurrency/queue rejection.
+- Require exactly one vLLM-backed success and one rejection from either the tenant
+  GPU-slot quota or tenant request-concurrency queue. Report which layer applied.
 - After the requests finish, check Redis active leases, request reservations, and
   queued count, plus the active-request gauge on each gateway.
 - Add the guarded `make gpu-ec2-tenant-concurrency` command and document how to run
@@ -31,12 +34,12 @@ shared by both gateway replicas through Redis, then verify request state is rele
 
 ## Acceptance criteria
 
-- [x] Six local tests validate success/rejection shape, zero-state checks, known quota
-      categories, and omission of unknown response text.
+- [x] Eight local tests validate success/rejection shape, both admission layers,
+      zero-state checks, known quota categories, and omission of unknown response text.
 - [x] Static shell, lint, and documentation checks pass.
 - [ ] Live L4 run admits exactly one request and rejects the other specifically for
-      concurrency or bounded queue wait. The latest run returned one HTTP 200 and one
-      HTTP 429, but the reason did not match the concurrency categories.
+      tenant GPU-slot capacity or request concurrency. The latest run returned one
+      HTTP 200 and one HTTP 429, but the reason was not captured.
 - [x] The helper waited for cleanup before validating the response pair; its Redis
       active-lease, reservation, and queue counts and both gateway gauges were zero.
 - [ ] Sanitized evidence and incident record are captured.
@@ -45,8 +48,8 @@ shared by both gateway replicas through Redis, then verify request state is rele
 ## Commands and validation
 
 - `bash -n scripts/gpu-ec2-host-action.sh` — passed.
-- `./.venv/bin/pytest -q gateway/tests/test_gpu_ec2_tenant_concurrency.py` — six
-  tests passed after safe quota-category reporting was added.
+- `./.venv/bin/pytest -q gateway/tests/test_gpu_ec2_tenant_concurrency.py` — eight
+  tests passed after safe reporting for both Redis admission layers was added.
 - `./.venv/bin/ruff check scripts/gpu_ec2_tenant_concurrency.py gateway/tests/test_gpu_ec2_tenant_concurrency.py` — passed.
 - `make gpu-docs-validate` and `git diff --check` — to be rerun after evidence is
   added.
@@ -86,11 +89,18 @@ before retrying.
   confirmed. Verify cleanup again even if the expected status pair is not observed.
 - **Updated live attempt:** SSM operation `50525902-89dd-47bd-9d76-5dda0a751701`
   reached response validation after cleanup and observed exactly one HTTP 200 and one
-  HTTP 429. The 429 did not match the expected concurrency categories, so the test
-  failed. The current code version classified it generically and did not preserve
-  the exact category. It is not counted as successful shared-concurrency evidence.
+  HTTP 429. The 429 did not match the helper's initial expected categories, so the
+  test failed. The previous helper version classified it generically and did not
+  preserve the exact category. It is not counted as passing evidence.
 - A command-construction syntax error happened locally before the next SSM request was
   sent; it made no host change. The follow-up code maps known gateway rejection
   details to a small safe category list so the next bounded run can identify whether
   the rejection came from request rate, token quota, or the concurrency queue without
   logging response text.
+- Source review found that the gateway first calls its Redis-backed shared GPU-slot
+  capacity service, then calls the separate tenant request-concurrency limiter. That
+  first capacity check can reject the second request before the request-concurrency
+  ledger runs. The exact live 429 reason remains unknown; the helper now tracks both
+  Redis ledgers and recognizes the capacity service's documented rejection reasons.
+  A capacity-slot rejection proves cross-gateway shared capacity quota behavior but
+  must not be described as proof that the separate request-concurrency limiter fired.

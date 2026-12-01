@@ -12,6 +12,24 @@ def test_trial_requires_one_success_and_one_concurrency_rejection():
     )
 
 
+def test_trial_accepts_shared_tenant_gpu_slot_quota_rejection():
+    validate_trial(
+        [
+            (200, b'{"x_backend":"vllm-single-l4","usage":{"total_tokens":3}}'),
+            (429, b'{"detail":"simulated GPU tenant capacity quota exceeded"}'),
+        ],
+        {
+            "active_leases": 0,
+            "reservations": 0,
+            "queued": 0,
+            "capacity_pool_allocated": 0,
+            "capacity_tenant_allocated": 0,
+            "capacity_queued": 0,
+        },
+        [0, 0],
+    )
+
+
 def test_trial_rejects_two_successes():
     try:
         validate_trial(
@@ -65,6 +83,20 @@ def test_unrecognized_rejection_does_not_echo_response_text():
 def test_trial_rejects_stale_redis_reservation():
     assert not _counts_are_clear(
         {"active_leases": 0, "reservations": 1, "queued": 0}, [0, 0]
+    )
+
+
+def test_trial_rejects_stale_capacity_allocation():
+    assert not _counts_are_clear(
+        {
+            "active_leases": 0,
+            "reservations": 0,
+            "queued": 0,
+            "capacity_pool_allocated": 1,
+            "capacity_tenant_allocated": 1,
+            "capacity_queued": 0,
+        },
+        [0, 0],
     )
 
 

@@ -999,25 +999,29 @@ counts:
 GPU_EC2_SMOKE_CONFIRM=run make gpu-ec2-smoke
 ```
 
-The next command is a focused shared-quota check. The `research` tenant's configured
-concurrency limit is one. The helper sends two short synthetic requests at once,
-one through each gateway replica. A passing run has exactly one HTTP 200 response
-from the real vLLM backend and one HTTP 429 concurrency or bounded-queue rejection.
-It then checks the Redis active-lease, reservation, and queue counts and both local
-gateway active-request gauges return to zero. It stores only response status, token
-count, and cleanup counters; it does not save the prompt, completion, token, or error
-body. Run it from the guarded L4 host shell after the regular smoke passes:
+The next command is a focused shared-quota check. The `research` tenant has both a
+request concurrency limit of one and one logical GPU-capacity slot. The helper sends
+two short synthetic requests at once, one through each gateway replica. A passing
+run has exactly one HTTP 200 response from the real vLLM backend and one HTTP 429
+rejection caused by the tenant concurrency queue or the shared tenant GPU-slot
+counter. It records which admission layer rejected the request. It then checks both
+Redis admission ledgers, the shared GPU-capacity counters, and both local gateway
+active-request gauges return to zero. It stores only response status, token count,
+rejection category, and cleanup counters; it does not save the prompt, completion,
+token, or raw error body. Run it from the guarded L4 host shell after the regular
+smoke passes:
 
 ```bash
 GPU_EC2_TENANT_CONCURRENCY_CONFIRM=run make gpu-ec2-tenant-concurrency
 ```
 
 This is one logical quota test across two processes on one host. It demonstrates
-shared Redis admission state for this tenant and this bounded overlap. It does not
-prove physical GPU isolation, high availability, sustained-load behavior, or safety
-for arbitrary request sizes. If it fails, first check the exact rejection reason and
-the final Redis/gateway counters; do not repeat the workload until all three Redis
-state counts and both active-request gauges are zero.
+shared Redis admission state for this tenant and this bounded overlap. If the GPU-slot
+counter rejects first, that run does not independently exercise the separate
+request-concurrency ledger; the result says which control applied. It does not prove
+physical GPU isolation, high availability, sustained-load behavior, or safety for
+arbitrary request sizes. If it fails, check the rejection category and all six Redis
+counters plus both gateway gauges; do not repeat until all are zero.
 
 Collect a private host snapshot outside the checkout. The tool refuses to write
 under the public repository and creates a new mode-`0700` directory with a mode-`0600`

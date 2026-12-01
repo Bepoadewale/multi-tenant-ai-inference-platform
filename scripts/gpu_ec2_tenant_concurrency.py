@@ -30,6 +30,9 @@ GATEWAYS = (8081, 8082)
 LEASE_KEY = f"inference:{{{TENANT_ID}}}:active-leases"
 RESERVATION_KEY = f"inference:{{{TENANT_ID}}}:reservations"
 QUEUE_KEY = f"inference:{{{TENANT_ID}}}:queued"
+CAPACITY_POOL_KEY = "inference:capacity:{single-l4-logical}:allocated"
+CAPACITY_TENANT_KEY = f"inference:capacity:{{single-l4-logical}}:tenant:{TENANT_ID}:allocated"
+CAPACITY_QUEUE_KEY = "inference:capacity:{single-l4-logical}:queued"
 
 
 def _token(path: Path) -> str:
@@ -69,6 +72,9 @@ def _redis_counts(compose_file: Path, env_file: Path) -> dict[str, int]:
         "active_leases": ("ZCARD", LEASE_KEY),
         "reservations": ("HLEN", RESERVATION_KEY),
         "queued": ("GET", QUEUE_KEY),
+        "capacity_pool_allocated": ("GET", CAPACITY_POOL_KEY),
+        "capacity_tenant_allocated": ("GET", CAPACITY_TENANT_KEY),
+        "capacity_queued": ("GET", CAPACITY_QUEUE_KEY),
     }
     counts = {}
     for name, args in commands.items():
@@ -144,6 +150,9 @@ def _result_summary(result: tuple[int, bytes]) -> dict[str, object]:
         known_reasons = (
             "tenant queue wait exceeded",
             "tenant concurrent_requests quota exceeded",
+            "simulated GPU tenant capacity quota exceeded",
+            "simulated GPU capacity queue full",
+            "simulated GPU capacity queue wait exceeded",
             "tenant requests_per_minute quota exceeded",
             "tenant tokens_per_minute quota exceeded",
             "tenant daily_token_quota quota exceeded",
@@ -152,7 +161,12 @@ def _result_summary(result: tuple[int, bytes]) -> dict[str, object]:
         )
         reason = next((candidate for candidate in known_reasons if candidate in detail), "unknown")
         summary["rejection_reason"] = reason
-        if reason not in known_reasons[:2]:
+        summary["rejection_layer"] = (
+            "tenant_gpu_slot_capacity"
+            if reason in known_reasons[2:5]
+            else "tenant_request_admission"
+        )
+        if reason not in known_reasons[:5]:
             raise RuntimeError(f"request was rejected for unexpected quota category: {reason}")
     return summary
 
@@ -222,6 +236,7 @@ def run(
         "gpu": identity["gpu"],
         "tenant": TENANT_ID,
         "tenant_concurrency_limit": 1,
+        "tenant_gpu_slot_limit": 1,
         "gateways": list(GATEWAYS),
         "request_results": summaries,
         "redis_state_after": final_redis,

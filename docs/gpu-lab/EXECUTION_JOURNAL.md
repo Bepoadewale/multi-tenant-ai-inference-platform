@@ -8355,6 +8355,12 @@ software or host configuration was changed.
   cross-replica concurrency evidence exists yet. The initial failures do not prove
   an application incident. The latest known host checkout returned to `7162f42`
   through its trap.
+- **Implementation refinement from source review:** `GatewayService.chat` calls the
+  Redis-backed GPU-slot capacity service before the separate tenant request
+  concurrency limiter. Both can reject a same-tenant overlap. The current helper now
+  checks both Redis counter families and accepts only known capacity or request
+  concurrency rejection categories; a capacity-slot result must not be presented as
+  proof that the separate request-concurrency ledger rejected the request.
 - **Cost/runtime:** requests ran on the already-authorized L4; no resource was
   provisioned and no expiry was changed. The $40 spending and 30-hour planning
   boundaries remain in effect.
