@@ -1,5 +1,38 @@
 # GPU Lab Validation Record
 
+## 2026-12-01 — Live tenant request-concurrency proof after PR #170
+
+- **Source and CI:** PR #170 was merged as
+  `3bad66f9bcf7b8b94eeb85c0425ac697e56da0f1`. All six CI jobs passed on the final
+  PR head in run [46656778515](https://github.com/Bepoadewale/multi-tenant-ai-inference-platform/actions/runs/46656778515).
+  The project-scoped fresh-runner sequence is recorded in
+  `docs/governance/VALIDATION.md`.
+- **AWS and host preflight:** read-only checks verified the expected AWS account and
+  `us-east-1`, exactly one tagged running `g6.xlarge` in `us-east-1b`, SSM Online, the
+  enabled Scheduler targeting that same instance at `19:40 UTC`, and an active guest
+  timer with the matching deadline. The host identified one L4, had a clean checkout,
+  a mode-0600 tenant-token file, healthy serving services, and zero initial request and
+  GPU-capacity admission state. No Terraform operation was running.
+- **Deployment:** the first guarded deployment stopped before Compose changed services
+  because the private `GPU_SOURCE_COMMIT` pin still referred to `7162f42`. After
+  confirming its value and mode, only that private provenance field was changed to
+  match the merged source. The guarded Compose deployment then succeeded. Details and
+  the failed attempts are preserved in the execution journal and ticket #170.
+- **Live GPU result:** SSM operation `d4276805-4817-409c-bfa1-0c4a70ec8573` ran the
+  bounded two-request helper through gateways 8081 and 8082. One request returned
+  HTTP 200 through the L4 vLLM backend with 294 total tokens. The competing request
+  returned HTTP 429 at the separate `tenant_request_admission` layer with reason
+  `tenant queue wait exceeded`. A GPU-slot rejection would have failed this test.
+- **Independent cleanup:** SSM operation `93794839-ecbb-48bf-960c-741233b6ae36`
+  confirmed all 13 Compose services remained running, the three readiness endpoints
+  returned HTTP 200, the research Redis lease/reservation/queue and GPU-capacity
+  counters were zero, both gateway active gauges were zero, the host checkout was
+  clean at `3bad66f`, and the guest timer remained at `19:40 UTC`.
+- **Limits:** one bounded two-request test on one shared L4 host. It proves the tested
+  request-concurrency rejection and cleanup path, not sustained capacity, physical
+  GPU isolation, high availability, or production reliability. Prompt and completion
+  content were not retained.
+
 ## 2026-11-30 — Current-head CI and guarded GPU plan
 
 - **GitHub CI:** PR #138 current-head run `46391282585` completed with all six required jobs

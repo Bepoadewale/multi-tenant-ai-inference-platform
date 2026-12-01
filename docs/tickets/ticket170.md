@@ -51,10 +51,22 @@ already failed a tenant concurrency limit from temporarily consuming a GPU slot.
   The fresh Ubuntu 24.04 `local-e2e` job completed the recorded `make install`,
   `make bootstrap-local`, `make smoke`, `make demo-flagship`, `make verify`, and
   `make clean-local` sequence. Its limits are recorded in
-  `docs/governance/VALIDATION.md`. The live AWS concurrency helper has not run.
-- Automated review found no major issues on the code head; a P1 review gate still
-  requires publishing the clean-room evidence before marking this PR ready.
-- No AWS or GPU operation has been run for this change.
+  `docs/governance/VALIDATION.md`. At that point in the work, the live AWS helper had
+  not yet run; its result is recorded below.
+- PR #170 was merged at 13:35:49 UTC as `3bad66f9bcf7b8b94eeb85c0425ac697e56da0f1`
+  after all six checks passed and automated review found no major issues. The current
+  head's clean-room record was published before the PR was marked ready.
+- The live host was reconciled before execution: one tagged `g6.xlarge`, one L4,
+  SSM Online, clean source, valid mode-0600 token file, healthy serving stack, zero
+  research request/GPU admission state, and matching 19:40 UTC Scheduler and guest
+  expiry.
+- After deployment of the merged source, the cross-gateway helper passed on the real
+  L4. Gateway 8081 admitted one inference (294 total tokens); gateway 8082 rejected the
+  competing request at `tenant_request_admission` with `tenant queue wait exceeded`.
+  The helper and an independent SSM check both found all research Redis counters and
+  both gateway active-request gauges at zero. Readiness returned HTTP 200 on both
+  gateways and vLLM; the host checkout remained clean. See
+  `docs/gpu-lab/evidence/multi-tenancy/2026-12-01-request-concurrency-cross-gateway.md`.
 
 ## Security, reliability, and cost
 
@@ -66,9 +78,8 @@ service is introduced.
 
 ## Outstanding work
 
-After merge, recheck account, instance, SSM, Scheduler/guest expiry, host source, token
-file permissions, Compose health, and all six Redis/gateway counters. Run the bounded
-cross-gateway helper once, require the explicit request-admission rejection, and
-independently confirm both counters and gauges are zero and normal inference remains
-healthy. Keep the gate incomplete if the rejection comes from GPU capacity or the live
-cleanup check fails.
+The separate request-concurrency gate is complete for this bounded two-request lab
+case. Still exercise noisy-tenant overload and queue protection under the approved
+runtime, including a successful tenant request, a quota or backpressure rejection,
+and independent cleanup checks. This single trial does not establish sustained-load
+capacity, physical GPU isolation, or production reliability.
