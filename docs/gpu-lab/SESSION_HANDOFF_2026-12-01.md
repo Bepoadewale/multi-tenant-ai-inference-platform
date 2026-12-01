@@ -4,9 +4,9 @@
 
 The project is substantially implemented and has real single-NVIDIA-L4 evidence for GPU setup, CUDA/PyTorch execution, vLLM inference, authenticated multi-tenant gateway behavior, metrics, benchmarks, model evaluation, and several controlled failures and recoveries. It is **not complete**: the model release lifecycle, final observability evidence, clean-room reproduction, teardown, billing reconciliation, and final learning materials have not all passed their acceptance gates.
 
-The last live retry-amplification drill did not pass. A second attempt exited during its four-minute vLLM recovery readiness check. An independent check 48 seconds after the recorded SSM completion found vLLM and both gateways ready, all 13 Compose services running, the L4 healthy at baseline, and admission state clear. A later authenticated smoke passed three tenant inferences, streaming, spoof-header protection, invalid-identity rejection, and unauthorized-model rejection. The helper masked the original request-stage error when recovery also reported a timeout; no exact retry count, HTTP status, or metric delta is claimed. No third interruption was run.
+The bounded retry-amplification drill remains incomplete after three failed/inconclusive attempts. PR #187 merged the diagnostic fix and the GPU host was fast-forwarded to `c7e1564`. The latest attempt, SSM `76ebb4e2-331c-413e-bf46-f610908c240e`, reached the gateway-attempt assertion and reported that the response was not the expected HTTP 502; vLLM recovered in 32.469 seconds. The helper did not print the actual status, response headers, request IDs, or metric delta. Independent read-only recovery check `15c70678-92e0-44a4-b385-a5fcce5eb115` found all 13 services healthy, the L4 detected, three health endpoints at HTTP 200, admission state clear, and research backend-error count zero. Source inspection shows the router returns HTTP 503 with `Retry-After: 5` when no model target is healthy, before backend dispatch, and this path lacks request-ID and route-rejection metrics. This likely explains the mismatch, but the exact live response was not retained. No additional interruption is planned at this stop point.
 
-A focused source fix now preserves both the primary drill error and any recovery error, and reports recovery time and container state on readiness timeout. Seven focused tests pass locally. This source fix and its tests are the current uncommitted work on `fix/gpu-retry-recovery-diagnostics`; `uv.lock` is pre-existing untracked data and must remain untouched. The intended next repository checkpoint is a focused PR, with no further live fault injection in this session.
+The diagnostic source is merged and deployed on the host. The correct engineering follow-up is to add route-rejection metrics and request correlation, align the helper with actual router behavior, and run focused tests before any future live drill. `uv.lock` remains pre-existing untracked data and was not changed.
 
 ## Phase map
 
@@ -27,7 +27,7 @@ A focused source fix now preserves both the primary drill error and any recovery
 
 ## Remaining work, in dependency order
 
-1. Close the diagnostic-code checkpoint: validate, commit, publish a focused PR, and let required CI finish. The two retry attempts remain failed/inconclusive evidence, not a passed drill.
+1. Add route-rejection observability and align the drill with actual gateway semantics; the latest attempt showed a response other than the expected 502 and recovered in 32.469 seconds. The three live attempts remain failed/inconclusive evidence, not a passed drill.
 2. Complete Phase 9 only if the remaining bounded GPU runtime and spending allowance permit: human assessment, independent approval, sequential promotion, and restore/rollback proof.
 3. Complete Phase 7/8 exports and cost/telemetry correlation from real retained data; distinguish estimate from billed cost.
 4. Collect and sanitize evidence, then perform the one clean-room deployment and Phase 12 teardown within the existing authorization and before expiry. Independently verify resource absence; leave shared Terraform backend resources intact.
@@ -40,3 +40,8 @@ At the last recorded check (2026-12-01 21:59 UTC), tracked GPU runtime was estim
 ## Resume instructions
 
 Start by checking GitHub PR/CI state and the exact AWS instance, expiry, and Terraform run registry. Do not assume this handoff's host state persists after expiry. Do not rerun retry injection. First merge/reconcile the local diagnostics PR, inspect the preserved failure and recovery evidence, and select work that fits the remaining budget. Use `docs/gpu-lab/IMPLEMENTATION_STATUS.md`, this handoff, the execution journal, the evidence manifest, cost report, and incident/ticket records as the project state of record.
+
+
+## Stop checkpoint — 2026-12-01 22:37 UTC
+
+The owner requested stopping at this checkpoint. No further implementation or GPU fault injection is planned in this session. The project goal remains incomplete and paused; continue only when explicitly resumed. The latest attempt and the router-versus-drill mismatch are documented in ticket #189 and the incident report. The L4 remains scheduled to terminate at 2026-12-02 01:58 UTC; no expiry extension or teardown was performed.
