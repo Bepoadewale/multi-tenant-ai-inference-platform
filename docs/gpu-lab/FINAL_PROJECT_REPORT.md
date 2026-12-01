@@ -482,8 +482,7 @@ with all 13 services healthy. See the [incident report](evidence/incidents/2026-
 and [sanitized result](evidence/multi-tenancy/2026-12-01-noisy-tenant-live.json).
 This is a bounded logical fairness check, not physical GPU isolation or a production
 incident. The isolated invalid-model startup failure, gateway replica recovery, and
-planned EC2 reboot recovery now have live evidence. Three prioritized drills remain:
-bounded GPU memory pressure, bounded model-cache pressure, and retry amplification.
+planned EC2 reboot recovery now have live evidence. At the latest update, bounded CUDA memory pressure and model-cache `ENOSPC` have been observed and recovered on the L4 host. Retry amplification remains the only unexecuted drill among these prioritized scenarios.
 
 Earlier local CPU-stack incidents are not AWS, GPU, or production incidents. Add each
 future failure and recovery from observed logs and telemetry, with timestamps, root
