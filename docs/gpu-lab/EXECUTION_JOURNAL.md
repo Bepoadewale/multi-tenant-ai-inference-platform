@@ -8368,3 +8368,38 @@ software or host configuration was changed.
   instance, SSM, expiry, and Redis-state checks. Diagnose the actual 429 category and
   correct the underlying test setup or implementation before another retry. Then
   update evidence and PR #167 and wait for checks and review.
+
+### 2026-12-01 11:19 UTC — Pass a bounded cross-gateway tenant slot-quota check
+
+- **Phase/PR:** Phase 6 / draft PR #167; helper commit `1fff1f9`, platform source
+  `7162f42`.
+- **Preflight:** the project S3 backend matched the authenticated account; remote GPU
+  state had 14 managed resources and two data sources. Exactly one tagged `g6.xlarge`
+  was running in `us-east-1b`, SSM was Online, and the enabled Scheduler target and
+  host timer matched the 19:40 UTC expiry. No Terraform mutation was active.
+- **Run:** successful SSM operation `41a31852-7a67-4b6e-976f-1a9c74804149` sent two
+  simultaneous synthetic research-tenant requests through gateway ports 8081 and
+  8082. Port 8081 returned HTTP 429 from
+  `simulated GPU tenant capacity quota exceeded`; port 8082 returned HTTP 200 from
+  `vllm-single-l4` and reported 294 total tokens.
+- **Cleanup:** after completion, Redis request active leases, reservations, and queue
+  were zero; the shared pool, tenant pool, and capacity queue counters were also zero.
+  Both gateway active-request gauges were zero. The helper's exit trap restored the
+  host checkout to `7162f42`. No model, Compose service, or expiry setting changed.
+- **Interpretation:** this is real evidence that both gateways share the Redis-backed
+  tenant GPU-slot capacity quota and that the accepted request reached the L4. The
+  capacity service runs before the separate request-concurrency limiter. The request
+  concurrency ledger has not independently rejected a live request, so do not claim
+  that specific gate has been live-tested. Evidence is in
+  `evidence/multi-tenancy/2026-12-01-cross-gateway-quota-success.*`.
+- **Earlier attempts retained:** SSM run `ab74dafc-8cde-4ff2-a3cb-0f810183834a`
+  lacked status diagnostics; `50525902-89dd-47bd-9d76-5dda0a751701` showed one 200
+  and one 429 but did not capture the reason. A local SSM-request construction syntax
+  error and a read-only metrics-command quoting failure stopped before changing
+  services. The failed attempts and cleanup checks remain in ticket #167 and the
+  evidence manifest.
+- **Cost/runtime:** no resource or expiry was changed. The $40 project cap and
+  30-hour cumulative planning limit remain in force; settled billing is unavailable.
+- **Next:** update PR #167 with the passing evidence, run current-head CI and review,
+  and merge only after they pass. Continue the separate request-concurrency test,
+  noisy-tenant overload, dashboard/trace evidence, and other remaining gates.

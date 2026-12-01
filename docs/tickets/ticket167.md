@@ -37,12 +37,12 @@ shared by both gateway replicas through Redis, then verify request state is rele
 - [x] Eight local tests validate success/rejection shape, both admission layers,
       zero-state checks, known quota categories, and omission of unknown response text.
 - [x] Static shell, lint, and documentation checks pass.
-- [ ] Live L4 run admits exactly one request and rejects the other specifically for
-      tenant GPU-slot capacity or request concurrency. The latest run returned one
-      HTTP 200 and one HTTP 429, but the reason was not captured.
-- [x] The helper waited for cleanup before validating the response pair; its Redis
-      active-lease, reservation, and queue counts and both gateway gauges were zero.
-- [ ] Sanitized evidence and incident record are captured.
+- [x] Live L4 run admits exactly one request and rejects the other at the shared
+      tenant GPU-slot capacity layer across gateway replicas.
+- [x] The helper verifies request and capacity Redis state plus both gateway active
+      gauges return to zero.
+- [x] Sanitized evidence is captured and indexed. This is expected quota behavior,
+      not an application incident.
 - [ ] PR checks and review pass; merge and verify the merge commit.
 
 ## Commands and validation
@@ -104,3 +104,24 @@ before retrying.
   Redis ledgers and recognizes the capacity service's documented rejection reasons.
   A capacity-slot rejection proves cross-gateway shared capacity quota behavior but
   must not be described as proof that the separate request-concurrency limiter fired.
+
+## Successful shared-capacity run (2026-12-01 11:19 UTC)
+
+- Before the run, the AWS account matched the project backend, the remote state had
+  14 managed resources and two data-source records, one running L4 was in
+  `us-east-1b`, SSM was Online, and the enabled Scheduler target matched the instance
+  and the 19:40 UTC expiry.
+- SSM operation `41a31852-7a67-4b6e-976f-1a9c74804149` completed successfully using
+  helper commit `1fff1f9` while the platform services remained at source `7162f42`.
+- Two simultaneous research-tenant requests crossed ports 8081 and 8082. Port 8081
+  received HTTP 429 from `simulated GPU tenant capacity quota exceeded`; port 8082
+  returned HTTP 200 from the real `vllm-single-l4` backend and reported 294 total
+  tokens.
+- All six Redis state counters and both gateway active-request gauges were zero after
+  completion. The helper restored the host checkout to `7162f42` through its exit
+  trap. No model, service deployment, Terraform state, or expiry changed.
+- Sanitized evidence is in
+  `docs/gpu-lab/evidence/multi-tenancy/2026-12-01-cross-gateway-quota-success.*`.
+  This proves one bounded shared GPU-slot quota case. The GPU-slot capacity service
+  runs first, so the separate request-concurrency ledger still has not been
+  independently shown to reject a live request.
