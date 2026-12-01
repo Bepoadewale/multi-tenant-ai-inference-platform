@@ -41,6 +41,13 @@ Twenty-one focused tests, Ruff, and documentation checks pass. No AWS noisy-tena
 test has run. The last cloud preflight remains 13:48 UTC; refresh it before any host
 operation.
 
+**Second review correction (2026-12-01 15:31 UTC):** review found that known tenant
+gauge series are lazily created and may be missing on an idle gateway. The gateway now
+initializes active-request and queue-depth gauges to zero for each catalog tenant at
+startup, with a registry scrape test. The focused suite passes 22 tests; Ruff and
+format checks pass. This change is local and awaits push/current-head CI. No AWS test
+or infrastructure change occurred.
+
 **Owner update (2026-12-01 11:39 UTC):** PR #166 merged at 10:51 and PR #167 merged
 at 11:37 as `6bf6383`; all six required checks passed on #167. #167 demonstrated a
 real L4 inference through gateway 8082 and a shared Redis GPU-slot capacity rejection

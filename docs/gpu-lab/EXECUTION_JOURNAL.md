@@ -8515,3 +8515,11 @@ expiry/cost reconciliation remains required before deployment or the finite live
 - **Review:** the P2 finding about proving cross-tenant overlap is fixed by requiring both tenant gauges active while support inference is in flight and support completion before research completion. The review thread `PRRT_kwDOUhGZwc6-G1-r` was resolved. The latest local suite had 21 passing focused tests, and Ruff/format/docs checks passed.
 - **AWS:** no live run or infrastructure mutation occurred. Fresh AWS/host/expiry/token/cost reconciliation is still required before the L4 trial. Existing 19:40 UTC expiry and $40/30-hour boundaries are unchanged.
 - **Next:** finish recording this exact run in persistent status, ticket, and manifest; rerun docs validation; update PR text and resolve any additional findings; then merge under repository rules. Only after merge and fresh preflight run the bounded live overlap trial.
+
+### 2026-12-01 15:31 UTC — Seed zero-valued tenant metrics on gateway startup
+
+- **Review finding:** latest Codex review found that Prometheus tenant gauge series are created only on first traffic. A fresh gateway can therefore lack the idle `research` or `customer-support` sample, causing the helper's fail-closed preflight to stop before requests are issued.
+- **Change:** `GatewayService` now creates zero-valued active-request and queue-depth gauge samples for every catalog tenant at startup. Added a registry-scrape test covering each configured tenant. This keeps the helper fail-closed while making idle state observable without warm-up traffic.
+- **Validation:** focused suite passes 22 tests; Ruff check/format and diff checks pass. This current change is still local and needs fresh PR CI.
+- **Cloud:** no AWS action occurred. The 19:40 UTC expiry, $40 cap, and 30-hour planning limit remain unchanged; last host/AWS reconciliation is still 13:48 UTC.
+- **Next:** update ticket/status/journal, push the startup metrics fix, pass CI and review, resolve the new review thread, then refresh cloud state and continue the bounded live test only after merge.

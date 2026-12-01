@@ -100,3 +100,14 @@ The fresh-runner `local-e2e` job completed install, bootstrap, smoke, flagship,
 verification, and scoped cleanup. This does not exercise the helper against AWS or
 real GPU traffic. The review thread is resolved against the source change. The live
 noisy-tenant acceptance gate remains open.
+
+## Review follow-up: initialize tenant gauge series at gateway startup
+
+A second current-head review found that active gauges are labeled lazily. On a fresh
+stack, a tenant with no prior traffic on gateway 8082 has no Prometheus series there;
+a strict missing-metric check would abort before the test. The gateway now initializes
+active-request and queue-depth gauges to zero for each configured tenant during service
+startup. A focused test scrapes the registry and verifies every configured tenant has
+both zero-valued samples. The focused tenant suite passes 22 tests with Ruff/format
+checks clean. This gateway initialization change is local and needs current-head CI
+and review before the live test. No AWS operation occurred.

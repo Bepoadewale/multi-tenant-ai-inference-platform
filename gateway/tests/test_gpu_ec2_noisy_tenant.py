@@ -2,6 +2,8 @@ import io
 from concurrent.futures import Future
 
 import pytest
+from inference_gateway.services.gateway import GatewayService
+from prometheus_client import REGISTRY, generate_latest
 
 import scripts.gpu_ec2_noisy_tenant as noisy_tenant
 from scripts.gpu_ec2_noisy_tenant import validate_trial
@@ -165,3 +167,11 @@ def test_support_response_must_complete_before_research_request(monkeypatch):
         RuntimeError, match="customer-support response completed after research ended"
     ):
         noisy_tenant._require_research_still_active(future)
+
+
+def test_gateway_initializes_configured_tenant_gauges_to_zero():
+    service = GatewayService()
+    metrics = generate_latest(REGISTRY).decode()
+    for tenant in service.catalog.tenants.values():
+        assert f'inference_gateway_active_requests{{tenant="{tenant.id}"}} 0.0' in metrics
+        assert f'inference_gateway_queue_depth{{tenant="{tenant.id}"}} 0.0' in metrics
