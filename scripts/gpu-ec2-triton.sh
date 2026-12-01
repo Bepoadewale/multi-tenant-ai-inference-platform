@@ -15,6 +15,9 @@ max_seconds="${GPU_EC2_TRITON_MAX_RUNTIME_SECONDS:-60}"
 }
 
 python3 "${repo_root}/scripts/gpu_ec2_host_guard.py" --require-l4
+export GPU_INSTANCE_TYPE="g6.xlarge"
+export AWS_REGION="us-east-1"
+export GPU_LAB_GIT_SHA="$(git -C "$repo_root" rev-parse --verify HEAD)"
 python="/opt/gpu-lab/torch-venv/bin/python"
 [[ -x "$python" ]] || {
   echo "missing pinned CUDA/PyTorch environment; follow the GPU installation manifest" >&2

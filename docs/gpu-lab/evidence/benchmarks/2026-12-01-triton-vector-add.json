@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "created_at": "2026-12-01T03:33:32.740794+00:00",
+  "platform": {
+    "gpu_name": "NVIDIA L4",
+    "gpu_memory_bytes": 23659151360,
+    "compute_capability": "8.9",
+    "driver_version": "580.196.11",
+    "pytorch_version": "2.14.0+cu130",
+    "torch_cuda_version": "13.0",
+    "triton_version": "3.8.0",
+    "instance_type": "g6.xlarge",
+    "region": "us-east-1",
+    "git_sha": "c32b4460a205eb77dc482895a3f2cd3bf6d4509e"
+  },
+  "metadata_provenance": {
+    "instance_type": "Verified by a read-only AWS EC2 query for the exact project name and running g6.xlarge state.",
+    "region": "Verified by the host guard using IMDSv2 identity metadata.",
+    "git_sha": "Verified with git rev-parse in the host repository after the experiment."
+  },
+  "method": {
+    "elements": 1048576,
+    "dtype": "float32",
+    "block_size": 256,
+    "warmups": 3,
+    "repeats": 10,
+    "max_runtime_seconds": 60,
+    "timing": "CUDA events; stream synchronized after every sample",
+    "effective_bytes_formula": "elements * 3 * sizeof(float32)",
+    "effective_gib_per_second_formula": "effective bytes / median seconds / 2^30"
+  },
+  "result": {
+    "samples_ms": [
+      0.106656,
+      0.049152,
+      0.038912,
+      0.036864,
+      0.037888,
+      0.036864,
+      0.033792,
+      0.033792,
+      0.03584,
+      0.039936
+    ],
+    "median_ms": 0.037376,
+    "median_effective_gib_per_second": 313.5367,
+    "correctness_vs_torch": "passed"
+  },
+  "limitations": [
+    "The effective byte count does not measure physical DRAM traffic or cache hits.",
+    "This single-kernel microbenchmark does not represent LLM inference performance.",
+    "This was a real single-L4 run. The effective byte rate is derived from array traffic and is not physical DRAM bandwidth.",
+    "The 4 MiB input arrays may be served partly from cache; this is not an LLM inference or production performance result.",
+    "The result was recorded before the Ansible role included the Python development headers; the host package was installed manually for this experiment."
+  ]
+}

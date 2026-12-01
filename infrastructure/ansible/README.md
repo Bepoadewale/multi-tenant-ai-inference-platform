@@ -16,7 +16,10 @@ the workstation running Ansible.
 
 - Checks Ubuntu 24.04 amd64, installs only `pciutils` if the base image lacks it,
   then requires exactly one L4 in `lspci` before changing the GPU stack.
-- Installs matching kernel headers, build tools, and repository helpers.
+- Installs matching kernel headers, Python 3.12 development headers, build tools,
+  and repository helpers. The Python headers let Triton compile its CUDA driver
+  helper; without `python3.12-dev`, the first Triton kernel launch fails at
+  `Python.h` even though PyTorch and CUDA otherwise work.
 - Adds the official NVIDIA CUDA and NVIDIA Container Toolkit repositories using
   pinned key checksums and package versions.
 - Adds the official Docker repository and installs pinned Engine and Compose

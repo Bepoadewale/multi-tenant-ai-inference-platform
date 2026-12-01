@@ -7537,6 +7537,55 @@ software or host configuration was changed.
   small PR for the missing Python development headers and Triton reproducibility;
   keep the expensive rerun inside the current bounded GPU batch.
 
+## 2026-12-01 03:28–03:37 UTC — Install Triton headers and measure one L4 kernel
+
+- **Phase / infrastructure:** Phase 4 on the existing `g6.xlarge` in `us-east-1b`.
+  Before the host change, the AWS key profile identity was compared with the expected
+  account without printing it, and an exact-name/type/state query confirmed one
+  running project `g6.xlarge` in `us-east-1`. No infrastructure resource was created.
+- **Manual fix:** in the existing SSM session, ran `sudo apt-get update` and
+  `sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y python3.12-dev`. APT
+  installed four packages (`python3.12-dev`, `libpython3.12-dev`, `libexpat1-dev`,
+  `zlib1g-dev`), upgraded `libexpat1`, and reported 32.5 MB additional disk use. No
+  reboot was required. This is a manual host change; add the package to Ansible and
+  rerun the playbook before claiming reproducibility.
+- **Triton run:** `GPU_EC2_TRITON_CONFIRM=run make gpu-ec2-triton` passed its AWS
+  metadata guard and identified one NVIDIA L4. The Python 3.12 header resolved the
+  earlier compiler failure. Triton 3.8.0 compiled and ran a vector addition over
+  1,048,576 FP32 elements with block size 256, three warm-ups, ten repeats, and a
+  60-second upper bound. The output exactly matched PyTorch. CUDA events were
+  synchronized for every sample. Median kernel time was `0.037376 ms`; the derived
+  effective rate was `313.5367 GiB/s`. This rate counts two reads and one write per
+  element and is not physical DRAM bandwidth; the 4 MiB input arrays may be served
+  partly from cache. It is a microbenchmark, not an LLM serving result. The short
+  kernel had no useful GPU-utilization sample. PyTorch still warned that NumPy is
+  absent from its separate virtual environment, but Triton execution succeeded.
+- **Evidence:** the owner-only raw report remains on the host at
+  `/var/tmp/gpu-lab/cuda-performance/triton-vector-add-20261201T033327.065554Z.json`.
+  A sanitized copy is committed under `docs/gpu-lab/evidence/benchmarks/`. The script
+  left instance type and source SHA unset; these fields were filled from a read-only
+  exact project EC2 query and `git rev-parse` in the host checkout (`c32b446`). Region
+  was confirmed by the host guard using IMDSv2. No account or instance identifier was
+  copied into public evidence. The first Triton attempt had failed at `Python.h`; an
+  earlier guarded attempt had stopped before GPU work because its interactive shell
+  lacked the expected identity variables.
+- **PR / CI:** documentation and sanitized evidence are local follow-up changes after
+  PR #156 commit `206e2eb` was pushed. Its new CI run `46569136992` had five jobs pass;
+  `local-e2e` was still pending at the last check. Do not merge until the same head's
+  check completes. The code head `252f776` passed all six jobs and its review thread
+  is resolved.
+- **Runtime and cost:** at 03:37:01 UTC, cumulative GPU runtime was approximately
+  7h38m52s (6h00m38s earlier use plus 1h38m14s since the current launch). Compute-only
+  arithmetic at `$0.8048/hour` is about `$6.16`; ancillary charges and settled billing
+  are unknown. The hard `$25` cap remains, and 20 cumulative hours is not allowed by
+  the current all-in estimate. The instance still has its original `12:50 UTC` expiry.
+- **Next:** finish and merge PR #156 after current CI passes. Create a separate
+  focused PR for the Ansible package, metadata fields, and truthful benchmark
+  limitations; rerun Ansible on this host twice and confirm the second run changes
+  nothing. Then repeat the stricter cancellation command and continue the release and
+  incident checks. Export evidence and destroy the GPU root before the scheduled
+  expiry; no extension is assumed.
+
 ## 2026-12-01 03:15 UTC — Address PR #156 cancellation evidence review
 
 - **Review state:** the initial PR head `e6625be` passed all six checks in GitHub run

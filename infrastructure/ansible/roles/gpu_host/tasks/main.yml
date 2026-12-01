@@ -49,7 +49,7 @@
       PCI device discovery is deferred until the normal configuration run.
   when: ansible_check_mode and not gpu_host_lspci_binary.stat.exists
 
-- name: Install matching Ubuntu kernel headers and repository tools
+- name: Install Ubuntu kernel and Python development headers and repository tools
   ansible.builtin.apt:
     name:
       - "linux-headers-{{ ansible_facts['kernel'] }}"
@@ -61,6 +61,7 @@
       - python3-debian
       - python3-venv
       - python3.12-venv
+      - python3.12-dev
     state: present
     update_cache: true
     cache_valid_time: 3600

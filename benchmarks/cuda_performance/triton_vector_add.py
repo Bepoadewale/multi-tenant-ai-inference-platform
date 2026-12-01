@@ -158,7 +158,7 @@ def execute(
         "limitations": [
             "The effective byte count does not measure physical DRAM traffic or cache hits.",
             "This single-kernel microbenchmark does not represent LLM inference performance.",
-            "The GPU result has not been executed until a genuine L4 run is recorded.",
+            "The effective byte rate may exceed physical DRAM bandwidth when data is served from cache.",
         ],
     }
 

@@ -1,6 +1,6 @@
 # GPU Lab Implementation Status
 
-**Current clean-host batch (2026-12-01 03:15 UTC):** the capacity-retry plan applied
+**Current clean-host batch (2026-12-01 03:45 UTC):** the capacity-retry plan applied
 successfully in `us-east-1b`. One `g6.xlarge` is running under SSM with IMDSv2, encrypted
 100-GiB gp3, no inbound rules, and Scheduler expiry at `2026-12-01T12:50:00Z`. The
 Ubuntu 24.04 host passed pinned NVIDIA driver `580.196.11`, CUDA Toolkit 13.0.3,
@@ -14,8 +14,12 @@ returned HTTP 502 in 1.071 seconds and released its gauge and Redis lease. A 75-
 DCGM scrape interruption fired `DCGMExporterUnavailable` and recovered. A one-off
 second vLLM startup failed to allocate KV-cache blocks because the command accidentally
 started a duplicate model on the single L4; the original model stayed healthy and
-served a later request. Tracked successful L4 use is about 7h17m15s. The $25 cap and
-20-hour target remain binding; settled AWS billing is not available.
+served a later request. A Triton compile first failed because `python3.12-dev` was
+missing. After a manual package install, a real Triton vector-add passed exact PyTorch
+comparison and recorded ten synchronized CUDA-event samples. Ansible still needs the
+package, and the strict cancellation helper still needs a live run. Tracked successful
+L4 use is about 7h47m37s. The $25 cap and 20-hour target remain binding; settled AWS
+billing is not available.
 
 The first Ansible check-mode attempt failed when it tried to install a CUDA keyring
 that check mode had not downloaded. The failure is recorded and a source fix now skips
@@ -102,8 +106,8 @@ absent, so its full alert configuration is covered by mocked preflight tests onl
 | --- | --- | --- |
 | 1. Audit, research, architecture | Complete | Direct source audit, baseline validation, proposed diagrams, official-source research, risk register, backlog, and evidence records are merged and linked. |
 | 2. Single-L4 EC2 Terraform | Provisioned, used, destroyed, and independently checked | The current root had exactly 14 project resources in `us-east-1d`. The destroy plan had 14 deletes, zero adds/updates. Terraform destroyed all 14; the scoped verifier found no project GPU resources, and remote state is empty. Shared backend, lock table, and Budget are outside the GPU root. |
-| 3. Ubuntu/NVIDIA/CUDA/Ansible | Manual install, GPU checks, and idempotency passed on the fresh host | Ubuntu 24.04 host identified the L4; driver 580.196.11 and CUDA Toolkit 13.0.3 (`nvcc` 13.0.88) worked. A digest-pinned CUDA container ran `nvidia-smi`; CUDA vector addition passed; hash-locked PyTorch 2.14.0+cu130 synchronized matrix multiplication passed. Ansible ran twice with `changed=0` on the second run. A missing official Triton wheel hash was found and fixed locally for PR review. |
-| 4. CUDA performance lab | Real computation and one memory-pressure failure measured; profiling and Triton remain | The corrected BF16 and FP16 numerical gates passed for matrix sizes 256, 512, and 1024. The vector-add correctness check passed; CPU, CUDA kernel, H2D, and D2H medians were captured. A duplicate one-off vLLM startup failed at KV-cache allocation while the primary model was resident. Nsight profiling and Triton execution remain. |
+| 3. Ubuntu/NVIDIA/CUDA/Ansible | Manual install, GPU checks, and idempotency passed; Triton build dependency still needs automation | Ubuntu 24.04 host identified the L4; driver 580.196.11 and CUDA Toolkit 13.0.3 (`nvcc` 13.0.88) worked. A digest-pinned CUDA container ran `nvidia-smi`; CUDA vector addition passed; hash-locked PyTorch 2.14.0+cu130 synchronized matrix multiplication passed. Ansible ran twice with `changed=0` on the second run. A Triton attempt found `python3.12-dev` missing; manual install enabled a real Triton run, and the Ansible role still needs the package. |
+| 4. CUDA performance lab | CUDA and Triton computation measured; Nsight profiling remains | Corrected BF16 and FP16 numerical gates passed for matrix sizes 256, 512, and 1024. CPU, CUDA kernel, H2D, and D2H medians were captured. A real Triton vector-add run passed exact PyTorch comparison and recorded ten synchronized CUDA-event samples. Its effective byte rate is cache-sensitive, not physical DRAM bandwidth. A duplicate one-off vLLM startup failed at KV-cache allocation while the primary model was resident. Nsight Systems remains; Nsight Compute is unavailable. |
 | 5. vLLM and Qwen serving | Manual and Compose inference passed | Pinned Qwen revision `989aa7980e4cf806f80c7fef2b1adb7bc71aa306` and artifact digest were verified. vLLM 0.34.0 passed health, model listing, real completion, and stream checks; the Compose vLLM service and both gateways became ready on the L4. |
 | 6. Multi-tenant GPU gateway | Real tenant inference, cancellation, bounded timeout, and Redis outage passed | Three signed tenants completed real inference through both gateway replicas; invalid-identity 401, model-denial 403, signed-identity spoofing protection, and fail-closed Redis 503 behavior passed. Four client-cancelled L4 streams across both gateways released active gauges and Redis leases. A one-second backend timeout returned 502 in 1.071 seconds and released admission state; normal gateways recovered. The reusable cancellation helper still needs post-merge repeat execution. Cross-replica quota exhaustion and noisy-tenant/overload remain. |
 | 7. GPU/AI observability | Live metrics, Redis alert, and DCGM scrape alert/recovery passed; dashboards/traces remain | Prometheus had six healthy targets and live DCGM, vLLM, and tenant-labeled gateway series. The Redis outage triggered `RedisTargetUnavailable`. Pausing DCGM Exporter for 75 seconds triggered `DCGMExporterUnavailable`; resuming restored its target to `up=1`. Dashboard screenshot/export, trace export/correlation, and external Alertmanager delivery remain. |

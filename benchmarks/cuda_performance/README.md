@@ -74,7 +74,10 @@ GPU_EC2_TRITON_CONFIRM=run make gpu-ec2-triton
 
 The command stores a private aggregate JSON file under
 `/var/tmp/gpu-lab/cuda-performance/`. It imports neither Triton nor PyTorch in dry-run
-mode, refuses to fall back to CPU, and has not been executed on an L4 yet.
+mode and refuses to fall back to CPU. A real L4 run on 2026-12-01 passed exact
+correctness against PyTorch and measured a 0.037376 ms median for 1,048,576 elements
+after three warm-ups and ten CUDA-event samples. Its effective byte rate is not physical
+DRAM bandwidth. The evidence is in the [benchmark report](../../docs/gpu-lab/BENCHMARK_REPORT.md#triton-vector-add-experiment--2026-12-01). The first run failed before measurement because `python3.12-dev` was absent; it was installed manually. Add that package to Ansible before claiming automated reproduction.
 
 ## Nsight profiling
 

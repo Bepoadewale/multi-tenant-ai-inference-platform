@@ -48,7 +48,7 @@ gateway.
 | Direct vLLM serving | 3,300 included requests across 11 input/concurrency cases | P50/P95/P99 metrics and measured throughput are recorded in the sanitized JSON |
 | Authenticated GPU requests | Three signed tenants served through both gateway replicas, including streaming | Authorization smoke passed; separate gateway benchmark and quota/failure tests remain |
 | GPU memory/utilization | DCGM and vLLM metrics are present in Prometheus; sampler captured time-series during the direct matrix | Full workload/telemetry join and capacity conclusions remain pending |
-| CUDA matmul | FP32, FP16, and BF16 timing/correctness checks passed for sizes 256, 512, and 1024 | CUDA timing and matrix correctness evidence are real; Nsight/Triton experiments remain pending |
+| CUDA matmul and Triton | FP32, FP16, and BF16 matrix timing/correctness passed for sizes 256, 512, and 1024; Triton vector add passed correctness and CUDA-event timing on the L4 | Real CUDA/Triton microbenchmark evidence is captured; Nsight Systems remains pending and Nsight Compute is unavailable on this host |
 | AWS cost | Benchmark-window compute allocation and complete lifecycle estimate are in `COST_REPORT.md` | These are estimates, not project-tagged settled billing; IPv4, storage, shared bootstrap resources, tax, and other adjustments are excluded |
 
 ## Direct vLLM results from the L4 batch
@@ -258,7 +258,8 @@ vLLM's serving client measures API-level request behavior, not individual CUDA k
 duration. Kernel-level comparisons use the separate synchronized CUDA C++, PyTorch,
 and Triton lab. Nsight Systems is reserved for one short CUDA timeline, and optional
 Nsight Compute counters are kept out of normal timing runs because replay and counter
-collection affect execution. No Triton or Nsight L4 result exists yet; the exact
+collection affect execution. One bounded Triton L4 run is now recorded below; Nsight
+Systems has not yet been run, and Nsight Compute is unavailable on this host. The exact
 commands and counter-permission limits are in the [CUDA lab guide](../../benchmarks/cuda_performance/README.md).
 Direct-versus-gateway P50 differences are exploratory because requests can observe
 different scheduling, cache, and network state; they are not a pure gateway-overhead
@@ -370,3 +371,36 @@ For every experiment, answer:
   establish production SLOs, prove physical tenant isolation, or represent settled AWS
   billing. Sanitized GPU evidence was exported before the authorized host was
   destroyed and the scoped cleanup was independently verified.
+
+## Triton vector-add experiment — 2026-12-01
+
+**Question:** Does the pinned Triton installation compile and execute a simple custom
+kernel on the L4, and does its result match a PyTorch reference?
+
+**Design:** After a failed first attempt identified missing Python development headers,
+the host received Ubuntu's `python3.12-dev` package manually. On the standard Ubuntu
+24.04 `g6.xlarge` with one NVIDIA L4, driver 580.196.11, CUDA 13.0, PyTorch
+2.14.0+cu130, and Triton 3.8.0, the guarded repository command ran one bounded case:
+1,048,576 FP32 elements, 256 elements per block, three warm-ups, ten timed repeats,
+and a 60-second maximum runtime. CUDA events measured kernel execution, and each sample
+was synchronized. The kernel output passed an exact comparison against PyTorch.
+Sanitized samples are in
+[`2026-12-01-triton-vector-add.json`](evidence/benchmarks/2026-12-01-triton-vector-add.json).
+
+| Measure | Observed result |
+| --- | ---: |
+| Median kernel time | 0.037376 ms |
+| Median effective byte rate | 313.5367 GiB/s |
+| Correctness | Passed exact PyTorch comparison |
+| Repetitions | 10, after 3 warm-ups |
+
+The effective byte rate counts two reads and one write for every FP32 element. It is
+not a measurement of physical DRAM traffic; the arrays may be served partly from cache,
+and the derived number can exceed the device's DRAM bandwidth. This small single-kernel
+result does not predict LLM serving performance. The command initially failed because
+`/usr/include/python3.12/Python.h` was missing; adding `python3.12-dev` fixed compilation.
+That package is not yet in Ansible and must be added before claiming the host setup is
+fully reproducible. PyTorch also warned that NumPy was absent from its separate venv;
+Triton compilation and this kernel still succeeded. No GPU utilization sample was
+captured during the very short kernel, and neither Nsight tool has yet produced an L4
+profile.

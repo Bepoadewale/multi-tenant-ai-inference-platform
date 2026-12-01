@@ -32,15 +32,17 @@ contributed 6h00m38s; the current instance has added about 1h16m37s. The earlier
 apply did not launch an instance; its partial network/IAM resources were reconciled by
 the successful retry plan. Tracked compute-only arithmetic is now about `$5.87`; settled
 project billing is not available.
-**Update (2026-12-01 03:28 UTC):** PR #156 head `252f776` passes all six required
-checks; its cancellation review thread is resolved and merge state is clean. The
-stricter cancellation command still needs a real EC2 run. A Triton attempt reached the
-compiler but failed because the host lacks `/usr/include/python3.12/Python.h`; the
-Ansible package role currently installs the Python virtual-environment package but
-not the development headers. The first guarded attempt lacked expected identity
-variables in the SSM shell and performed no GPU work. Add the headers through Ansible
-before the next Triton run. Cumulative L4 runtime is about 7h30m43s at 03:28 UTC
-(about `$6.05` compute-only); these figures are estimates, not settled billing.
+**Update (2026-12-01 03:45 UTC):** PR #156 merged as `c699042` after all six required
+checks passed in run `46569136992`; its cancellation review thread is resolved and its
+source branches are deleted. The stricter cancellation command still needs a real EC2
+run. Triton first failed because `/usr/include/python3.12/Python.h` was missing. After
+manually installing `python3.12-dev`, one real L4 vector-add passed exact comparison
+with PyTorch; ten synchronized CUDA-event samples had a 0.037376 ms median. Its
+derived 313.5367 GiB/s rate is cache-sensitive and is not physical DRAM bandwidth.
+The follow-up source package adds the missing Ansible dependency and verifies result
+metadata; it is being prepared on `codex/gpu-triton-evidence-ansible`. Cumulative L4
+runtime is about 7h47m37s at 03:45 UTC (about `$6.27` compute-only); these figures are
+estimates, not settled billing.
 **Last source review:** the `g6.xlarge` AWS Price List rate refreshed 2026-12-01;
 quota, G6 zone offerings, other AWS prices, package indexes, vLLM image metadata, and
 Qwen revision last refreshed 2026-11-30.
