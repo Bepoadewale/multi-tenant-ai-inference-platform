@@ -259,13 +259,15 @@ unresponsive, or Docker reports no space left.
 
 ## Controlled fault-injection plan
 
-The live L4 Redis outage and recovery drill is complete. The tracked gateway replica
-recovery and container GPU visibility drills are also complete. A planned EC2 reboot
+The live L4 Redis outage and recovery drill is complete. The tracked gateway replica,
+container GPU visibility, and isolated invalid-model startup recovery drills are also
+complete. A planned EC2 reboot
 recovered the host and all 13 services; its report records that exact inference
 downtime was not measured. The following table is the controlled fault plan; each
 failure must be recorded only after it is observed and recovered. The noisy-tenant,
-gateway-replica, container-visibility, and host-reboot scenarios now have live evidence.
-Bounded model-cache storage pressure and retry amplification remain planned. Use the
+gateway-replica, container-visibility, host-reboot, and isolated invalid-model
+startup scenarios now have live evidence. Bounded GPU memory pressure, bounded
+model-cache storage pressure, and retry amplification remain planned. Use the
 runbook's batch window and prepare recovery before each fault:
 
 | Scenario | Safe test boundary | Recovery verification | Current evidence |
@@ -273,7 +275,7 @@ runbook's batch window and prepare recovery before each fault:
 | Redis outage | Stop only the project Redis service after confirming its restore trap | Redis `PING`, both gateway readiness checks, one synthetic request | Live L4 drill returned 503 from both gateways, fired `RedisTargetUnavailable`, and recovered; see `INCIDENT-GPU-REDIS-001.md` |
 | Gateway cancellation | Cancel bounded synthetic streams through both local replicas | Redis lease and active-request counters return to zero | Local CI cancellation drill passed; live vLLM-backed cancellation remains open |
 | vLLM request timeout | One synthetic request with a short controlled client timeout | Confirm downstream cancellation and no leaked lease | Prepared test; no L4 execution |
-| Model startup failure | Invalid candidate configuration in an isolated candidate file, with the champion recorded | Restore the last known-good configuration and verify readiness | Fake-based controller tests only |
+| Model startup failure | Start an unavailable model in a network-disabled disposable container; keep the serving champion untouched | Confirm the temporary process/container exits, the champion remains ready, and tenant admission state is clear | Live L4 missing-artifact case raised `LocalEntryNotFoundError`; automatic container cleanup, authenticated smoke, and independent Redis/gauge checks passed. This does not prove sequential release-controller rollback. See `INCIDENT-GPU-INVALID-MODEL-STARTUP-001.md`. |
 | GPU memory pressure | Increase one bounded request dimension only after measuring baseline headroom | Stop load, let sequences drain, verify service recovers | Not yet executed; require real L4 and budget window |
 | Prometheus scrape failure | Stop only the project exporter or use a local invalid target | Restore the target and confirm scrape resumes | Static config validation only |
 | Noisy tenant and bounded queue saturation | Start a bounded research request, require a second research request to be rejected, and send customer-support inference while both tenant gauges overlap; do not use open-ended load | Confirm tenant admission rejected the competing request, support returned HTTP 200 through vLLM before research completed, and Redis/gateway counters settled to zero | Live PR #172 drill passed; see `evidence/incidents/2026-12-01-noisy-tenant-fairness-drill.md`. This proves one bounded logical-policy case only. |

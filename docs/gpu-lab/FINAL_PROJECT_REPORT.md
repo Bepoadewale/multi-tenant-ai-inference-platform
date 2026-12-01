@@ -481,9 +481,9 @@ verification found all 10 inspected Redis counters and four gateway gauges at ze
 with all 13 services healthy. See the [incident report](evidence/incidents/2026-12-01-noisy-tenant-fairness-drill.md)
 and [sanitized result](evidence/multi-tenancy/2026-12-01-noisy-tenant-live.json).
 This is a bounded logical fairness check, not physical GPU isolation or a production
-incident. Six planned drills remain: invalid candidate startup/recovery, controlled GPU
-memory pressure, gateway replica recovery, EC2 reboot recovery, bounded model-cache
-pressure, and retry amplification.
+incident. The isolated invalid-model startup failure, gateway replica recovery, and
+planned EC2 reboot recovery now have live evidence. Three prioritized drills remain:
+bounded GPU memory pressure, bounded model-cache pressure, and retry amplification.
 
 Earlier local CPU-stack incidents are not AWS, GPU, or production incidents. Add each
 future failure and recovery from observed logs and telemetry, with timestamps, root
