@@ -85,6 +85,15 @@ case "${1:-}" in
     timeout 20m docker compose --env-file "${profile}/.env" \
       -f "${profile}/compose.yaml" --profile gpu-evaluation run --build --rm -T evaluator
     ;;
+  release-rejection)
+    require_confirmation GPU_EC2_RELEASE_REJECTION_CONFIRM run
+    [[ "${EUID}" -eq 0 ]] || { echo "run the release API rejection check from a root shell" >&2; exit 1; }
+    "${l4_guard[@]}"
+    : "${GPU_EVALUATION_RUN_ID:?set the failed MLflow evaluation run ID}"
+    report="${GPU_EVALUATION_REPORT:-/var/tmp/gpu-lab/evaluation/${GPU_EVALUATION_RUN_ID}.json}"
+    timeout 45s python3 "${repo_root}/scripts/gpu_ec2_release_rejection.py" \
+      --evaluation-run-id "${GPU_EVALUATION_RUN_ID}" --report "${report}"
+    ;;
   tenant-concurrency)
     require_confirmation GPU_EC2_TENANT_CONCURRENCY_CONFIRM run
     [[ "${EUID}" -eq 0 ]] || { echo "run the bounded tenant drill from a root shell" >&2; exit 1; }
@@ -123,7 +132,7 @@ case "${1:-}" in
     make -C "$repo_root" gpu-gateway-benchmark
     ;;
   *)
-    echo "usage: $0 {configure|renew-expiry|deploy|evaluate|benchmark|tenant-concurrency|noisy-tenant|gateway-failover|gpu-visibility}" >&2
+    echo "usage: $0 {configure|renew-expiry|deploy|evaluate|release-rejection|benchmark|tenant-concurrency|noisy-tenant|gateway-failover|gpu-visibility}" >&2
     exit 2
     ;;
 esac
