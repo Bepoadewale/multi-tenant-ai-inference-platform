@@ -1,6 +1,8 @@
 # Single-L4 GPU Lab Implementation Backlog
 
-**Latest execution update (2026-12-01 19:43 UTC):** PR #180's live distinct-candidate rejection acceptance criterion is complete. The pinned 7B AWQ v1 suite returned five deterministic passes and one failure in MLflow run `b51819ee46d24fc1b72160341bac0799`; the live release API returned HTTP 422 with `candidate did not pass deterministic evaluation`, before plan creation. A read-only release-store check found zero plans. Two sequential candidate attempts both restored the 1.5B champion; the first waited on gateways that had intentionally been stopped, timed out, then recovered through its trap. The corrected evaluation avoided gateway routing, and a separate helper call verified the API result. The latest independent host check confirms the champion matches private configuration, both gateways/vLLM are healthy, and all 13 services run. At 19:43 UTC, cumulative L4 runtime is about 23.76/30 hours and compute-only arithmetic about `$19.12`; billing is unsettled. EC2 expiry and the enabled Scheduler target remain aligned at `2026-12-02T01:58:00Z`. Remaining work: human review of the separate 7B v3 subjective case, independent release approval/promotion/rollback, five incident categories, observability and telemetry evidence, GPU clean-room, scoped teardown, final cost, and learning deliverables. The `$40` cap and 30-hour ceiling remain binding.
+**Historical execution update (2026-12-01 19:43 UTC):** PR #180's live distinct-candidate rejection acceptance criterion completed. The current recovery and runtime snapshot is at the top of this file.
+
+**Latest recovery update (2026-12-01 20:04 UTC):** PR #181 merged as `4e79cfb` after all six required checks passed. A planned SSM reboot of the same L4 host completed: the kernel boot time advanced to 19:55:13 UTC, and the post-reboot smoke passed four signed tenant inferences plus streaming and authorization checks. Both gateways/vLLM were healthy, all 13 services ran, all 10 Redis counters and four gateway gauges returned to zero, all six Prometheus targets were up, and Grafana health was `ok`. The guest timer, EC2 expiry tag, and enabled Scheduler still agree at 2026-12-02 01:58 UTC. The SSM watcher did not capture the brief offline interval, so exact service downtime remains unmeasured. At 20:04 UTC, tracked runtime is approximately 24.10/30 hours, leaving about 5.90 hours; compute-only arithmetic is approximately `$19.40`, not settled billing. Four planned incident categories remain: invalid candidate startup, bounded GPU memory pressure, bounded cache pressure, and retry amplification.
 
 **Latest execution update (2026-12-01 18:37 UTC):** a second sequential Qwen 7B AWQ v3 evaluation ran on the real L4. The six deterministic checks passed with no failures; the short-summary answer is awaiting human assessment. The recorded 1.5B champion was restored, authenticated inference/streaming passed across both gateways, and independent SSM verification confirmed both gateways/vLLM healthy and the champion active. MLflow run `4cb70e7caf4b4648b4a3657d805c552a` is recorded without storing the generated summary text. No model release was created. Current remaining work includes API rejection of a distinct failing candidate, independent approval and sequential promotion/rollback, telemetry joins, five failure categories, GPU clean-room, evidence export, Terraform teardown, final billing, and final educational outputs. Runtime is approximately 22.7/30 cumulative GPU hours; retain the `$40` cap and existing expiry.
 
@@ -107,7 +109,7 @@ guest-timer reconciliation.
   All six Redis counters and both active-request gauges returned to zero. The
   separate tenant request-concurrency ledger remains unproven. See tickets #166/#167
   and the evidence manifest.
-- **Active work:** PRs #177–#180 have merged, and the live distinct-failed-candidate API rejection is complete (ticket #181). Complete the subjective 7B v3 review, independent release approval and sequential promotion/rollback; finish observability and remaining incident gates; reproduce the GPU stack cleanly; export evidence and perform scoped teardown. The persistent goal remains active.
+- **Active work:** PRs #177–#181 have merged, and the live distinct-failed-candidate API rejection and host reboot recovery are complete. PR #182 records the reboot evidence. Complete the subjective 7B v3 review, independent release approval and sequential promotion/rollback; finish observability and remaining incident gates; reproduce the GPU stack cleanly; export evidence and perform scoped teardown. The persistent goal remains active.
 - **Earlier tenant validation (2026-12-01 14:26 UTC; superseded):** PR #170 proved request-admission concurrency on the live L4; PR #172 then added the three-request cross-tenant check. Its later live result is recorded in the 16:09 UTC update above and in ticket #172.
 - **Latest host validation:** two Ansible runs completed with `ok=34 changed=0
   unreachable=0 failed=0 skipped=7`. This demonstrates convergence/idempotency on the
@@ -122,8 +124,8 @@ guest-timer reconciliation.
   multi-tenant inference, direct and gateway benchmarks, deterministic evaluation,
   Redis outage/alert/recovery, and selected streaming/timeout/metrics checks. See the
   evidence manifest and goal for exact scope and limitations.
-- **Remaining failure drills:** five categories remain after the actual gateway-2 failure/recovery check recorded in ticket #177: invalid candidate startup/recovery, bounded GPU memory pressure, host reboot, bounded cache pressure, and retry amplification. The tracked helper's retry fix still needs a live run. The original Phase 10 catalogue has 29 possible scenarios, but this does not require running every scenario when unsafe, redundant, or outside the cost envelope.
-- **Other remaining work:** human assessment of the 7B v3 subjective case; independent release approval, sequential promotion and rollback; dashboard/trace evidence and cost telemetry join; five incident categories; GPU clean-room reproduction; authorized teardown and independent absence checks; final reports, learning guides, 100-question interview guide, and downloadable PDF/Word outputs.
+- **Remaining failure drills:** four prioritized categories remain after the gateway-2 and host-reboot recovery checks: invalid candidate startup/recovery, bounded GPU memory pressure, bounded cache pressure, and retry amplification. The tracked retry helper still needs a live run. The original Phase 10 catalogue has 29 possible scenarios, but this does not require running every scenario when unsafe, redundant, or outside the cost envelope.
+- **Other remaining work:** human assessment of the 7B v3 subjective case; independent release approval, sequential promotion and rollback; dashboard/trace evidence and cost telemetry join; four incident categories; GPU clean-room reproduction; authorized teardown and independent absence checks; final reports, learning guides, 100-question interview guide, and downloadable PDF/Word outputs.
 - **Next:** obtain human assessment of the 7B v3 subjective result; then exercise independent approval, guarded sequential promotion, and rollback. Continue observability and the five remaining incident categories, then perform GPU clean-room reproduction, evidence export, Terraform-only teardown, independent cleanup checks, and final cost reconciliation.
   Recheck identity, state, locks, expiry, and cost before each cloud mutation.
   Reconcile the two project-tag EC2 ARNs that the Tagging API returned but direct EC2
@@ -508,18 +510,18 @@ and rollback evidence exist and fit the budget.
 
 ### Package 9 — Controlled incident drills and recovery
 
-**Status:** live Redis alert/recovery, L4 cancellation and timeout checks, DCGM scrape alert/recovery, GPU container visibility, request admission, and the noisy-tenant serviceability drill have evidence. PR #172 completed a bounded three-request test on the L4 and verified that support inference completed while research remained active. Still planned: invalid candidate startup/recovery, controlled GPU memory pressure, one gateway replica stop/recovery, EC2 reboot/recovery, bounded model-cache storage pressure, and retry amplification. Each remaining drill requires a real, recoverable execution and independent evidence; do not describe a procedure as an executed incident.
+**Status:** live Redis alert/recovery, DCGM scrape alert/recovery, container GPU visibility, request admission, noisy-tenant serviceability, gateway replica recovery, and host reboot have evidence. The live stream-cancellation helper remains incomplete despite an earlier cleanup check; see its incident report. Still planned: invalid candidate startup/recovery, controlled GPU memory pressure, bounded model-cache storage pressure, and retry amplification. Each remaining drill requires a real, recoverable execution and independent evidence; do not describe a procedure as an executed incident.
 
 - [ ] Cover representative GPU/container/model/admission/monitoring failures without
   destructive host changes.
 - [x] Exhaust one synthetic tenant's bounded quota/queue and verify another tenant
   remains serviceable and Redis accounting settles; PR #172 live result and independent
   zero-state verification are recorded in ticket #172 and the incident evidence report.
-- [ ] Stop one gateway container, verify the other still serves, then restore both;
+- [x] Stop one gateway container, verify the other still serves, then restore both;
   state clearly that both replicas share one host and this is not high availability.
-- [ ] Reboot the EC2 host through SSM and verify the GPU, application, and monitoring
+- [x] Reboot the EC2 host through SSM and verify the GPU, application, and monitoring
   stack recover before sending a short synthetic request.
-- [ ] Compare host GPU visibility with a one-shot container without GPU passthrough,
+- [x] Compare host GPU visibility with a one-shot container without GPU passthrough,
   then restore the documented GPU device setting and verify a tiny CUDA check; do not
   mutate the host driver or Docker daemon for this test.
 - [ ] Demonstrate storage-pressure detection using only a size-limited disposable
