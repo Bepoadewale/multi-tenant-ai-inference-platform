@@ -1,0 +1,33 @@
+{
+  "date_utc": "2026-12-01",
+  "evidence_type": "real-aws-single-l4-controlled-drills",
+  "source_commit": "c32b4460a205eb77dc482895a3f2cd3bf6d4509e",
+  "stream_cancellation": {
+    "scenario_id": "INCIDENT-GPU-STREAM-CANCEL-001",
+    "requests": 4,
+    "gateway_ports": [8081, 8082, 8081, 8082],
+    "http_statuses": [200, 200, 200, 200],
+    "first_data_event_seen_before_cancel": [true, true, true, true],
+    "active_request_gauge_after_close": [0, 0, 0, 0],
+    "redis_active_leases_after_close": [0, 0, 0, 0],
+    "content_saved": false,
+    "limitations": [
+      "No post-cancellation inference was run in this ad-hoc first pass.",
+      "The repository helper still requires a repeat execution after merge.",
+      "Exact per-request cleanup latency was not recorded."
+    ]
+  },
+  "dcgm_scrape_interruption": {
+    "scenario_id": "INCIDENT-GPU-DCGM-SCRAPE-001",
+    "action": "Paused only the project dcgm-exporter Compose container for 75 seconds, then resumed it.",
+    "prometheus_scrape_interval_seconds": 5,
+    "alert_for_seconds": 60,
+    "dcgm_up_while_paused": 0,
+    "alert_firing_while_paused": true,
+    "dcgm_up_after_resume": 1,
+    "recovered_within_seconds": 30,
+    "exact_recovery_latency_recorded": false,
+    "external_alertmanager_delivery_checked": false
+  },
+  "privacy": "No prompt text, completion text, bearer token, AWS identifier, instance identifier, GPU UUID, host name, or application log is included."
+}

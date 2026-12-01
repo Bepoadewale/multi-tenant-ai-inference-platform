@@ -1,20 +1,51 @@
 # GPU Lab Implementation Status
 
-**Latest AWS execution (2026-12-01 00:21 UTC; latest local validation 01:29 UTC):** the authorized Terraform apply failed
+**Current clean-host batch (2026-12-01 03:01 UTC):** the capacity-retry plan applied
+successfully in `us-east-1b`. One `g6.xlarge` is running under SSM with IMDSv2, encrypted
+100-GiB gp3, no inbound rules, and Scheduler expiry at `2026-12-01T12:50:00Z`. The
+Ubuntu 24.04 host passed pinned NVIDIA driver `580.196.11`, CUDA Toolkit 13.0.3,
+Docker/NVIDIA Container Toolkit, PyTorch `2.14.0+cu130`, CUDA-container, and Ansible
+idempotency checks. Manual vLLM 0.34.0 and Qwen 1.5B completion/streaming passed; the
+full Compose stack served three signed tenants through both gateways. The v3 deterministic
+evaluation passed six checks with no failures, with one subjective case still pending
+owner review. Prometheus had six live targets. Four live streams were cancelled and
+released both gateway gauges and Redis leases. A 75-second DCGM scrape interruption
+fired `DCGMExporterUnavailable` and recovered. Tracked successful L4 use is about
+7h03m33s. The $25 cap and 20-hour target remain binding; settled AWS billing is not
+available.
+
+The first Ansible check-mode attempt failed when it tried to install a CUDA keyring
+that check mode had not downloaded. The failure is recorded and a source fix now skips
+vendor-package and GPU verification tasks in check mode, explaining this limitation.
+The first `make gpu-ec2-configure` attempt also showed the minimal Ubuntu image lacked
+`make`; the direct pinned Ansible command succeeded and installed `build-essential`,
+so the guarded Make target is now available for later runs. Local Ansible validation
+could not run because Ansible is not installed on the Mac; the playbook was run on the
+actual EC2 host.
+
+**Initial AWS apply failure (2026-12-01 00:21 UTC; latest retry started 01:58 UTC):** the authorized Terraform apply failed
 after 25 launch attempts because `g6.xlarge` capacity was unavailable in `us-east-1a`.
 AWS recommended checking `1b`, `1c`, `1d`, or `1f`; current read-only offering checks
 confirmed those four zones list the instance type. The apply created 11 project-scoped
 resources, but no EC2 instance, EBS volume, or expiry schedule. The remote state is
-partial, not empty. Successful tracked GPU runtime remains 6h 00m 38s. PR #155 is open
-with strict validation for AZ-bound subnet/route replacement and optional expiry-tag-only
-updates on retained resources. Review found the expiry edge case; the fix now passes
+partial, not empty. Successful tracked GPU runtime remains 6h 00m 38s before the latest
+retry. PR #155 merged with strict validation for AZ-bound subnet/route replacement and
+expiry-tag-only updates on retained resources. Review found the expiry edge case; the fix passes
 38 focused tests, Ruff, documentation validation, and both actual saved-plan summaries.
 All six current-head CI jobs pass, including the full clean-room `local-e2e` cycle on a
 fresh Ubuntu runner. This supplies the clean-room evidence required by the review rule.
 A separate macOS attempt failed during Docker image extraction with host disk space
 reaching 116 MiB; generated files remain only in the isolated temporary checkout
-pending cleanup authorization. The PR is ready for renewed review. No retry has been applied. The
+pending cleanup authorization. The current retry apply is recorded below. The
 `$25` spending ceiling and 20-hour cumulative runtime target remain binding.
+
+**Current execution (2026-12-01 01:58 UTC):** PR #155 merged as `c32b446` after all
+six checks passed and review threads were resolved. A fresh exact-plan apply is running
+as `20261201T0155Z-gpu-capacity-retry` in `us-east-1b`. The reviewed plan is 5 creates,
+8 expiry-tag-only in-place updates, and 2 scoped AZ subnet/association replacements;
+the private run record holds its digest and log path. Pre-apply remote state had 11
+managed resources and no EC2 instance or expiry schedule. Do not claim launch success
+until the existing monitor terminates and AWS inventory confirms it.
 
 **Historical status snapshot (2026-11-30 23:05 UTC; superseded by the latest execution below).** PR #152 merged as `f55a4fd`; PR #153 merged as `d362602` after all six CI jobs passed in run `46529632371`; their review summaries found no issues and their source branches were removed. PR #154 is open with a revised 11-hour cost scenario; local validation passed and PR checks are pending. The 20-hour cumulative runtime target and `$25` project ceiling are unchanged. The conservative 20-hour estimate is `$26.82`; the revised 11-hour additional-work case models `$23.7489` total, 17h 00m 38s cumulative, and `$1.2511` headroom. The extra incident allowance and execution time are unvalidated; no GPU is running. Tracked L4 use remains 6h 00m 38s across four lifecycles, with `$4.84` compute-only arithmetic and no settled project bill. November Cost Explorer marks the account-wide estimate as about `$25.02` and the project-tag estimate as `$0.9426`; both are estimated, and the project tag does not reconcile with tracked GPU compute. The remote GPU state has zero managed resources, the expiry group is absent, and no active/stopped project instance is returned in `us-east-1`. The Tagging API still lists two EC2 instance ARNs not returned by EC2 `DescribeInstances` or `DescribeTags`; a follow-up direct EC2 lookup returned empty instance lists for both. The root cause remains unknown. The state bucket, active lock table, and `$10` account notification Budget are retained. Eleven GPU-backed incident scenarios remain planned, including the three added by PR #150; their 1-hour additional planning allowance is not validated.
 
@@ -70,12 +101,12 @@ absent, so its full alert configuration is covered by mocked preflight tests onl
 | 2. Single-L4 EC2 Terraform | Provisioned, used, destroyed, and independently checked | The current root had exactly 14 project resources in `us-east-1d`. The destroy plan had 14 deletes, zero adds/updates. Terraform destroyed all 14; the scoped verifier found no project GPU resources, and remote state is empty. Shared backend, lock table, and Budget are outside the GPU root. |
 | 3. Ubuntu/NVIDIA/CUDA/Ansible | Manual install, GPU checks, and idempotency passed on the fresh host | Ubuntu 24.04 host identified the L4; driver 580.196.11 and CUDA Toolkit 13.0.3 (`nvcc` 13.0.88) worked. A digest-pinned CUDA container ran `nvidia-smi`; CUDA vector addition passed; hash-locked PyTorch 2.14.0+cu130 synchronized matrix multiplication passed. Ansible ran twice with `changed=0` on the second run. A missing official Triton wheel hash was found and fixed locally for PR review. |
 | 4. CUDA performance lab | Real computation measured; profiling and Triton remain | The corrected BF16 and FP16 numerical gates passed for matrix sizes 256, 512, and 1024. The vector-add correctness check passed; CPU, CUDA kernel, H2D, and D2H medians were captured. Nsight profiling and Triton execution have not yet been validated. |
-| 5. vLLM and Qwen serving | Manual and Compose inference passed | Pinned Qwen revision `989aa7980e4cf806f80c7fef2b1adb7bc71aa306` and artifact digests were verified. vLLM 0.34.0 passed health, model listing, real completion, and stream checks; the Compose vLLM service and both gateways became ready on the L4. |
-| 6. Multi-tenant GPU gateway | Real tenant inference and fail-closed Redis outage passed; other quota/failure coverage remains | Three signed tenants completed real inference through both gateway replicas; streamed inference passed. Invalid identity returned 401, model denial returned 403, tenant-header spoofing did not override signed identity, and the live Redis outage returned HTTP 503 from both gateways before successful recovery. Explicit cross-replica quota exhaustion, cancellation accounting, and overload remain. |
-| 7. GPU/AI observability | Live scrape/metric checks and one Prometheus alert firing passed; dashboard/trace evidence remains | Prometheus reports all six scrape targets healthy; DCGM L4, vLLM, and tenant-labeled gateway metrics are present; Grafana and Prometheus health checks pass. A bounded Redis outage triggered `RedisTargetUnavailable` and Redis recovered. External Alertmanager delivery, dashboard screenshots, and trace correlation remain. |
+| 5. vLLM and Qwen serving | Manual and Compose inference passed | Pinned Qwen revision `989aa7980e4cf806f80c7fef2b1adb7bc71aa306` and artifact digest were verified. vLLM 0.34.0 passed health, model listing, real completion, and stream checks; the Compose vLLM service and both gateways became ready on the L4. |
+| 6. Multi-tenant GPU gateway | Real tenant inference and Redis outage passed; cancellation now demonstrated on the L4 | Three signed tenants completed real inference through both gateway replicas; stream, invalid-identity 401, model-denial 403, signed-identity spoofing protection, and fail-closed Redis 503 behavior passed. Four client-cancelled L4 streams across both gateways released active gauges and Redis leases. A reusable helper is added in the current PR but still needs post-merge repeat execution. Cross-replica quota exhaustion, bounded backend timeout, and noisy-tenant/overload remain. |
+| 7. GPU/AI observability | Live metrics, Redis alert, and DCGM scrape alert/recovery passed; dashboards/traces remain | Prometheus had six healthy targets and live DCGM, vLLM, and tenant-labeled gateway series. The Redis outage triggered `RedisTargetUnavailable`. Pausing DCGM Exporter for 75 seconds triggered `DCGMExporterUnavailable`; resuming restored its target to `up=1`. Dashboard screenshot/export, trace export/correlation, and external Alertmanager delivery remain. |
 | 8. Benchmarks and FinOps | Direct and gateway benchmarks executed; cost/telemetry analysis remains | The official vLLM runner completed 33 included runs (3,300 successful requests), replacing one terminal-affected run in isolation. The authenticated gateway comparison completed with 18 concurrent requests, 6 successful and 12 rejected by logical admission. Sanitized aggregates and chart are in `benchmark-results/`; benchmark-window cost per token is documented in PR #146; settled billing and a sanitized time-aligned GPU telemetry join remain unavailable. |
-| 9. Evaluation and releases | 1.5B v3 deterministic gate passed; human review and release/recovery remain | 1.5B v1 failed two checks; 7B v1 failed JSON; 1.5B v2 passed JSON but failed terminology. 1.5B v3 passed all six deterministic checks on the L4. The summary case still requires owner review and the candidate has not been approved or released. Governed release/rollback remains open. |
-| 10. Incidents and recovery | Live Redis outage, Prometheus alert, and recovery passed; eleven GPU-backed scenarios remain planned | The bounded Redis drill returned HTTP 503 from both gateways; a 75-second follow-up triggered `RedisTargetUnavailable`; Redis recovered. The plan includes live stream cancellation, request timeout, model-startup failure/restore, GPU memory pressure, scrape interruption/recovery, noisy-tenant queue saturation, one gateway replica loss/recovery, host reboot recovery, container-only GPU visibility failure, bounded model-cache storage pressure, and retry amplification. Local cancellation evidence does not satisfy the live vLLM check. The revised batch includes one additional planning hour for the three added drills; that allowance is unvalidated and the incidents remain unexecuted. See `INCIDENT_RESPONSE_HANDBOOK.md` and `incidents/INCIDENT-GPU-REDIS-001.md`. |
+| 9. Evaluation and releases | 1.5B v3 gate passed; release controller found a compatibility defect before state initialization | The current clean-host run passed six deterministic checks with zero failures; the subjective summary case still needs owner review. Initial champion registration refused to proceed because the live vLLM 0.34 command uses a positional model ID while the controller expected `--model`. No active-release file was written. A regression-tested source fix is pending PR review; rejection/release/rollback remain open. |
+| 10. Incidents and recovery | Redis, stream cancellation, and DCGM scrape interruption/recovery demonstrated; remaining drills are open | Redis outage returned 503 from both gateways and triggered its alert. Four L4-backed stream cancellations released gauges and Redis leases. A 75-second DCGM pause returned `up=0`, fired `DCGMExporterUnavailable`, then recovered to `up=1`. Still planned: bounded backend timeout, model-startup failure/restore, GPU memory pressure, noisy-tenant queue saturation, one gateway replica loss/recovery, host reboot recovery, container-only GPU visibility failure, bounded model-cache storage pressure, and retry amplification. See the dedicated incident reports. |
 | 11. Automation and CI | Terraform, Ansible, and Compose host paths used successfully; clean-room proof pending | Terraform applied the reviewed migration; Ansible configured the host idempotently; guarded deployment started the full Compose stack. Static/CI and local validations continue; final repeatable automation and teardown evidence remain. Paid cloud steps are excluded from ordinary PR CI. |
 | 12. Clean-room and teardown | Current GPU root teardown and absence checks passed; full one-run clean-room reproduction remains | The fresh 14-resource root was destroyed and independently checked; the GPU-root state is empty. Final evidence export, a complete end-to-end clean-room reproduction, cost reconciliation, and PDF/Word reports remain. |
 

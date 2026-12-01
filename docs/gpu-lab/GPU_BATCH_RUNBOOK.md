@@ -1,28 +1,38 @@
 # Single-L4 GPU Batch Runbook
 
-**Status:** prior L4 work is complete, but the current GPU apply failed before an
-instance launched. It left 11 tagged, project-scoped Terraform resources in the remote
-GPU state. There is no active project GPU instance. AWS reported insufficient
-`g6.xlarge` capacity in `us-east-1a` after 25 launch attempts and listed
-`us-east-1b`, `1c`, `1d`, and `1f` as alternatives. The current recovery PR adds a
-strict saved-plan path that allows only the subnet and route-association replacement
-needed to retry in another zone. Do not retry in `1a`; do not apply until that PR is
-merged, the fresh plan is reviewed, and the existing `$25`/20-hour limits still pass.
+**Status (2026-12-01 03:01 UTC):** PR #155 is merged as `c32b446`. The reviewed
+capacity-retry plan applied successfully in `us-east-1b`; the single `g6.xlarge` is
+running under SSM with IMDSv2, encrypted 100-GiB gp3, no inbound rules, and a Scheduler
+expiry at `2026-12-01T12:50:00Z`. The fresh Ubuntu 24.04 host passed pinned Ansible
+configuration and idempotency, host PyTorch GPU computation, a digest-pinned CUDA
+container, manual vLLM serving, real Qwen 1.5B completion and streaming, and the full
+Compose platform smoke for three signed tenants. The v3 deterministic evaluation
+passed six checks with no failures; its one subjective summary still needs owner
+review. Prometheus had six live targets, and real GPU/vLLM series were present. Four
+live streams were cancelled across both gateways with Redis leases and active gauges
+returning to zero. Pausing DCGM Exporter for 75 seconds produced its Prometheus alert;
+resuming it restored the scrape. The release-controller first-champion check exposed
+a positional-model argument compatibility bug; no release was initialized, and a
+source fix plus a reusable cancellation command are being prepared for PR review.
+Tracked successful L4 use is about 7h03m33s. The 20-hour target is still subordinate
+to the hard $25 project ceiling. Settled AWS billing remains unavailable. Do not extend
+the independent instance expiry without a fresh cost and authorization review.
 On the earlier L4 runs, manual NVIDIA/CUDA setup, container GPU access, PyTorch
 computation, Ansible idempotency, Qwen/vLLM streaming, the Compose platform, signed
 tenant inference, live metrics, benchmarks, deterministic evaluation, and a Redis
 alert/recovery drill were demonstrated. The first Compose deployment and initial CUDA
 timing gate failed; both issues were corrected and retested. Governed release/rollback,
-several tenant and incident checks, full trace/dashboard correlation, and one clean-room
-reproduction remain incomplete. Tracked successful L4 instance runtime across four
-instances is 6h 00m 38s; the failed launch did not create an instance and adds no GPU
-instance-hours. The failed apply did create 11 project resources: VPC, subnet, internet
-gateway, route table and association, security group, two IAM roles, the role attachment,
-instance profile, and Scheduler group. The instance, attached volume, termination policy,
-and expiry schedule were not created.
-the known compute-only estimate is `$4.84`, but settled project billing is not available.
-**Last source review:** AWS prices, quota, G6 zone offerings,
-package indexes, vLLM image metadata, and Qwen revision refreshed 2026-11-30.
+remaining quota/timeout/overload tests, a repeatable cancellation helper run, dashboard
+and trace exports, release/rollback, other incident drills, clean-room reproduction,
+evidence export, and teardown remain incomplete. Earlier successful L4 lifecycles
+contributed 6h00m38s; the current instance has added about 1h02m55s. The earlier failed
+apply did not launch an instance; its partial network/IAM resources were reconciled by
+the successful retry plan.
+the known compute-only estimate was `$4.84` before this batch; settled project billing
+is not available.
+**Last source review:** the `g6.xlarge` AWS Price List rate refreshed 2026-12-01;
+quota, G6 zone offerings, other AWS prices, package indexes, vLLM image metadata, and
+Qwen revision last refreshed 2026-11-30.
 The model revision, Apache-2.0 metadata, safetensors digest and size, vLLM latest
 release, and AMD64 image digest were rechecked through command-line public metadata
 endpoints. These checks do not verify APT signatures, download artifacts, or prove
@@ -579,6 +589,24 @@ quota rejection, and a short stream. Confirm Redis meters across both gateway
 replicas and that failed/cancelled requests release concurrency reservations.
 Simulate Redis loss and one gateway restart with the prepared bounded drill. Do not
 record customer prompts or secrets.
+
+The live L4 cancellation drill uses the customer-support identity and alternates four
+stream requests between gateway ports 8081 and 8082. It reads one event, closes the
+client connection, then checks that both the process-local active gauge and shared
+Redis lease count return to zero. It performs a short inference after cancellation to
+verify recovery. The command is bounded to at most six requests and requires an
+explicit shell confirmation:
+
+```bash
+GPU_EC2_CANCEL_STREAM_CONFIRM=run make gpu-ec2-cancel-stream
+```
+
+The helper checks that the token file has owner-only permissions and never prints
+tokens or response content. It refuses to proceed if an earlier customer-support
+lease remains active. Its real result is a sanitized JSON line; record that line in
+the incident evidence and journal. The earlier first pass used a temporary equivalent
+command and confirmed four cancellations, but did not perform the final recovery
+request; repeat this repository helper after its PR has merged.
 
 Start DCGM Exporter, Node Exporter, Prometheus, Grafana, Alertmanager, and Tempo only
 after the model and gateway are ready. Verify scrape targets and real series before
