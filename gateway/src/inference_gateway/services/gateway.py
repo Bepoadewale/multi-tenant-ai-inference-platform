@@ -278,6 +278,7 @@ class GatewayService:
             finish_reason_emitted = False
             ttft_ms = None
             recorded = False
+            recording_task: asyncio.Task | None = None
             actual_tokens = None
             lease_task = self._start_lease_watch(
                 tenant, reservation, asyncio.current_task()
@@ -289,28 +290,34 @@ class GatewayService:
                     usage.total_tokens = usage.prompt_tokens + usage.completion_tokens
 
             async def record(outcome: str) -> None:
-                nonlocal recorded
+                nonlocal recorded, recording_task
                 if recorded:
                     return
-                # Set before awaiting so a metering error cannot cause duplicate records.
+                if recording_task is None:
+                    update_estimated_usage()
+                    recording_task = asyncio.create_task(
+                        self._record(
+                            tenant,
+                            request.model,
+                            backend_name,
+                            version,
+                            request_id,
+                            usage,
+                            started,
+                            ttft_ms,
+                            True,
+                            outcome,
+                            release_context,
+                            usage_source=("backend_reported" if measured_usage else "gateway_estimate"),
+                        ),
+                        name=f"inference-outcome-{request_id}",
+                    )
+                # A client disconnect can cancel this generator while Redis is
+                # committing usage. Shield the one per-request recording task so
+                # cancellation cannot leave `recorded` true before metrics and
+                # metering finish. Reuse the same task in the finally fallback.
+                await asyncio.shield(recording_task)
                 recorded = True
-                update_estimated_usage()
-                await self._record(
-                    tenant,
-                    request.model,
-                    backend_name,
-                    version,
-                    request_id,
-                    usage,
-                    started,
-                    ttft_ms,
-                    True,
-                    outcome,
-                    release_context,
-                    usage_source=(
-                        "backend_reported" if measured_usage else "gateway_estimate"
-                    ),
-                )
 
             try:
                 async for event in backend.stream(request):
