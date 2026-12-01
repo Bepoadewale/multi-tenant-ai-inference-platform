@@ -527,3 +527,7 @@ clean-room run. The PR remains open and unmerged for owner review.
 - 2026-11-29: PR #102 merged as `eb7c446`; all six checks passed. A read-only AWS preflight accepted identity, AMI, quota, AZ offering, and the no-existing-instance guard, then stopped because the remote-state bucket was absent. Exact-name read-only queries found no bucket, lock table, or project Budget. The owner directed that non-GPU readiness be completed before a later DavDeploy GPU handoff. No AWS mutation or GPU action occurred.
 
 - 2026-11-29: PR #103 merged as `d5571e8` at 13:23:54 UTC after all six checks passed in run `46266609652`. Read-only preflight and exact-name inventory findings are recorded; no AWS mutation occurred. The user-directed DavDeploy GPU handoff boundary is recorded. The run surfaced GitHub Actions Node.js 20 deprecation warnings, prompting PR #104 to pin current Node.js 24 action releases.
+
+## Current session handoff — 2026-12-01
+
+The current phase-by-phase completion state and next work are recorded in [`docs/gpu-lab/SESSION_HANDOFF_2026-12-01.md`](../gpu-lab/SESSION_HANDOFF_2026-12-01.md). Phases 1 and most implementation gates in 3–8 have strong executed evidence; Phases 2, 9–12 retain significant final acceptance gates. Phase 10 retry amplification is not complete: two live attempts failed/inconclusively, the service was independently recovered, and no third attempt was made. A local diagnostic fix has seven focused tests passing and awaits a focused PR. The goal remains active and incomplete.

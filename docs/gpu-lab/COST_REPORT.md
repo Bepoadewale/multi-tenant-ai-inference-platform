@@ -458,3 +458,7 @@ tracked from confirmed launch and termination timestamps. If the estimated proje
 total approaches `$25` or becomes uncertain, stop GPU work and reconcile before
 continuing. AWS Budget alerts do not stop an instance. The 2026-12-01 owner update
 raised the total cap to `$40`; this older apply snapshot records only historical state.
+
+## 2026-12-01 21:59 UTC checkpoint
+
+Tracked runtime extrapolation is approximately 26.02 of the 30-hour ceiling, leaving about 3.98 hours if the instance remains continuously active. Compute-only arithmetic is about USD 20.94 at USD 0.8048/hour. These figures are estimates, not settled billing or complete project cost. The USD 40 spending cap, 30-hour ceiling, and existing expiry remain binding. Reconcile actual billing after teardown; do not extend the runtime based on this estimate.

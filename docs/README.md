@@ -38,6 +38,7 @@ real L4 work completed so far, and which project gates remain.
 | bind saved GPU plans to one VPC, subnet, route, and security group | [ticket 84](tickets/ticket84.md) |
 | safely migrate and retire the project's remote Terraform bootstrap state | [ticket 86](tickets/ticket86.md) · [bootstrap teardown guide](../infrastructure/terraform/bootstrap/README.md) |
 | reconcile the latest merge, review, CI, and launch-gate status | [ticket 87](tickets/ticket87.md) · [GPU lab status](gpu-lab/IMPLEMENTATION_STATUS.md) |
+| resume the 2026-12-01 phase-by-phase L4 project checkpoint | [session handoff](gpu-lab/SESSION_HANDOFF_2026-12-01.md) · [GPU lab status](gpu-lab/IMPLEMENTATION_STATUS.md) · [retry incident](gpu-lab/incidents/INCIDENT-GPU-RETRY-DRILL-ATTEMPT-001.md) · [ticket 187](tickets/ticket187.md) |
 | track the 2026-11-29 price/quota refresh and provisional $25 cost envelope | [PR 88](https://github.com/Bepoadewale/multi-tenant-ai-inference-platform/pull/88) · [ticket 88](tickets/ticket88.md) · [cost report](gpu-lab/COST_REPORT.md) |
 | reconcile PR #88's CI, merge, and current launch gates | [PR 89](https://github.com/Bepoadewale/multi-tenant-ai-inference-platform/pull/89) · [ticket 89](tickets/ticket89.md) · [GPU lab status](gpu-lab/IMPLEMENTATION_STATUS.md) |
 | record PR #89's verified merge and outstanding AWS launch gates | [PR 90](https://github.com/Bepoadewale/multi-tenant-ai-inference-platform/pull/90) · [ticket 90](tickets/ticket90.md) · [GPU lab status](gpu-lab/IMPLEMENTATION_STATUS.md) |
