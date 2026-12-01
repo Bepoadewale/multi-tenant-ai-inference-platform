@@ -1,0 +1,46 @@
+{
+  "captured_at_utc": "2026-12-01T17:34:27Z",
+  "phase": 10,
+  "incident_id": "INCIDENT-GPU-GATEWAY-REPLICA-001",
+  "classification": "real controlled AWS and NVIDIA L4 execution; sanitized evidence",
+  "source_commit": "71964c4",
+  "instance_type": "g6.xlarge",
+  "gpu": "NVIDIA L4",
+  "fault": {
+    "component": "gateway-2 Compose service",
+    "injection": "docker compose stop --timeout 10 gateway-2",
+    "observed": "gateway-2 readiness endpoint unreachable",
+    "surviving_gateway": "gateway-1",
+    "surviving_gateway_readiness": 200,
+    "surviving_gateway_l4_inference_status": 200,
+    "surviving_gateway_reported_total_tokens": 35
+  },
+  "recovery": {
+    "action": "docker compose start gateway-2; independent readiness and inference verification",
+    "verified_at_utc": "2026-12-01T17:34:27Z",
+    "gateway_1_readiness": 200,
+    "gateway_2_readiness": 200,
+    "vllm_readiness": 200,
+    "gateway_2_l4_inference_status": 200,
+    "gateway_2_reported_total_tokens": 35,
+    "redis_counters_zero": true,
+    "gateway_active_gauges_zero": true
+  },
+  "timing": {
+    "drill_started_at_utc": "2026-12-01T17:30:45.674Z",
+    "independent_recovery_verification_at_utc": "2026-12-01T17:34:27.315Z",
+    "verification_elapsed_seconds": 221.641,
+    "interpretation": "upper bound to independent verification; actual service readiness may have returned earlier"
+  },
+  "troubleshooting": [
+    "The first AWS-RunShellScript command used Bash-only set -o pipefail under /bin/sh and exited before running command tasks; a read-only preflight then reconfirmed the services healthy.",
+    "The corrected Bash invocation stopped gateway-2 and gateway-1 inference succeeded, but the immediate post-start readiness probe received ConnectionResetError.",
+    "The initial retry loop omitted OSError, so it did not wait through the normal startup window. An EXIT trap requested gateway-2 start, and a separate SSM operation performed bounded readiness, inference, and admission-state checks successfully.",
+    "The reusable helper now retries OSError and has focused regression tests."
+  ],
+  "scope_limits": [
+    "Both gateway replicas share one EC2 host and one L4; this is not host-level high availability.",
+    "No monitoring alert, Grafana dashboard, external notification, or production SLO was evaluated.",
+    "No prompt, completion text, token, AWS account ID, instance ID, IP address, raw state, or raw SSM output is retained."
+  ]
+}
