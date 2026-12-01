@@ -1,0 +1,56 @@
+from scripts.gpu_ec2_tenant_concurrency import _counts_are_clear, validate_trial
+
+
+def test_trial_requires_one_success_and_one_concurrency_rejection():
+    validate_trial(
+        [
+            (200, b'{"x_backend":"vllm-single-l4","usage":{"total_tokens":3}}'),
+            (429, b'{"detail":"tenant queue wait exceeded"}'),
+        ],
+        {"active_leases": 0, "reservations": 0, "queued": 0},
+        [0, 0],
+    )
+
+
+def test_trial_rejects_two_successes():
+    try:
+        validate_trial(
+            [
+                (200, b'{"x_backend":"vllm-single-l4","usage":{"total_tokens":3}}'),
+                (200, b'{"x_backend":"vllm-single-l4","usage":{"total_tokens":3}}'),
+            ],
+            {"active_leases": 0, "reservations": 0, "queued": 0},
+            [0, 0],
+        )
+    except RuntimeError as error:
+        assert "one admitted inference" in str(error)
+    else:
+        raise AssertionError("two concurrent admissions must not both succeed")
+
+
+def test_trial_rejects_unrelated_429():
+    try:
+        validate_trial(
+            [
+                (200, b'{"x_backend":"vllm-single-l4","usage":{"total_tokens":3}}'),
+                (429, b'{"detail":"tenant requests_per_minute quota exceeded"}'),
+            ],
+            {"active_leases": 0, "reservations": 0, "queued": 0},
+            [0, 0],
+        )
+    except RuntimeError as error:
+        assert "other than concurrency" in str(error)
+    else:
+        raise AssertionError("a request-rate rejection is not concurrency evidence")
+
+
+def test_trial_rejects_stale_redis_reservation():
+    assert not _counts_are_clear(
+        {"active_leases": 0, "reservations": 1, "queued": 0}, [0, 0]
+    )
+
+
+def test_trial_rejects_nonzero_gateway_active_gauge():
+    assert not _counts_are_clear(
+        {"active_leases": 0, "reservations": 0, "queued": 0}, [0, 1]
+    )

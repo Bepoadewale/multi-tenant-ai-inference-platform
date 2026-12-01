@@ -1,0 +1,66 @@
+# Ticket 167 — Verify shared tenant concurrency across the live gateways
+
+## Objective
+
+Add a guarded, bounded check that proves the research tenant's concurrency limit is
+shared by both gateway replicas through Redis, then verify request state is released.
+
+## Starting state
+
+- PR #166 merged as `84f44b1`; the current project platform source on the L4 is
+  `7162f42`.
+- One NVIDIA L4 is shared by two gateway containers and one Redis service. Both
+  gateways share the same Redis-backed tenant admission state.
+- The `research` tenant has a concurrency limit of one and an eight-slot bounded
+  queue with a 250 ms wait. This is a logical quota, not hardware isolation.
+- The project runtime and spend ceiling remain 30 cumulative L4 hours and $40.
+  The currently configured Scheduler and guest expiry is 19:40 UTC; this package
+  does not change the expiry or provision infrastructure.
+
+## Implementation
+
+- Add `scripts/gpu_ec2_tenant_concurrency.py`, which requires explicit confirmation,
+  validates the exact host and one L4, reads only the owner-only research identity,
+  and sends two simultaneous bounded requests through ports 8081 and 8082.
+- Require exactly one vLLM-backed success and one concurrency/queue rejection.
+- After the requests finish, check Redis active leases, request reservations, and
+  queued count, plus the active-request gauge on each gateway.
+- Add the guarded `make gpu-ec2-tenant-concurrency` command and document how to run
+  and interpret the result.
+- Keep response text and authorization material out of results.
+
+## Acceptance criteria
+
+- [x] Local tests validate success/rejection shape and zero-state checks.
+- [x] Static shell, lint, and documentation checks pass.
+- [ ] Live L4 run admits exactly one request and rejects the other specifically for
+      concurrency or bounded queue wait.
+- [ ] Redis and both gateway active-request counters return to zero.
+- [ ] Sanitized evidence and incident record are captured.
+- [ ] PR checks and review pass; merge and verify the merge commit.
+
+## Commands and validation
+
+- `bash -n scripts/gpu-ec2-host-action.sh` — passed.
+- `./.venv/bin/pytest -q gateway/tests/test_gpu_ec2_tenant_concurrency.py` — five
+  tests passed.
+- `./.venv/bin/ruff check scripts/gpu_ec2_tenant_concurrency.py gateway/tests/test_gpu_ec2_tenant_concurrency.py` — passed.
+- `make gpu-docs-validate` and `git diff --check` — to be rerun after evidence is
+  added.
+
+## Security, privacy, and cost
+
+- The helper refuses an identity file with group/other permissions and uses the
+  existing exact account, instance, region, instance-type, and L4 guard.
+- The API responses are bounded. The script reports status and usage only and does
+  not store prompt or completion text.
+- The workload contains two requests with a 256-token output ceiling. It must be
+  stopped if response cleanup cannot be verified. No AWS resource, model, or host
+  expiry change is part of this ticket.
+
+## Remaining work
+
+Run the helper on the current L4 host after rechecking account, instance, Scheduler,
+guest timer, and Terraform state. Record the exact run and result here and in the
+execution journal. If the workload fails, preserve the real failure and investigate
+before retrying.

@@ -85,6 +85,12 @@ case "${1:-}" in
     timeout 20m docker compose --env-file "${profile}/.env" \
       -f "${profile}/compose.yaml" --profile gpu-evaluation run --build --rm -T evaluator
     ;;
+  tenant-concurrency)
+    require_confirmation GPU_EC2_TENANT_CONCURRENCY_CONFIRM run
+    [[ "${EUID}" -eq 0 ]] || { echo "run the bounded tenant drill from a root shell" >&2; exit 1; }
+    "${l4_guard[@]}"
+    timeout 2m python3 "${repo_root}/scripts/gpu_ec2_tenant_concurrency.py"
+    ;;
   benchmark)
     require_confirmation GPU_EC2_BENCHMARK_CONFIRM run
     [[ "${EUID}" -eq 0 ]] || { echo "run the Docker benchmark from a root shell" >&2; exit 1; }
