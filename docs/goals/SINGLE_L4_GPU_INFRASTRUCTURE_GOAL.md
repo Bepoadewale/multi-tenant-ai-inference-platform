@@ -137,6 +137,8 @@ Owner direction on 2026-12-01 raised the total project AWS spending ceiling from
 
 **Latest repository/AWS update (2026-12-01 11:39 UTC):** PR #166 merged at 10:51 and PR #167 merged at 11:37 as `6bf6383`, after all six required CI jobs passed. #167 adds a bounded cross-gateway test and records SSM operation `41a31852-7a67-4b6e-976f-1a9c74804149`: gateway 8081 returned HTTP 429 from the research tenant's shared Redis GPU-slot quota and gateway 8082 returned HTTP 200 from real `vllm-single-l4` inference; six Redis counters and both gateway active gauges returned to zero. The capacity control runs before the separate request-concurrency ledger, which remains unproven. The host checkout was restored to `7162f42`; no model, service deployment, Terraform state, or expiry changed. A read-only AWS reconciliation at 11:39 UTC found one running `g6.xlarge` in `us-east-1b`, SSM Online, and the Scheduler/tag expiry at 19:40 UTC; Terraform has 14 managed resources plus two data-source records. Tracked cumulative runtime is about 15h41m43s and compute-only arithmetic about `$12.63`; neither is settled billing. The `$40` cap and 30-hour/$37.09 planning estimate remain current; a 40-hour estimate is about `$49.45`, and no extension was applied. Ticket #168 prepares a bounded container GPU-visibility drill; its live outcome is pending. Human review, independent approval/release/rollback, separate request-concurrency proof, remaining incident/observability checks, clean-room, evidence export, scoped teardown, and learning deliverables remain.
 
+**Repository update (2026-12-01 12:34 UTC; AWS state last checked at 11:39 UTC):** PR #168 head `1557816` passed all six CI jobs in run `46646499787`; the fresh Ubuntu runner completed the local CPU clean-room sequence and its record is prepared in `docs/governance/VALIDATION.md`. Nine focused helper tests passed, and the latest Codex review found no major issues. PR #168 remains draft while the clean-room record is committed and pushed and the final PR gate is completed. The actual L4 container visibility drill has not yet run; no incident outcome is claimed. The AWS expiry previously read at 11:39 UTC remains the last checked value; no new AWS call or mutation occurred in this repository update.
+
 **Historical AWS execution snapshot (2026-12-01 05:14 UTC; refresh before any action):** PR #157 merged as `1929e93` after all six merge-commit checks passed. No PR is open. AWS identity is valid in the designated profile; the one `g6.xlarge` in `us-east-1b` is running and SSM Online, the remote GPU state has 14 managed resources, the 4-vCPU quota is applied, and the one-time termination remains enabled for `12:50 UTC`. The host checkout is clean at the merged commit. Two Ansible runs completed with `ok=34, changed=0, failed=0, unreachable=0, skipped=7`; `python3.12-dev` was already present from the earlier manual repair, so these runs prove convergence/idempotency but not the absent-to-installed transition. The post-merge Triton run passed exact PyTorch comparison and recorded `g6.xlarge`, `us-east-1`, NVIDIA L4, driver `580.196.11`, CUDA `13.0`, PyTorch `2.14.0+cu130`, Triton `3.8.0`, and source `1929e93`. It reported median `0.066 ms` and cache-sensitive effective rate `177.5568 GiB/s`; this small run does not establish a performance improvement or LLM throughput. NumPy remains absent from the standalone venv and produced a warning, but the kernel passed.
 
 - **Active phases:** close the remaining Phase 6–12 acceptance gates.
@@ -173,6 +175,14 @@ Owner direction on 2026-12-01 raised the total project AWS spending ceiling from
   A read-only AWS reconciliation confirmed the same running L4 and 19:40 UTC expiry.
   Prepared ticket #168 for a bounded cached-container GPU visibility incident drill;
   local tests pass, but its live negative and positive observations remain outstanding.
+- 2026-12-01 12:34 UTC: PR #168 head `1557816` passed all six CI jobs, including a
+  fresh Ubuntu local CPU end-to-end cycle in run `46646499787`; the exact command list
+  is recorded in `docs/governance/VALIDATION.md`. Nine focused tests passed, and the
+  latest review found no major issues. The helper still has not run on the L4. The
+  latest AWS inventory remains the 11:39 UTC read-only check; no AWS mutation or
+  expiry extension occurred during this repository work. Publish the validation
+  record, complete PR checks/review, then run the bounded host drill under the current
+  cost and expiry controls.
 - 2026-12-01: PR #166 opened with the sanitized 7B evaluation, cost/runtime update,
   and exact champion-recovery evidence. Current-head CI and review are pending.
 

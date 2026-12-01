@@ -10,8 +10,16 @@ and the existing 19:40 UTC expiry unchanged. Tracked cumulative runtime is about
 15h42m; compute-only arithmetic is about `$12.63`, not settled billing. The `$40` cap
 and 30-hour estimate of `$37.09` remain binding; 40 hours estimates about `$49.45`.
 No expiry extension was applied. Ticket #168 adds a bounded container-only GPU
-visibility helper and seven focused passing tests; its PR and live host run are still
+visibility helper and nine focused passing tests; its PR and live host run are still
 pending, so no failure or recovery result is claimed.
+
+**Repository update (2026-12-01 12:34 UTC):** PR #168 head `1557816` passed all six
+GitHub checks, including the fresh local CPU clean-room cycle recorded in
+`docs/governance/VALIDATION.md`. Nine focused helper tests, Ruff, formatting, and
+documentation-link validation passed; the latest review found no major issues. The PR
+remains draft while the clean-room record is committed and pushed and the final PR gate
+is completed. No GPU visibility failure or recovery is claimed; the live L4 helper run
+is still outstanding. The AWS instance/expiry state was not rechecked after 11:39 UTC.
 
 **Renewal evidence:** plan SHA-256
 `441b5543e382bb0b1e29e1b216057e9dfb76e373663d0a61eabb4a0674b78112`; monitored

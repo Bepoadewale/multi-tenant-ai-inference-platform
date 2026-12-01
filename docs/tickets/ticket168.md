@@ -36,6 +36,13 @@ extend the expiry or alter infrastructure.
   9 passed, including timeout cleanup and orchestration checks for the no-GPU then
   explicit `--gpus all` paths.
 - Ruff, shell syntax, `git diff --check`, and `make gpu-docs-validate` passed.
+- PR head `1557816f1f4baa6f8052e39ab76d6eb0d720aab2` passed all six CI jobs in run
+  [46646499787](https://github.com/Bepoadewale/multi-tenant-ai-inference-platform/actions/runs/46646499787).
+  Its fresh Ubuntu 24.04 `local-e2e` job completed the recorded
+  `make install`, `make bootstrap-local`, `make smoke`, `make demo-flagship`,
+  `make verify`, and `make clean-local` sequence. This is local CPU and scoped-cleanup
+  evidence only; it does not run the EC2 GPU helper. The validation record is in
+  `docs/governance/VALIDATION.md`.
 - Initial test collection exposed an import-path issue in the new helper. The import
   and host wrapper `PYTHONPATH` were corrected, then the focused suite passed.
 - Codex review found that a timed-out Docker client might leave its daemon-managed

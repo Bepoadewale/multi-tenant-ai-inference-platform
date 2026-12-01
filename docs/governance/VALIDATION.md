@@ -1,5 +1,28 @@
 # Validation
 
+## PR #168 project-scoped clean-room cycle
+
+**Date:** 2026-12-01, 12:28–12:34 UTC
+**Commit:** `1557816f1f4baa6f8052e39ab76d6eb0d720aab2`
+**Evidence:** GitHub Actions run [46646499787](https://github.com/Bepoadewale/multi-tenant-ai-inference-platform/actions/runs/46646499787), `local-e2e` job, successful.
+
+The fresh GitHub-hosted Ubuntu 24.04 runner completed this repository-scoped sequence:
+
+```bash
+make install
+make bootstrap-local
+make smoke
+make demo-flagship
+make verify
+make clean-local
+```
+
+All six workflow jobs passed. The `local-e2e` job confirms the commands completed in
+order, including the workflow's unconditional cleanup. This validates the repository's
+local CPU stack and project-scoped cleanup with the PR #168 source present. It does not
+execute the EC2-only container GPU visibility helper, use AWS, or demonstrate L4 GPU
+behavior. Those live checks remain pending and are tracked in ticket #168.
+
 ## PR #95 local clean-room cycle
 
 **Date:** 2026-11-29, 11:08–11:14 UTC
