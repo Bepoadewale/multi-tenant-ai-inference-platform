@@ -59,11 +59,23 @@ that exactly one cancelled record completes before request cleanup finishes.
 ## Local validation
 
 - `gateway/tests/test_vllm_streaming.py` and
-  `gateway/tests/test_gpu_ec2_cancel_stream.py`: 33 passed.
+  `gateway/tests/test_gpu_ec2_cancel_stream.py`: 34 passed after adding a stalled
+  meter regression.
 - Ruff lint check passed on the changed Python files.
 - `git diff --check` passed.
 - A Ruff format check reports older formatting differences elsewhere in these two
   files; no unrelated file-wide formatting changes were applied.
+
+## Review follow-up
+
+Automated review found that an indefinitely stalled Redis meter write could keep
+the shielded outcome task and tenant concurrency slot alive indefinitely. The fix
+now bounds the wait to two seconds, cancels a write that exceeds the bound, logs a
+metadata-only warning, and proceeds with lease and capacity cleanup. A focused
+regression holds the meter write open, cancels the stream, and verifies that the
+write task is cancelled and the local concurrency slot is released. This follow-up
+is local only until committed and validated by CI; live AWS validation is still
+required.
 
 ## Failures and troubleshooting history
 

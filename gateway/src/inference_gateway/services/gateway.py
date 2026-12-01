@@ -1,6 +1,7 @@
 import asyncio
 import inspect
 import json
+import logging
 import os
 from contextlib import suppress
 from time import perf_counter
@@ -49,6 +50,9 @@ from inference_gateway.operations.service import analyse, estimate_cost, evaluat
 from inference_gateway.routing.rollout_store import RolloutStore
 from inference_gateway.routing.router import Router
 from opentelemetry import trace
+
+logger = logging.getLogger(__name__)
+OUTCOME_RECORD_TIMEOUT_SECONDS = 2.0
 
 
 class GatewayService:
@@ -313,10 +317,27 @@ class GatewayService:
                         name=f"inference-outcome-{request_id}",
                     )
                 # A client disconnect can cancel this generator while Redis is
-                # committing usage. Shield the one per-request recording task so
-                # cancellation cannot leave `recorded` true before metrics and
-                # metering finish. Reuse the same task in the finally fallback.
-                await asyncio.shield(recording_task)
+                # committing usage. Shield one per-request task, but keep the
+                # wait bounded so an unresponsive Redis server cannot retain the
+                # tenant's concurrency slot or lease indefinitely.
+                try:
+                    await asyncio.wait_for(
+                        asyncio.shield(recording_task),
+                        timeout=OUTCOME_RECORD_TIMEOUT_SECONDS,
+                    )
+                except TimeoutError:
+                    recording_task.cancel()
+
+                    def consume_recording_result(task: asyncio.Task) -> None:
+                        if not task.cancelled():
+                            task.exception()
+
+                    recording_task.add_done_callback(consume_recording_result)
+                    logger.warning(
+                        "inference outcome recording exceeded %.1f seconds; "
+                        "releasing request capacity",
+                        OUTCOME_RECORD_TIMEOUT_SECONDS,
+                    )
                 recorded = True
 
             try:

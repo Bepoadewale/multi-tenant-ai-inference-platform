@@ -332,6 +332,42 @@ def test_gateway_shields_outcome_recording_when_stream_is_cancelled():
     asyncio.run(verify_recording_survives_cancellation())
     assert len(recorded) == 1
     assert recorded[0].outcome == "cancelled"
+
+
+def test_gateway_bounds_stalled_outcome_recording_before_releasing_slots(monkeypatch):
+    monkeypatch.setattr(
+        "inference_gateway.services.gateway.OUTCOME_RECORD_TIMEOUT_SECONDS", 0.01
+    )
+    service = GatewayService()
+    tenant = Catalog().tenant("team-search")
+    recording_cancelled = asyncio.Event()
+
+    class WaitingBackend:
+        async def stream(self, _request):
+            yield BackendStreamChunk(content="partial")
+            await asyncio.Event().wait()
+
+    async def stalled_meter_record(_record):
+        try:
+            await asyncio.Event().wait()
+        except asyncio.CancelledError:
+            recording_cancelled.set()
+            raise
+
+    service.backend_for = lambda _model, _target: WaitingBackend()
+    service.meter.record = stalled_meter_record
+
+    async def cancel_after_first_chunk():
+        stream = (await service.chat(tenant, chat_request())).body_iterator
+        await stream.__anext__()
+        pending = asyncio.create_task(stream.__anext__())
+        await asyncio.sleep(0)
+        pending.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await pending
+        await recording_cancelled.wait()
+
+    asyncio.run(cancel_after_first_chunk())
     assert not service.limiter.active[tenant.id]
 
 

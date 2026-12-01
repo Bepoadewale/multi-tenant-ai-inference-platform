@@ -8124,3 +8124,22 @@ software or host configuration was changed.
   update the SSM checkout and private source-commit pin to the merged SHA; redeploy
   both gateways; issue fresh short-lived synthetic identities; rerun cancellation and
   require the cancelled outcome, zero active state, and successful normal inference.
+
+### 2026-12-01 08:48 UTC — Bound cancellation outcome finalization
+
+- **Phase/PR:** Phase 6, PR #163, branch `codex/gpu-cancellation-recording-shield`.
+- **Starting state:** PR checks were still running. Automated review identified an
+  unresponsive Redis metering write could keep the shielded task, request lease, and
+  tenant concurrency slot alive indefinitely.
+- **Change:** bounded the outcome recording wait to two seconds. On timeout, the
+  write task is cancelled, its eventual exception is consumed, a metadata-only
+  warning is logged, and stream cleanup continues. Added a regression with a meter
+  write that never completes unless cancelled.
+- **Validation:** the focused streaming and cancellation tests pass (34 tests);
+  Ruff lint passes on both changed Python files; `git diff --check` passes.
+- **Cloud impact/cost:** none; no AWS resource was changed during this follow-up.
+- **State:** automated review comment is addressed in the local worktree but not yet
+  committed, pushed, or CI-validated. The original live AWS cancellation failure
+  remains unverified against the fix.
+- **Next:** commit and push the bounded follow-up; allow the single existing GitHub
+  checks watcher to finish; then deploy only after all required checks pass.
