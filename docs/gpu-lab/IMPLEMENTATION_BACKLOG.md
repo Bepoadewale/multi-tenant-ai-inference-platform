@@ -1,8 +1,10 @@
 # Single-L4 GPU Lab Implementation Backlog
 
+**Latest execution update (2026-12-01 18:10 UTC):** PR #177 merged as `4287e1f`; all six CI checks passed in run `46710066955`. The tracked gateway failover helper passed against the live L4 and an independent post-check verified both gateways/vLLM ready and all Redis/gateway admission state at zero. The one `g6.xlarge` remains running in `us-east-1b`, SSM Online, with IMDSv2 and EC2/EventBridge expiry aligned at 2026-12-02 01:58 UTC. Approximate cumulative runtime is 22.2 hours and compute-only arithmetic `$17.9`; these are not settled billing. Continue within the existing `$40` cost cap and 30-hour runtime ceiling (approximately 7.8 hours remaining). Five failure categories remain; release governance, dashboard/trace and cost joins, GPU clean-room, evidence export, scoped Terraform teardown, independent absence checks, final billing, and final educational documents are also outstanding. No PR is open.
+
 **Latest execution update (2026-12-01 17:08 UTC):** ticket #176 records the in-place renewal of the same L4, with zero creates/destroys and independent agreement between EC2 tag, Scheduler, and guest timer at 2026-12-02 01:58 UTC. Runtime was 21.1775 cumulative hours at 17:08:48. The 30-hour estimate is `$37.09` under the `$40` cap; 40 hours is `$47.36` and outside the cap. Remaining work and evidence gates are listed below.
 
-**Gateway drill update (2026-12-01 17:56 UTC):** PR #177 adds the tracked helper and real L4 evidence. It passed in 4.656 seconds, and the independent post-check confirmed both gateways, vLLM, and all admission state healthy. Five other planned incident categories remain. The helper is on a draft PR pending final documentation/CI updates.
+**Gateway drill update (2026-12-01 18:10 UTC):** PR #177 merged as `4287e1f` after all six checks passed. Its tracked helper passed in 4.656 seconds against the live L4, and independent post-checking confirmed both gateways and vLLM ready with all admission state at zero. Five other planned incident categories remain.
 
 **Prior repository snapshot (2026-12-01 16:40 UTC; superseded by the 17:08 update above):** PRs #173 and #174 were merged and no PRs were open. The noisy-tenant serviceability test had completed. Its AWS expiry and cost figures are historical.
 
