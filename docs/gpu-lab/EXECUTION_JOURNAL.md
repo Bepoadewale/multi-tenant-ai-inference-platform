@@ -7243,3 +7243,29 @@ software or host configuration was changed.
   temporary checkout's generated files, verify project-scoped Docker inventory, then
   repeat one full clean-room sequence. Keep the PR draft until it passes and record the
   successful teardown.
+
+## 2026-12-01 01:32–01:40 UTC — Clean-room CI cycle passes on current PR head
+
+- **Phase / PR:** PR #155 at commit `b0e1e2f`. GitHub Actions run `46554119993`
+  completed successfully; all six checks passed.
+- **Clean-room evidence:** the `local-e2e` job ran on a fresh Ubuntu 24.04 runner and
+  passed `make install`, `make bootstrap-local`, `make smoke`, `make demo-flagship`,
+  `make verify`, and `make clean-local` in sequence. The job completed in 6m 9s, and
+  the cleanup step passed. This meets the repository's one-clean-cycle PR review gate
+  for the CPU/local project path. It is not evidence of the macOS Docker host, GPU, or
+  AWS behavior.
+- **Review:** the earlier P1 clean-room finding is addressed by adding the failed local
+  attempt and successful current-head runner evidence to `docs/governance/VALIDATION.md`.
+  The expiry-renewal P2 remains addressed by commit `e3a24d4`. Request renewed review
+  on the current head before merge.
+- **Mac Docker issue:** the local host's failed image extraction remains separate and
+  unresolved. About 2.1 GiB free was observed during the scoped image teardown; the
+  temporary checkout's generated `.venv`, `models/`, and `.local/` await authorization
+  before removal. No claim is made that Docker Desktop or the leftover test files are
+  clean.
+- **Cloud/cost/runtime:** no AWS calls or mutations; no GPU runtime. Eleven tagged
+  resources remain in partial Terraform state. The `$25` cap and 20-hour cumulative
+  target remain unchanged.
+- **Next:** request renewed review; resolve any remaining findings, then merge only
+  after checks remain green and review is clear. Continue waiting for authorization to
+  delete only the specified temporary generated files.

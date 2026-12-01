@@ -9,10 +9,11 @@ partial, not empty. Successful tracked GPU runtime remains 6h 00m 38s. PR #155 i
 with strict validation for AZ-bound subnet/route replacement and optional expiry-tag-only
 updates on retained resources. Review found the expiry edge case; the fix now passes
 38 focused tests, Ruff, documentation validation, and both actual saved-plan summaries.
-All six current-head CI jobs pass; the addressed P2 is followed by a P1 requiring the
-repository clean-room cycle. A local attempt failed during Docker image extraction with
-host disk space reaching 116 MiB. The PR is draft, and generated files remain only in
-the isolated temporary checkout pending cleanup authorization. No retry has been applied. The
+All six current-head CI jobs pass, including the full clean-room `local-e2e` cycle on a
+fresh Ubuntu runner. This supplies the clean-room evidence required by the review rule.
+A separate macOS attempt failed during Docker image extraction with host disk space
+reaching 116 MiB; generated files remain only in the isolated temporary checkout
+pending cleanup authorization. The PR is ready for renewed review. No retry has been applied. The
 `$25` spending ceiling and 20-hour cumulative runtime target remain binding.
 
 **Historical status snapshot (2026-11-30 23:05 UTC; superseded by the latest execution below).** PR #152 merged as `f55a4fd`; PR #153 merged as `d362602` after all six CI jobs passed in run `46529632371`; their review summaries found no issues and their source branches were removed. PR #154 is open with a revised 11-hour cost scenario; local validation passed and PR checks are pending. The 20-hour cumulative runtime target and `$25` project ceiling are unchanged. The conservative 20-hour estimate is `$26.82`; the revised 11-hour additional-work case models `$23.7489` total, 17h 00m 38s cumulative, and `$1.2511` headroom. The extra incident allowance and execution time are unvalidated; no GPU is running. Tracked L4 use remains 6h 00m 38s across four lifecycles, with `$4.84` compute-only arithmetic and no settled project bill. November Cost Explorer marks the account-wide estimate as about `$25.02` and the project-tag estimate as `$0.9426`; both are estimated, and the project tag does not reconcile with tracked GPU compute. The remote GPU state has zero managed resources, the expiry group is absent, and no active/stopped project instance is returned in `us-east-1`. The Tagging API still lists two EC2 instance ARNs not returned by EC2 `DescribeInstances` or `DescribeTags`; a follow-up direct EC2 lookup returned empty instance lists for both. The root cause remains unknown. The state bucket, active lock table, and `$10` account notification Budget are retained. Eleven GPU-backed incident scenarios remain planned, including the three added by PR #150; their 1-hour additional planning allowance is not validated.

@@ -69,6 +69,21 @@ healthy. Before a retry, independently verify the exact project containers, imag
 and volumes; use only the repository-scoped cleanup path and repeat the complete
 sequence once. No unrelated Docker data may be removed.
 
+### Successful clean GitHub Actions runner cycle
+
+**Date:** 2026-12-01, 01:32–01:38 UTC
+**Commit:** `b0e1e2f9ad81a33731393c07776f61dd8f8c3647`
+**Evidence:** GitHub Actions run [46554119993](https://github.com/Bepoadewale/multi-tenant-ai-inference-platform/actions/runs/46554119993), `local-e2e` job, successful.
+
+After the failed macOS Docker attempt above, the PR's clean Ubuntu runner completed
+`make install`, `make bootstrap-local`, `make smoke`, `make demo-flagship`, `make verify`,
+and `make clean-local` in order. Every step passed, including scoped cleanup; the
+`local-e2e` job took 6m 9s. All six PR checks passed on this commit. This is a real
+clean-room execution of the repository's CPU/local success, failure, and security
+demos. It is not proof of local macOS Docker health, GPU behavior, AWS behavior, or
+GPU cost. The separate failed macOS attempt and its generated temporary files remain
+recorded above; the CI cycle does not clean those local files.
+
 ## Dependency-audit baseline repair
 
 **Date:** 2026-11-26

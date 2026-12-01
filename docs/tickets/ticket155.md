@@ -92,7 +92,7 @@ raw state, the binary plan, credentials, request IDs, or unsanitized logs.
 
 ## Outstanding work
 
-- PR #155 is draft at https://github.com/Bepoadewale/multi-tenant-ai-inference-platform/pull/155. All six checks pass at `e3a24d4`. The expiry-tag review finding is addressed. A clean-room attempt failed because Docker Desktop returned an image-layer I/O error and the host filesystem reached 116 MiB free. The new P1 review requires the full local cycle. The exact generated `.venv`, `models/`, and `.local/` paths in the isolated temporary checkout await owner authorization before removal; don't rerun Docker until its storage health is restored.
+- PR #155 is open at https://github.com/Bepoadewale/multi-tenant-ai-inference-platform/pull/155 at `b0e1e2f`. All six checks pass, including `local-e2e`, which completed the full clean-room cycle on a fresh Ubuntu runner. Both automated review findings are addressed by code and recorded evidence; request renewed review. The separate macOS attempt failed because Docker Desktop returned an image-layer I/O error and the host filesystem reached 116 MiB free. The exact generated `.venv`, `models/`, and `.local/` paths in the isolated temporary checkout await owner authorization before removal; don't rerun Docker there until its storage health is restored.
 - After merge, refresh the exact plan and capacity signal, then continue the authorized
   GPU batch in a viable AZ. Keep under both the `$25` project cap and 20 cumulative
   L4-hours, export evidence, and destroy project GPU infrastructure after the batch.
