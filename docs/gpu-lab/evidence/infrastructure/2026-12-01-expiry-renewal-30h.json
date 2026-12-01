@@ -1,0 +1,65 @@
+{
+  "captured_at_utc": "2026-12-01T17:08:48Z",
+  "phase": 2,
+  "pr": 176,
+  "source_commit": "7d856faf511faff4850764d9375b2f7511f43d60",
+  "classification": "real AWS execution; sanitized evidence",
+  "previous_expiry_utc": "2026-12-01T19:40:00Z",
+  "new_expiry_utc": "2026-12-02T01:58:00Z",
+  "aws_scope": {
+    "region": "us-east-1",
+    "instance_type": "g6.xlarge",
+    "availability_zone": "us-east-1b",
+    "state_after_apply": "running",
+    "ssm_after_apply": "Online",
+    "imds_v2_required": true,
+    "instance_replaced": false
+  },
+  "terraform": {
+    "mode": "expiry-renewal",
+    "managed_state_entries": 14,
+    "data_source_state_entries": 2,
+    "plan_sha256": "47f06f018f108d3bbaea13c08dc3adf027523d3ba3b2f23adef379f78111a5ef",
+    "planned_actions": {
+      "create": 0,
+      "update_in_place": 11,
+      "delete": 0
+    },
+    "apply_run_id": "20261201T170243Z-gpu-expiry-renewal-apply",
+    "apply_result": "0 added, 11 changed, 0 destroyed",
+    "scheduler_state": "ENABLED",
+    "scheduler_expression": "at(2026-12-02T01:58:00)"
+  },
+  "guest_timer": {
+    "method": "AWS Systems Manager Run Command and Ansible on the verified instance",
+    "ansible_result": {
+      "ok": 6,
+      "changed": 2,
+      "unreachable": 0,
+      "failed": 0
+    },
+    "state": "active and enabled",
+    "next_elapse_utc": "2026-12-02T01:58:00Z"
+  },
+  "cost_context": {
+    "owner_cap_usd": 40,
+    "planning_runtime_ceiling_hours": 30,
+    "tracked_runtime_hours_at_capture": 21.1775,
+    "compute_only_estimate_usd_at_capture": 17.04,
+    "projected_cost_at_30_hours_usd": 37.0912,
+    "projected_cost_at_40_hours_usd": 47.3629,
+    "settled_billing_available": false,
+    "cost_estimate_note": "Estimates only; Budget alerts do not stop spending. Forty cumulative hours exceeds the current $40 ceiling."
+  },
+  "troubleshooting": [
+    "The first SSM Ansible attempt failed before command tasks because AWS-RunShellScript uses /bin/sh and rejected set -o pipefail; no host change occurred. The retry used POSIX set -eu and succeeded.",
+    "The project Budget guard passed and verified the existing monthly Budget and actual-cost notification thresholds without recording subscriber addresses.",
+    "Independent checks confirmed the EC2 expiry tag, enabled EventBridge Scheduler target and UTC deadline, and active guest timer all agree."
+  ],
+  "limitations": [
+    "This is an expiry-only renewal, not a new instance, clean-room rebuild, or final teardown.",
+    "Cost Explorer had no settled December project-tag result; no final billing claim is made.",
+    "The model retains an automatic termination deadline and a 30-hour runtime ceiling under the $40 cap."
+  ],
+  "secret_handling": "No AWS account ID, instance ID, address, credential, prompt, raw state, saved plan, or raw log is included."
+}

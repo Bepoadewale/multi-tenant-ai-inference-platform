@@ -1,8 +1,8 @@
 # Single-L4 AI Inference Infrastructure Project Report
 
-> **Status: IN-PROGRESS PROJECT REPORT — NOT THE FINAL REPORT (updated 2026-12-01 16:40 UTC).**
+> **Status: IN-PROGRESS PROJECT REPORT — NOT THE FINAL REPORT (updated 2026-12-01 17:08 UTC).**
 > The latest read-only AWS inventory found one project-tagged `g6.xlarge` in
-> `us-east-1b`, with the existing 19:40 UTC expiry; do not treat earlier teardown
+> `us-east-1b`, with the renewed 2026-12-02 01:58 UTC expiry; do not treat earlier teardown
 > evidence as current. Real L4 inference, tenant-gateway requests, live metrics,
 > benchmarks, model evaluation, Redis/DCGM recovery, container GPU visibility, and a
 > bounded noisy-tenant serviceability test have been demonstrated. The noisy-tenant
@@ -41,8 +41,8 @@ its validation evidence is preserved alongside the new GPU-backed inference path
 
 **Observed result so far:** earlier GPU batches were torn down and independently
 checked, then a separate approved batch provisioned the current single-L4 host. The
-latest read-only inventory at 16:39 UTC found that host running in `us-east-1b` with
-the existing 19:40 UTC expiry. On Ubuntu 24.04, manual driver/CUDA setup, Docker GPU access, synchronized
+latest verified inventory at 17:08 UTC found that host running in `us-east-1b` with
+the renewed 2026-12-02 01:58 UTC expiry. On Ubuntu 24.04, manual driver/CUDA setup, Docker GPU access, synchronized
 PyTorch computation, and a second idempotent Ansible run passed. Pinned Qwen 1.5B ran
 through vLLM, both authenticated gateway replicas, and streaming. Prometheus scraped
 live GPU and application metrics. The direct vLLM matrix recorded 33 included
@@ -403,9 +403,9 @@ explains its workload counts and exclusions. These are estimates, not settled or
 project-attributed billing.
 
 The owner later raised the total project ceiling to `$40`; the current 30-hour plan
-estimates to `$37.09`. At the 16:09 UTC runtime snapshot, tracked cumulative L4 use was
-about 20.18 hours and compute-only arithmetic about `$16.24`. A 40-hour projection is
-about `$49.45`, which exceeds the current ceiling and is not authorized. These are
+estimates to `$37.09`. At the 17:08 UTC runtime snapshot, tracked cumulative L4 use was
+21.1775 hours and compute-only arithmetic about `$17.04`. A 40-hour projection is
+about `$47.36`, which exceeds the current ceiling and is not authorized. These are
 planning estimates; the latest settled project billing is unavailable. The runtime
 limit does not override the cost ceiling.
 

@@ -1,6 +1,8 @@
 # Single-L4 GPU Lab Implementation Backlog
 
-**Current repository snapshot (2026-12-01 16:40 UTC):** PRs #173 and #174 are merged and the GitHub repository has no open PRs. The noisy-tenant serviceability test is complete. Read-only AWS inventory at 16:39 found one running L4 with an existing 19:40 UTC expiry. Continue with owner review and the remaining release, observability, incident, GPU clean-room, teardown, cost, and learning gates; the current-state summary below lists them.
+**Latest execution update (2026-12-01 17:08 UTC):** ticket #176 records the in-place renewal of the same L4, with zero creates/destroys and independent agreement between EC2 tag, Scheduler, and guest timer at 2026-12-02 01:58 UTC. Runtime was 21.1775 cumulative hours at 17:08:48. The 30-hour estimate is `$37.09` under the `$40` cap; 40 hours is `$47.36` and outside the cap. Remaining work and evidence gates are listed below.
+
+**Prior repository snapshot (2026-12-01 16:40 UTC; superseded by the 17:08 update above):** PRs #173 and #174 were merged and no PRs were open. The noisy-tenant serviceability test had completed. Its AWS expiry and cost figures are historical.
 
 **Historical PR #172 review snapshot (2026-12-01 15:40 UTC; superseded by the live result below):** head `74822f43d00791f234fb8d927d3eb59a986477fa` passed all six jobs in run `46680518866`, including clean-room. The gauge-startup review finding is fixed in source and tested (22 focused tests); the finding is fixed and the thread is resolved; obtain a fresh review. Noisy-tenant live validation remains unrun. Refresh AWS, host, expiry, runtime, and cost state before a bounded trial.
 
@@ -106,7 +108,7 @@ guest-timer reconciliation.
   A post-merge Triton vector-add check also passed against PyTorch on the L4. The
   sanitized result records a 0.066 ms median for 1,048,576 FP32 values, but this
   cache-sensitive small workload does not measure DRAM bandwidth or LLM performance.
-- **Latest AWS state (2026-12-01 16:39 UTC):** read-only exact-tag inventory found one running `g6.xlarge` in `us-east-1b`, with the existing `19:40 UTC` expiry and 4.0-vCPU quota. No mutation occurred. **Latest cost/runtime calculation (16:09 UTC):** tracked use was approximately 20.18 hours and compute-only arithmetic approximately `$16.24`; neither is settled billing. The `$40` ceiling and 30-hour plan remain binding. The dated 30-hour estimate is `$37.09`; 40 hours estimates `$49.45` and exceeds the cap.
+- **Previous AWS/cost snapshot (2026-12-01 16:39 UTC; superseded):** one running L4 with a 19:40 UTC expiry, about 20.18 cumulative hours and `$16.24` compute-only estimate. The current 17:08 state and corrected estimate are at the top of this file; cost is not settled billing.
 - **Previously demonstrated:** Ubuntu/NVIDIA/CUDA setup, real CUDA and PyTorch
   computation, Docker GPU access, Ansible repeat, vLLM serving, authenticated
   multi-tenant inference, direct and gateway benchmarks, deterministic evaluation,
