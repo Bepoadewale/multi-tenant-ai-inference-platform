@@ -8006,5 +8006,6 @@ software or host configuration was changed.
   and script suites passed 74 tests; Ruff, shell syntax, and whitespace checks passed.
 - **AWS:** no plan, apply, or host timer operation occurred. The expiry remained at
   `2026-12-01T12:50:00Z` in the last read-only check.
-- **Next:** push the review fix, refresh PR #161 CI, and resolve the review thread once
-  GitHub confirms the new head contains the correction.
+- **GitHub:** pushed `f0f202e` to PR #161, updated the first-boot expiry instructions,
+  and resolved the automated review thread after the fix was present on the new head.
+  CI run `46601835251` is queued; no merge or AWS mutation has occurred.

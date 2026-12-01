@@ -53,7 +53,8 @@ is no more than 12 hours.
 - Both Ansible playbooks passed syntax checks after installing the hash-locked local
   Ansible environment.
 - Ruff and shell syntax checks passed.
-- Focused plan/script tests passed: 73 tests. Ruff and shell syntax checks passed. The
+- Focused plan/script tests passed: 74 tests after adding a repeated-renewal regression
+  case. Ruff and shell syntax checks passed. The
   GPU Terraform root passed formatting/validation and all 12 Terraform tests; both
   Ansible playbooks passed syntax checks. No AWS plan or mutation has been performed by
   this package yet.
@@ -62,6 +63,10 @@ is no more than 12 hours.
   loop with blocking `wait` fixed the behavior, and the focused 73-test suite passed
   again. This was test-harness behavior only; no Terraform process or AWS resource was
   involved.
+- Automated review found the guest expiry check incorrectly tied to the mutable current
+  expiry after the first renewal. It now retains the original cloud-init value and the
+  plan verifies user data is unchanged. The review thread is resolved; CI on the fixed
+  head remains pending.
 
 ## Financial and security limits
 

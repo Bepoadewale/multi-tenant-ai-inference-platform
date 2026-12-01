@@ -46,8 +46,8 @@ merged, all six required CI jobs passed, and the PR #159 GitHub clean-room cycle
 passed. The live helper still does not increment either outcome counter after PR #160;
 active gauges and the shared Redis lease do return to zero. The owner raised the total
 AWS ceiling to `$40` and directed an expiry extension. A safe Terraform renewal path
-and Ansible guest-timer update are under draft PR #161 (`bac8cc8`) before the current
-12:50 UTC deadline. Its CI run `46599758078` is queued/running. No AWS expiry change
+and Ansible guest-timer update are under PR #161 (`f0f202e`) before the current
+12:50 UTC deadline. Its CI run `46601835251` is queued. No AWS expiry change
 has been applied.
 
 Earlier PR #157 merged as

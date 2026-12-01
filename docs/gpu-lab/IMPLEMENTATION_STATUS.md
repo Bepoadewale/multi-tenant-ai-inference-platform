@@ -9,8 +9,9 @@ prepared; no expiry change has been applied yet. Tracked L4 use was about 11h13m
 the active instance scheduled to terminate at 12:50 UTC. The 30-hour planning
 projection is about `$37.09` under the `$40` cap, but remains an estimate.
 
-**Renewal implementation:** draft PR #161 is open on
-`codex/gpu-expiry-renewal` at `bac8cc8`; CI run `46599758078` is queued/running. It separates the guest shutdown time from Terraform
+**Renewal implementation:** PR #161 is open on
+`codex/gpu-expiry-renewal` at `f0f202e`; CI run `46601835251` is queued. Its automated
+review found and then resolved a repeated-renewal cloud-init expiry bug. It separates the guest shutdown time from Terraform
 resource user data, validates a no-replacement expiry-only saved plan against the
 current instance and Scheduler, and adds a PID/log run record for applies plus an
 Ansible guest timer update. The focused renewal changes pass local validation; GitHub
