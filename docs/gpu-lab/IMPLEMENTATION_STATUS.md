@@ -1,25 +1,30 @@
 # GPU Lab Implementation Status
 
-**Current clean-host batch (2026-12-01 03:45 UTC):** the capacity-retry plan applied
-successfully in `us-east-1b`. One `g6.xlarge` is running under SSM with IMDSv2, encrypted
-100-GiB gp3, no inbound rules, and Scheduler expiry at `2026-12-01T12:50:00Z`. The
-Ubuntu 24.04 host passed pinned NVIDIA driver `580.196.11`, CUDA Toolkit 13.0.3,
-Docker/NVIDIA Container Toolkit, PyTorch `2.14.0+cu130`, CUDA-container, and Ansible
-idempotency checks. Manual vLLM 0.34.0 and Qwen 1.5B completion/streaming passed; the
-full Compose stack served three signed tenants through both gateways. The v3 deterministic
-evaluation passed six checks with no failures, with one subjective case still pending
-owner review. Prometheus had six live targets. Four live streams were cancelled and
-released both gateway gauges and Redis leases. A one-second gateway backend timeout
+**Current GPU batch (2026-12-01 04:09 UTC):** the capacity-retry plan applied
+successfully in `us-east-1b`. AWS read-only checks at 04:08:54 confirmed one running
+`g6.xlarge`, SSM Online, 14 resources in remote GPU state, and an enabled project
+Scheduler termination at `2026-12-01T12:50:00Z`. IMDSv2 is required, the encrypted
+100-GiB gp3 disk is attached, and the security group has no inbound rules. The Ubuntu
+24.04 host passed pinned NVIDIA driver `580.196.11`, CUDA Toolkit 13.0.3,
+Docker/NVIDIA Container Toolkit, PyTorch `2.14.0+cu130`, CUDA-container, and initial
+Ansible idempotency checks. Manual vLLM 0.34.0 and Qwen 1.5B completion/streaming passed;
+the full Compose stack served three signed tenants through both gateways. The v3
+deterministic evaluation passed six checks with no failures; one subjective case still
+needs owner review. Prometheus had six live targets. Four live streams were cancelled
+and released both gateway gauges and Redis leases. A one-second gateway backend timeout
 returned HTTP 502 in 1.071 seconds and released its gauge and Redis lease. A 75-second
-DCGM scrape interruption fired `DCGMExporterUnavailable` and recovered. A one-off
-second vLLM startup failed to allocate KV-cache blocks because the command accidentally
-started a duplicate model on the single L4; the original model stayed healthy and
-served a later request. A Triton compile first failed because `python3.12-dev` was
-missing. After a manual package install, a real Triton vector-add passed exact PyTorch
-comparison and recorded ten synchronized CUDA-event samples. Ansible still needs the
-package, and the strict cancellation helper still needs a live run. Tracked successful
-L4 use is about 7h47m37s. The $25 cap and 20-hour target remain binding; settled AWS
-billing is not available.
+DCGM scrape interruption fired `DCGMExporterUnavailable` and recovered. A second vLLM
+startup failed to allocate KV-cache blocks while the original service stayed healthy
+and served a later request. Triton first failed because `python3.12-dev` was missing;
+after a manual install, a real vector-add passed exact PyTorch comparison with ten
+synchronized CUDA-event samples. The initial champion passed live manifest/runtime/
+artifact checks and a signed follow-up inference returned HTTP 200. The stricter
+cancellation helper later failed because it parsed a different Prometheus label order
+than the real exposition; post-run gauges and Redis leases were zero, but no exact count
+is claimed. PR #157 adds the Ansible package and Triton metadata fix; its latest checks
+are running. Cumulative L4 use is about 8h10m45s. The $25 cap remains binding under the
+20-hour target; the 20-hour conservative estimate is $26.82 and settled billing is not
+available.
 
 The first Ansible check-mode attempt failed when it tried to install a CUDA keyring
 that check mode had not downloaded. The failure is recorded and a source fix now skips
@@ -105,17 +110,17 @@ absent, so its full alert configuration is covered by mocked preflight tests onl
 | Phase | Status | Evidence / next gate |
 | --- | --- | --- |
 | 1. Audit, research, architecture | Complete | Direct source audit, baseline validation, proposed diagrams, official-source research, risk register, backlog, and evidence records are merged and linked. |
-| 2. Single-L4 EC2 Terraform | Provisioned, used, destroyed, and independently checked | The current root had exactly 14 project resources in `us-east-1d`. The destroy plan had 14 deletes, zero adds/updates. Terraform destroyed all 14; the scoped verifier found no project GPU resources, and remote state is empty. Shared backend, lock table, and Budget are outside the GPU root. |
-| 3. Ubuntu/NVIDIA/CUDA/Ansible | Manual install, GPU checks, and idempotency passed; Triton build dependency still needs automation | Ubuntu 24.04 host identified the L4; driver 580.196.11 and CUDA Toolkit 13.0.3 (`nvcc` 13.0.88) worked. A digest-pinned CUDA container ran `nvidia-smi`; CUDA vector addition passed; hash-locked PyTorch 2.14.0+cu130 synchronized matrix multiplication passed. Ansible ran twice with `changed=0` on the second run. A Triton attempt found `python3.12-dev` missing; manual install enabled a real Triton run, and the Ansible role still needs the package. |
+| 2. Single-L4 EC2 Terraform | One approved instance running; prior roots were destroyed and verified | The current root has 14 managed resources in `us-east-1b`, including one encrypted `g6.xlarge`, network, scoped IAM, and expiry controls. EC2 and SSM were independently checked at 04:08 UTC; the enabled one-time termination is 12:50 UTC. Final teardown and independent absence checks remain. Shared state bucket, lock table, and Budget are retained. |
+| 3. Ubuntu/NVIDIA/CUDA/Ansible | Manual install, GPU checks, and initial idempotency passed; Python development headers still need automated validation | Ubuntu 24.04 host identified the L4; driver 580.196.11 and CUDA Toolkit 13.0.3 (`nvcc` 13.0.88) worked. A digest-pinned CUDA container ran `nvidia-smi`; CUDA vector addition and hash-locked PyTorch 2.14.0+cu130 matrix multiplication passed. Ansible's second run previously reported `changed=0`. A Triton attempt found `python3.12-dev` missing; a manual install enabled Triton. PR #157 adds the package, but a fresh Ansible run through merged source remains. |
 | 4. CUDA performance lab | CUDA and Triton computation measured; Nsight profiling remains | Corrected BF16 and FP16 numerical gates passed for matrix sizes 256, 512, and 1024. CPU, CUDA kernel, H2D, and D2H medians were captured. A real Triton vector-add run passed exact PyTorch comparison and recorded ten synchronized CUDA-event samples. Its effective byte rate is cache-sensitive, not physical DRAM bandwidth. A duplicate one-off vLLM startup failed at KV-cache allocation while the primary model was resident. Nsight Systems remains; Nsight Compute is unavailable. |
 | 5. vLLM and Qwen serving | Manual and Compose inference passed | Pinned Qwen revision `989aa7980e4cf806f80c7fef2b1adb7bc71aa306` and artifact digest were verified. vLLM 0.34.0 passed health, model listing, real completion, and stream checks; the Compose vLLM service and both gateways became ready on the L4. |
 | 6. Multi-tenant GPU gateway | Real tenant inference, cancellation, bounded timeout, and Redis outage passed | Three signed tenants completed real inference through both gateway replicas; invalid-identity 401, model-denial 403, signed-identity spoofing protection, and fail-closed Redis 503 behavior passed. Four client-cancelled L4 streams across both gateways released active gauges and Redis leases. A one-second backend timeout returned 502 in 1.071 seconds and released admission state; normal gateways recovered. The reusable cancellation helper still needs post-merge repeat execution. Cross-replica quota exhaustion and noisy-tenant/overload remain. |
 | 7. GPU/AI observability | Live metrics, Redis alert, and DCGM scrape alert/recovery passed; dashboards/traces remain | Prometheus had six healthy targets and live DCGM, vLLM, and tenant-labeled gateway series. The Redis outage triggered `RedisTargetUnavailable`. Pausing DCGM Exporter for 75 seconds triggered `DCGMExporterUnavailable`; resuming restored its target to `up=1`. Dashboard screenshot/export, trace export/correlation, and external Alertmanager delivery remain. |
 | 8. Benchmarks and FinOps | Direct and gateway benchmarks executed; cost/telemetry analysis remains | The official vLLM runner completed 33 included runs (3,300 successful requests), replacing one terminal-affected run in isolation. The authenticated gateway comparison completed with 18 concurrent requests, 6 successful and 12 rejected by logical admission. Sanitized aggregates and chart are in `benchmark-results/`; benchmark-window cost per token is documented in PR #146; settled billing and a sanitized time-aligned GPU telemetry join remain unavailable. |
-| 9. Evaluation and releases | 1.5B v3 gate passed; release controller found a compatibility defect before state initialization | The current clean-host run passed six deterministic checks with zero failures; the subjective summary case still needs owner review. Initial champion registration refused to proceed because the live vLLM 0.34 command uses a positional model ID while the controller expected `--model`. No active-release file was written. A regression-tested source fix is pending PR review; rejection/release/rollback remain open. |
-| 10. Incidents and recovery | Redis, stream cancellation, backend timeout, DCGM scrape alert, and startup memory-pressure recovery demonstrated; governed rollback remains | The Redis alert/recovery, four cancelled L4 streams, 1.071-second backend timeout, and 75-second DCGM scrape pause/alert/recovery have dedicated reports. A second vLLM startup failed at KV-cache allocation while the primary model stayed healthy; the attempt also exposed an incorrect Compose env override and did not test release-controller rollback. Remaining: repeat the repository cancellation helper, sequential candidate rollback, noisy-tenant queue saturation, gateway replica loss/recovery, host reboot recovery, container-only GPU visibility failure, bounded model-cache pressure, and retry amplification. See the dedicated incident reports. |
+| 9. Evaluation and releases | 1.5B v3 gate and initial champion registration passed; candidate/release/rollback remain | Six deterministic checks passed with zero failures; one subjective summary still needs owner review. On merged source `c699042`, the initial champion passed live runtime, artifact, and gateway checks; both gateways and vLLM were healthy, and signed post-check inference returned HTTP 200. Candidate rejection, independent approval, deployment, and verified rollback remain open. |
+| 10. Incidents and recovery | Redis, initial stream cancellation, backend timeout, DCGM scrape alert/recovery, and startup memory pressure observed; governed rollback and remaining drills remain | Redis alert/recovery, four client-cancelled L4 streams, 1.071-second backend timeout, and 75-second DCGM scrape pause/alert/recovery have evidence. A later stricter cancellation helper failed because of a metric-label order assumption; the cleanup gauges and leases were zero, but no exact delta is claimed. A second vLLM startup failed at KV-cache allocation while the primary service remained healthy; this did not test release-controller rollback. Remaining: fix/repeat the helper; candidate rollback; noisy-tenant queue saturation; gateway replica loss/recovery; host reboot; container-only GPU visibility failure; bounded cache pressure; and retry amplification. |
 | 11. Automation and CI | Terraform, Ansible, and Compose host paths used successfully; clean-room proof pending | Terraform applied the reviewed migration; Ansible configured the host idempotently; guarded deployment started the full Compose stack. Static/CI and local validations continue; final repeatable automation and teardown evidence remain. Paid cloud steps are excluded from ordinary PR CI. |
-| 12. Clean-room and teardown | Current GPU root teardown and absence checks passed; full one-run clean-room reproduction remains | The fresh 14-resource root was destroyed and independently checked; the GPU-root state is empty. Final evidence export, a complete end-to-end clean-room reproduction, cost reconciliation, and PDF/Word reports remain. |
+| 12. Clean-room and teardown | Not complete; current GPU root remains active under expiry | The present 14-resource GPU root is running for the consolidated lab batch. It must be destroyed after evidence export and before the authorized expiry; independent resource-absence verification and one complete clean-room reproduction are still required. Final cost reconciliation and PDF/Word reports also remain. |
 
 ## Baseline verified directly
 
