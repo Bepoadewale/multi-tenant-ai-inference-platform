@@ -1,6 +1,6 @@
 # Single-L4 GPU Lab Implementation Backlog
 
-**Latest incident update (2026-12-01 20:27 UTC):** the live missing-model startup drill completed on the real L4. A network-disabled disposable vLLM process exited with `LocalEntryNotFoundError`; the container was removed; tenant smoke and an independent admission/gauge check passed. PR #182 also merged the host-reboot recovery evidence as `81ee889`. Three prioritized incident categories remain: bounded GPU memory pressure, bounded model-cache pressure, and retry amplification. See ticket #183 and the incident report.
+**Latest incident update (2026-12-01 20:50 UTC):** PR #183 merged as `fe953f0`; subsequent bounded real-L4 CUDA allocation and model-cache tmpfs drills raised `CUDAOutOfMemoryError` and `ENOSPC`, respectively. Both disposable containers were removed; tenant inference/stream smoke and independent Redis/gateway counter checks passed; the champion and persistent cache remained intact. Only retry amplification remains among the prioritized drills. See ticket #184 and its incident reports.
 
 **Historical execution update (2026-12-01 19:43 UTC):** PR #180's live distinct-candidate rejection acceptance criterion completed. The current recovery and runtime snapshot is at the top of this file.
 
@@ -126,9 +126,9 @@ guest-timer reconciliation.
   multi-tenant inference, direct and gateway benchmarks, deterministic evaluation,
   Redis outage/alert/recovery, and selected streaming/timeout/metrics checks. See the
   evidence manifest and goal for exact scope and limitations.
-- **Remaining failure drills:** three prioritized categories remain after the gateway-2, host-reboot, and invalid-model startup checks: bounded GPU memory pressure, bounded model-cache pressure, and retry amplification. The tracked retry helper still needs a live run. The original Phase 10 catalogue has 29 possible scenarios, but this does not require running every scenario when unsafe, redundant, or outside the cost envelope.
-- **Other remaining work:** human assessment of the 7B v3 subjective case; independent release approval, sequential promotion and rollback; dashboard/trace evidence and cost telemetry join; three incident categories; GPU clean-room reproduction; evidence export; authorized teardown and independent absence checks; final reports, learning guides, 100-question interview guide, and downloadable PDF/Word outputs.
-- **Next:** publish the isolated invalid-model startup evidence through PR #183. Continue the bounded GPU-memory, cache-pressure, and retry-amplification drills. Then exercise independent approval, guarded sequential promotion, and rollback; finish observability, GPU clean-room reproduction, evidence export, Terraform-only teardown, independent cleanup checks, and final cost reconciliation.
+- **Remaining failure drills:** retry amplification is the only prioritized category not yet run after the bounded memory and cache failures, gateway recovery, host reboot, and invalid-model startup checks. No tracked retry helper has yet been validated live. The original Phase 10 catalogue has 29 possible scenarios; it does not require running every scenario when unsafe, redundant, or outside the cost envelope.
+- **Other remaining work:** human assessment of the 7B v3 subjective case; independent release approval, sequential promotion and rollback; dashboard/trace evidence and cost telemetry join; one prioritized incident drill; GPU clean-room reproduction; evidence export; authorized teardown and independent absence checks; final reports, learning guides, 100-question interview guide, and downloadable PDF/Word outputs.
+- **Next:** publish the bounded memory/cache incident records through PR #184. Then run a bounded retry-amplification drill if it fits the remaining authorized runtime; continue release approval/promotion/rollback, observability export and cost join, GPU clean-room, evidence export, scoped teardown, independent cleanup and final cost reconciliation.
   Recheck identity, state, locks, expiry, and cost before each cloud mutation.
   Reconcile the two project-tag EC2 ARNs that the Tagging API returned but direct EC2
   queries did not; do not delete or claim absence based only on one API.
@@ -512,7 +512,7 @@ and rollback evidence exist and fit the budget.
 
 ### Package 9 — Controlled incident drills and recovery
 
-**Status:** live Redis alert/recovery, DCGM scrape alert/recovery, container GPU visibility, request admission, noisy-tenant serviceability, gateway replica recovery, host reboot, and isolated invalid-model startup recovery have evidence. The live stream-cancellation helper remains incomplete despite an earlier cleanup check; see its incident report. Still planned: bounded GPU memory pressure, bounded model-cache storage pressure, and retry amplification. Each remaining drill requires a real, recoverable execution and independent evidence; do not describe a procedure as an executed incident.
+**Status:** live Redis alert/recovery, DCGM scrape alert/recovery, container GPU visibility, request admission, noisy-tenant serviceability, gateway replica recovery, host reboot, and isolated invalid-model startup recovery have evidence. The live stream-cancellation helper remains incomplete despite an earlier cleanup check; see its incident report. Still planned: bounded retry amplification. Each remaining drill requires a real, recoverable execution and independent evidence; do not describe a procedure as an executed incident.
 
 - [ ] Cover representative GPU/container/model/admission/monitoring failures without
   destructive host changes.
