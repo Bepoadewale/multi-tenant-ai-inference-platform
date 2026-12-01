@@ -1,22 +1,22 @@
 # GPU Lab Implementation Status
 
-**Owner update (2026-12-01 07:27 UTC):** PRs #157–#160 are merged after all six
-required checks passed. The live cancellation helper still fails to increment an
-outcome counter after PR #160, although active gauges and shared Redis leases return
-to zero. The user raised the total AWS ceiling to `$40` and directed an expiry
-extension. A Terraform renewal mode plus an Ansible guest-timer update is being
-prepared; no expiry change has been applied yet. Tracked L4 use was about 11h13m, with
-the active instance scheduled to terminate at 12:50 UTC. The 30-hour planning
-projection is about `$37.09` under the `$40` cap, but remains an estimate.
+**Owner update (2026-12-01 08:15 UTC):** PR #161 merged as `d81fb8b`; its reviewed
+Terraform renewal applied successfully with 0 creates, 11 in-place changes, and 0
+deletes. The validator limited those changes to project expiry tags and the exact
+Scheduler time. The same `g6.xlarge` remains running in `us-east-1b`, SSM is Online,
+and both the enabled Scheduler and active guest `systemd` timer now expire at
+`2026-12-01T19:40:00Z`. At 08:15 UTC, tracked L4 runtime is about 12h17m and
+compute-only arithmetic about `$9.89`; both are estimates rather than settled billing.
+The `$40` cap and 30-hour projection of `$37.0912` remain the planning boundary.
 
-**Renewal implementation:** PR #161 is open on
-`codex/gpu-expiry-renewal` at `f0f202e`; CI run `46601835251` is queued. Its automated
-review found and then resolved a repeated-renewal cloud-init expiry bug. It separates the guest shutdown time from Terraform
-resource user data, validates a no-replacement expiry-only saved plan against the
-current instance and Scheduler, and adds a PID/log run record for applies plus an
-Ansible guest timer update. The focused renewal changes pass local validation; GitHub
-CI and merge are still pending. AWS expiry remains unchanged until those checks pass
-and a fresh live plan is independently reviewed.
+**Renewal evidence:** plan SHA-256
+`441b5543e382bb0b1e29e1b216057e9dfb76e373663d0a61eabb4a0674b78112`; monitored
+apply run `20261201T081228Z-gpu-expiry-renewal-apply` succeeded. The host checkout was
+fast-forwarded to merged `d81fb8b` through SSM before the Ansible run. A first attempt
+to invoke the host-only Make target on the Mac stopped at the IMDS identity guard, as
+expected, without changing the host; the corrected SSM invocation verified the L4
+and set the guest timer successfully. See ticket #161, the execution journal, and the
+sanitized evidence manifest entry.
 
 **Historical GPU batch (2026-12-01 06:08 UTC):** PR #157 merged as `1929e93`, and all six
 merge-commit CI checks passed. AWS read-only checks confirm one running
@@ -129,7 +129,7 @@ absent, so its full alert configuration is covered by mocked preflight tests onl
 | Phase | Status | Evidence / next gate |
 | --- | --- | --- |
 | 1. Audit, research, architecture | Complete | Direct source audit, baseline validation, proposed diagrams, official-source research, risk register, backlog, and evidence records are merged and linked. |
-| 2. Single-L4 EC2 Terraform | One approved instance running; prior roots were destroyed and verified | The current root has 14 managed resources in `us-east-1b`, including one encrypted `g6.xlarge`, network, scoped IAM, and expiry controls. EC2 and SSM were independently checked at 04:08 UTC; the enabled one-time termination is 12:50 UTC. Final teardown and independent absence checks remain. Shared state bucket, lock table, and Budget are retained. |
+| 2. Single-L4 EC2 Terraform | One approved instance running; expiry renewed without replacement | The root has 14 managed resources and two data-source entries in state. A reviewed plan updated expiry metadata and Scheduler in place (0 creates, 11 updates, 0 deletes). EC2 and SSM remained healthy; Scheduler and guest timer independently report 19:40 UTC. Final teardown and independent absence checks remain. Shared state bucket, lock table, and Budget are retained. |
 | 3. Ubuntu/NVIDIA/CUDA/Ansible | Manual install, GPU checks, and post-merge Ansible convergence/idempotency passed; the package-install transition was not observed | Ubuntu 24.04 host identified the L4; driver 580.196.11 and CUDA Toolkit 13.0.3 (`nvcc` 13.0.88) worked. A digest-pinned CUDA container ran `nvidia-smi`; CUDA vector addition and hash-locked PyTorch 2.14.0+cu130 matrix multiplication passed. Two post-merge Ansible runs reported `changed=0`; `python3.12-dev` had already been installed manually, so the role's behavior from absent state remains unobserved. The merged Triton wrapper passed with complete host/source metadata. |
 | 4. CUDA performance lab | CUDA and Triton computation measured; Nsight Systems capture completed; Nsight Compute remains unavailable | Corrected BF16 and FP16 numerical gates passed for matrix sizes 256, 512, and 1024. CPU, CUDA kernel, H2D, and D2H medians were captured. Triton vector add passed exact PyTorch comparison with ten synchronized CUDA-event samples. A separate Nsight Systems profile captured 25 CUDA C++ kernel launches, API summaries, and transfers on the L4; raw reports remain private outside Git. Both vector-add effective byte rates are cache-sensitive, not physical DRAM bandwidth. |
 | 5. vLLM and Qwen serving | Manual and Compose inference passed | Pinned Qwen revision `989aa7980e4cf806f80c7fef2b1adb7bc71aa306` and artifact digest were verified. vLLM 0.34.0 passed health, model listing, real completion, and stream checks; the Compose vLLM service and both gateways became ready on the L4. |
@@ -200,10 +200,12 @@ availability or physical tenant isolation.
 
 ## Current Next Actions
 
-1. Finish PR #155: validate the capacity-retry allowlist, confirm the renewed-expiry plan reports 5 creates, 8 expiry-tag-only updates, and 2 scoped network deletes, and pass focused tests, documentation checks, CI, and review.
-2. Once PR #155 is merged, verify the current remote state and active instance inventory. Recheck identity, quota, Budget controls, live offerings, expiry, cumulative runtime, and total estimated cost.
-3. Create a fresh saved plan for an available alternative AZ. Do not reuse the previous `us-east-1b` plan or retry the failed `us-east-1a` capacity attempt. Apply only after the exact SHA-bound plan is reviewed and the all-in estimate remains below $25.
-4. If launch succeeds, use the prepared bounded GPU batch, track actual instance-hours and estimated cost, export sanitized evidence, then destroy the authorized GPU-root resources and independently verify their absence.
-5. Complete the remaining phase gates, update the persistent goal and journal, and produce the final learning documents and downloadable report. Keep the overall goal active until every required acceptance criterion has evidence.
+1. Rerun the live cancellation helper and require a changed outcome counter, zero active gauges/Redis leases, and successful normal inference after cancellation.
+2. Complete the evaluated candidate rejection, independent approval, sequential release, and verified rollback; keep subjective evaluation separate for owner review.
+3. Run remaining high-value tenant/noisy-neighbor, dashboard/trace, and incident recovery gates within the live expiry and remaining 30-hour/$40 planning allowance.
+4. Export sanitized evidence and actual benchmark/incident outputs. Reconcile current cost estimates without treating the Budget alert as a hard stop.
+5. After evidence is complete, use the exact scoped Terraform destroy workflow and independently verify project-resource absence. Then finish the handbook, reproduction guide, interview guide, final report, and downloadable documents; keep the goal active until all required criteria have evidence.
 
-The current failed apply left 11 GPU-root resources but no GPU instance. Do not call the root empty or start another Terraform mutation until the current PR work and a fresh exact plan are ready.
+Earlier failed capacity attempts and their recoveries remain documented in the
+execution journal. The current deployment is a separate, verified `us-east-1b` L4
+root with an active 19:40 UTC expiry; do not use old plans or IDs for another change.
