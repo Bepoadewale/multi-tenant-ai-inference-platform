@@ -31,9 +31,7 @@ RUNTIME_CONFIG = {
 }
 
 
-def _report(
-    path, *, gate="pass", failed=0, revision=MODEL_REVISION, runtime_config=RUNTIME_CONFIG
-):
+def _report(path, *, gate="pass", failed=0, revision=MODEL_REVISION, runtime_config=RUNTIME_CONFIG):
     path.write_text(
         json.dumps(
             {
@@ -58,9 +56,7 @@ def _report(
     return path
 
 
-def _manifest(
-    path, *, revision=MODEL_REVISION, source_commit=SOURCE_COMMIT, alias="candidate"
-):
+def _manifest(path, *, revision=MODEL_REVISION, source_commit=SOURCE_COMMIT, alias="candidate"):
     return create_manifest(
         path,
         model_id="Qwen/Qwen2.5-1.5B-Instruct",
@@ -83,9 +79,7 @@ def test_manifest_binds_exact_model_runtime_and_sanitized_evaluation(tmp_path):
     assert manifest.vllm_image == IMAGE
 
 
-def test_manifest_hashes_the_same_report_bytes_used_for_gate_validation(
-    tmp_path, monkeypatch
-):
+def test_manifest_hashes_the_same_report_bytes_used_for_gate_validation(tmp_path, monkeypatch):
     report = _report(tmp_path / "report.json")
     passing_bytes = report.read_bytes()
     original_read_bytes = Path.read_bytes
@@ -107,9 +101,7 @@ def test_manifest_hashes_the_same_report_bytes_used_for_gate_validation(
     assert json.loads(report.read_text(encoding="utf-8"))["automatic_gate"] == "fail"
 
 
-@pytest.mark.parametrize(
-    ("gate", "failed"), [("fail", 1), ("pass", 1)]
-)
+@pytest.mark.parametrize(("gate", "failed"), [("fail", 1), ("pass", 1)])
 def test_failed_evaluation_cannot_become_a_candidate_manifest(tmp_path, gate, failed):
     report = _report(tmp_path / "report.json", gate=gate, failed=failed)
     with pytest.raises(ReleaseValidationError, match="deterministic evaluation"):
@@ -239,6 +231,64 @@ def test_plan_creation_detects_manifest_configuration_tampering(tmp_path):
     candidate.runtime_config["max_num_seqs"] = 16
 
     with pytest.raises(ReleaseValidationError, match="runtime configuration digest"):
+        create_plan(
+            environment="single-l4-lab",
+            requester="release-requester",
+            champion=champion,
+            candidate=candidate,
+        )
+
+
+def _manifest_for_model(path, *, model_id, revision, served_name="gpu-default", alias="candidate"):
+    runtime = {**RUNTIME_CONFIG, "served_model_name": served_name}
+    report = _report(path, revision=revision, runtime_config=runtime)
+    return create_manifest(
+        report,
+        model_id=model_id,
+        model_revision=revision,
+        model_license="Apache-2.0",
+        model_artifact_sha256=MODEL_SHA,
+        vllm_image=IMAGE,
+        runtime_config=runtime,
+        source_commit=SOURCE_COMMIT,
+        deployment_alias=alias,
+    )
+
+
+def test_plan_allows_a_different_model_repository_under_the_same_served_name(tmp_path):
+    champion = _manifest(
+        _report(tmp_path / "champion.json", revision="e" * 40), revision="e" * 40, alias="champion"
+    )
+    candidate = _manifest_for_model(
+        tmp_path / "candidate.json",
+        model_id="Qwen/Qwen2.5-7B-Instruct-AWQ",
+        revision="7" * 40,
+    )
+
+    plan = create_plan(
+        environment="single-l4-lab",
+        requester="release-requester",
+        champion=champion,
+        candidate=candidate,
+    )
+
+    verify_plan(plan)
+    assert plan.champion_manifest_sha256 == champion.sha256
+    assert plan.candidate_manifest_sha256 == candidate.sha256
+
+
+def test_plan_refuses_a_candidate_serving_a_different_registry_name(tmp_path):
+    champion = _manifest(
+        _report(tmp_path / "champion.json", revision="e" * 40), revision="e" * 40, alias="champion"
+    )
+    candidate = _manifest_for_model(
+        tmp_path / "candidate.json",
+        model_id="Qwen/Qwen2.5-7B-Instruct-AWQ",
+        revision="7" * 40,
+        served_name="other-alias",
+    )
+
+    with pytest.raises(ReleaseValidationError, match="serve the same model registry name"):
         create_plan(
             environment="single-l4-lab",
             requester="release-requester",

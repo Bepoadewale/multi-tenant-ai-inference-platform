@@ -78,7 +78,11 @@ def verify_manifest(manifest: ReleaseManifest) -> None:
         raise ReleaseValidationError("model revision must be a full 40-character commit SHA")
     if not _REVISION.fullmatch(manifest.source_commit):
         raise ReleaseValidationError("source commit must be a full 40-character commit SHA")
-    if not manifest.model_id.strip() or not manifest.model_license.strip() or not manifest.suite_id.strip():
+    if (
+        not manifest.model_id.strip()
+        or not manifest.model_license.strip()
+        or not manifest.suite_id.strip()
+    ):
         raise ReleaseValidationError("model, license, and evaluation suite metadata are required")
     if manifest.deployment_alias not in {"champion", "candidate"}:
         raise ReleaseValidationError("deployment alias must be champion or candidate")
@@ -151,7 +155,9 @@ def create_manifest(
         raise ReleaseValidationError("single-L4 deployment requires tensor_parallel_size=1")
     config_digest = digest_json(config)
     if provenance.get("runtime_config_sha256") != config_digest:
-        raise ReleaseValidationError("evaluation runtime configuration digest does not match candidate")
+        raise ReleaseValidationError(
+            "evaluation runtime configuration digest does not match candidate"
+        )
     return ReleaseManifest(
         schema_version=1,
         model_id=model_id,
@@ -211,8 +217,16 @@ def create_plan(
         raise ReleaseValidationError("environment and requester are required")
     if candidate.automatic_gate != "pass":
         raise ReleaseValidationError("candidate is not eligible for release approval")
-    if champion.model_id != candidate.model_id:
-        raise ReleaseValidationError("champion and candidate must use the same model registry name")
+    # The served alias is the registry name that clients and the gateway address. A
+    # candidate may be a different model repository (for example 1.5B to 7B) as long as
+    # it serves the same alias; the controller then writes the candidate model ID into
+    # the deployment settings when the approved plan is applied.
+    if champion.runtime_config.get("served_model_name") != candidate.runtime_config.get(
+        "served_model_name"
+    ):
+        raise ReleaseValidationError(
+            "champion and candidate must serve the same model registry name"
+        )
     if champion.deployment_alias != "champion" or candidate.deployment_alias != "candidate":
         raise ReleaseValidationError("plan requires champion and candidate deployment aliases")
     if champion.sha256 == candidate.sha256:
@@ -335,7 +349,9 @@ class ReleaseApprovalStore:
             manifest = ReleaseManifest(**json.loads(raw_manifest))
             verify_manifest(manifest)
             if manifest.sha256 != expected_digest:
-                raise ReleaseValidationError("stored release manifest digest does not match contents")
+                raise ReleaseValidationError(
+                    "stored release manifest digest does not match contents"
+                )
             manifests[alias] = manifest
         try:
             return manifests["champion"], manifests["candidate"]
@@ -351,14 +367,18 @@ class ReleaseApprovalStore:
         if row is None:
             raise ReleaseValidationError("unknown release plan")
         payload = json.loads(row[0])
-        plan = ReleasePlan(**{**payload, "plan_sha256": row[1], "status": row[2], "approved_by": row[3]})
+        plan = ReleasePlan(
+            **{**payload, "plan_sha256": row[1], "status": row[2], "approved_by": row[3]}
+        )
         verify_plan(plan)
         return plan
 
     def approve(self, plan_id: str, approver: str) -> ReleasePlan:
         plan = self.get(plan_id)
         if not approver.strip() or approver.strip() == plan.requester:
-            raise ReleaseValidationError("requester cannot approve; a different approver is required")
+            raise ReleaseValidationError(
+                "requester cannot approve; a different approver is required"
+            )
         if plan.status != "PENDING_APPROVAL":
             raise ReleaseValidationError("release plan is not pending approval")
         with self._connect() as db:
