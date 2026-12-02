@@ -47,6 +47,22 @@ def validate_environment(path: Path, *, expected_source_commit: str | None = Non
         raise ValueError("GRAFANA_ADMIN_PASSWORD must be at least 32 characters")
 
 
+IDENTITY_FILES = {"private.pem": 0o600, "public.pem": 0o644, "tokens.json": 0o600}
+
+
+def validate_identity(identity_dir: Path) -> None:
+    """Refuse to deploy until the local identity files exist with the expected modes."""
+    hint = "run scripts/generate_local_identity.py from the repository root first"
+    if identity_dir.is_symlink() or not identity_dir.is_dir():
+        raise ValueError(f"local identity directory is missing; {hint}")
+    for name, mode in IDENTITY_FILES.items():
+        path = identity_dir / name
+        if path.is_symlink() or not path.is_file():
+            raise ValueError(f"local identity file {name} is missing; {hint}")
+        if stat.S_IMODE(path.stat().st_mode) != mode:
+            raise ValueError(f"local identity file {name} must have mode {mode:o}; {hint}")
+
+
 def main() -> int:
     try:
         if len(sys.argv) != 2:
@@ -59,6 +75,7 @@ def main() -> int:
             timeout=5,
         )
         validate_environment(Path(sys.argv[1]), expected_source_commit=result.stdout.strip())
+        validate_identity(ROOT / ".local/identity")
     except (OSError, ValueError, subprocess.SubprocessError) as error:
         print(f"refusing GPU Compose deployment: {error}", file=sys.stderr)
         return 2

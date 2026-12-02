@@ -170,6 +170,9 @@ def main() -> int:
         parser.error("--wait-seconds must be from 0 to 1800")
     if os.getenv("GPU_EC2_SMOKE_CONFIRM") != "run" and not args.readiness_only:
         parser.error("set GPU_EC2_SMOKE_CONFIRM=run to send the bounded synthetic requests")
+    missing_pins = [name for name in ("EXPECTED_AWS_ACCOUNT_ID", "GPU_EC2_INSTANCE_ID") if not os.getenv(name)]
+    if missing_pins:
+        parser.error("set " + " and ".join(missing_pins) + " to the reviewed account and instance before smoke")
     try:
         verify_host(require_l4=True)
         if args.wait_seconds:
