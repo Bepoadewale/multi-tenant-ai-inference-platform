@@ -1,0 +1,112 @@
+{
+  "captured_at_utc": "2026-12-02T12:06:59.038710+00:00",
+  "source_commit": {
+    "ok": true,
+    "output": "8d060914052db9f9c95a92998bb92f1467487d42"
+  },
+  "region": "us-east-1",
+  "instance_type": "g6.xlarge",
+  "gpu": "NVIDIA L4",
+  "evidence_scope": "sanitized host/version/device/service status; no application logs or request content",
+  "commands": {
+    "kernel": {
+      "ok": true,
+      "output": "Linux 7.0.0-1018-aws #19~24.04.1-Ubuntu SMP PREEMPT Thu Nov 12 17:17:32 UTC 2026 x86_64"
+    },
+    "host_memory": {
+      "ok": true,
+      "output": "total        used        free      shared  buff/cache   available\nMem:            15Gi       6.7Gi       841Mi        74Mi       7.9Gi       8.3Gi\nSwap:             0B          0B          0B"
+    },
+    "root_disk": {
+      "ok": true,
+      "output": "Filesystem      Size  Used Avail Use% Mounted on\n/dev/root        96G   67G   29G  70% /"
+    },
+    "gpu": {
+      "ok": true,
+      "output": "NVIDIA L4, 580.196.11, 23034 MiB, 18473 MiB, 0 %, 46, 28.65 W"
+    },
+    "cuda_toolkit": {
+      "ok": false,
+      "error_class": "FileNotFoundError"
+    },
+    "docker_version": {
+      "ok": true,
+      "output": "29.9.3"
+    },
+    "compose_services": {
+      "ok": true,
+      "services": [
+        {
+          "service": "alertmanager",
+          "state": "running",
+          "health": ""
+        },
+        {
+          "service": "dcgm-exporter",
+          "state": "running",
+          "health": ""
+        },
+        {
+          "service": "gateway-1",
+          "state": "running",
+          "health": "healthy"
+        },
+        {
+          "service": "gateway-2",
+          "state": "running",
+          "health": "healthy"
+        },
+        {
+          "service": "grafana",
+          "state": "running",
+          "health": ""
+        },
+        {
+          "service": "mlflow",
+          "state": "running",
+          "health": "healthy"
+        },
+        {
+          "service": "node-exporter",
+          "state": "running",
+          "health": ""
+        },
+        {
+          "service": "otel-collector",
+          "state": "running",
+          "health": ""
+        },
+        {
+          "service": "prometheus",
+          "state": "running",
+          "health": ""
+        },
+        {
+          "service": "redis",
+          "state": "running",
+          "health": "healthy"
+        },
+        {
+          "service": "redis-exporter",
+          "state": "running",
+          "health": ""
+        },
+        {
+          "service": "tempo",
+          "state": "running",
+          "health": ""
+        },
+        {
+          "service": "vllm",
+          "state": "running",
+          "health": "healthy"
+        }
+      ]
+    },
+    "readiness_http_status": {
+      "vllm": 200,
+      "gateway_1": 200,
+      "gateway_2": 200
+    }
+  }
+}

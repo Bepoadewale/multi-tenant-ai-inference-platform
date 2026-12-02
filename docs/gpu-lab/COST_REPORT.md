@@ -490,3 +490,7 @@ settled billing; Cost Explorer lags one to two days.
 
 Not yet reconciled: EBS, Scheduler, data transfer, and tax. The USD 50 Budget guardrail was not
 reached on any available reading. Settlement is a dated follow-up on or after 2026-12-04.
+
+## Verbatim rerun — 2026-12-02 12:16 UTC
+
+The rerun instance ran from 11:38 to 12:16 UTC, about 0.63 hours, roughly USD 0.51 at USD 0.8048/h. The earlier compute-only total of roughly USD 26 plus this run is roughly **USD 27** against the USD 50 cap. These are estimates; EBS, Scheduler, transfer, and tax are unreconciled, and settlement is a dated follow-up on or after 2026-12-04.

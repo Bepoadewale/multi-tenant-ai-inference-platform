@@ -1,0 +1,3 @@
+./scripts/gpu-ec2-host-action.sh tenant-concurrency
+GPU host verified: region=us-east-1 instance_type=g6.xlarge gpu=NVIDIA L4
+{"gateway_active_requests_after": [0, 0], "gateways": [8081, 8082], "gpu": "NVIDIA L4", "instance_type": "g6.xlarge", "passed": true, "redis_state_after": {"active_leases": 0, "capacity_pool_allocated": 0, "capacity_queued": 0, "capacity_tenant_allocated": 0, "queued": 0, "reservations": 0}, "region": "us-east-1", "request_content_saved": false, "request_results": [{"rejection_layer": "tenant_request_admission", "rejection_reason": "tenant queue wait exceeded", "status": 429}, {"status": 200, "total_tokens": 294}], "tenant": "research", "tenant_concurrency_limit": 1, "tenant_gpu_slot_limit": 1}

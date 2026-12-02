@@ -1,0 +1,1 @@
+{"container_network": "none", "gpu": "NVIDIA L4", "image_cached": true, "image_digest_pinned": true, "inference_services_changed": false, "instance_type": "g6.xlarge", "passed": true, "region": "us-east-1", "temporary_containers_removed": true, "with_gpu_access": "one_l4_visible", "without_gpu_access": "no_devices_reported_with_nonzero_exit", "without_gpu_exit_code": 6}

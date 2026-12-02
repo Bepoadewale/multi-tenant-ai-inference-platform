@@ -476,3 +476,5 @@ Git history. Export and index evidence before destroying the authorized lab.
 | Scoped teardown and absence (2026-12-02) | 2026-12-02 06:14–06:21 UTC | Destroy plan checksum `a87fb693…` | Destroy-only plan of 14 GPU-stack resources; guarded apply; independent `gpu-ec2-verify-clean` | Reported in the journal and the final report; billing settlement pending |
 
 | Clean-room reproduction (2026-12-02) | 2026-12-02 07:11–08:01 UTC | Source `72594e1` (deploy) and `307c90f` (exports) | Sanitized clean-room records: observability export, host snapshot, champion manifest, Ansible recaps, smoke and visibility results, evaluation and deploy summaries | [Clean-room record](CLEAN_ROOM_REPRODUCTION_2026-12-02.md); files under `docs/gpu-lab/evidence/clean-room/` |
+
+| Verbatim guide rerun (2026-12-02) | 2026-12-02 11:38–12:16 UTC | Source `8d06091` | Sanitized rerun records: observability export, host snapshot, champion manifest, Ansible recaps, smoke, visibility, evaluation summary, tenant and noisy-tenant tails | [Rerun record](CLEAN_ROOM_RERUN_2026-12-02.md); files `docs/gpu-lab/evidence/clean-room/2026-12-02-rerun-*` |
