@@ -79,16 +79,14 @@ Evidence: `docs/gpu-lab/evidence/clean-room/2026-12-02-rerun-*`.
 
 Gaps 1 to 8 are corrections to the guide. Gap 9 needed no change.
 
-## Human review still pending
+## Human review (owner decision)
 
 The automatic gates pass for both the 1.5B champion and the 7B candidate. Each also records
 `human_review_required: true` for the `short-summary` case. No reviewer assessment of that case has
 been recorded. The 7B replay record from 2026-12-01 has `human_review.status: "pending"`, and its
 completion text is deliberately not retained in the repository.
 
-Owner approval to promote the 7B candidate was given in chat. That authorizes the release. It is not
-a review of the summary text, and the record does not say it is. Until a reviewer records a decision on
-the `short-summary` output for each model, the subjective quality of both models is unassessed.
+The owner accepted the `short-summary` output for both models on 2026-12-02. The assistant did not assess the text, and it is not retained.
 
 ## Limits
 
