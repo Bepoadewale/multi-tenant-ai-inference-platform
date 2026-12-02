@@ -227,6 +227,8 @@ gpu-ec2-incident-drills:
 	./scripts/gpu-ec2-redis-outage.sh
 gpu-ec2-evidence:
 	$(PYTHON) scripts/gpu_ec2_evidence.py
+gpu-ec2-observability-export:
+	$(PYTHON) scripts/gpu_ec2_observability_export.py
 gpu-ec2-destroy-plan:
 	./scripts/gpu-ec2-destroy-plan.sh
 gpu-ec2-destroy:
