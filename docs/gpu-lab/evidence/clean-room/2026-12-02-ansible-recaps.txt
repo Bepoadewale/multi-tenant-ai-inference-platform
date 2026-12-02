@@ -1,0 +1,2 @@
+configure_run1 gpu_host                   : ok=37   changed=18   unreachable=0    failed=0    skipped=9    rescued=0    ignored=0   
+configure_run2 gpu_host                   : ok=39   changed=0    unreachable=0    failed=0    skipped=7    rescued=0    ignored=0   

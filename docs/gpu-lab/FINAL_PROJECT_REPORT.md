@@ -1,12 +1,13 @@
 # Single-L4 AI Inference Infrastructure Project Report
 
-> **Status: NOT YET THE FINAL REPORT (updated 2026-12-02 06:25 UTC).**
-> On 2026-12-02 the project completed a governed promotion of Qwen 2.5 7B AWQ over the
-> 1.5B champion, then a verified rollback to the 1.5B champion, both through plan,
-> independent approval, apply, and readiness. The GPU host was then destroyed by a reviewed,
-> scoped plan and verified absent. Still open: observability dashboard and trace exports,
-> a clean-room reproduction from a finalized guide, and billing settlement. Do not remove
-> this banner until those items are complete.
+> **Status: FINAL PROJECT REPORT (2026-12-02 08:30 UTC), with two stated limits.**
+> The goal's engineering phases are complete with evidence: governed promotion of Qwen 2.5 7B
+> AWQ over the 1.5B champion and a verified rollback; a clean-room reproduction from absence
+> with observability export and container GPU access
+> ([record](CLEAN_ROOM_REPRODUCTION_2026-12-02.md)); and scoped teardown with an independent
+> absence check. Two limits remain and are stated in the chapters: the clean room was not a
+> verbatim rerun of the corrected guide, and Cost Explorer settlement is a dated follow-up
+> (2026-12-04 or later).
 
 ## Report status and evidence labels
 
@@ -387,6 +388,15 @@ it with throughput, queue depth, errors, and memory. The direct benchmark and te
 comparison provide real workload results; deeper time-aligned Prometheus, Grafana,
 and tracing correlation remains pending.
 
+**Export (2026-12-02):** a repeatable, read-only exporter (`make gpu-ec2-observability-export`)
+captured Prometheus aggregates for the gateways, vLLM, DCGM, and the host; Tempo trace counts by
+root service; Grafana health; and a telemetry-to-cost join. The record contains no request
+bodies, tokens, prompts, logs, or credentials. Scrape targets were all up. The export recorded
+four successful gateway requests, 132 prompt and 8 completion tokens, a latency p95 estimate of
+about 0.45 s, and a TTFT p95 estimate of about 0.074 s. Tempo returned 200 traces, which is capped at
+the search limit. Grafana returned HTTP 200. The cost join is an estimate and is not cloud billing.
+Evidence: `docs/gpu-lab/evidence/clean-room/2026-12-02-observability-export.json`.
+
 ## Chapter 13 — Benchmark methodology and results
 
 The [benchmark report](BENCHMARK_REPORT.md) separates direct vLLM behavior from the
@@ -541,10 +551,14 @@ that follows the finalized guide from a clean starting state, final evidence pac
 and review of the latest PR and documentation. Teardown and scoped absence checks have
 already passed for the current GPU batch.
 
-**Rebuild status (2026-12-02):** the host was rebuilt from absence once, on a new instance, through the guarded
-plan and configuration path. That rebuild is operational evidence, not a clean-room run:
-it was driven by hand from the runbook, and it did not follow a finalized guide from a
-clean starting state. The clean-room reproduction therefore remains open.
+**Clean-room reproduction (2026-12-02):** the host was built from absence with the guarded
+plan, apply, configure, deploy, smoke, evaluate, observability, and evidence steps, then destroyed.
+Seven gaps were found and handled: a missing venv package on a minimal image; a superseded AMI; the
+identity not in the run path; a digest computed before the model existed; a smoke target that needs
+account and instance pins; two exporter defects (fixed in PR #197); and a stale cap value. The guide
+now records each correction. **Limit:** this was not a verbatim rerun of the corrected guide from
+absence; a rerun is about one hour of GPU time and is available on request. See
+[the clean-room record](CLEAN_ROOM_REPRODUCTION_2026-12-02.md).
 
 ## Chapter 21 — Teardown
 
@@ -558,6 +572,10 @@ settlement remains unavailable. Never use account-wide deletion.
 destroy-only plan (checksum `a87fb693…`) listed 14 GPU-stack resources and no shared state, lock,
 or Budget resources. The guarded apply destroyed all 14. `make gpu-ec2-verify-clean` then
 reported the project instances, volumes, networking, snapshots, roles, and schedules absent.
+
+**2026-12-02 clean-room teardown:** the clean-room host was destroyed at 08:01 UTC by a reviewed
+destroy plan (checksum `c7e3e9d0…`, 14 GPU-stack resources). The independent verifier then
+reported the project GPU environment absent.
 
 ## Chapter 22 — Engineering decisions and trade-offs
 

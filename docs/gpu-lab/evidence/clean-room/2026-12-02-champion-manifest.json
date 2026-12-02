@@ -1,0 +1,26 @@
+{
+  "automatic_gate": "pass",
+  "created_at": "2026-12-02T07:36:07.426727+00:00",
+  "deployment_alias": "champion",
+  "evaluation_report_sha256": "f1dbb9825cee3176d572e2a8d88a57f9ac8ecce3308dddaa539a98d09ef8fb5e",
+  "human_review_required": true,
+  "model_artifact_sha256": "652f86cb10fcfa9e511f91dbd6c2269bba0192e2019a7d479da1fddd4acee278",
+  "model_id": "Qwen/Qwen2.5-1.5B-Instruct",
+  "model_license": "Apache-2.0",
+  "model_revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+  "runtime_config": {
+    "dtype": "bfloat16",
+    "gpu_memory_utilization": 0.85,
+    "max_model_len": 8192,
+    "max_num_batched_tokens": 8192,
+    "max_num_seqs": 2,
+    "served_model_name": "gpu-default",
+    "tensor_parallel_size": 1
+  },
+  "runtime_config_sha256": "415d13e5d0cd7586398bb8e760ec6ee2504d51b5a2cb699ba5710e66497f6c75",
+  "schema_version": 1,
+  "source_commit": "72594e17e90eb76bd58b7c91bfd104d5cd9e2c4a",
+  "suite_id": "single-l4-qwen-smoke-v3",
+  "suite_sha256": "225aa989955b8a5d39490aae39f57f82f3998c1aba72bb61ed7aded8813c79dc",
+  "vllm_image": "vllm/vllm-openai@sha256:cf5b2fdd087eb4f6d261736967cc5cde974bd22ff4df50365f8fa419b6b4c484"
+}
