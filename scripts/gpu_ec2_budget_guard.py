@@ -17,7 +17,7 @@ def validate_budget(
     subscribers_responses: list[dict[str, Any]],
     *,
     expected_name: str,
-    max_usd: Decimal = Decimal("25"),
+    max_usd: Decimal = Decimal("50"),
 ) -> None:
     """Check the budget, its three actual-cost alerts, and one private email per alert."""
     budgets = [
@@ -45,7 +45,7 @@ def validate_budget(
     except (KeyError, InvalidOperation, TypeError) as exc:
         raise ValueError("project Budget amount is missing or invalid") from exc
     if not amount.is_finite() or amount <= 0 or amount > max_usd:
-        raise ValueError("project Budget amount must be greater than zero and at most USD 25")
+        raise ValueError("project Budget amount must be greater than zero and at most USD 50")
 
     notifications = notifications_response.get("Notifications", [])
     if len(notifications) != 3 or len(subscribers_responses) != 3:

@@ -304,7 +304,7 @@ def test_bootstrap_plan_summary_rejects_unexpected_actions_and_resources() -> No
 @pytest.mark.parametrize(
     ("resource_address", "field", "value", "message"),
     [
-        ("aws_budgets_budget.monthly_pilot", "limit_amount", "25.01", "at most USD 25"),
+        ("aws_budgets_budget.monthly_pilot", "limit_amount", "50.01", "at most USD 50"),
         ("aws_budgets_budget.monthly_pilot", "limit_amount", "0", "greater than zero"),
         ("aws_dynamodb_table.terraform_locks", "billing_mode", "PROVISIONED", "lock table name or low-cost"),
         ("aws_s3_bucket_public_access_block.terraform_state", "block_public_policy", False, "block all public access"),

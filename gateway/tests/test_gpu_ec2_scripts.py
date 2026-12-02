@@ -447,7 +447,7 @@ def test_live_budget_guard_accepts_private_monthly_cost_alerts() -> None:
 @pytest.mark.parametrize(
     ("part", "mutation", "message"),
     [
-        ("budget", lambda value: value["Budgets"][0]["BudgetLimit"].update(Amount="25.01"), "at most USD 25"),
+        ("budget", lambda value: value["Budgets"][0]["BudgetLimit"].update(Amount="50.01"), "at most USD 50"),
         ("budget", lambda value: value["Budgets"][0].update(TimeUnit="DAILY"), "monthly cost"),
         (
             "budget",
@@ -493,7 +493,7 @@ def test_preflight_rejects_over_ceiling_budget_without_echoing_email(tmp_path: P
     bin_dir, aws_log, terraform_log = _fake_cli_bin(tmp_path)
     env = _subprocess_env(bin_dir)
     budget = json.loads(env["FAKE_BUDGETS_JSON"])
-    budget["Budgets"][0]["BudgetLimit"]["Amount"] = "26"
+    budget["Budgets"][0]["BudgetLimit"]["Amount"] = "51"
     env["FAKE_BUDGETS_JSON"] = json.dumps(budget)
 
     result = subprocess.run(
@@ -505,7 +505,7 @@ def test_preflight_rejects_over_ceiling_budget_without_echoing_email(tmp_path: P
     )
 
     assert result.returncode != 0
-    assert "at most USD 25" in result.stderr
+    assert "at most USD 50" in result.stderr
     assert "billing@example.com" not in result.stdout + result.stderr
     assert "describe-subscribers-for-notification" in aws_log.read_text(encoding="utf-8")
     assert not terraform_log.exists()

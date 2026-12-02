@@ -31,8 +31,8 @@ variable "monthly_budget_usd" {
   description = "Monthly actual-cost alert threshold; an alert is not a hard spend cap."
 
   validation {
-    condition     = var.monthly_budget_usd > 0 && var.monthly_budget_usd <= 25
-    error_message = "Initial flagship pilot budget must be greater than zero and no more than USD 25."
+    condition     = var.monthly_budget_usd > 0 && var.monthly_budget_usd <= 50
+    error_message = "Initial flagship pilot budget must be greater than zero and no more than USD 50."
   }
 }
 
