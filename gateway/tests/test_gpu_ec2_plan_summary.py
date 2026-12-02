@@ -288,9 +288,7 @@ def _capacity_retry_plan(expiry: str = RETRY_EXPIRY) -> dict:
     return plan
 
 
-def _expiry_renewal_plan(
-    current_expiry: str = EXPIRY, new_expiry: str = RENEWED_EXPIRY
-) -> dict:
+def _expiry_renewal_plan(current_expiry: str = EXPIRY, new_expiry: str = RENEWED_EXPIRY) -> dict:
     plan = _plan()
     for item in plan["resource_changes"]:
         address = item["address"]
@@ -764,3 +762,150 @@ def test_rejects_availability_zone_outside_exact_us_east_1_shape() -> None:
 def test_rejects_malformed_plan_json_shapes(plan) -> None:
     with pytest.raises(ValueError, match="Terraform JSON"):
         validate(plan, expected_ami=AMI, expected_az=AZ, expected_expiry=EXPIRY)
+
+
+CURRENT_TERMINATED_EXPIRY = "2026-12-02T01:58:00Z"
+RECREATE_EXPIRY = "2026-12-02T11:00:00Z"
+OLD_INSTANCE_ID = "i-0df031bf6ff53c4e7"
+
+
+def _instance_recreate_plan(expiry: str = RECREATE_EXPIRY) -> dict:
+    """Shape of the real plan after the EC2 instance was terminated by its expiry schedule."""
+    plan = _plan()
+    old_tags = {**TAGS, "expires_at": CURRENT_TERMINATED_EXPIRY}
+    new_tags = {**TAGS, "expires_at": expiry}
+    for item in plan["resource_changes"]:
+        address = item["address"]
+        change = item["change"]
+        after = change["after"]
+        if address == "aws_instance.gpu":
+            change["actions"] = ["create"]
+            after["tags"] = dict(new_tags)
+            after["tags_all"] = dict(new_tags)
+            after["volume_tags"] = dict(new_tags)
+        elif address == "aws_iam_role_policy.expiry":
+            change["actions"] = ["update"]
+            change["before"] = {
+                **deepcopy(after),
+                "policy": json.dumps(
+                    {
+                        "Version": "2012-10-17",
+                        "Statement": [
+                            {
+                                "Action": ["ec2:TerminateInstances"],
+                                "Effect": "Allow",
+                                "Resource": f"arn:aws:ec2:us-east-1:654654474502:instance/{OLD_INSTANCE_ID}",
+                            }
+                        ],
+                    }
+                ),
+            }
+            after["policy"] = None
+        elif address == "aws_scheduler_schedule.expiry":
+            change["actions"] = ["update"]
+            target = {
+                "arn": "arn:aws:scheduler:::aws-sdk:ec2:terminateInstances",
+                "role_arn": "arn:aws:iam::654654474502:role/scheduler",
+                "dead_letter_config": [],
+                "ecs_parameters": [],
+                "eventbridge_parameters": [],
+                "kinesis_parameters": [],
+                "retry_policy": [
+                    {"maximum_event_age_in_seconds": 86400, "maximum_retry_attempts": 185}
+                ],
+                "input": json.dumps({"InstanceIds": [OLD_INSTANCE_ID]}),
+            }
+            change["before"] = {
+                **deepcopy(after),
+                "schedule_expression": f"at({CURRENT_TERMINATED_EXPIRY[:19]})",
+                "target": [dict(target)],
+            }
+            after["schedule_expression"] = f"at({expiry[:19]})"
+            after["target"] = [{**target, "input": None}]
+        elif address in TAGGED_ADDRESSES:
+            before = deepcopy(after)
+            before["tags"] = dict(old_tags)
+            before["tags_all"] = dict(old_tags)
+            after["tags"] = dict(new_tags)
+            after["tags_all"] = dict(new_tags)
+            change["before"] = before
+            change["actions"] = ["update"]
+        else:
+            change["actions"] = ["no-op"]
+    return plan
+
+
+def _recreate_validate(plan: dict, expiry: str = RECREATE_EXPIRY) -> list[dict]:
+    return validate(
+        plan,
+        expected_ami=AMI,
+        expected_az=AZ,
+        expected_expiry=expiry,
+        current_expiry=CURRENT_TERMINATED_EXPIRY,
+        mode="instance-recreate",
+    )
+
+
+def test_accepts_instance_recreate_after_termination() -> None:
+    changes = _recreate_validate(_instance_recreate_plan())
+    actions = {item["address"]: item["change"]["actions"] for item in changes}
+    assert actions["aws_instance.gpu"] == ["create"]
+    assert actions["aws_scheduler_schedule.expiry"] == ["update"]
+
+
+def test_instance_recreate_refuses_a_non_advancing_expiry() -> None:
+    with pytest.raises(ValueError, match="later exact deadline"):
+        validate(
+            _instance_recreate_plan(),
+            expected_ami=AMI,
+            expected_az=AZ,
+            expected_expiry=CURRENT_TERMINATED_EXPIRY,
+            current_expiry=CURRENT_TERMINATED_EXPIRY,
+            mode="instance-recreate",
+        )
+
+
+def test_instance_recreate_refuses_any_deletion() -> None:
+    plan = _instance_recreate_plan()
+    _change_actions(plan, "aws_subnet.gpu", ["delete", "create"])
+    with pytest.raises(ValueError, match="instance-recreate may only"):
+        _recreate_validate(plan)
+
+
+def test_instance_recreate_refuses_scheduler_retarget_to_another_resource() -> None:
+    plan = _instance_recreate_plan()
+    item = next(
+        i for i in plan["resource_changes"] if i["address"] == "aws_scheduler_schedule.expiry"
+    )
+    item["change"]["after"]["target"][0]["arn"] = "arn:aws:scheduler:::aws-sdk:ec2:stopInstances"
+    with pytest.raises(ValueError, match="Scheduler deadline and its instance target"):
+        _recreate_validate(plan)
+
+
+def test_instance_recreate_refuses_unscoped_expiry_policy() -> None:
+    plan = _instance_recreate_plan()
+    item = next(i for i in plan["resource_changes"] if i["address"] == "aws_iam_role_policy.expiry")
+    item["change"]["before"]["policy"] = json.dumps(
+        {
+            "Version": "2012-10-17",
+            "Statement": [{"Action": ["ec2:*"], "Effect": "Allow", "Resource": "*"}],
+        }
+    )
+    with pytest.raises(ValueError, match="instance-scoped expiry policy"):
+        _recreate_validate(plan)
+
+
+def test_instance_recreate_refuses_a_changed_network_resource() -> None:
+    plan = _instance_recreate_plan()
+    item = next(i for i in plan["resource_changes"] if i["address"] == "aws_security_group.gpu")
+    item["change"]["actions"] = ["update"]
+    item["change"]["before"] = deepcopy(item["change"]["after"])
+    item["change"]["before"]["ingress"] = [{"from_port": 22}]
+    with pytest.raises(ValueError, match="may update only expiry tags"):
+        _recreate_validate(plan)
+
+
+def _change_actions(plan: dict, address: str, actions: list[str]) -> None:
+    next(i for i in plan["resource_changes"] if i["address"] == address)["change"]["actions"] = (
+        actions
+    )

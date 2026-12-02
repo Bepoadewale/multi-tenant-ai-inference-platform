@@ -130,6 +130,71 @@ def _only_schedule_expiry_change(
     )
 
 
+def _only_schedule_retarget(
+    change: dict[str, Any], expected_expiry: str, current_expiry: str
+) -> bool:
+    """Allow the reviewed deadline and the replacement instance target, nothing else."""
+    before = change.get("before")
+    after = change.get("after")
+    if not isinstance(before, dict) or not isinstance(after, dict):
+        return False
+    if before.get("schedule_expression") != f"at({current_expiry[:19]})":
+        return False
+    if after.get("schedule_expression") != f"at({expected_expiry[:19]})":
+        return False
+    before_targets = before.get("target")
+    after_targets = after.get("target")
+    if not (isinstance(before_targets, list) and isinstance(after_targets, list)):
+        return False
+    if len(before_targets) != 1 or len(after_targets) != 1:
+        return False
+    before_target = deepcopy(before_targets[0])
+    after_target = deepcopy(after_targets[0])
+    before_input = before_target.pop("input", None)
+    after_input = after_target.pop("input", None)
+    if before_target != after_target:
+        return False
+    if isinstance(before_input, str):
+        try:
+            if json.loads(before_input).get("InstanceIds") is None:
+                return False
+        except (ValueError, AttributeError):
+            return False
+    if after_input is not None and not isinstance(after_input, str):
+        return False
+    before_copy = deepcopy(before)
+    after_copy = deepcopy(after)
+    for key in ("schedule_expression", "target"):
+        before_copy.pop(key, None)
+        after_copy.pop(key, None)
+    return before_copy == after_copy
+
+
+def _only_instance_policy_retarget(change: dict[str, Any]) -> bool:
+    """The expiry policy must stay limited to terminating one instance; its ID is replaced."""
+    before = change.get("before")
+    after = change.get("after")
+    if not isinstance(before, dict) or not isinstance(after, dict):
+        return False
+    if before.get("role") != after.get("role") or before.get("name") != after.get("name"):
+        return False
+    try:
+        policy = json.loads(before.get("policy") or "{}")
+    except (ValueError, TypeError):
+        return False
+    statements = policy.get("Statement") if isinstance(policy, dict) else None
+    if not isinstance(statements, list) or len(statements) != 1:
+        return False
+    statement = statements[0]
+    return (
+        statement.get("Action") == ["ec2:TerminateInstances"]
+        and statement.get("Effect") == "Allow"
+        and isinstance(statement.get("Resource"), str)
+        and statement["Resource"].startswith("arn:aws:ec2:us-east-1:")
+        and ":instance/i-" in statement["Resource"]
+    )
+
+
 def validate(
     plan: dict[str, Any],
     *,
@@ -169,16 +234,43 @@ def validate(
     elif mode == "expiry-renewal":
         if (
             not isinstance(current_expiry, str)
-            or not re.fullmatch(r"20[0-9]{2}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z", current_expiry)
+            or not re.fullmatch(
+                r"20[0-9]{2}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z", current_expiry
+            )
             or expected_expiry <= current_expiry
         ):
-            raise ValueError("expiry-renewal requires a later exact deadline than the current expiry")
+            raise ValueError(
+                "expiry-renewal requires a later exact deadline than the current expiry"
+            )
         allowed_actions = {address: [["no-op"]] for address in EXPECTED_ADDRESSES}
         for address in TAGGED_ADDRESSES:
             allowed_actions[address] = [["no-op"], ["update"]]
         allowed_actions["aws_scheduler_schedule.expiry"] = [["no-op"], ["update"]]
+    elif mode == "instance-recreate":
+        if (
+            not isinstance(current_expiry, str)
+            or not re.fullmatch(
+                r"20[0-9]{2}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z", current_expiry
+            )
+            or expected_expiry <= current_expiry
+        ):
+            raise ValueError(
+                "instance-recreate requires a later exact deadline than the current expiry"
+            )
+        allowed_actions = {address: [["no-op"]] for address in EXPECTED_ADDRESSES}
+        for address in TAGGED_ADDRESSES - {"aws_instance.gpu"}:
+            allowed_actions[address] = [["no-op"], ["update"]]
+        allowed_actions.update(
+            {
+                "aws_instance.gpu": [["create"]],
+                "aws_iam_role_policy.expiry": [["update"]],
+                "aws_scheduler_schedule.expiry": [["update"]],
+            }
+        )
     else:
-        raise ValueError("plan mode must be initial, capacity-retry, or expiry-renewal")
+        raise ValueError(
+            "plan mode must be initial, capacity-retry, expiry-renewal, or instance-recreate"
+        )
 
     if any(
         not isinstance(item.get("change"), dict)
@@ -190,6 +282,11 @@ def validate(
         if mode == "expiry-renewal":
             raise ValueError(
                 "expiry-renewal may only update project expiry tags and the exact termination time"
+            )
+        if mode == "instance-recreate":
+            raise ValueError(
+                "instance-recreate may only create the GPU instance, update expiry tags and the "
+                "instance-scoped expiry controls, and leave all other resources unchanged"
             )
         raise ValueError(
             "capacity-retry plan may only create the GPU instance and expiry controls, "
@@ -216,13 +313,19 @@ def validate(
                 for field in ("tags", "tags_all", "volume_tags"):
                     tags = before.get(field)
                     if tags is not None and (
-                        not isinstance(tags, dict)
-                        or tags.get("expires_at") != current_expiry
+                        not isinstance(tags, dict) or tags.get("expires_at") != current_expiry
                     ):
-                        raise ValueError(f"expiry-renewal found a stale or inconsistent current expiry on {address}")
+                        raise ValueError(
+                            f"expiry-renewal found a stale or inconsistent current expiry on {address}"
+                        )
             if address == "aws_scheduler_schedule.expiry":
-                if not isinstance(before, dict) or before.get("schedule_expression") != f"at({current_expiry[:19]})":
-                    raise ValueError("expiry-renewal current Scheduler deadline does not match the reviewed expiry")
+                if (
+                    not isinstance(before, dict)
+                    or before.get("schedule_expression") != f"at({current_expiry[:19]})"
+                ):
+                    raise ValueError(
+                        "expiry-renewal current Scheduler deadline does not match the reviewed expiry"
+                    )
             if item["change"]["actions"] != ["update"]:
                 continue
             change = item["change"]
@@ -233,11 +336,27 @@ def validate(
                     )
             elif address in TAGGED_ADDRESSES:
                 if not _only_expiry_tag_change(change, expected_expiry, current_expiry):
-                    raise ValueError(
-                        f"expiry-renewal may update only expiry tags on {address}"
-                    )
+                    raise ValueError(f"expiry-renewal may update only expiry tags on {address}")
             else:
                 raise ValueError(f"expiry-renewal cannot update {address}")
+
+    if mode == "instance-recreate":
+        for item in changes:
+            address = item["address"]
+            change = item["change"]
+            if change["actions"] == ["update"] and address in TAGGED_ADDRESSES:
+                if not _only_expiry_tag_change(change, expected_expiry, current_expiry):
+                    raise ValueError(f"instance-recreate may update only expiry tags on {address}")
+            elif change["actions"] == ["update"] and address == "aws_scheduler_schedule.expiry":
+                if not _only_schedule_retarget(change, expected_expiry, current_expiry):
+                    raise ValueError(
+                        "instance-recreate may change only the Scheduler deadline and its instance target"
+                    )
+            elif change["actions"] == ["update"] and address == "aws_iam_role_policy.expiry":
+                if not _only_instance_policy_retarget(change):
+                    raise ValueError(
+                        "instance-recreate may change only the instance-scoped expiry policy"
+                    )
 
     after = {}
     for item in changes:
@@ -468,7 +587,7 @@ def main() -> int:
         parser = argparse.ArgumentParser(description=__doc__)
         parser.add_argument(
             "--mode",
-            choices=("initial", "capacity-retry", "expiry-renewal"),
+            choices=("initial", "capacity-retry", "expiry-renewal", "instance-recreate"),
             default=os.environ.get("GPU_EC2_PLAN_MODE", "initial"),
         )
         args = parser.parse_args()
@@ -509,6 +628,11 @@ def main() -> int:
         print(
             "Recovery: only expiry tags on retained resources change; the project subnet "
             "and route association are replaced"
+        )
+    if args.mode == "instance-recreate":
+        print(
+            "Recreate: the terminated GPU instance is recreated in the same zone with the reviewed AMI and settings; "
+            "retained resources change only expiry tags and the instance-scoped expiry controls; nothing is deleted"
         )
     if args.mode == "expiry-renewal":
         print(
