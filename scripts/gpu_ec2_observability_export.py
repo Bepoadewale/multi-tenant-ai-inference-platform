@@ -55,9 +55,10 @@ QUERIES = {
     "host_memory_available_bytes": "node_memory_MemAvailable_bytes",
 }
 
+TEMPO_SEARCH_LIMIT = 200
 TEMPO_SEARCH = (
     "import urllib.request;"
-    "print(urllib.request.urlopen('http://tempo:3200/api/search?limit=200', timeout=10).read().decode())"
+    f"print(urllib.request.urlopen('http://tempo:3200/api/search?limit={TEMPO_SEARCH_LIMIT}', timeout=10).read().decode())"
 )
 GRAFANA_HEALTH = (
     "import urllib.request;"
@@ -90,15 +91,31 @@ def tempo_summary(search: dict) -> dict:
     for trace in traces:
         root = str(trace.get("rootServiceName", "unknown"))
         services[root] = services.get(root, 0) + 1
-    return {"trace_count": len(traces), "root_services": dict(sorted(services.items()))}
+    return {
+        "trace_count": len(traces),
+        "search_limit": TEMPO_SEARCH_LIMIT,
+        "count_is_capped_by_search_limit": len(traces) >= TEMPO_SEARCH_LIMIT,
+        "root_services": dict(sorted(services.items())),
+    }
 
 
-def telemetry_to_cost(estimated_usd: float, uptime_seconds: float, hourly_usd: str | None) -> dict:
-    hours = uptime_seconds / 3600
-    compute = None if hourly_usd is None else round(hours * float(hourly_usd), 4)
+def telemetry_to_cost(
+    estimated_usd: float,
+    boot_uptime_seconds: float,
+    hourly_usd: str | None,
+    instance_hours: str | None,
+) -> dict:
+    # Instance hours must be supplied by the operator from the apply record. Kernel uptime
+    # resets at every reboot, so it is reported for context and never multiplied by a rate.
+    compute = (
+        None
+        if hourly_usd is None or instance_hours is None
+        else round(float(instance_hours) * float(hourly_usd), 4)
+    )
     return {
         "estimated_request_cost_usd": round(estimated_usd, 6),
-        "host_uptime_hours": round(hours, 3),
+        "host_uptime_since_boot_hours": round(boot_uptime_seconds / 3600, 3),
+        "instance_hours_input": instance_hours,
         "compute_hourly_rate_usd_input": hourly_usd,
         "compute_estimate_usd": compute,
         "note": "Local fixture token-cost estimate and operator-supplied compute rate; not cloud billing.",
@@ -116,7 +133,12 @@ def _gateway_exec(code: str) -> str:
     return result.stdout.strip()
 
 
-def collect(destination: Path | None = None, *, hourly_usd: str | None = None) -> Path:
+def collect(
+    destination: Path | None = None,
+    *,
+    hourly_usd: str | None = None,
+    instance_hours: str | None = None,
+) -> Path:
     identity = verify_host(require_l4=True)
     now = datetime.now(UTC)
     if destination is None:
@@ -152,7 +174,7 @@ def collect(destination: Path | None = None, *, hourly_usd: str | None = None) -
         "prometheus": prometheus,
         "tempo": tempo,
         "grafana": {"health_http_status": grafana_status},
-        "telemetry_to_cost": telemetry_to_cost(estimated, uptime, hourly_usd),
+        "telemetry_to_cost": telemetry_to_cost(estimated, uptime, hourly_usd, instance_hours),
     }
     output = destination / "observability-export.json"
     fd = os.open(output, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
@@ -169,8 +191,13 @@ def main() -> int:
         default=os.environ.get("GPU_EC2_HOURLY_USD_ESTIMATE"),
         help="operator-supplied instance-hour rate for the compute estimate",
     )
+    parser.add_argument(
+        "--instance-hours",
+        default=os.environ.get("GPU_EC2_INSTANCE_HOURS_INPUT"),
+        help="operator-supplied instance runtime in hours, from the apply record",
+    )
     args = parser.parse_args()
-    output = collect(hourly_usd=args.hourly_usd)
+    output = collect(hourly_usd=args.hourly_usd, instance_hours=args.instance_hours)
     print(f"observability export written: {output}")
     return 0
 
