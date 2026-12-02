@@ -1,0 +1,2 @@
+private GPU Compose environment validated
+{"checks": [{"check": "gateway-readiness", "gateway": "8081", "status": 200}, {"check": "gateway-readiness", "gateway": "8082", "status": 200}, {"check": "vllm-readiness", "status": 200}], "inference_requests": 0, "passed": true}

@@ -1,0 +1,167 @@
+{
+  "captured_at_utc": "2026-12-02T07:52:46.887461+00:00",
+  "evidence_scope": "aggregate Prometheus values, Tempo trace counts by root service, Grafana health, and a cost join; no request bodies, tokens, prompts, logs, or secrets",
+  "gpu": "NVIDIA L4",
+  "grafana": {
+    "health_http_status": 200
+  },
+  "instance_type": "g6.xlarge",
+  "prometheus": {
+    "gateway_estimated_cost_usd_total": [
+      {
+        "labels": {},
+        "value": "0.0000328"
+      }
+    ],
+    "gateway_pre_dispatch_rejections_by_reason": [
+      {
+        "labels": {
+          "reason": "unauthorized_model"
+        },
+        "value": "1"
+      }
+    ],
+    "gateway_queue_wait_observations": [
+      {
+        "labels": {},
+        "value": "4"
+      }
+    ],
+    "gateway_request_latency_p95_seconds": [
+      {
+        "labels": {},
+        "value": "0.44999999999999996"
+      }
+    ],
+    "gateway_requests_by_outcome": [
+      {
+        "labels": {
+          "outcome": "success"
+        },
+        "value": "4"
+      }
+    ],
+    "gateway_tokens_by_type": [
+      {
+        "labels": {
+          "type": "prompt"
+        },
+        "value": "132"
+      },
+      {
+        "labels": {
+          "type": "completion"
+        },
+        "value": "8"
+      }
+    ],
+    "gateway_ttft_p95_seconds": [
+      {
+        "labels": {},
+        "value": "0.07375"
+      }
+    ],
+    "gpu_framebuffer_used_bytes_max": [
+      {
+        "labels": {},
+        "value": "19367264256"
+      }
+    ],
+    "gpu_utilization_ratio_average": [
+      {
+        "labels": {},
+        "value": "0"
+      }
+    ],
+    "host_memory_available_bytes": [
+      {
+        "labels": {
+          "__name__": "node_memory_MemAvailable_bytes",
+          "instance": "host.docker.internal:9100",
+          "job": "node"
+        },
+        "value": "8368123904"
+      }
+    ],
+    "scrape_targets_up": [
+      {
+        "labels": {
+          "__name__": "up",
+          "instance": "gateway-1:8080",
+          "job": "inference-gateways"
+        },
+        "value": "1"
+      },
+      {
+        "labels": {
+          "__name__": "up",
+          "instance": "gateway-2:8080",
+          "job": "inference-gateways"
+        },
+        "value": "1"
+      },
+      {
+        "labels": {
+          "__name__": "up",
+          "instance": "dcgm-exporter:9400",
+          "job": "dcgm"
+        },
+        "value": "1"
+      },
+      {
+        "labels": {
+          "__name__": "up",
+          "instance": "vllm:8000",
+          "job": "vllm"
+        },
+        "value": "1"
+      },
+      {
+        "labels": {
+          "__name__": "up",
+          "instance": "redis-exporter:9121",
+          "job": "redis"
+        },
+        "value": "1"
+      },
+      {
+        "labels": {
+          "__name__": "up",
+          "instance": "host.docker.internal:9100",
+          "job": "node"
+        },
+        "value": "1"
+      }
+    ],
+    "vllm_admission_rejections": [
+      {
+        "labels": {},
+        "value": "0"
+      }
+    ],
+    "vllm_e2e_latency_observations": [
+      {
+        "labels": {},
+        "value": "10"
+      }
+    ]
+  },
+  "region": "us-east-1",
+  "source_commit": "307c90fb690409d5fcf386d6950f3d76deb003db",
+  "telemetry_to_cost": {
+    "compute_estimate_usd": 0.5323,
+    "compute_hourly_rate_usd_input": "0.8048",
+    "estimated_request_cost_usd": 3.3e-05,
+    "host_uptime_since_boot_hours": 0.484,
+    "instance_hours_input": "0.6614",
+    "note": "Local fixture token-cost estimate and operator-supplied compute rate; not cloud billing."
+  },
+  "tempo": {
+    "count_is_capped_by_search_limit": true,
+    "root_services": {
+      "inference-gateway": 200
+    },
+    "search_limit": 200,
+    "trace_count": 200
+  }
+}

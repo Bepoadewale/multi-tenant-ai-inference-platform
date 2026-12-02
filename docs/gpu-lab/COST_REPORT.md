@@ -478,3 +478,15 @@ days, and EBS, Scheduler, and data-transfer charges are not yet reconciled. The 
 Budget guardrail (USD 50) was not reached on any reading available. Settlement is a dated
 follow-up; do not treat this estimate as the final cost.
 
+## Clean-room and final teardown estimate — 2026-12-02 08:01 UTC
+
+Compute-only estimates at the USD 0.8048 per instance-hour rate. Each figure is an estimate, not
+settled billing; Cost Explorer lags one to two days.
+
+- Earlier host: about 30 hours per the earlier checkpoint, roughly USD 24.1.
+- Rebuilt host (release lifecycle): about 1.9 hours, roughly USD 1.5.
+- Clean-room host: launched 07:13 UTC and destroyed 08:01 UTC, about 0.8 hours, roughly USD 0.65.
+- Total compute-only estimate: roughly USD 26 against the USD 50 cap.
+
+Not yet reconciled: EBS, Scheduler, data transfer, and tax. The USD 50 Budget guardrail was not
+reached on any available reading. Settlement is a dated follow-up on or after 2026-12-04.

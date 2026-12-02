@@ -104,9 +104,8 @@ Do not display the full output in public evidence; redact the account identifier
 **Where:** local workstation, repository root.
 
 This section describes controls for the existing project and for reproducing it in
-another account. The owner has authorized current-project AWS work within the USD $40
-total ceiling; that authorization does not cover a different account or a changed
-resource/cost boundary. The project spending ceiling is USD $40 total. It includes the
+another account. The owner has authorized current-project AWS work within the USD $50 total ceiling (raised from $40 by owner approval on 2026-12-02); that authorization does not cover a different account or a changed
+resource/cost boundary. The project spending ceiling is USD $50 total. It includes the
 GPU instance, public IPv4 address if assigned, 100-GiB
 encrypted gp3 disk, state/lock usage, scheduled termination, storage and network use,
 tax uncertainty, and a contingency. A budget alert is not a hard cap.
@@ -225,6 +224,9 @@ review, and do not leave the instance running after the planned work finishes.
 ```bash
 export GPU_EC2_AZ='<offered us-east-1 zone, for example us-east-1a>'
 export GPU_EC2_UBUNTU_AMI_ID='<reviewed Canonical Ubuntu 24.04 amd64 AMI ID>'
+# Resolve the current reviewed image from Canonical's published parameter, then record it:
+# aws ssm get-parameter --region us-east-1 --name /aws/service/canonical/ubuntu/server/24.04/stable/current/amd64/hvm/ebs-gp3/ami-id --query Parameter.Value --output text
+# (2026-12-02 result: ami-0b9493369813fed42)
 export GPU_EC2_EXPIRES_AT="$(python3.12 -c 'from datetime import datetime, timedelta, timezone; print((datetime.now(timezone.utc) + timedelta(hours=10)).strftime("%Y-%m-%dT%H:%M:%SZ"))')"
 ```
 
@@ -336,6 +338,9 @@ cd multi-tenant-ai-inference-platform
 git checkout '<reviewed-commit-sha>'
 git status --short --branch
 git rev-parse HEAD
+# A minimal Ubuntu 24.04 image lacks the venv module and may have a stale package index.
+# On 2026-12-02 `python3.12 -m venv` failed with ensurepip missing until these ran:
+sudo apt-get update && sudo apt-get install -y python3.12-venv
 python3.12 -m venv .venv
 .venv/bin/pip install --require-hashes -r requirements-container.lock
 ```
@@ -767,6 +772,12 @@ Create a random Grafana password without displaying it, then use this short Pyth
 snippet to update only the three values. It does not print the password:
 
 ```bash
+# Two prerequisites that the earlier text did not state (found in the 2026-12-02 clean-room run):
+# (a) the local test identity must exist before any gateway starts; generate it from the repo root:
+#     .venv/bin/python scripts/generate_local_identity.py
+# (b) the model digest reads the cached snapshot, which exists only after vLLM first downloads it.
+#     Start vLLM alone, wait for /health to return 200, then compute the digest:
+#     docker compose --env-file deployments/single-gpu/.env -f deployments/single-gpu/compose.yaml up -d --no-deps vllm
 export MODEL_DIGEST="$(.venv/bin/python scripts/gpu_release_controller.py model-digest \
   Qwen/Qwen2.5-1.5B-Instruct 989aa7980e4cf806f80c7fef2b1adb7bc71aa306)"
 export SOURCE_COMMIT="$(git rev-parse HEAD)"
@@ -996,6 +1007,9 @@ requests, reads at most 256 KiB per response, and reports only statuses and toke
 counts:
 
 ```bash
+# The make target does not supply the pins; set them first. Omitting them fails with
+# `GPU inference smoke failed: ValueError`.
+EXPECTED_AWS_ACCOUNT_ID=<account> GPU_EC2_INSTANCE_ID=<instance> AWS_REGION=us-east-1 \
 GPU_EC2_SMOKE_CONFIRM=run make gpu-ec2-smoke
 ```
 

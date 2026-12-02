@@ -1,0 +1,5 @@
+  "automatic_gate": "pass",
+  "passed_count": 6,
+  "failed_count": 0,
+  "mlflow_run_id": "50ec5da9642140879dc31fd0e0260522"
+Automatic checks passed; human review is still required before release.
