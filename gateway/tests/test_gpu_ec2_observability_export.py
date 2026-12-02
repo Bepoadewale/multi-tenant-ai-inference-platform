@@ -66,23 +66,44 @@ def test_tempo_summary_counts_traces_by_root_service_without_trace_contents():
 
     summary = export.tempo_summary(search)
 
-    assert summary == {"trace_count": 3, "root_services": {"gateway": 2, "unknown": 1}}
+    assert summary["trace_count"] == 3
+    assert summary["root_services"] == {"gateway": 2, "unknown": 1}
+    assert summary["count_is_capped_by_search_limit"] is False
     assert "rootTraceName" not in str(summary)
 
 
-def test_cost_join_reports_uptime_and_leaves_compute_unset_without_a_rate():
-    join = export.telemetry_to_cost(0.0123456789, 5400, None)
+def test_tempo_count_is_marked_capped_when_it_reaches_the_search_limit():
+    traces = [
+        {"traceID": str(i), "rootServiceName": "gateway"} for i in range(export.TEMPO_SEARCH_LIMIT)
+    ]
 
-    assert join["host_uptime_hours"] == 1.5
+    summary = export.tempo_summary({"traces": traces})
+
+    assert summary["count_is_capped_by_search_limit"] is True
+
+
+def test_cost_join_reports_boot_uptime_and_leaves_compute_unset_without_inputs():
+    join = export.telemetry_to_cost(0.0123456789, 5400, None, None)
+
+    assert join["host_uptime_since_boot_hours"] == 1.5
     assert join["estimated_request_cost_usd"] == 0.012346
     assert join["compute_estimate_usd"] is None
     assert "not cloud billing" in join["note"]
 
 
-def test_cost_join_multiplies_uptime_by_the_supplied_hourly_rate():
-    join = export.telemetry_to_cost(0.0, 7200, "0.8048")
+def test_cost_join_needs_both_the_rate_and_operator_supplied_instance_hours():
+    rate_only = export.telemetry_to_cost(0.0, 999, "0.8048", None)
+
+    assert rate_only["compute_estimate_usd"] is None
+
+
+def test_cost_join_multiplies_instance_hours_not_boot_uptime_by_the_rate():
+    join = export.telemetry_to_cost(
+        0.0, boot_uptime_seconds=60, hourly_usd="0.8048", instance_hours="2"
+    )
 
     assert join["compute_estimate_usd"] == 1.6096
+    assert join["host_uptime_since_boot_hours"] == 0.017
 
 
 def test_collect_refuses_a_destination_inside_the_repository(monkeypatch):
