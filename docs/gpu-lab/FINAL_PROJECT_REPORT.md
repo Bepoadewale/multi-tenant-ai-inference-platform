@@ -1,13 +1,12 @@
 # Single-L4 AI Inference Infrastructure Project Report
 
-> **Status: FINAL PROJECT REPORT (2026-12-02 08:30 UTC), with two stated limits.**
-> The goal's engineering phases are complete with evidence: governed promotion of Qwen 2.5 7B
-> AWQ over the 1.5B champion and a verified rollback; a clean-room reproduction from absence
-> with observability export and container GPU access
-> ([record](CLEAN_ROOM_REPRODUCTION_2026-12-02.md)); and scoped teardown with an independent
-> absence check. Two limits remain and are stated in the chapters: the clean room was not a
-> verbatim rerun of the corrected guide, and Cost Explorer settlement is a dated follow-up
-> (2026-12-04 or later).
+> **Status: ENGINEERING COMPLETE WITH TWO OPEN ITEMS (2026-12-02 12:20 UTC).**
+> Evidence covers governed promotion and rollback, two clean-room reproductions from absence
+> ([first](CLEAN_ROOM_REPRODUCTION_2026-12-02.md); [verbatim rerun with corrections](CLEAN_ROOM_RERUN_2026-12-02.md)),
+> observability export, and scoped teardown with independent absence checks.
+> **Open:** (1) human review of the `short-summary` output is **not recorded** for either the 1.5B
+> champion or the 7B candidate; owner approval authorized the 7B release but does not review that
+> output. (2) Cost Explorer settlement is a dated follow-up (2026-12-04 or later).
 
 ## Report status and evidence labels
 
@@ -347,8 +346,7 @@ approval. On 2026-12-02 the project demonstrated the full governed cycle on the 
   apply; the cross-repository plan rule was corrected in PR #194.
 
 Evidence: `docs/gpu-lab/evidence/releases/`, and the journal entry dated 2026-12-02.
-The subjective 7B case still records `human_review_required`; the owner's approval is
-recorded in the journal. Do not describe this single-GPU approach as a zero-downtime
+The subjective `short-summary` case still records `human_review_required` for both models, and no reviewer assessment is recorded. The owner's approval authorized the release; it does not review the output. Do not describe this single-GPU approach as a zero-downtime
 canary: each promotion and rollback stops the gateways while the model is reloaded.
 
 ## Chapter 12 — Observability
@@ -556,8 +554,11 @@ plan, apply, configure, deploy, smoke, evaluate, observability, and evidence ste
 Seven gaps were found and handled: a missing venv package on a minimal image; a superseded AMI; the
 identity not in the run path; a digest computed before the model existed; a smoke target that needs
 account and instance pins; two exporter defects (fixed in PR #197); and a stale cap value. The guide
-now records each correction. **Limit:** this was not a verbatim rerun of the corrected guide from
-absence; a rerun is about one hour of GPU time and is available on request. See
+now records each correction. **Verbatim rerun (2026-12-02, later):** the guide was followed block by block, including the manual
+driver, Docker, PyTorch, and vLLM sections, from absence on a new instance. It needed eight corrections
+(package names, Triton headers, the profiling build, the Ansible expiry, local-only demos, a readiness
+wait, detached vLLM on SSM, and stale cap text), all now in the guide. The benchmark, the incident drill,
+and section 11 were not repeated. See [the rerun record](CLEAN_ROOM_RERUN_2026-12-02.md). See
 [the clean-room record](CLEAN_ROOM_REPRODUCTION_2026-12-02.md).
 
 ## Chapter 21 — Teardown
@@ -576,6 +577,8 @@ reported the project instances, volumes, networking, snapshots, roles, and sched
 **2026-12-02 clean-room teardown:** the clean-room host was destroyed at 08:01 UTC by a reviewed
 destroy plan (checksum `c7e3e9d0…`, 14 GPU-stack resources). The independent verifier then
 reported the project GPU environment absent.
+
+**2026-12-02 rerun teardown:** destroy plan checksum `e76bc3a4…` (14 resources) applied 12:09–12:16 UTC; independent absence check passed.
 
 ## Chapter 22 — Engineering decisions and trade-offs
 

@@ -1,0 +1,3 @@
+  "automatic_gate": "pass",
+  "failed_count": 0,
+  "mlflow_run_id": "c1aa2872b7794241a3f330abb7130b30"

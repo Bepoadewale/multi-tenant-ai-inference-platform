@@ -275,7 +275,7 @@ state bucket and lock table are shared project resources. To extend that live in
 use the strict `expiry-renewal` plan mode in the Terraform environment guide. It must
 show zero creates and deletes, and the guest timer must be updated through Ansible.
 Cost Explorer remains estimated and does not reconcile with tracked compute arithmetic;
-refresh the full project estimate before applying any plan under the `$40` cap.
+refresh the full project estimate before applying any plan under the `$50` cap.
 
 The apply wrapper must verify the saved plan digest and AWS account, then repeat the
 structural plan check using the same exported AMI, AZ, and expiry values before
@@ -284,7 +284,7 @@ an uncertain plan, and do not run two Terraform mutations against one state at o
 
 **Expected:** the preflight produces a current plan summary for one L4 host and only
 the reviewed support resources. Proceed only if the exact total, including retained
-and shared charges, tax assumptions, and reserve, fits the `$25` cap. The earlier
+and shared charges, tax assumptions, and reserve, fits the `$50` cap. The earlier
 `$22.72` 16-hour planning case is not a settled bill or a current apply estimate.
 
 **Stop if:** quota is below 4, price has changed, any resource is unexpected, expiry is
@@ -392,7 +392,7 @@ First identify the running kernel and install matching headers and package tools
 uname -r
 apt-get update
 apt-get install -y "linux-headers-$(uname -r)" build-essential dkms \
-  ca-certificates curl gnupg pciutils python3-debian python3.12-venv
+  ca-certificates curl gnupg pciutils python3-debian python3.12-venv python3.12-dev
 ```
 
 The kernel headers must match `uname -r`; the NVIDIA kernel module is built for that
@@ -425,6 +425,8 @@ apt-get install -y \
   nvidia-utils-580=580.196.11-1ubuntu1 \
   cuda-toolkit-13-0=13.0.3-1
 ```
+
+On the 2026-12-02 rerun image this resolved to the package `nvidia-driver-pinning-580.196.11`; confirm with `dpkg -l | grep pinning` after the install.
 
 The pin package selects the driver branch; the headless package avoids a desktop
 stack; `nvidia-utils` provides tools such as `nvidia-smi`; the Toolkit supplies
@@ -619,6 +621,8 @@ For **Nsight Systems**, first check whether `nsys` is present in the installed t
 Use it on the small CUDA C++ vector-add program, which verifies the L4 before running:
 
 ```bash
+# Build the profiling binary first; the SSM shell PATH omits nvcc (2026-12-02 rerun).
+PATH=/usr/local/cuda/bin:$PATH make gpu-cuda-vector-add
 mkdir -p /var/tmp/gpu-lab/profiling
 chmod 700 /var/tmp/gpu-lab/profiling
 command -v nsys
@@ -671,6 +675,8 @@ version before use.
 model server binds to host loopback only:
 
 ```bash
+# On an SSM session, run the next container detached (-d); the other flags are unchanged.
+# (2026-12-02 rerun: a foreground container ends with the session.)
 docker volume create multi-tenant-ai-inference-platform-gpu-model-cache
 docker run --name vllm-manual --gpus all --ipc=host \
   -p 127.0.0.1:8000:8000 \
@@ -863,7 +869,9 @@ do not echo it. Use a short synthetic prompt and a small output limit:
 
 ```bash
 support_token="$(jq -r '.customer_support' .local/identity/tokens.json)"
+# Wait for both gateways before the first request (2026-12-02 rerun: an early request got an empty reply).
 for port in 8081 8082; do
+  until curl --silent --fail --max-time 5 "http://127.0.0.1:${port}/healthz" >/dev/null; do sleep 5; done
   curl --silent --show-error --fail-with-body --max-time 120 \
     "http://127.0.0.1:${port}/v1/chat/completions" \
     -H "Authorization: Bearer ${support_token}" \
@@ -906,8 +914,10 @@ restart only this project's Redis container; they preserve its named data volume
 Run:
 
 ```bash
-make demo-gateway-cancellation
-make demo-redis-outage
+# These two demos target the root local docker-compose.yml (CPU stack), not the GPU profile.
+# They fail on the GPU host (2026-12-02 rerun) and are not part of the GPU reproduction.
+# make demo-gateway-cancellation
+# make demo-redis-outage
 ```
 
 The first cancels ten streaming requests across both local gateways and checks that
@@ -1119,9 +1129,11 @@ cd infrastructure/ansible
 python3 -m venv .venv
 .venv/bin/python -m pip install --require-hashes -r requirements.lock
 ANSIBLE_CONFIG=ansible.cfg .venv/bin/ansible-playbook \
-  playbooks/configure-gpu-host.yml --syntax-check
+  playbooks/configure-gpu-host.yml --syntax-check \
+  --extra-vars "gpu_lab_expires_at=${GPU_EC2_EXPIRES_AT}"
 ANSIBLE_CONFIG=ansible.cfg .venv/bin/ansible-playbook \
-  playbooks/configure-gpu-host.yml --check --diff
+  playbooks/configure-gpu-host.yml --check --diff \
+  --extra-vars "gpu_lab_expires_at=${GPU_EC2_EXPIRES_AT}"
 ```
 
 Read the complete diff. The playbook pins versions and repository keys, installs the
