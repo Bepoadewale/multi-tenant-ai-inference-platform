@@ -38,8 +38,9 @@ because human review remained outstanding. MLflow recorded replay run
 `4cb70e7caf4b4648b4a3657d805c552a`.
 
 The short answer was shown directly for interactive review. It was not copied into
-the repository, evaluation report, or sanitized evidence. The human assessment is
-pending; no release plan was created. The recorded 1.5B champion was restored with
+the repository, evaluation report, or sanitized evidence. The owner accepted the output on 2026-12-02
+(decision recorded in the replay record; the assistant did not assess the text, and it is not retained).
+No release plan was created by this decision. The recorded 1.5B champion was restored with
 `restore-active`. The authenticated post-restore smoke passed gateway readiness,
 vLLM readiness, tenant-header spoofing protection, invalid identity rejection,
 unauthorized-model rejection, three tenant inferences across both gateways, and a

@@ -21,9 +21,13 @@
   },
   "human_review": {
     "case_id": "short-summary",
-    "status": "pending",
+    "status": "accepted_by_owner",
     "completion_text_retained": false,
-    "prompt_or_completion_in_evidence": false
+    "prompt_or_completion_in_evidence": false,
+    "decided_on_utc": "2026-12-02",
+    "decided_by": "owner (chat instruction)",
+    "decision": "accepted",
+    "assessed_by_assistant": false
   },
   "recovery": {
     "method": "release controller restore-active",
@@ -46,7 +50,7 @@
     "restored_model_revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306"
   },
   "limitations": [
-    "The subjective answer still requires human assessment.",
+    "Owner accepted the short-summary output on 2026-12-02; the assistant did not assess the text, and it is not retained.",
     "No release plan or model promotion was performed.",
     "This single-GPU sequential evaluation caused temporary inference downtime.",
     "This smoke suite does not establish general model quality or production readiness."
