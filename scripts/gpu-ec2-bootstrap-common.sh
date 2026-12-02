@@ -61,8 +61,8 @@ try:
     value = float(os.environ["GPU_BOOTSTRAP_BUDGET_USD"])
 except ValueError as exc:
     raise SystemExit("refusing: Budget amount must be numeric") from exc
-if not 0 < value <= 25:
-    raise SystemExit("refusing: Budget alert amount must be greater than zero and at most USD 25")
+if not 0 < value <= 50:
+    raise SystemExit("refusing: Budget alert amount must be greater than zero and at most USD 50")
 PY
 }
 

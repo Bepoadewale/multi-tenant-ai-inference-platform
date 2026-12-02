@@ -109,8 +109,8 @@ def validate(plan: dict[str, Any], expected_account: str) -> list[dict[str, Any]
         amount = float(budget["limit_amount"])
     except (KeyError, TypeError, ValueError) as exc:
         raise ValueError("monthly Budget limit is missing or invalid") from exc
-    if not 0 < amount <= 25:
-        raise ValueError("monthly Budget alert must be greater than zero and at most USD 25")
+    if not 0 < amount <= 50:
+        raise ValueError("monthly Budget alert must be greater than zero and at most USD 50")
 
     notifications = budget.get("notification") or []
     thresholds: set[int] = set()
