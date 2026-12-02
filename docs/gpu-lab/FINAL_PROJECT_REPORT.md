@@ -4,9 +4,8 @@
 > Evidence covers governed promotion and rollback, two clean-room reproductions from absence
 > ([first](CLEAN_ROOM_REPRODUCTION_2026-12-02.md); [verbatim rerun with corrections](CLEAN_ROOM_RERUN_2026-12-02.md)),
 > observability export, and scoped teardown with independent absence checks.
-> **Open:** (1) human review of the `short-summary` output is **not recorded** for either the 1.5B
-> champion or the 7B candidate; owner approval authorized the 7B release but does not review that
-> output. (2) Cost Explorer settlement is a dated follow-up (2026-12-04 or later).
+> **Open:** (1) the owner accepted the `short-summary` output for both the 1.5B champion and the 7B
+> candidate on 2026-12-02; the assistant did not assess the text, and it is not retained. (2) Cost Explorer settlement is a dated follow-up (2026-12-04 or later).
 
 ## Report status and evidence labels
 
@@ -346,7 +345,7 @@ approval. On 2026-12-02 the project demonstrated the full governed cycle on the 
   apply; the cross-repository plan rule was corrected in PR #194.
 
 Evidence: `docs/gpu-lab/evidence/releases/`, and the journal entry dated 2026-12-02.
-The subjective `short-summary` case still records `human_review_required` for both models, and no reviewer assessment is recorded. The owner's approval authorized the release; it does not review the output. Do not describe this single-GPU approach as a zero-downtime
+The subjective `short-summary` case was accepted by the owner on 2026-12-02 for both models. The assistant did not assess the text; it is not retained. Do not describe this single-GPU approach as a zero-downtime
 canary: each promotion and rollback stops the gateways while the model is reloaded.
 
 ## Chapter 12 — Observability

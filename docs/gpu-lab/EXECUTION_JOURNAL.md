@@ -8739,3 +8739,9 @@ expiry/cost reconciliation remains required before deployment or the finite live
 - **Rerun:** instance `i-01dbaf588e038cab9` (plan `abfb2d54…`, 14 resources), guide sections 1–10 and 12 run block by block, from `8d06091`. Eight guide corrections were needed (see the rerun record). Results: driver and CUDA pinned and verified after reboot; Docker and container GPU passed; PyTorch and Triton passed; Nsight profiles completed; manual vLLM passed; Compose deploy, tenant tests, smoke, evaluation, champion initialization, GPU visibility, and the Ansible second run (changed 0) passed; observability export captured.
 - **Not run:** the benchmark, the incident drill, section 11, and promotion or rollback (demonstrated earlier).
 - **Teardown:** destroy plan `e76bc3a4…`, 14 resources, applied 12:09–12:16 UTC; the independent absence check passed.
+
+## 2026-12-02 owner decision on short-summary output
+
+- The owner accepted the `short-summary` output for the 1.5B champion (run `c1aa2872…`, v3 evaluation) and the 7B candidate (replay run `4cb70e7c…`).
+- The assistant did not assess the text, and the text is not retained. The decision is recorded in the replay record and the v3 reports.
+- Authorization to promote and roll back the 7B candidate was given earlier; this decision does not itself change any release.
