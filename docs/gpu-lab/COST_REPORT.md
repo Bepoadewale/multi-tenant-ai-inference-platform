@@ -466,3 +466,15 @@ Tracked runtime extrapolation is approximately 26.02 of the 30-hour ceiling, lea
 ## Cost Explorer refresh — 2026-12-01 22:14 UTC
 
 A read-only daily `UnblendedCost` query filtered by `project=multi-tenant-ai-inference-platform` returned estimated December 1 service groups totaling **$4.9448898736**: EC2 compute `$4.8288`, EC2-Other `$0.1158186861`, S3 `$0.000254`, and DynamoDB `$0.0000171875`. The response marked the period estimated and did not include a grouped top-level total; the listed service amounts were summed. This is one tagged day, not cumulative project spend or a settled invoice. It does not reconcile the tracked 26.02-hour compute-only arithmetic of `$20.940896`; tag coverage and billing data can lag or omit resources. See [sanitized query evidence](evidence/cost/2026-12-01-cost-explorer-project-tag.json) and the [checkpoint and billing report](PROJECT_CHECKPOINT_AND_BILLING_REPORT.md).
+
+## Teardown and compute estimate — 2026-12-02 06:21 UTC
+
+The GPU stack was destroyed at about 06:21 UTC after the release lifecycle. The rebuilt
+instance ran from about 04:25 UTC, so about 1.9 hours of rebuilt-host time is added to the
+earlier runtime. At the USD 0.8048 per instance-hour rate used throughout this report, the
+rebuilt host contributed about USD 1.5 of compute. The original host's runtime is taken from
+the earlier checkpoint. These are **estimates**, not settled billing: Cost Explorer lags 1–2
+days, and EBS, Scheduler, and data-transfer charges are not yet reconciled. The project
+Budget guardrail (USD 50) was not reached on any reading available. Settlement is a dated
+follow-up; do not treat this estimate as the final cost.
+

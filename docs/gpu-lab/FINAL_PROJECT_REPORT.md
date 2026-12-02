@@ -1,16 +1,12 @@
 # Single-L4 AI Inference Infrastructure Project Report
 
-> **Status: IN-PROGRESS PROJECT REPORT — NOT THE FINAL REPORT (updated 2026-12-01 17:08 UTC).**
-> The latest read-only AWS inventory found one project-tagged `g6.xlarge` in
-> `us-east-1b`, with the renewed 2026-12-02 01:58 UTC expiry; do not treat earlier teardown
-> evidence as current. Real L4 inference, tenant-gateway requests, live metrics,
-> benchmarks, model evaluation, Redis/DCGM recovery, container GPU visibility, and a
-> bounded noisy-tenant serviceability test have been demonstrated. The noisy-tenant
-> test passed with independent zero-counter verification and is documented in merged
-> PR #173. The 7B AWQ v3 subjective case still needs human review. Governed promotion
-> and rollback, remaining observability and incident evidence, a complete GPU
-> clean-room run, final teardown/cost reconciliation, and final report exports remain
-> open. Do not remove this banner before full review.
+> **Status: NOT YET THE FINAL REPORT (updated 2026-12-02 06:25 UTC).**
+> On 2026-12-02 the project completed a governed promotion of Qwen 2.5 7B AWQ over the
+> 1.5B champion, then a verified rollback to the 1.5B champion, both through plan,
+> independent approval, apply, and readiness. The GPU host was then destroyed by a reviewed,
+> scoped plan and verified absent. Still open: observability dashboard and trace exports,
+> a clean-room reproduction from a finalized guide, and billing settlement. Do not remove
+> this banner until those items are complete.
 
 ## Report status and evidence labels
 
@@ -334,10 +330,25 @@ separate security design if tenants require hardware isolation.
 
 The release design binds model revision, artifact digest, runtime image and
 configuration, evaluation report, suite digest, source commit, and independent
-approval. Real 1.5B and 7B evaluation runs recorded candidate failures; the 1.5B v3
-objective gate passed with human review still pending. No protected release, sequential
-rollback, or recovery to a previously released model has been demonstrated on the L4.
-Do not describe this single-GPU approach as a zero-downtime canary.
+approval. On 2026-12-02 the project demonstrated the full governed cycle on the single L4:
+
+- **Initial champion:** Qwen 2.5 1.5B was evaluated (automatic gate passed; human review
+  still required), then initialized as the recorded champion.
+- **Promotion:** Qwen 2.5 7B AWQ was evaluated at the same source commit as the
+  checkout (automatic gate passed, 6 of 7 cases). The plan was created by a platform-admin
+  identity, approved by a separate release-approver identity, applied through the
+  controller, and passed runtime and gateway readiness. The live authenticated smoke passed.
+- **Rollback:** the recorded 1.5B champion was re-evaluated at the current source commit,
+  then a plan with the recorded active manifest as champion and the 1.5B evaluation as
+  candidate was approved and applied. The live authenticated smoke passed on 1.5B.
+- **Refusals that the controls caught:** a candidate evaluated with the wrong digest in
+  `.env` was refused (HTTP 409); a plan built from a rebuilt champion manifest was refused at
+  apply; the cross-repository plan rule was corrected in PR #194.
+
+Evidence: `docs/gpu-lab/evidence/releases/`, and the journal entry dated 2026-12-02.
+The subjective 7B case still records `human_review_required`; the owner's approval is
+recorded in the journal. Do not describe this single-GPU approach as a zero-downtime
+canary: each promotion and rollback stops the gateways while the model is reloaded.
 
 ## Chapter 12 — Observability
 
@@ -530,6 +541,11 @@ that follows the finalized guide from a clean starting state, final evidence pac
 and review of the latest PR and documentation. Teardown and scoped absence checks have
 already passed for the current GPU batch.
 
+**Rebuild status (2026-12-02):** the host was rebuilt from absence once, on a new instance, through the guarded
+plan and configuration path. That rebuild is operational evidence, not a clean-room run:
+it was driven by hand from the runbook, and it did not follow a finalized guide from a
+clean starting state. The clean-room reproduction therefore remains open.
+
 ## Chapter 21 — Teardown
 
 Four project GPU instance lifecycles were terminated using Terraform. The latest destroy run
@@ -537,6 +553,11 @@ Four project GPU instance lifecycles were terminated using Terraform. The latest
 EC2/EBS/network/IAM/Scheduler resources absent, and the GPU Terraform state is empty.
 Shared state, lock table, and Budget are separately managed and were retained. Billing
 settlement remains unavailable. Never use account-wide deletion.
+
+**2026-12-02 teardown:** the rebuilt host was destroyed after the release lifecycle. The reviewed
+destroy-only plan (checksum `a87fb693…`) listed 14 GPU-stack resources and no shared state, lock,
+or Budget resources. The guarded apply destroyed all 14. `make gpu-ec2-verify-clean` then
+reported the project instances, volumes, networking, snapshots, roles, and schedules absent.
 
 ## Chapter 22 — Engineering decisions and trade-offs
 

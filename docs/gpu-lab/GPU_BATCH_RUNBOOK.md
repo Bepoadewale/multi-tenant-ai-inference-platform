@@ -859,6 +859,23 @@ network, IAM, Scheduler, and address resources. Do not remove the shared backend
 other projects' resources. Record estimated runtime cost and retrieve actual billing
 evidence when available. Until billing settles, label it as an estimate.
 
+### Promote and roll back a release (2026-12-02 procedure)
+
+1. Run the candidate evaluation at the **same source commit as the checkout**
+   (`GPU_SOURCE_COMMIT` in `.env`). After `restore-active`, the `.env` digest reverts to the
+   champion's value, so write the candidate's verified digest into `.env` before the evaluator
+   runs. The gate rejects a mismatch with HTTP 409 at plan time.
+2. Create the plan with the platform-admin identity, using the **recorded active manifest** as the
+   champion (`.local/gpu-release/active-release.json`, field `manifest`). A manifest rebuilt from a
+   report carries a new `created_at` and a different hash, and apply refuses it.
+3. Approve with a separate release-approver identity, then apply through the controller's
+   `apply` command, which reads the admin token at a prompt.
+4. Run the authenticated smoke test. For a rollback, the candidate is the earlier champion's
+   evaluation at the current source commit, and the champion is the recorded active manifest.
+
+Cross-repository promotion (for example 1.5B to 7B AWQ) is allowed when both manifests serve
+the same registry name, `gpu-default`; see PR #194.
+
 ## Repeat host configuration with Ansible
 
 Complete the manual NVIDIA driver, CUDA, Docker, Container Toolkit, container, and
