@@ -1,11 +1,11 @@
 # Single-L4 AI Inference Infrastructure Project Report
 
-> **Status: ENGINEERING COMPLETE WITH TWO OPEN ITEMS (2026-12-02 12:20 UTC).**
-> Evidence covers governed promotion and rollback, two clean-room reproductions from absence
-> ([first](CLEAN_ROOM_REPRODUCTION_2026-12-02.md); [verbatim rerun with corrections](CLEAN_ROOM_RERUN_2026-12-02.md)),
-> observability export, and scoped teardown with independent absence checks.
-> **Open:** (1) the owner accepted the `short-summary` output for both the 1.5B champion and the 7B
-> candidate on 2026-12-02; the assistant did not assess the text, and it is not retained. (2) Cost Explorer settlement is a dated follow-up (2026-12-04 or later).
+> **Status: ENGINEERING AND CLEAN-ROOM COMPLETE; COST ACTUALS RECORDED (2026-12-07).**
+> Evidence: governed promotion and rollback; two clean-room reproductions from absence; observability export; scoped teardown with independent absence checks.
+> Independent recheck on 2026-12-07: no EC2 instances in us-east-1, us-east-2 or us-west-2, and no resources carrying the project tag in us-east-1.
+> Owner acceptance of the `short-summary` output was recorded on 2026-12-02.
+> Cost: Cost Explorer actuals to 2026-12-07 are in COST_REPORT.md (GPU instance USD 26.86, EBS USD 0.40, data transfer USD 0.33). The billing month is not closed, so these are actuals to date, not a final invoice reconciliation.
+> The checklist status for 2026-12-07 is at the end of this report. Boxes not verified in that pass remain unchecked.
 
 ## Report status and evidence labels
 
@@ -677,3 +677,19 @@ report files after publication. Include each artifact near the claim it supports
 
 Until these checks pass, this file remains a draft rather than the final project
 report.
+
+
+## Checklist status (2026-12-07)
+
+| Item | Status on 2026-12-07 |
+|---|---|
+| All 12 phase gates have truthful status and evidence | Not re-verified gate by gate in this pass. Each phase has evidence in the execution journal and evidence manifest. |
+| AWS and L4 execution verified from command output | Re-verified for the teardown state today (read-only). Execution outputs are in the evidence manifest. |
+| Benchmark charts use retained measurements | Not re-verified in this pass. |
+| Evaluation, release, rejection, rollback, recovery evidence | Present on main: rejected 7B candidate, promotion, rollback, and the release evaluation reports. |
+| Every reported incident has failure and recovery evidence | Incident entries in the evidence manifest cite files; not re-verified file by file in this pass. |
+| Final clean-room GPU reproduction succeeds once | Two clean-room reproductions are recorded on main (first run and verbatim rerun with corrections). |
+| Authorized resources destroyed and independently checked absent | Verified today: no EC2 instances in three regions; no project-tagged resources in us-east-1. |
+| Final estimated and settled AWS costs distinguished | Done: COST_REPORT.md separates estimates from Cost Explorer actuals; the month is not closed. |
+| PRs, CI, documentation, references, PDF/Word exports reviewed | No open PRs on GitHub. A PDF export is in docs/gpu-lab. No Word export was produced. |
+| $40 cap, 30-hour planning ceiling, unsettled billing, limitations accounted for | Done: actuals are USD 27.59 excluding tax, against the USD 40 cap. Account tax of USD 2.50 is not attributed to the project. |
