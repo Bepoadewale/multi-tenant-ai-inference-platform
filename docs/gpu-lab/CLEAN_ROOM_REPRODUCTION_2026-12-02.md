@@ -11,7 +11,7 @@ the corrected guide; see **Limits**.
   #196 and #197 merged in between; see below).
 - No project GPU resources were live. The shared Terraform state bucket, lock table, and
   account Budget were retained and were not touched.
-- Account `654654474502`, region `us-east-1`, instance type `g6.xlarge`, one NVIDIA L4.
+- Account `<ACCOUNT-ID>`, region `us-east-1`, instance type `g6.xlarge`, one NVIDIA L4.
 - Expiry set to `2026-12-02T13:10:22Z` (six hours after planning), enforced by the guest
   timer and an EventBridge one-time schedule.
 
