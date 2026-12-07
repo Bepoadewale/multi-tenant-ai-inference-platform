@@ -494,3 +494,22 @@ reached on any available reading. Settlement is a dated follow-up on or after 20
 ## Verbatim rerun — 2026-12-02 12:16 UTC
 
 The rerun instance ran from 11:38 to 12:16 UTC, about 0.63 hours, roughly USD 0.51 at USD 0.8048/h. The earlier compute-only total of roughly USD 26 plus this run is roughly **USD 27** against the USD 50 cap. These are estimates; EBS, Scheduler, transfer, and tax are unreconciled, and settlement is a dated follow-up on or after 2026-12-04.
+
+## Cost Explorer actuals — retrieved 2026-12-07
+
+Window: 25 November to 7 December 2026, read from Cost Explorer by usage type. The project tag is not activated for cost reporting, so the tag filter returns zero; these figures are by usage type.
+
+| Item | USD |
+|---|---|
+| GPU instance, g6.xlarge (usage type BoxUsage:g6.xlarge) | 26.86 |
+| EBS volumes (gp3) | 0.40 |
+| EventBridge Scheduler | 0.00 |
+| Data transfer, regional | 0.33 |
+| **Project total, excluding tax** | **27.59** |
+| Tax, account-wide (not attributed to the project) | 2.50 |
+
+- The earlier compute-only estimate was about USD 27 (USD 26 plus USD 0.51 for the rerun). The GPU instance actual of USD 26.86 matches it.
+- The account-wide bill for the same window also includes non-project usage (for example database and model-API charges from other work), so it is not the project's cost.
+- The billing month is not closed, and Cost Explorer can lag by one to two days. These are actuals to date, not a reconciled final invoice.
+- Against the USD 40 total ceiling, actual project usage to 7 December is USD 27.59 excluding tax.
+
