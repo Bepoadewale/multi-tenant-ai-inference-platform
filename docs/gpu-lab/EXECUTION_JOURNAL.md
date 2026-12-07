@@ -7717,7 +7717,7 @@ software or host configuration was changed.
   validator passed for 151 Markdown files. The first JSON command used `python`, which
   is not installed under that name on this Mac; rerun with `python3`.
 - **AWS identity/inventory:** read-only `sts get-caller-identity` matched account
-  `654654474502` under `ai-platform-pilot-key`. EC2 shows one running `g6.xlarge` in
+  `<ACCOUNT-ID>` under `ai-platform-pilot-key`. EC2 shows one running `g6.xlarge` in
   `us-east-1b`, launched at `01:58:47 UTC`; SSM reports Online. Remote Terraform state
   lists 14 managed resources. The EC2 tag `expires_at` is `2026-12-01T12:50:00Z`.
 - **Expiry check:** an initial read used the wrong Scheduler group name and returned
@@ -8699,7 +8699,7 @@ expiry/cost reconciliation remains required before deployment or the finite live
 
 ## 2026-12-01 23:25–23:30 UTC — corrected retry-amplification drill passed on the L4
 
-- **Reconciliation before mutation (read-only):** `ai-platform-pilot-key` identity confirmed account 654654474502; instance `i-0df031bf6ff53c4e7` running as g6.xlarge in us-east-1b; SSM Online; EventBridge schedule enabled with `at(2026-12-02T01:58:00)` targeting only that instance. The `ai-platform-pilot` SSO profile was expired and was not used.
+- **Reconciliation before mutation (read-only):** `ai-platform-pilot-key` identity confirmed account <ACCOUNT-ID>; instance `i-0df031bf6ff53c4e7` running as g6.xlarge in us-east-1b; SSM Online; EventBridge schedule enabled with `at(2026-12-02T01:58:00)` targeting only that instance. The `ai-platform-pilot` SSO profile was expired and was not used.
 - **Host update:** fast-forwarded `/opt/multi-tenant-ai-inference-platform` from `c7e1564` to merged `main` `3088529` (PR #190, squash-merged). Checkout was clean before and after.
 - **Guarded deploy:** three attempts were refused by documented guards before any service change: missing `EXPECTED_AWS_ACCOUNT_ID`, then `GPU_SOURCE_COMMIT` in the host `.env` still pinned to `c7e1564`. The pin was updated to the checkout's commit, the deploy succeeded (exit 0) with the built-in readiness check.
 - **First drill attempt failed for an environmental reason:** the research tenant token was rejected with `401 invalid bearer token`. The synthetic tokens have a 4-hour lifetime and had expired at 21:54 UTC. The gateway failed closed correctly; the drill did not reach the fault stage. vLLM recovered in 32.4 s.

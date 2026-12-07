@@ -794,7 +794,7 @@ def _instance_recreate_plan(expiry: str = RECREATE_EXPIRY) -> dict:
                             {
                                 "Action": ["ec2:TerminateInstances"],
                                 "Effect": "Allow",
-                                "Resource": f"arn:aws:ec2:us-east-1:654654474502:instance/{OLD_INSTANCE_ID}",
+                                "Resource": f"arn:aws:ec2:us-east-1:111122223333:instance/{OLD_INSTANCE_ID}",
                             }
                         ],
                     }
@@ -805,7 +805,7 @@ def _instance_recreate_plan(expiry: str = RECREATE_EXPIRY) -> dict:
             change["actions"] = ["update"]
             target = {
                 "arn": "arn:aws:scheduler:::aws-sdk:ec2:terminateInstances",
-                "role_arn": "arn:aws:iam::654654474502:role/scheduler",
+                "role_arn": "arn:aws:iam::111122223333:role/scheduler",
                 "dead_letter_config": [],
                 "ecs_parameters": [],
                 "eventbridge_parameters": [],

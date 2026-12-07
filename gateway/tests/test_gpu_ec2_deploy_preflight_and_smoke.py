@@ -54,7 +54,7 @@ def test_smoke_names_missing_pins_instead_of_a_bare_error(monkeypatch, capsys):
 
 def test_smoke_names_only_the_pin_that_is_missing(monkeypatch, capsys):
     monkeypatch.setenv("GPU_EC2_SMOKE_CONFIRM", "run")
-    monkeypatch.setenv("EXPECTED_AWS_ACCOUNT_ID", "654654474502")
+    monkeypatch.setenv("EXPECTED_AWS_ACCOUNT_ID", "111122223333")
     monkeypatch.delenv("GPU_EC2_INSTANCE_ID", raising=False)
     monkeypatch.setattr(sys, "argv", ["gpu_ec2_smoke.py"])
     with pytest.raises(SystemExit):

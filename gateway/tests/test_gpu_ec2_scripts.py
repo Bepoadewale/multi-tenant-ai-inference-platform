@@ -14,7 +14,7 @@ import pytest
 from scripts.gpu_ec2_budget_guard import validate_budget
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-EXPECTED_ACCOUNT = "654654474502"
+EXPECTED_ACCOUNT = "111122223333"
 PROJECT = "multi-tenant-ai-inference-platform"
 
 
