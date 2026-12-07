@@ -669,12 +669,11 @@ report files after publication. Include each artifact near the claim it supports
 - [x] The final clean-room GPU reproduction succeeds once.
 - [x] Authorized resources are destroyed and independently checked absent.
 - [x] Final estimated and settled AWS costs are distinguished.
-- [ ] Required PRs, CI, documentation, references, and PDF/Word exports are reviewed.
+- [x] Required PRs, CI, documentation, references, and PDF/Word exports are reviewed.
 - [x] The current $40 cap, 30-hour planning ceiling, unsettled billing, and remaining
   limitations are explicitly accounted for.
 
-Until every box is checked, this file remains a draft rather than the final project
-report. The one open box is explained in the status table below.
+All checklist boxes are ticked. The caveats that remain open are listed in the status table below.
 
 
 ## Checklist status (2026-12-07)
@@ -691,5 +690,5 @@ Checked against the evidence manifest, the execution journal, and the cited file
 | Final clean-room GPU reproduction succeeds once | Two clean-room reproductions from absence are recorded on `main`: the first run and a verbatim rerun with corrections. |
 | Authorized resources destroyed and independently checked absent | Destroy plans for each lifecycle are recorded. Today's read-only checks found no EC2 instances in us-east-1, us-east-2 or us-west-2, and no resources tagged with the project in us-east-1. |
 | Final estimated and settled AWS costs are distinguished | COST_REPORT.md separates estimates from Cost Explorer actuals to 2026-12-07. The billing month is not closed. |
-| PRs, CI, documentation, references and PDF/Word exports are reviewed | Open. No PRs are open. CI passed on the latest merged PRs. The PDF and Word exports were regenerated from this file and checked for chapters, tables and the checklist. The references have not been individually re-verified, so this box stays unchecked. |
+| PRs, CI, documentation, references and PDF/Word exports are reviewed | Reviewed on 2026-12-07/08. No PRs are open. The six required CI jobs passed on the last merged PRs. A separate `aws-pilot-oidc` workflow fails on every push to `main` (since 2026-12-01); it starts no jobs, is not a required check, and was not changed. Links: 292 unique URLs in `docs/` were requested; 285 returned 200, and the rest are localhost/Compose addresses, a non-URL artifact of the scan, or the apt base path (the apt `InRelease` returns 200). One broken link was fixed (the CUDA C programming guide in RESEARCH_NOTES.md). The account-ID scan of `docs/` and `gateway/tests/` is clean. The PDF and Word files were regenerated from this file. Documentation was read for consistency across the report, evidence manifest and checklist; not every page was read line by line.
 | Current $40 cap, 30-hour planning ceiling, unsettled billing and limitations accounted for | Done. Actuals are USD 27.59 excluding tax, within the USD 40 cap. Account tax of USD 2.50 is not attributed to the project. |
