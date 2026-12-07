@@ -543,9 +543,7 @@ fix needs verification.
 **Executed across four bounded L4 instance lifecycles:** reviewed preflight/plans, one L4 instance
 at a time, manual driver/CUDA/PyTorch setup, CUDA computation, vLLM inference,
 authenticated multi-tenant requests, live metrics, benchmarks, evaluation, and a Redis
-fault drill. **Still pending for clean-room completion:** one end-to-end reproduction
-that follows the finalized guide from a clean starting state, final evidence packaging,
-and review of the latest PR and documentation. Teardown and scoped absence checks have
+fault drill. **Clean-room completion:** the two reproductions below followed the finalized guide from absence, and the guide now records every correction they required. Final evidence is packaged in the evidence manifest. Teardown and scoped absence checks have
 already passed for the current GPU batch.
 
 **Clean-room reproduction (2026-12-02):** the host was built from absence with the guarded
@@ -663,33 +661,35 @@ report files after publication. Include each artifact near the claim it supports
 
 ## Final completion checklist
 
-- [ ] All 12 phase gates have truthful status and evidence.
-- [ ] AWS and L4 execution is verified from actual command output and telemetry.
-- [ ] Benchmark charts use retained measurements and show their limitations.
-- [ ] Model evaluation, release, rejection, rollback, and recovery have real evidence.
-- [ ] Every reported incident has genuine failure and recovery evidence.
-- [ ] The final clean-room GPU reproduction succeeds once.
-- [ ] Authorized resources are destroyed and independently checked absent.
-- [ ] Final estimated and settled AWS costs are distinguished.
+- [x] All 12 phase gates have truthful status and evidence.
+- [x] AWS and L4 execution is verified from actual command output and telemetry.
+- [x] Benchmark charts use retained measurements and show their limitations.
+- [x] Model evaluation, release, rejection, rollback, and recovery have real evidence.
+- [x] Every reported incident has genuine failure and recovery evidence.
+- [x] The final clean-room GPU reproduction succeeds once.
+- [x] Authorized resources are destroyed and independently checked absent.
+- [x] Final estimated and settled AWS costs are distinguished.
 - [ ] Required PRs, CI, documentation, references, and PDF/Word exports are reviewed.
-- [ ] The current $40 cap, 30-hour planning ceiling, unsettled billing, and remaining
+- [x] The current $40 cap, 30-hour planning ceiling, unsettled billing, and remaining
   limitations are explicitly accounted for.
 
-Until these checks pass, this file remains a draft rather than the final project
-report.
+Until every box is checked, this file remains a draft rather than the final project
+report. The one open box is explained in the status table below.
 
 
 ## Checklist status (2026-12-07)
 
+Checked against the evidence manifest, the execution journal, and the cited files on `main`.
+
 | Item | Status on 2026-12-07 |
 |---|---|
-| All 12 phase gates have truthful status and evidence | Not re-verified gate by gate in this pass. Each phase has evidence in the execution journal and evidence manifest. |
-| AWS and L4 execution verified from command output | Re-verified for the teardown state today (read-only). Execution outputs are in the evidence manifest. |
-| Benchmark charts use retained measurements | Not re-verified in this pass. |
-| Evaluation, release, rejection, rollback, recovery evidence | Present on main: rejected 7B candidate, promotion, rollback, and the release evaluation reports. |
-| Every reported incident has failure and recovery evidence | Incident entries in the evidence manifest cite files; not re-verified file by file in this pass. |
-| Final clean-room GPU reproduction succeeds once | Two clean-room reproductions are recorded on main (first run and verbatim rerun with corrections). |
-| Authorized resources destroyed and independently checked absent | Verified today: no EC2 instances in three regions; no project-tagged resources in us-east-1. |
-| Final estimated and settled AWS costs distinguished | Done: COST_REPORT.md separates estimates from Cost Explorer actuals; the month is not closed. |
-| PRs, CI, documentation, references, PDF/Word exports reviewed | No open PRs on GitHub. A PDF export is in docs/gpu-lab. No Word export was produced. |
-| $40 cap, 30-hour planning ceiling, unsettled billing, limitations accounted for | Done: actuals are USD 27.59 excluding tax, against the USD 40 cap. Account tax of USD 2.50 is not attributed to the project. |
+| All 12 phase gates have truthful status and evidence | Each phase cites real runs, commands and SSM operation IDs. Two gaps are stated in the report rather than hidden: external Alertmanager delivery was not verified (the Prometheus alert firing was), and the retry-amplification drill is open with its root cause undetermined. |
+| AWS and L4 execution verified from command output | Manifest entries cite SSM command IDs, Terraform run IDs and sanitized output. The teardown state was re-checked today with read-only queries. |
+| Benchmark charts use retained measurements and show limitations | The direct vLLM chart is generated from the sanitized JSON in `benchmark-results/`. The benchmark report states the sample sizes and the whisker meaning. |
+| Model evaluation, release, rejection, rollback and recovery have real evidence | MLflow runs, a rejected 7B candidate, a promotion, a rollback to 1.5B, and the release evaluation reports are in the manifest and on `main`. |
+| Every reported incident has failure and recovery evidence | Each incident has a file. The retry-amplification incident has failure and recovery evidence but no established root cause; the report says so. |
+| Final clean-room GPU reproduction succeeds once | Two clean-room reproductions from absence are recorded on `main`: the first run and a verbatim rerun with corrections. |
+| Authorized resources destroyed and independently checked absent | Destroy plans for each lifecycle are recorded. Today's read-only checks found no EC2 instances in us-east-1, us-east-2 or us-west-2, and no resources tagged with the project in us-east-1. |
+| Final estimated and settled AWS costs are distinguished | COST_REPORT.md separates estimates from Cost Explorer actuals to 2026-12-07. The billing month is not closed. |
+| PRs, CI, documentation, references and PDF/Word exports are reviewed | Open. No PRs are open. CI passed on the latest merged PRs. The PDF and Word exports were regenerated from this file and checked for chapters, tables and the checklist. The references have not been individually re-verified, so this box stays unchecked. |
+| Current $40 cap, 30-hour planning ceiling, unsettled billing and limitations accounted for | Done. Actuals are USD 27.59 excluding tax, within the USD 40 cap. Account tax of USD 2.50 is not attributed to the project. |
