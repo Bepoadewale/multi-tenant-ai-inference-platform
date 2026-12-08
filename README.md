@@ -4,10 +4,14 @@ A governed AI platform that lets applications, developers, and approved agents u
 shared AI models without receiving direct access to model servers, Redis, GPUs,
 Kubernetes, cloud accounts, or deployment controls.
 
-**Delivery state:** **Local platform complete; AWS pilot ready.** The complete platform
-has run twice from a clean local machine state. An authenticated AWS Terraform review
-also produced a real no-apply plan. AWS infrastructure has **not** been created by
-this repository, so this is not an AWS-pilot execution claim.
+**Delivery state:** **Local platform complete; flagship AWS pilot not executed.** The
+complete platform has run twice from a clean local machine state. An authenticated AWS
+Terraform review also produced a real no-apply plan for the flagship pilot, which has
+not been applied. This is not an execution claim for that pilot.
+
+Separately, the **single-L4 GPU lab is complete and documented.** It ran on one AWS
+`g6.xlarge` with one NVIDIA L4, was rebuilt from absence twice, and was torn down with
+independent checks; see [the GPU lab status](docs/gpu-lab/FINAL_PROJECT_REPORT.md).
 
 ![Planned AWS pilot architecture](docs/assets/flagship-cloud-architecture.svg)
 
@@ -128,11 +132,12 @@ complete until those steps have actual AWS evidence.
 
 The local flagship does not claim a hosted AWS service, enterprise identity-provider
 validation, public custom-domain TLS, sustained error-budget evidence, disaster
-recovery, settled cloud billing, or a hosted SaaS. Separately, the GPU lab has now
-verified one real L4 host, CUDA/PyTorch computation, and manual vLLM inference; its
-Compose gateway integration and remaining GPU acceptance gates are still in progress.
-See the [GPU lab goal and evidence](docs/goals/SINGLE_L4_GPU_INFRASTRUCTURE_GOAL.md)
-and [Production evolution](docs/production-evolution.md).
+recovery, settled cloud billing, or a hosted SaaS. The single-L4 GPU lab covers one real L4 host, CUDA/PyTorch
+computation, vLLM inference, governed model promotion and rollback, observability, and
+scoped teardown. Its remaining documentation checks are listed in the
+[final report](docs/gpu-lab/FINAL_PROJECT_REPORT.md); the
+[GPU lab goal](docs/goals/SINGLE_L4_GPU_INFRASTRUCTURE_GOAL.md) records its status. See
+also [Production evolution](docs/production-evolution.md).
 
 ## Documentation
 
