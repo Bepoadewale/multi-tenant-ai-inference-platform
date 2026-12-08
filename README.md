@@ -98,9 +98,9 @@ For focused drills, use `make demo-overload`, `make demo-release-control`,
 `make demo-remediation`, `make demo-agent-tools`, `make demo-self-service`,
 `make demo-edge-adapter`, or `make demo-sandboxed-agent`.
 
-## What the AWS plan reviewed
+## What the flagship AWS plan reviewed
 
-The read-only plan was run against the approved account in `us-east-1`. It proposed:
+This section covers the flagship pilot only, not the single-L4 GPU lab. A read-only Terraform plan was run against the approved account in `us-east-1`. It proposed:
 
 - **7 state-guardrail resources:** an encrypted/versioned S3 state bucket, public
   access protections, DynamoDB lock table, and budget notifications.
@@ -112,7 +112,7 @@ Nothing was applied. The plan created no AWS resource and no Terraform state. Th
 
 ## Cloud operations
 
-The cloud pilot is off by default because it creates billable AWS resources. Terraform
+This section covers the flagship cloud pilot. The GPU lab has its own runbook. The cloud pilot is off by default because it creates billable AWS resources. Terraform
 is the only supported provisioning and teardown path.
 
 ```console
@@ -132,10 +132,12 @@ complete until those steps have actual AWS evidence.
 
 The local flagship does not claim a hosted AWS service, enterprise identity-provider
 validation, public custom-domain TLS, sustained error-budget evidence, disaster
-recovery, settled cloud billing, or a hosted SaaS. The single-L4 GPU lab covers one real L4 host, CUDA/PyTorch
-computation, vLLM inference, governed model promotion and rollback, observability, and
-scoped teardown. Its remaining documentation checks are listed in the
-[final report](docs/gpu-lab/FINAL_PROJECT_REPORT.md); the
+recovery, settled cloud billing, or a hosted SaaS.
+
+The single-L4 GPU lab covers one real L4 host, CUDA/PyTorch computation, vLLM inference,
+governed model promotion and rollback, observability, and scoped teardown. Its remaining
+documentation checks are listed in the
+[final report](docs/gpu-lab/FINAL_PROJECT_REPORT.md), and the
 [GPU lab goal](docs/goals/SINGLE_L4_GPU_INFRASTRUCTURE_GOAL.md) records its status. See
 also [Production evolution](docs/production-evolution.md).
 
