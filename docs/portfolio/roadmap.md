@@ -66,3 +66,15 @@ Do not turn design intent into production claims before the following evidence e
 - [ ] Add operational SLO/error-budget reporting based on real workload data.
 - [ ] Document actual incident, rollback, cost, and Terraform-teardown evidence.
 - [ ] Update the production-readiness page from design intent to measured facts.
+
+## Proposed single-GPU performance stages
+
+The recorded L4 lab is distinct from the unexecuted flagship AWS pilot. The following is planned work, not a new benchmark result.
+
+1. Link the existing single-L4 run, benchmark, cost and teardown evidence in a concise performance case study.
+2. Reproduce a baseline using a pinned model, runtime, hardware, prompt/output distribution and concurrency; record time to first token, inter-token latency, throughput, latency percentiles, errors, GPU memory and utilisation.
+3. Change one factor at a time, such as concurrency or batching; repeat measurements and compare throughput at a stated latency target. Publish unsuccessful and inconclusive experiments.
+4. Compare vLLM with SGLang only if both support the same model, hardware and measured workload. Assess quantisation quality alongside memory and speed if quantisation is tested.
+5. Record actual cost per completed unit of work, exclusions, teardown and provider-side absence evidence. Set a budget and time limit before a separately authorized paid run.
+
+One GPU does not establish multi-GPU or multi-node performance. CPU fixtures and estimates must remain clearly labelled.
